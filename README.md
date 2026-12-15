@@ -1,0 +1,36 @@
+# EcoPunto
+
+App de reciclaje para **centros educativos, empresas y oficinas**. Nació en el Hackatón medioambiental de la Semana Ambiental UC3M (2A SMR: Rostyslav Dariichuk y Julen Tello Cervantes) y ahora reúne todas las mejoras en una sola app.
+
+## Qué hace
+
+- **¿Dónde lo tiro?** Busca un residuo (entiende erratas y objetos de oficina) o hazle una **foto**. Pregunta si «cristal» es una botella o un vaso o ventana.
+- **Equipos.** Te dice si reparar, reutilizar o reciclar un aparato, y lleva un **inventario RAEE** con borrado de datos (NIST SP 800-88) y **certificado PDF**.
+- **Registrar.** Con báscula, o sin ella: calcula los kilos por bolsas o cubos y lo marca como estimado.
+- **QR en cada contenedor.** Se escanea al vaciarlo y se registra en dos toques.
+- **Resultados.** Objetivo mensual, gráficos, liga de grupos, logros, **CO2 evitado** con equivalencias, informe PDF y CSV.
+- **Instalable y sin conexión.** Funciona como app en el móvil y sin internet.
+- **Datos compartidos (opcional).** Con un código de 6 letras, todos los móviles de la organización suman en la misma liga e informe (Supabase).
+
+## Personalizar
+
+Ajustes → **Organización, contenedores y QR**:
+
+1. Tipo (centro educativo, empresa u oficina, otro), nombre y cómo llamáis a cada grupo (clase, departamento, equipo…).
+2. Zonas y grupos.
+3. Tipos de residuo que recogéis, dónde va cada uno y quién lo vacía.
+4. Factores de CO2. La electrónica reutilizada cuenta 20 kg de CO2 por kilo por defecto (fabricar un portátil nuevo emite unos 200-300 kg). Si preferís una cifra más prudente, cambiadla aquí.
+5. Contenedores con QR: los dais de alta e imprimís las etiquetas (6 por A4).
+6. Un QR o enlace copia la misma configuración en otros móviles.
+
+## Compartir datos entre dispositivos
+
+Sin servidor, cada móvil guarda sus propios registros. Para que toda la organización comparta liga e informe, sigue [supabase/LEEME_conectar_Supabase.md](supabase/LEEME_conectar_Supabase.md) (unos 10 minutos, plan gratuito). Con una organización conectada, el nombre, los grupos y las zonas los cambia un responsable en Ajustes → Responsables. El inventario de equipos sigue guardándose en cada dispositivo.
+
+## Publicación
+
+La app es estática (sin compilación) y se publica con GitHub Pages desde la rama `main`. Al cambiar cualquier archivo, sube `VERSION` en `sw.js` para que los móviles descarguen la versión nueva.
+
+## Licencias de terceros
+
+jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
