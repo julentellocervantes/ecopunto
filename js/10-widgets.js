@@ -103,7 +103,7 @@ function spInfo(x){
  return{n,sub:x.id==="demo"?"Datos de ejemplo":code?"Compartida · código "+code:c.nombre?"En este dispositivo":"Sin configurar todavía",logo:c.logo||""}}
 function spUI(){try{orgMarquee()}catch(e){}const me=SP.cur,inf={n:(cloud()?ORG.name:CFG.nombre)||spInfo(me).n};if(me.k==="org"&&!/^Organización$/.test(inf.n))SP.name(me.id,inf.n);
  $$(".brand").forEach(b=>{if(!b.querySelector(".spc")){const s=document.createElement("span");s.className="spc";s.innerHTML=`<i class="spi"></i><b class="spn"></b><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>`;b.appendChild(s)}
-  b.querySelector(".spi").innerHTML=SPIC[me.k];b.querySelector(".spn").textContent=inf.n;b.setAttribute("aria-label","Espacio: "+inf.n+". Cambiar de espacio")})}
+  b.querySelector(".spi").innerHTML=SPIC[me.k];b.querySelector(".spn").textContent=inf.n;b.removeAttribute("aria-label");if(!b.querySelector(".spx")){const x=document.createElement("span");x.className="vh spx";x.textContent=": cambiar de espacio";b.appendChild(x)}})}
 function closeSpm(){const m=$("#spm");if(m){m.remove();$$(".brand").forEach(b=>b.setAttribute("aria-expanded","false"));document.removeEventListener("pointerdown",spOut,true);document.removeEventListener("keydown",spKey)}}
 function spOut(e){if(!e.target.closest("#spm,.brand"))closeSpm()}
 function spKey(e){if(e.key==="Escape"){closeSpm();const b=$$(".brand").find(x=>x.offsetParent);if(b)b.focus()}}

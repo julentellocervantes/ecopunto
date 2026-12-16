@@ -47,7 +47,7 @@ h3{font-size:1.6rem;font-weight:800}
 @media (max-width:900px){.hero-shots{min-height:0}.hero-shots .phone{width:34%;right:2%}}
 .belt{overflow:hidden;border-block:1px solid var(--line);background:var(--bg2);padding:14px 0;margin:40px 0}
 .belt div{display:flex;gap:28px;width:max-content;animation:belt 38s linear infinite;align-items:center}
-.belt span{font:800 1.6rem/1 Stencil,sans-serif;text-transform:uppercase;color:#56645A;white-space:nowrap}
+.belt span{font:800 1.6rem/1 Stencil,sans-serif;text-transform:uppercase;color:#7C8C80;white-space:nowrap}
 .belt i{width:12px;height:12px;border-radius:50%;background:var(--ac2)}
 @keyframes belt{to{transform:translateX(-50%)}}
 .sec{max-width:1320px;margin:0 auto;padding:clamp(40px,7vw,90px) clamp(16px,4vw,48px)}

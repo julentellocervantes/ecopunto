@@ -118,3 +118,13 @@
 .anrow select{width:auto;flex:0 0 auto;min-height:46px;padding:8px 12px}
 .anrow .wmini{margin:0;flex:1 1 auto;min-height:46px}
 @media (min-width:900px) and (min-height:600px){#p4 .dash>.wide:has(#dpdf) .foot{display:none}#p4 .dash>.wide:has(#dpdf) .btn{min-height:48px;padding:10px;margin-bottom:8px}}
+/* Revisión de accesibilidad (v8) */
+.fab{background:#14783A}
+.wpg .dots{gap:2px}
+.wpg .dots button{width:24px;height:24px;border:0;background:none;position:relative;display:grid;place-items:center}
+.wpg .dots button::before{content:"";width:10px;height:10px;border:2px solid var(--ink);border-radius:99px;box-sizing:border-box;transition:width .4s var(--spring),background .2s}
+.wpg .dots button[aria-current]{width:30px;background:none}
+.wpg .dots button[aria-current]::before{width:26px;background:var(--sp)}
+.qt small,.qform .qt small{overflow-wrap:normal!important;hyphens:auto!important;-webkit-hyphens:auto!important}
+.vh{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.tour .tcard h2:focus{outline:none}

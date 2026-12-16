@@ -186,7 +186,7 @@ function avList(){const c=avCfg(),L=[],now=Date.now();
   if(s==="fin"&&now-(dms(r.d1)+DAY)<3*DAY){const w=retScore(r)[0];if(w&&w.v>0)L.push({id:"r:"+r.id+":win",k:"reto",ic:"🏅",t:r.n,d:`Ha ganado ${w.g}`+(r.pr?`: ${r.pr}`:""),a:{reto:1}})}})}
  return L}
 function avBadge(L){const b=$("#hav");if(!b)return;const n=L.length,seen=new Set(S.get("ep_aln",[])),nw=L.filter(x=>!seen.has(x.id)).length;
- b.querySelector(".avn").textContent=n>9?"9+":n||"";b.classList.toggle("has",n>0);b.classList.toggle("new",nw>0);b.setAttribute("aria-label",n?`Avisos: ${n}${nw?`, ${nw} nuevos`:""}`:"Avisos: ninguno")}
+ b.querySelector(".avn").textContent=n>9?"9+":n||"";b.classList.toggle("has",n>0);b.classList.toggle("new",nw>0);b.querySelector(".avs").textContent=n?`: ${n}${nw?`, ${nw} nuevos`:""}`:": ninguno"}
 let AVT=0;
 async function avRun(){if(!$("#hav"))return;const L=avList();avBadge(L);const c=avCfg();
  if(c.push&&"Notification" in window&&Notification.permission==="granted"){const sh=new Set(S.get("ep_avsh",[]));const nw=L.filter(x=>!sh.has(x.id));
@@ -220,7 +220,7 @@ function avOpen(){const L=avList(),c=avCfg();S.set("ep_aln",L.map(x=>x.id));avBa
   try{const reg=await navigator.serviceWorker.ready;if(reg.periodicSync){const st=await navigator.permissions.query({name:"periodic-background-sync"});if(st.state==="granted")await reg.periodicSync.register("ep-avisos",{minInterval:6*3600e3})}}catch(e){}
   toast("✓ Notificaciones activadas en este dispositivo");avRun()}}
 (function(){const st=$("#st");if(!st||$("#hav"))return;const b=document.createElement("button");b.type="button";b.id="hav";b.className="org-only hav";b.setAttribute("aria-haspopup","dialog");
- b.innerHTML=`${xic("bell")}<span class="avt">Avisos</span><span class="avn" aria-hidden="true"></span>`;b.onclick=()=>{vib(8);avOpen()};st.before(b)})();
+ b.innerHTML=`${xic("bell")}<span class="avt">Avisos</span><span class="vh avs"></span><span class="avn" aria-hidden="true"></span>`;b.onclick=()=>{vib(8);avOpen()};st.before(b)})();
 {const rv0=refreshViews;refreshViews=function(){rv0.apply(this,arguments);clearTimeout(AVT);AVT=setTimeout(avRun,400)}}
 setTimeout(avRun,1200);setInterval(avRun,10*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)avRun()});
 if(new URLSearchParams(location.search).has("avisos"))setTimeout(()=>{try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}enter();avOpen()},600);
