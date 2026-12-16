@@ -1,36 +1,61 @@
-/* ---------- Fondo vivo: manchas de color de contenedor y recortes que flotan ----------
-   Reacciona al dedo (los aparta), a los cambios de pantalla (ráfaga) y al guardar (sacudida). */
+/* ---------- Fondo vivo: cada tema tiene su propio fondo animado ----------
+   Manchas de color que se mueven despacio + un motivo propio (recortes, estrellas, hojas,
+   burbujas, luces, destellos o confeti). Reacciona al dedo (los aparta), a los cambios
+   de pantalla (ráfaga) y al guardar (sacudida). Datos de los temas: THX (generado). */
+const THX=[["clarita","Clarita","Blanco y verde","#EEF2ED","#FFFFFF","#111412","#15803D","#DCE3DA",0,0,["#22C55E","#86EFAC","#B8C0BA","#4ADE80"],["#16A34A","#111412","#8E9692","#4ADE80","#C9CEC9"],"scraps"],["noche","Noche","Negro y verde neón","#0B0E0D","#151917","#EEF2EE","#4ADE80","#050606",1,1,["#22C55E","#0EA5E9","#14532D","#2DD4BF"],["#4ADE80","#A7F3D0","#5EEAD4","#FFFFFF"],"stars"],["bosque","Bosque","Verde pino y calabaza","#1C4631","#FBF8EF","#13261B","#B4530F","#143524",0,1,["#2F9E62","#E3A02B","#0F3B26","#6BCB8B"],["#E3A02B","#9BD77A","#F2C14E","#E07B39","#6BCB8B"],"leaves"],["oceano","Océano","Azul mar y coral","#D3E8F5","#FFFFFF","#0E2236","#1D64A6","#B6D4EA",0,0,["#38BDF8","#1F6FB2","#FB923C","#5EEAD4"],["#1F6FB2","#38BDF8","#0E7490","#FB923C"],"bubbles"],["atardecer","Atardecer","Melocotón, rosa y ciruela","#FCE4D6","#FFFBF7","#2B1230","#B93A0C","#F7C8B2",0,0,["#FB7185","#F59E0B","#C026D3","#FDBA74"],["#F97316","#E11D48","#A21CAF","#FBBF24"],"orbs"],["lavanda","Lavanda","Lila y menta","#ECE7FA","#FFFFFF","#1E1838","#6D28D9","#D9CFF5",0,0,["#A78BFA","#34D399","#F0ABFC","#C4B5FD"],["#8B5CF6","#10B981","#D946EF","#A78BFA"],"sparkles"],["lima","Lima","Grafito y lima","#161815","#22251F","#F3F6EA","#C6F432","#0D0E0C",1,1,["#A3E635","#FACC15","#365314","#84CC16"],["#C6F432","#FACC15","#F3F6EA","#84CC16"],"confetti"],["contraste","Alto contraste","Máxima lectura","#FFFFFF","#FFFFFF","#000000","#007A3D","#E6E6E6",0,0,["#00A651","#BDBDBD","#7FD3A6","#E6E6E6"],["#000000","#007A3D"],"scraps"]];
+const THD="clarita",thOf=id=>THX.find(t=>t[0]===id)||THX[0];
 const BG=(function(){const cv=$("#rain"),cx=cv&&cv.getContext?cv.getContext("2d"):null;
- let W=0,H=0,on=false,raf=0,last=0,t0=performance.now(),gust=0,shake=0,px=-999,py=-999,dark=false,blobs=[],bits=[];
- const COL=(["#16A34A","#111412","#8E9692","#5B625D","#C9CEC9","#2E3330"]);
- function blob(c,r){const o=document.createElement("canvas"),s=256;o.width=o.height=s;const g=o.getContext("2d"),gr=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);gr.addColorStop(0,c+"CC");gr.addColorStop(.55,c+"44");gr.addColorStop(1,c+"00");g.fillStyle=gr;g.fillRect(0,0,s,s);return o}
+ let W=0,H=0,on=false,raf=0,last=0,t0=performance.now(),gust=0,shake=0,px=-999,py=-999,dark=false,mo="scraps",wav=false,blobs=[],bits=[],glow={};
+ function blob(c,s=256,k=.55){const o=document.createElement("canvas");o.width=o.height=s;const g=o.getContext("2d"),gr=g.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);gr.addColorStop(0,c+"CC");gr.addColorStop(k,c+"44");gr.addColorStop(1,c+"00");g.fillStyle=gr;g.fillRect(0,0,s,s);return o}
+ const R=Math.random;
  function size(){if(!cx)return;const p=Math.min(window.devicePixelRatio||1,1.5);W=window.innerWidth;H=Math.max(window.innerHeight,window.__MAXH||0);cv.width=W*p;cv.height=H*p;cx.setTransform(p,0,0,p,0,0);
-  dark=matchMedia("(prefers-color-scheme:dark)").matches&&root.dataset.theme!=="light";
-  blobs=(([["#9AA39D",.0,.15],["#C9CEC9",2.1,.8],["#22C55E",4.2,.4],["#5B625D",1.3,1.2]])).map(([c,ph,sp],i)=>({img:blob(c),ph,sp:.00006+i*.00002,r:Math.max(W,H)*(.42+.06*i)}));
-  const n=Math.round(Math.min(18,Math.max(8,W*H/70000)));bits=Array.from({length:n},(_,i)=>({x:Math.random()*W,y:Math.random()*H,vx:0,vy:-(6+Math.random()*14),r:Math.random()*6.28,vr:(Math.random()-.5)*.8,s:5+Math.random()*9,k:i%4,c:COL[i%COL.length],z:.5+Math.random()*.8}));paint(0,performance.now())}
- function shape(b){const s=b.s;cx.beginPath();
+  const t=thOf(root.dataset.th||THD);dark=!!t[9];mo=t[12];wav=t[0]==="oceano";
+  blobs=t[10].map((c,i)=>({img:blob(c),ph:i*2.1+R(),sp:.00006+i*.00002,r:Math.max(W,H)*(.40+.06*i)}));
+  glow={};t[11].forEach(c=>glow[c]=blob(c,64,.25));
+  const dens={stars:2.2,orbs:.7,confetti:1.4,sparkles:1.2,bubbles:1.1,leaves:1}[mo]||1;
+  const n=Math.round(Math.min(34,Math.max(8,W*H/70000*dens*(mo==="stars"?1.6:1))));
+  bits=Array.from({length:n},(_,i)=>({x:R()*W,y:R()*H,vx:0,vy:0,r:R()*6.28,vr:(R()-.5)*.8,s:(mo==="orbs"?26+R()*60:mo==="stars"?1.2+R()*2.4:5+R()*9),k:i%4,c:t[11][i%t[11].length],z:.5+R()*.8,ph:R()*6.28}));paint(0,performance.now())}
+ /* velocidad "natural" de cada motivo: y positivo = cae */
+ const FALL={leaves:1,confetti:1},DRIFT={stars:.15,orbs:.35,sparkles:.3};
+ function shape(b,tt){const s=b.s;cx.beginPath();
+  if(mo==="leaves"){cx.moveTo(0,-s);cx.quadraticCurveTo(s*.95,-s*.1,0,s);cx.quadraticCurveTo(-s*.95,-s*.1,0,-s);return}
+  if(mo==="confetti"){const f=Math.cos(tt*.004+b.ph);cx.rect(-s*.35,-s*.6*f,s*.7,s*1.2*f);return}
+  if(mo==="sparkles"){const a=s*.9,c=s*.22;cx.moveTo(0,-a);cx.lineTo(c,-c);cx.lineTo(a,0);cx.lineTo(c,c);cx.lineTo(0,a);cx.lineTo(-c,c);cx.lineTo(-a,0);cx.lineTo(-c,-c);cx.closePath();return}
+  if(mo==="bubbles"){cx.arc(0,0,s*.75,0,6.283);return}
   if(b.k===0){cx.rect(-s*.6,-s*.8,s*1.2,s*1.6)}
   else if(b.k===1){cx.arc(0,0,s*.6,0,6.283)}
   else if(b.k===2){cx.moveTo(0,-s*.75);cx.lineTo(s*.7,s*.55);cx.lineTo(-s*.7,s*.55);cx.closePath()}
   else{cx.arc(0,0,s*.65,0,6.283);cx.moveTo(s*.3,0);cx.arc(0,0,s*.3,0,6.283,true)}}
+ function waves(tt){const t=thOf(root.dataset.th||THD);cx.save();[[.12,.9,22,.0011],[.16,.94,16,-.0014],[.2,.97,12,.0018]].forEach(([a,yb,amp,sp],i)=>{cx.beginPath();cx.moveTo(0,H);for(let x=0;x<=W+20;x+=20)cx.lineTo(x,H*yb+Math.sin(x*.008+tt*sp+i)*amp+gust*8);cx.lineTo(W,H);cx.closePath();cx.globalAlpha=a;cx.fillStyle=t[10][i%2];cx.fill()});cx.restore()}
  function paint(dt,t){if(!cx)return;cx.clearRect(0,0,W,H);
-  const tt=t-t0;cx.globalCompositeOperation=dark?"screen":"multiply";cx.globalAlpha=dark?.32:.42;
+  const tt=t-t0;cx.globalCompositeOperation=dark?"screen":"multiply";cx.globalAlpha=dark?.34:.4;
   blobs.forEach((b,i)=>{const a=tt*b.sp+b.ph,x=W*(.5+.42*Math.cos(a*1.3+i)),y=H*(.5+.4*Math.sin(a*1.7+i*2))+gust*20*(i%2?1:-1);cx.drawImage(b.img,x-b.r,y-b.r,b.r*2,b.r*2)});
   cx.globalCompositeOperation="source-over";cx.globalAlpha=1;
+  if(wav)waves(tt);
   gust*=Math.pow(.04,dt);shake*=Math.pow(.02,dt);
+  const fall=FALL[mo],dr=DRIFT[mo];
   bits.forEach(b=>{if(on){const dx=b.x-px,dy=b.y-py,d2=dx*dx+dy*dy;if(d2<16000){const f=(1-d2/16000)*420*dt;const d=Math.sqrt(d2)||1;b.vx+=dx/d*f*10;b.vy+=dy/d*f*10}
-    b.vx+=(gust*260-b.vx)*Math.min(1,dt*1.6);b.vy+=(-(8+b.s)-b.vy)*Math.min(1,dt*.9);
-    b.x+=b.vx*dt*b.z;b.y+=b.vy*dt*b.z;b.r+=(b.vr+b.vx*.01+shake*(Math.random()-.5)*6)*dt;
-    if(b.y<-30){b.y=H+30;b.x=Math.random()*W}if(b.x<-30)b.x=W+30;if(b.x>W+30)b.x=-30}
-   cx.save();cx.translate(b.x,b.y);cx.rotate(b.r);cx.globalAlpha=dark?.35:.45;cx.fillStyle=b.c;shape(b);cx.fill("evenodd");cx.lineWidth=1.6;cx.strokeStyle=dark?"rgba(243,233,215,.5)":"rgba(31,26,20,.55)";cx.stroke();cx.restore()})}
+    const sway=(mo==="leaves"||mo==="bubbles"||mo==="confetti")?Math.sin(tt*.0012+b.ph)*(mo==="bubbles"?10:28):0;
+    const ty=fall?(14+b.s*1.6):dr?-(3+b.s*.04)*dr*6:-(8+b.s);
+    b.vx+=(gust*260+sway-b.vx)*Math.min(1,dt*1.6);b.vy+=(ty-b.vy)*Math.min(1,dt*.9);
+    b.x+=b.vx*dt*b.z;b.y+=b.vy*dt*b.z;b.r+=(b.vr*(mo==="leaves"?1.6:1)+b.vx*.01+shake*(R()-.5)*6)*dt;
+    const m=mo==="orbs"?b.s+40:30;if(b.y<-m){b.y=H+m;b.x=R()*W}if(b.y>H+m){b.y=-m;b.x=R()*W}if(b.x<-m)b.x=W+m;if(b.x>W+m)b.x=-m}
+   if(mo==="stars"||mo==="orbs"){const tw=mo==="stars"?.35+.65*Math.abs(Math.sin(tt*.0011+b.ph)):.5+.25*Math.sin(tt*.0006+b.ph),g=glow[b.c],rr=mo==="stars"?b.s*7:b.s;
+    cx.globalAlpha=tw*(mo==="stars"?.9:.55);if(g)cx.drawImage(g,b.x-rr,b.y-rr,rr*2,rr*2);if(mo==="stars"){cx.globalAlpha=tw;cx.fillStyle="#FFFFFF";cx.beginPath();cx.arc(b.x,b.y,b.s*.55,0,6.283);cx.fill()}return}
+   cx.save();cx.translate(b.x,b.y);cx.rotate(mo==="bubbles"?0:b.r);
+   if(mo==="sparkles"){const tw=.3+.7*Math.abs(Math.sin(tt*.0013+b.ph));cx.scale(.6+.5*tw,.6+.5*tw);cx.globalAlpha=tw*.8;cx.fillStyle=b.c;shape(b,tt);cx.fill();cx.restore();return}
+   if(mo==="bubbles"){cx.globalAlpha=.5;cx.lineWidth=1.8;cx.strokeStyle=b.c;shape(b,tt);cx.stroke();cx.globalAlpha=.12;cx.fillStyle=b.c;cx.fill();cx.globalAlpha=.7;cx.fillStyle="#FFFFFF";cx.beginPath();cx.arc(-b.s*.28,-b.s*.3,b.s*.14,0,6.283);cx.fill();cx.restore();return}
+   cx.globalAlpha=dark?.5:.45;cx.fillStyle=b.c;shape(b,tt);cx.fill("evenodd");
+   if(mo==="leaves"){cx.globalAlpha=.5;cx.strokeStyle="rgba(0,0,0,.35)";cx.lineWidth=1;cx.beginPath();cx.moveTo(0,-b.s*.9);cx.lineTo(0,b.s*.9);cx.stroke()}
+   else if(mo!=="confetti"){cx.lineWidth=1.6;cx.strokeStyle=dark?"rgba(243,233,215,.5)":"rgba(31,26,20,.55)";cx.stroke()}
+   cx.restore()})}
  function frame(t){if(!on)return;raf=requestAnimationFrame(frame);if(document.hidden)return;const dt=(t-last)/1000;if(dt<.03)return;last=t;paint(Math.min(dt,.06),t)}
  let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(size,220)});
  window.addEventListener("pointermove",e=>{px=e.clientX;py=e.clientY},{passive:true});
  window.addEventListener("pointerdown",e=>{px=e.clientX;py=e.clientY},{passive:true});
  window.addEventListener("pointerup",()=>setTimeout(()=>{px=py=-999},250),{passive:true});
- try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>setTimeout(size,60))}catch(e){}
  size();
- return{boost(){shake=1;gust+=(Math.random()-.5)*.6},gust(d){gust=d*1.2},run(v){on=!!v;cancelAnimationFrame(raf);if(!cx)return;if(v){last=performance.now();raf=requestAnimationFrame(frame)}else paint(0,performance.now())}}})();
+ return{boost(){shake=1;gust+=(R()-.5)*.6},gust(d){gust=d*1.2},theme(){size()},run(v){on=!!v;cancelAnimationFrame(raf);if(!cx)return;if(v){last=performance.now();raf=requestAnimationFrame(frame)}else paint(0,performance.now())}}})();
 
 /* ---------- Respuesta a cada toque ---------- */
 document.addEventListener("pointerdown",e=>{if(calm)return;const b=e.target.closest(".btn,.act,.chip,.seg button,.kb,.subtabs button,.nv button,.qf button,.tools button,.cl,.x");if(!b)return;

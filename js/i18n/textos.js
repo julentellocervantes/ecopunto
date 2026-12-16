@@ -1,6 +1,19 @@
 /* Textos de EcoPunto en castellano, inglés, catalán y euskera: [es, en, ca, eu].
    Se carga solo si el idioma elegido no es el castellano (js/22-idiomas.js). */
 window.I18N_TEXTOS=[
+["Clarita", "Clarita", "Clareta", "Argitxo"],
+["Atardecer", "Sunset", "Capvespre", "Ilunabarra"],
+["Lavanda", "Lavender", "Lavanda", "Izpilikua"],
+["Lima", "Lime", "Llima", "Lima"],
+["Por defecto", "Default", "Per defecte", "Lehenetsia"],
+["Blanco y verde", "White and green", "Blanc i verd", "Zuria eta berdea"],
+["Negro y verde neón", "Black and neon green", "Negre i verd neó", "Beltza eta berde neoia"],
+["Verde pino y calabaza", "Pine green and pumpkin", "Verd pi i carabassa", "Pinu berdea eta kalabaza"],
+["Azul mar y coral", "Sea blue and coral", "Blau mar i corall", "Itsas urdina eta korala"],
+["Melocotón, rosa y ciruela", "Peach, pink and plum", "Préssec, rosa i pruna", "Mertxika, arrosa eta aran"],
+["Lila y menta", "Lilac and mint", "Lila i menta", "Lila eta menda"],
+["Grafito y lima", "Graphite and lime", "Grafit i llima", "Grafitoa eta lima"],
+["Máxima lectura", "Easiest to read", "Màxima lectura", "Irakurketa errazena"],
 [", unos {0} kg al día.", ", about {0} kg a day.", ", uns {0} kg al dia.", ", egunean {0} kg inguru."],
 [": cambiar de espacio", ": switch space", ": canviar d'espai", ": espazioz aldatu"],
 [": ninguno", ": none", ": cap", ": bat ere ez"],
