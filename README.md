@@ -52,6 +52,13 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 - v5.1: en ordenador cada sección cabe en la pantalla sin bajar (el Inicio es un tablero con páginas: flechas, puntos, rueda del ratón o RePág/AvPág). Los widgets se mueven manteniéndolos pulsados y arrastrando (también en el móvil).
 - v5.2: en ordenador no hay barras de desplazamiento: los widgets crecen hasta que cabe su contenido, las listas largas van por páginas dentro de su tarjeta y los desplegables que no caben se abren encima. Empresa: pestaña **Gestores** en Balance (archivo cronológico de entregas a gestor autorizado con n.º de documento y CSV para auditoría, cifras de la empresa: personas, €/kg) y widgets **Próximas recogidas** y **Ahorro estimado**.
 
+## v7.1 · Web de presentación, textos legales y pruebas automáticas
+
+- **Web de presentación** en [`web/`](https://julentellocervantes.github.io/ecopunto/web/): qué hace, para quién, cómo se pone en marcha, planes (piloto gratuito) y formulario para **pedir una demo**. Las solicitudes se guardan en Supabase (tabla `demo_requests`, función `ep_demo_request` de `supabase/v8_empresas.sql`) y se consultan desde el panel de Supabase. El botón «Probarla ahora» abre la app con `?demo=emp`.
+- **Textos legales** en [`legal/`](legal/): política de privacidad, condiciones de uso, **contrato de encargo de tratamiento (art. 28 RGPD)** y declaración de accesibilidad. Son borradores para que los revise un abogado; los huecos marcados se rellenan con los datos del titular.
+- **Pruebas automáticas** (`tests/`, Playwright) en escritorio y móvil: la app abre sin errores, demo, anotar, secciones, buscador, ajustes, PDF y CSV, panel de administración, web y enlaces legales. GitHub Actions (`.github/workflows/pruebas.yml`) las ejecuta en cada pull request y en `main`; un cambio solo se une a `main` con las pruebas en verde. En local: `npm install`, `npx playwright install chromium` y `npm test`.
+- El service worker ya no devuelve la app al abrir otras páginas del sitio (web y textos legales).
+
 ## v7 · Mapa del edificio
 
 - **Mapa por plantas.** Widget «Mapa del edificio» en Inicio y fila en Ajustes. Cada planta tiene sus salas (con nombre y zona) y sus contenedores colocados en su sitio. Hasta 12 plantas; se pueden duplicar si son iguales.

@@ -1,0 +1,26 @@
+name: Pruebas
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Comprobar la sintaxis de los scripts
+        run: for f in js/*.js web/*.js sw.js; do node --check "$f" || exit 1; done
+      - run: npx playwright test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados
+          path: test-results/
+          retention-days: 7

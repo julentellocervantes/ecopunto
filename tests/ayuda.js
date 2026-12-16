@@ -1,0 +1,31 @@
+// Utilidades comunes de las pruebas.
+const { expect } = require("@playwright/test");
+
+/** Recoge los errores de JavaScript de la página para comprobar al final que no hubo ninguno. */
+function vigilar(page) {
+  const errores = [];
+  page.on("pageerror", e => errores.push(e.message));
+  page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|net::|supabase|favicon/i.test(m.text())) errores.push(m.text()); });
+  return errores;
+}
+
+/** Abre la app ya configurada como empresa (sin bienvenida ni asistente). */
+async function abrirEmpresa(page, { demo = false, extra = {} } = {}) {
+  await page.goto("/index.html");
+  await page.evaluate(({ demo, extra }) => {
+    localStorage.clear();
+    sessionStorage.setItem("ep_intro", "1");
+    sessionStorage.setItem("ep_skip", "1");
+    localStorage.setItem("ep_seen", "1");
+    localStorage.setItem("ep_tour", JSON.stringify(1));
+    localStorage.setItem("ep_cfg", JSON.stringify({ v: 1, tp: "emp", nombre: "Pruebas S. L.", zonas: ["Planta baja", "Planta 1", "Almacén"], grupos: ["Dirección", "IT", "Comercial"] }));
+    localStorage.setItem("ep_recs", JSON.stringify(demo ? "demo" : []));
+    for (const [k, v] of Object.entries(extra)) localStorage.setItem(k, JSON.stringify(v));
+  }, { demo, extra });
+  await page.goto("/index.html");
+  await page.waitForFunction(() => typeof recs !== "undefined" && document.getElementById("app") && !document.getElementById("app").inert, null, { timeout: 15000 });
+}
+
+async function sinErrores(errores) { expect(errores, "Errores de JavaScript: " + errores.join(" | ")).toEqual([]); }
+
+module.exports = { vigilar, abrirEmpresa, sinErrores };

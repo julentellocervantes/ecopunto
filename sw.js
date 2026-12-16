@@ -2,7 +2,7 @@
    La página siempre se pide primero a la red: quien abre el enlace ve la última versión publicada.
    Sin conexión, se usa la copia guardada. El código de css/ y js/ también se pide primero a la red.
    Sube VERSION cuando cambies archivos de vendor/, fonts/ o icons/, o añadas archivos nuevos a css/ o js/. */
-const VERSION = "ecopunto-v7.0.0";
+const VERSION = "ecopunto-v7.1.0";
 const CORE = [
   "./", "index.html", "admin.html", "manifest.webmanifest",
   "css/admin.css", "css/ajustes-temas.css", "css/mapa.css", "css/base.css", "css/organizacion.css", "css/secciones.css", "css/vivo.css", "css/widgets.css", "js/01-base.js", "js/02-iconos.js", "js/03-buscar.js", "js/04-interfaz.js", "js/05-clasificar.js", "js/06-equipos.js", "js/07-balance.js", "js/08-animacion.js", "js/09-nube.js", "js/10-widgets.js", "js/11-mejoras.js", "js/12-ajustes.js", "js/13-anotar-qr.js", "js/14-configuracion.js", "js/15-arranque.js", "js/16-mapa.js", "js/17-plano.js", "js/admin.js",
@@ -51,6 +51,23 @@ self.addEventListener("fetch", e => {
     return;
   }
 
+  // Otras páginas (web de presentación, textos legales): primero la red y, sin conexión, la copia guardada.
+  const scope = new URL(self.registration.scope).pathname;
+  const appPage = url.pathname === scope || url.pathname === scope + "index.html";
+  if (req.mode === "navigate" && !appPage && /\.html$|\/$/.test(url.pathname)) {
+    e.respondWith((async () => {
+      const c = await caches.open(VERSION);
+      try {
+        const r = await timeout(fetch(req, { cache: "no-cache" }), 4000);
+        if (r.ok) c.put(req, r.clone());
+        return r;
+      } catch (err) {
+        return (await c.match(req, { ignoreSearch: true })) || new Response("Sin conexión", { status: 503 });
+      }
+    })());
+    return;
+  }
+
   if (req.mode === "navigate" || url.pathname.endsWith("/index.html")) {
     e.respondWith((async () => {
       const c = await caches.open(VERSION);
@@ -66,7 +83,7 @@ self.addEventListener("fetch", e => {
   }
 
   // Código de la app (css/ y js/): también primero la red, para que cada cambio publicado se vea al momento.
-  if (/\/(css|js)\/[^/]+\.(css|js)$/.test(url.pathname)) {
+  if (/\/(css|js|web)\/[^/]+\.(css|js)$/.test(url.pathname)) {
     e.respondWith((async () => {
       const c = await caches.open(VERSION);
       try {

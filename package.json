@@ -1,0 +1,12 @@
+{
+  "name": "ecopunto",
+  "private": true,
+  "description": "EcoPunto: pruebas automáticas. La app es estática y no necesita compilación.",
+  "scripts": {
+    "test": "playwright test",
+    "serve": "python3 -m http.server 8123"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
