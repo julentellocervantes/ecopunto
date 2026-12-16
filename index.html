@@ -5,451 +5,452 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EcoPunto"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#EDF3F2" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#06101A" media="(prefers-color-scheme:dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2729%27 fill=%27%2312B981%27 stroke=%27%230C1B2A%27 stroke-width=%275%27/%3E%3Crect x=%2720%27 y=%2720%27 width=%2724%27 height=%2724%27 rx=%274%27 fill=%27none%27 stroke=%27%230C1B2A%27 stroke-width=%276%27/%3E%3C/svg%3E">
+<meta name="theme-color" content="#D5BD94" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#211C16" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 30 36%27%3E%3Cpath d=%27M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z%27 fill=%27%232B8150%27 stroke=%27%231F1A14%27 stroke-width=%272.4%27/%3E%3Crect x=%273%27 y=%278%27 width=%2724%27 height=%275%27 rx=%271.5%27 fill=%27%231F1A14%27/%3E%3C/svg%3E">
 <title>EcoPunto</title>
 <meta name="description" content="Clasifica residuos, registra cada contenedor con su QR y mide lo que recicla tu centro, empresa u oficina.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--bg:#EDF3F2;--card:rgba(255,255,255,.78);--solid:#FFFFFF;--field:#F2F6F7;--ink:#0C1B2A;--dim:#51627A;--ac:#087F58;--ac2:#1D5FD6;--hot:#0E9F6E;--grad:linear-gradient(135deg,#087F58,#1D5FD6);--on:#FFFFFF;--tint:rgba(8,127,88,.10);--warn:#8A6100;--onwarn:#FFFFFF;--bad:#C0182E;--line:#D3DEE5;--ring:rgba(29,95,214,.2);--shadow:0 1px 2px rgba(12,27,42,.05),0 18px 40px -20px rgba(12,27,42,.25);--glow:0 12px 26px -12px rgba(29,95,214,.6);--wlbg:rgba(237,243,242,.84);--g1:rgba(14,159,110,.2);--g2:rgba(29,95,214,.16);--dot:rgba(12,27,42,.11);--bl:#1D5FD6;--bg2:var(--solid);
---sans:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:var(--sans);
+/* =====================================================================
+   EcoPunto · identidad «punto limpio de cartón»
+   Cartón kraft de fondo, etiquetas de papel pegadas encima, letra de
+   plantilla (como la pintada en contenedores y cajas) y los colores
+   reales de los contenedores como único sistema de color.
+   ===================================================================== */
+@font-face{font-family:"EP Stencil";src:url(fonts/bigshoulders-stencil.woff2) format("woff2");font-weight:600 900;font-display:swap}
+@font-face{font-family:"EP Texto";src:url(fonts/atkinson-next.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{
+--kraft:#D5BD94;--kraft2:#B99B68;--kraft3:#A3834F;--paper:#FFFDF8;--field:#F4EEE2;--ink:#1F1A14;--dim:#5B4D3B;--hair:rgba(31,26,20,.16);
+--azul:#1F5FAF;--amar:#F2C21F;--verde:#2B8150;--marron:#7B4A26;--gris:#5E6366;--rojo:#C23A2C;--naran:#D9711C;
+--ac:#22704A;--ac2:#1F5FAF;--hot:#F2C21F;--warn:#8A5A00;--onwarn:#FFFFFF;--bad:#B3261E;--on:#FFFFFF;
+--bg:var(--kraft);--card:var(--paper);--solid:var(--paper);--line:var(--ink);--tint:rgba(43,129,80,.12);--ring:rgba(31,95,175,.28);--grad:var(--ink);
+--lift:4px 4px 0 var(--kraft3);--lift-s:2px 2px 0 var(--kraft3);
+--disp:"EP Stencil","Arial Narrow",Impact,sans-serif;--sans:"EP Texto",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:var(--sans);
+--pc:var(--verde);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#06101A;--card:rgba(15,28,42,.72);--solid:#0F1C2A;--field:rgba(255,255,255,.045);--ink:#EAF3F8;--dim:#9DB1C3;--ac:#4BE3A5;--ac2:#78AEFF;--hot:#3FDC98;--grad:linear-gradient(135deg,#3FDC98,#5E9BFF);--on:#04131C;--tint:rgba(75,227,165,.12);--warn:#F2C14E;--onwarn:#1A1405;--bad:#FF8A98;--line:rgba(255,255,255,.11);--ring:rgba(120,174,255,.25);--shadow:0 1px 0 rgba(255,255,255,.05) inset,0 22px 44px -20px rgba(0,0,0,.8);--glow:0 12px 28px -10px rgba(63,220,152,.5);--wlbg:rgba(6,16,26,.82);--g1:rgba(63,220,152,.17);--g2:rgba(94,155,255,.17);--dot:rgba(234,243,248,.10);--bl:#78AEFF}}
-:root[data-theme="dark"]{--bg:#06101A;--card:rgba(15,28,42,.72);--solid:#0F1C2A;--field:rgba(255,255,255,.045);--ink:#EAF3F8;--dim:#9DB1C3;--ac:#4BE3A5;--ac2:#78AEFF;--hot:#3FDC98;--grad:linear-gradient(135deg,#3FDC98,#5E9BFF);--on:#04131C;--tint:rgba(75,227,165,.12);--warn:#F2C14E;--onwarn:#1A1405;--bad:#FF8A98;--line:rgba(255,255,255,.11);--ring:rgba(120,174,255,.25);--shadow:0 1px 0 rgba(255,255,255,.05) inset,0 22px 44px -20px rgba(0,0,0,.8);--glow:0 12px 28px -10px rgba(63,220,152,.5);--wlbg:rgba(6,16,26,.82);--g1:rgba(63,220,152,.17);--g2:rgba(94,155,255,.17);--dot:rgba(234,243,248,.10);--bl:#78AEFF}
-html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--kraft:#211C16;--kraft2:#15110D;--kraft3:#0C0A07;--paper:#2D271F;--field:#383026;--ink:#F3E9D7;--dim:#C9B99D;--hair:rgba(243,233,215,.16);--line:#9C8A6C;
+--azul:#5E97E0;--verde:#4DB57B;--marron:#B9814F;--gris:#9AA0A3;--rojo:#E8705F;--naran:#F0934A;--ac:#62C98F;--ac2:#7FB0F0;--warn:#F2C14E;--onwarn:#1A1405;--bad:#FF9A8E;--on:#15110D;--tint:rgba(98,201,143,.14)}}
+:root[data-theme="dark"]{--kraft:#211C16;--kraft2:#15110D;--kraft3:#0C0A07;--paper:#2D271F;--field:#383026;--ink:#F3E9D7;--dim:#C9B99D;--hair:rgba(243,233,215,.16);--line:#9C8A6C;--azul:#5E97E0;--verde:#4DB57B;--marron:#B9814F;--gris:#9AA0A3;--rojo:#E8705F;--naran:#F0934A;--ac:#62C98F;--ac2:#7FB0F0;--warn:#F2C14E;--onwarn:#1A1405;--bad:#FF9A8E;--on:#15110D;--tint:rgba(98,201,143,.14)}
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--kraft);-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;overscroll-behavior:none}
 html,body{height:100%;margin:0}
-body{background-color:var(--bg);background-image:radial-gradient(60% 45% at 10% 0%,var(--g1),transparent 70%),radial-gradient(55% 45% at 100% 15%,var(--g2),transparent 70%),radial-gradient(var(--dot) 1px,transparent 1.4px);background-repeat:no-repeat,no-repeat,repeat;background-size:auto,auto,24px 24px;color:var(--ink);font:400 1rem/1.55 var(--sans);font-variant-numeric:tabular-nums;overflow:hidden}
-:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
+body{color:var(--ink);font:400 1rem/1.55 var(--sans);font-variant-numeric:tabular-nums;overflow:hidden;touch-action:manipulation;overscroll-behavior:none;max-width:100vw;-webkit-font-smoothing:antialiased;
+ background-color:var(--kraft);
+ /* canal del cartón ondulado, muy suave */
+ background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.028) 0 2px,transparent 2px 10px),radial-gradient(rgba(0,0,0,.05) 1px,transparent 1.5px),radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.5px);
+ background-size:auto,37px 41px,53px 47px;background-position:0 0,7px 11px,23px 3px}
+:focus-visible{outline:3px solid var(--azul);outline-offset:3px}
 h1:focus{outline:0}
-#rain{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.app{position:relative;z-index:1;height:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column}.col{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}.side{display:none}
-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 18px 6px}
-.brand{display:flex;align-items:center;gap:10px;font:800 1.3rem/1 var(--sans);letter-spacing:-.04em}
-.brand .mk{width:36px;height:36px;flex:none}
-.brand .e{font-weight:500}
-.brand .tg{font:700 .6rem var(--sans);letter-spacing:.14em;background:var(--grad);color:var(--on);padding:4px 9px;border-radius:99px}
-.tools{display:flex;gap:10px}
-.tools button,.bar-nav,.box,.stat,.toast{-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tools button,.bar-nav,.box,.stat,.toast{background:var(--solid)!important}}
-.tools button{min-height:44px;min-width:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font:700 .8rem var(--sans);color:var(--ink);display:flex;align-items:center;gap:8px;box-shadow:var(--shadow);transition:transform .12s}
-.tools button:active{transform:scale(.96)}
-.dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--dim);background:transparent}
-[aria-pressed="true"] .dot{background:var(--grad);border-color:transparent}
-main{flex:1;overflow-y:auto;overflow-x:hidden;padding:6px 18px 110px;scrollbar-width:none;outline:0}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button,.nv,.chip,.act{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Estructura ---------- */
+.app{position:relative;z-index:1;height:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column}
+.col{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.side{display:none}
+html.fit,html.fit body{height:var(--vh)}
+html.fit .app{height:calc(var(--vh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px max(18px,env(safe-area-inset-right,0px)) 8px max(18px,env(safe-area-inset-left,0px))}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .wm{font:900 1.75rem/.9 var(--disp);letter-spacing:.01em;text-transform:uppercase;font-variation-settings:"opsz" 40}
+.brand .tg{font:700 .72rem/1 var(--sans);background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);padding:4px 7px 3px;transform:rotate(-3deg);box-shadow:var(--lift-s);white-space:nowrap}
+.brand .bm{width:30px;height:34px;flex:none}
+.tools{display:flex;gap:8px}
+.tools button{min-height:44px;min-width:44px;padding:0 12px;border-radius:6px;border:2px solid var(--line);background:var(--paper);font:700 .84rem var(--sans);color:var(--ink);display:flex;align-items:center;gap:7px;box-shadow:var(--lift-s);transition:transform .1s,box-shadow .1s}
+.tools button:active{transform:translate(2px,2px);box-shadow:none}
+.tools button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sync{display:flex;align-items:center;gap:6px;max-width:42vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sync[hidden]{display:none}
+.sync i{width:10px;height:10px;border-radius:50%;background:var(--verde);flex:none;border:1.5px solid var(--ink)}
+.sync.off i{background:var(--amar)}
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px max(18px,env(safe-area-inset-right,0px)) 118px max(18px,env(safe-area-inset-left,0px));scrollbar-width:none;outline:0;scroll-behavior:smooth;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 main::-webkit-scrollbar{display:none}
 .pane{display:none}
-.pane.on{display:block;animation:wipe .45s cubic-bezier(.2,.8,.2,1) backwards}
-@keyframes wipe{from{opacity:0;transform:translateX(var(--dx,0px)) translateY(8px)}}
-.prompt{display:flex;align-items:center;gap:9px;font:600 .72rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:14px 0 10px}
-.prompt b{background:var(--grad);color:var(--on);padding:3px 9px;border-radius:99px}
-h1{font:800 clamp(2.1rem,9vw,2.7rem)/1.02 var(--sans);letter-spacing:-.04em;margin:0 0 10px}
-.sub{color:var(--dim);margin:0 0 22px;max-width:46ch;font-size:1.03rem}
-.box,.stat{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
-.box{padding:18px;margin-bottom:18px;position:relative}
-label,.lb{display:block;font:600 .72rem var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin:0 0 8px}
-input,select{width:100%;min-height:52px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font:500 1rem var(--sans);transition:border-color .15s,box-shadow .15s}
-select option{background:var(--solid);color:var(--ink)}
-input:focus,select:focus{border-color:var(--bl);box-shadow:0 0 0 4px var(--ring)}
-input.bad{border-color:var(--bad);box-shadow:0 0 0 4px rgba(192,24,46,.15)}
-button{font-family:inherit;color:inherit;cursor:pointer}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
-.chip{min-height:44px;background:var(--field);border:1px solid var(--line);border-radius:99px;padding:8px 16px;font:600 .84rem var(--sans);color:var(--ink);transition:transform .12s,border-color .15s}
-.chip:hover{border-color:var(--ac)}
-.chip:active{background:var(--grad);color:var(--on);border-color:transparent;transform:scale(.96)}
-.btn{width:100%;min-height:56px;border:0;border-radius:16px;padding:14px;font:700 1.02rem var(--sans);background:var(--grad);color:var(--on);position:relative;overflow:hidden;box-shadow:var(--glow),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .12s,filter .15s}
-.btn:hover{filter:brightness(1.07)}
-.btn:active{transform:scale(.985)}
-.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.pane.on{display:block}
+#p0{--pc:var(--verde)}#p1{--pc:var(--amar)}#p3{--pc:var(--azul)}#p2{--pc:var(--naran)}#p4{--pc:var(--marron)}
+
+/* ---------- Tipografía ---------- */
+h1{font:900 clamp(2.3rem,10vw,3.1rem)/.92 var(--disp);font-variation-settings:"opsz" 60;text-transform:uppercase;letter-spacing:.005em;margin:6px 0 14px;text-wrap:balance;overflow-wrap:anywhere}
+.pane>h1::after{content:"";display:block;width:64px;height:8px;background:var(--pc);border:2px solid var(--ink);margin-top:10px}
+.sub{color:var(--dim);margin:-4px 0 20px;max-width:52ch;font-size:1.02rem}
+h3{font:800 1.02rem/1.25 var(--sans);color:var(--ink);margin:0 0 12px;padding-bottom:8px;border-bottom:2px dashed var(--hair)}
+label,.lb{display:block;font:700 .9rem/1.3 var(--sans);color:var(--ink);margin:0 0 8px}
+.hint,.note{font:.86rem/1.5 var(--sans);color:var(--dim);margin:8px 0 0}
+.foot{font:.8rem/1.5 var(--sans);color:var(--dim);text-align:left;margin:14px 2px 0}
+.err{color:var(--bad);font:700 .88rem var(--sans);margin:0 0 10px}
+.empty{color:var(--dim);text-align:center;padding:20px 12px;margin:0;border:2px dashed var(--hair);border-radius:6px}
+
+/* ---------- Etiquetas de papel (tarjetas) ---------- */
+.box,.stat{background:var(--paper);border:2px solid var(--line);border-radius:6px;box-shadow:var(--lift)}
+.box{padding:18px;margin-bottom:18px;position:relative;min-width:0}
+.stat{padding:14px;min-width:0}
+.cols,.dash{display:grid;gap:18px;margin-bottom:18px;grid-template-columns:minmax(0,1fr)}
+.cols>*,.dash>*{min-width:0}.cols>.box,.dash>.box,.dash>.stats{margin:0}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{margin-bottom:14px}
+
+/* ---------- Campos ---------- */
+input,select,textarea{width:100%;background:var(--field);color:var(--ink);border:2px solid var(--line);border-radius:4px;font:500 max(16px,1rem) var(--sans);transition:box-shadow .12s}
+input,select{min-height:52px;padding:12px 14px}
+textarea{min-height:120px;padding:12px 14px;line-height:1.45;resize:vertical}
+select option{background:var(--paper);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:0;box-shadow:0 0 0 4px var(--ring)}
+input.bad{border-color:var(--bad);box-shadow:0 0 0 4px rgba(179,38,30,.18)}
+input[readonly]{opacity:.65}
+::placeholder{color:var(--dim);opacity:.75;font-weight:500}
+.brand .bm.bin .lid{transform:none}
+input[type=range]{padding:0;accent-color:var(--ink);min-height:40px;border:0;background:none;box-shadow:none}
+.ck input,.tl summary input{width:22px;height:22px;min-height:0;flex:none;padding:0;accent-color:var(--verde)}
+
+/* ---------- Botones ---------- */
+.btn{display:block;width:100%;min-height:56px;border:2px solid var(--ink);border-radius:6px;padding:14px;font:800 1.05rem var(--sans);background:var(--ink);color:var(--paper);box-shadow:4px 4px 0 var(--pc);transition:transform .1s,box-shadow .1s;position:relative}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--pc)}
+.btn.ghost{background:var(--paper);color:var(--ink);box-shadow:var(--lift-s)}
+.btn.ghost:active{box-shadow:none;transform:translate(2px,2px)}
 .btn+.btn{margin-top:14px}
-.res{border-top:3px solid var(--c,var(--ac));animation:pop .45s cubic-bezier(.2,1.1,.4,1) backwards}
-@keyframes pop{from{opacity:0;transform:scale(.97) translateY(8px)}}
-.res h2{font:800 1.5rem/1.1 var(--sans);letter-spacing:-.03em;margin:12px 0 10px}
-.tag{display:inline-block;font:700 .7rem var(--sans);letter-spacing:.08em;padding:5px 12px;border-radius:99px;background:var(--c,var(--ac));color:var(--tc,var(--on))}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:10px 0}
-.kv dt{font:600 .72rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding-top:4px}.kv dd{margin:0}
-.tip{font:500 .92rem/1.6 var(--sans);background:var(--field);border-radius:14px;padding:14px 16px;border:1px dashed var(--line);min-height:3.4em}
-.empty{color:var(--dim);text-align:center;padding:22px 12px;margin:0;border:1px dashed var(--line);border-radius:16px}
-.warn{--c:var(--warn);--tc:var(--onwarn)}
-.steps{list-style:none;margin:10px 0 0;padding:0;counter-reset:s}
-.steps li{counter-increment:s;display:flex;gap:12px;padding:8px 0}
-.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--grad);color:var(--on);font:700 .8rem/28px var(--sans);text-align:center}
-.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.seg button{min-height:48px;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:8px 4px;font:600 .8rem/1.2 var(--sans);color:var(--ink);transition:.15s;overflow-wrap:break-word}
-.seg button.sel{background:var(--tint);border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
-.seg button.sel::before{content:"✓ ";color:var(--ac)}
-input[type=range]{padding:0;accent-color:var(--ac);min-height:40px;border:0;background:none;box-shadow:none}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin-bottom:14px}
-.err{color:var(--bad);font:600 .85rem var(--sans);margin:0 0 10px;min-height:0}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
-.stat{padding:16px;position:relative}.stat b{display:block;font:800 2.1rem/1 var(--sans);letter-spacing:-.04em}.stat:nth-child(3) b{color:var(--ac)}.stat:nth-child(2) b{color:var(--ac2)}.stat small{display:block;margin-top:6px;font:500 .74rem/1.35 var(--sans);color:var(--dim)}
-.ringwrap{display:flex;align-items:center;gap:16px}
-.ring{flex:none;width:112px;height:112px;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:10;stroke-linecap:round}
-.ring .tr{stroke:var(--line)}.ring .pg{stroke:var(--hot);stroke:url(#rg);stroke-dasharray:276.46;stroke-dashoffset:276.46;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
-.ringtxt{font:800 2rem/1 var(--sans);letter-spacing:-.04em}
-.bar{margin:12px 0}.bar>div:first-child{display:flex;justify-content:space-between;gap:8px;font:600 .82rem var(--sans);margin-bottom:6px}
-.bar .t{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
-.bar .f{height:100%;width:0;border-radius:99px;background-color:var(--c,var(--ac));background-image:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.3));transition:width .9s cubic-bezier(.2,.8,.2,1)}
-h3{display:flex;align-items:center;gap:9px;font:700 .78rem var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink);margin:0 0 10px}
-h3::before{content:"";width:8px;height:8px;background:var(--grad);border-radius:50%;flex:none}
-.rec{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}.rec:first-of-type{border-top:0}.rec>span:nth-child(2){flex:1}.rec small{color:var(--dim);display:block}
-.x{flex:none;min-width:44px;min-height:44px;background:var(--field);border:1px solid var(--line);border-radius:12px;color:var(--bad);font:800 1.1rem var(--sans)}
-.rk{font:800 .95rem var(--sans);width:28px}
-.phd{display:flex;flex-direction:column;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}.phd b{font:800 1.15rem var(--sans);letter-spacing:-.02em}.phd small{color:var(--dim)}
-.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kp div{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}.kp b{display:block;font:800 1.1rem var(--sans)}.kp small{font:500 .66rem var(--sans);color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.chip{min-height:44px;background:var(--paper);border:2px solid var(--line);border-radius:99px;padding:8px 15px;font:700 .86rem var(--sans);color:var(--ink);transition:background .12s}
+.chip:active{background:var(--ink);color:var(--paper)}
+@media (hover:hover){.chip:hover{background:var(--field)}.btn:hover{filter:brightness(1.08)}}
+.lnk{background:none;border:0;color:var(--ink);font:700 .9rem var(--sans);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;padding:12px 4px;min-height:44px;width:100%}
+.x{flex:none;min-width:44px;min-height:44px;background:var(--paper);border:2px solid var(--line);border-radius:4px;color:var(--bad);font:800 1.15rem var(--sans)}
+.kb{flex:none;width:56px;min-height:52px;border-radius:4px;border:2px solid var(--line);background:var(--paper);font:800 1.4rem var(--sans);color:var(--ink);box-shadow:var(--lift-s)}
+.kb:active{transform:translate(2px,2px);box-shadow:none}
+.kgrow{display:flex;gap:10px}.kgrow input{text-align:center;font:800 1.3rem var(--sans)}
+
+/* opciones segmentadas: fichas de cartón */
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg button{min-height:46px;background:var(--field);border:2px solid var(--hair);border-radius:4px;padding:8px 6px;font:700 .84rem/1.2 var(--sans);color:var(--ink);overflow-wrap:break-word;transition:background .12s,border-color .12s}
+.seg button.sel{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.subtabs{display:flex;gap:0;overflow-x:auto;margin:0 0 16px;scrollbar-width:none;border-bottom:2px solid var(--ink)}
+.subtabs::-webkit-scrollbar{display:none}
+.subtabs button{flex:none;min-height:46px;padding:8px 16px;border:2px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;background:none;font:700 .92rem var(--sans);color:var(--dim);margin-bottom:-2px}
+.subtabs button.on{background:var(--paper);color:var(--ink);border-color:var(--ink)}
+
+/* ---------- Navegación: una fila de contenedores ---------- */
+.tabbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:640px;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--paper);border-top:2px solid var(--ink)}
+.tabbar .ind{display:none}
+.nv button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-height:62px;padding:4px 2px;background:none;border:0;border-radius:6px;font:700 12px/1.1 var(--sans);color:var(--dim)}
+.nv button.on{color:var(--ink)}
+.bin{width:30px;height:36px;overflow:visible;flex:none}
+.bin .bd{fill:var(--b);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.bin .rb{stroke:rgba(0,0,0,.28);stroke-width:1.6;stroke-linecap:round}
+.bin .lid{fill:var(--ink);transform-box:fill-box;transform-origin:0% 100%;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.bin .tr{fill:var(--paper);stroke:var(--ink);stroke-width:1.6;opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .4s .1s cubic-bezier(.5,0,.6,1.4)}
+.nv button.on .lid{transform:rotate(-38deg)}
+.nv button.on .tr{opacity:1;transform:translateY(5px)}
+.nv button:not(.on) .bin{opacity:.82}
+.nv button span{padding:1px 5px 2px;border-radius:3px}
+.nv button.on span{background:var(--ink);color:var(--paper)}
+
+/* ---------- Inicio ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px;margin:6px 0 20px}
+.hero .eyebrow{font:700 .95rem var(--sans);color:var(--dim);margin:0 0 6px}
+.hero h1{font-size:clamp(2.5rem,12.5vw,4.6rem);line-height:.88;margin:0 0 12px}
+.hero h1::after{display:none}
+.hero p{margin:0}
+#htxt{font:800 1.05rem var(--sans)}
+.co2line{margin-top:4px;color:var(--dim);font:600 .92rem var(--sans)}
+.gauge{position:relative;width:112px;flex:none;text-align:center}
+.gauge svg{display:block;width:112px;height:134px;overflow:visible}
+.gauge .lv{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(var(--lvl,0));transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.gauge b{position:absolute;left:0;right:0;top:56%;transform:translateY(-50%);font:900 1.9rem/1 var(--disp);color:var(--ink);text-shadow:0 0 6px var(--paper),0 0 2px var(--paper)}
+.gauge small{display:block;font:700 .78rem var(--sans);color:var(--dim);margin-top:6px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.act{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 12px 12px 18px;background:var(--paper);border:2px solid var(--ink);border-radius:6px;box-shadow:var(--lift);position:relative;min-width:0;transition:transform .1s,box-shadow .1s}
+.act::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--b);border-right:2px solid var(--ink)}
+.act:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--kraft3)}
+.act .ai{font-size:1.35rem;line-height:1}
+.act b{display:block;font:900 1.35rem/.95 var(--disp);text-transform:uppercase;font-variation-settings:"opsz" 30}
+.act small{color:var(--dim);font-size:.84rem;line-height:1.3}
+.note-tape{position:relative;padding-top:24px}
+.note-tape::before{content:"";position:absolute;top:-12px;left:50%;width:92px;height:24px;margin-left:-46px;background:rgba(242,194,31,.55);border-left:2px dashed rgba(0,0,0,.12);border-right:2px dashed rgba(0,0,0,.12);transform:rotate(-2.5deg)}
+.rec{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:2px dashed var(--hair)}.rec:first-of-type{border-top:0}
+.rec>span:nth-child(2){flex:1;min-width:0}.rec small{color:var(--dim);display:block}.rec b{white-space:nowrap;font-weight:800}
+.rk{font:800 1rem var(--sans);width:28px}
+
+/* ---------- Clasificar: el resultado es la tapa del contenedor ---------- */
+.res{border-top-width:16px;border-top-color:var(--c,var(--pc))}
+.res h2{font:900 1.85rem/.95 var(--disp);text-transform:uppercase;margin:12px 0 12px;font-variation-settings:"opsz" 40}
+.tag{display:inline-block;font:800 .74rem/1 var(--sans);padding:6px 10px;border-radius:3px;background:var(--c,var(--ink));color:var(--tc,var(--paper));border:2px solid var(--ink)}
+.res>.tag{position:absolute;top:-24px;left:14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:10px 0 14px}
+.kv dt{font:700 .86rem var(--sans);color:var(--dim)}.kv dd{margin:0;font-weight:600}
+.tip{font:500 .95rem/1.6 var(--sans);background:var(--field);border-left:6px solid var(--c,var(--pc));padding:12px 14px;min-height:3.4em}
+.warn{--c:var(--amar);--tc:#1F1A14}
+.c1{display:grid;grid-template-areas:"s" "o" "c"}
+#cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#cats .chip{border-radius:4px;text-align:left;font-size:.84rem;line-height:1.2;padding:10px 12px}
+.phrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.phbtn{cursor:pointer;display:inline-flex;align-items:center;gap:8px;background:var(--amar);color:#1F1A14}
+.phbtn:focus-within{outline:3px solid var(--azul)}
+.phm{color:var(--dim);font-size:.84rem}
+.phprev{display:flex;gap:12px;align-items:center;margin:0 0 10px}
+.phprev img{width:64px;height:64px;object-fit:cover;border-radius:4px;border:2px solid var(--ink)}
+.conf{font-size:.82rem;color:var(--dim)}
+.amb .chips{margin-top:12px}
+.adm{margin-top:16px;border-top:2px dashed var(--hair);padding-top:12px}
+.adm summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;gap:8px}
+.pill{background:var(--amar);color:#1F1A14;border:1.5px solid var(--ink);border-radius:99px;font-size:.74rem;font-weight:800;padding:1px 8px}
+.urow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:2px dashed var(--hair)}
+.urow b{flex:1 1 140px;word-break:break-word}.urow small{color:var(--dim)}
+.urow select,.addrow select,.addrow input{min-height:44px;padding:6px 10px;max-width:100%}
+.addrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.addrow input{flex:1 1 180px;width:auto}
+.mini{min-height:44px;padding:6px 12px}
+
+/* ---------- Equipos ---------- */
+.stp summary{cursor:pointer;font:800 .92rem var(--sans);padding:8px 0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.steps{list-style:none;margin:8px 0 0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;padding:8px 0;border-top:2px dashed var(--hair)}.steps li:first-child{border-top:0}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border:2px solid var(--ink);background:var(--pc);color:#1F1A14;font:900 1.05rem/26px var(--disp);text-align:center}
+.inv{border-top:2px dashed var(--hair)}.inv:first-child{border-top:0}
+.inv summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;padding:12px 0;list-style:none}
+.inv summary::-webkit-details-marker{display:none}
+.inv .code{font:800 .82rem var(--sans);color:var(--dim)}.inv .nm{flex:1;font-weight:800;min-width:0}
+.inv .tag{font-size:.64rem;padding:4px 8px}
+.iform{background:var(--field);border:2px dashed var(--hair);border-radius:6px;padding:14px;margin:10px 0}
+.iform h4{margin:0 0 10px;font:800 1rem var(--sans)}
+label.ck{display:flex;gap:10px;align-items:center;font:600 .92rem var(--sans);margin:4px 0 12px}
+.inv .btn{margin-top:10px}.inv>.btn:last-child{margin-bottom:12px}
+
+/* ---------- Anotar ---------- */
+.est{margin:-4px 0 14px;border:2px dashed var(--hair);border-radius:6px;padding:2px 12px}
+.est summary{cursor:pointer;font:800 .9rem var(--sans);padding:10px 0;min-height:44px}
+.est .note{margin:0 0 10px}
+.cnt{display:flex;align-items:center;gap:10px}.cnt output{min-width:3ch;text-align:center;font:900 1.6rem var(--disp)}
+.qrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0}
+.qrow>span{font:700 .92rem var(--sans)}
+.qrow select{max-width:60%;min-height:48px}
+.bignum{font:900 2.8rem/1 var(--disp);margin:4px 0 8px}
+
+/* ---------- Balance ---------- */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.stat b{display:block;font:900 2.3rem/1 var(--disp)}
+.stat small{display:block;margin-top:6px;font:600 .8rem/1.35 var(--sans);color:var(--dim)}
+.stat:nth-child(2){border-top:10px solid var(--naran)}.stat:nth-child(3){border-top:10px solid var(--verde)}.stat:nth-child(1){border-top:10px solid var(--azul)}.stat:nth-child(4){border-top:10px solid var(--gris)}
+.ringwrap{display:flex;align-items:center;gap:18px}
+.ringwrap .gauge b{font-size:1.6rem}
+.ringtxt{font:900 2.4rem/1 var(--disp)}
+.ringwrap.goal .gauge svg{animation:shake .8s ease-in-out 2}
+@keyframes shake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.bar{margin:12px 0}.bar>div:first-child{display:flex;justify-content:space-between;gap:8px;font:700 .86rem var(--sans);margin-bottom:6px}
+.bar .t{height:16px;border:2px solid var(--ink);background:var(--field);border-radius:2px;overflow:hidden}
+.bar .f{height:100%;width:0;background:var(--c,var(--pc));border-right:2px solid var(--ink);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bd{display:flex;align-items:center;gap:8px;padding:10px 12px;border:2px dashed var(--hair);border-radius:6px;color:var(--dim);font:700 .84rem/1.25 var(--sans)}
+.bd.ok{color:var(--ink);border:2px solid var(--ink);background:var(--field);box-shadow:var(--lift-s)}
+.bd.new{animation:stamp .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes stamp{0%{transform:scale(1.6) rotate(-8deg);opacity:0}}
+.eqs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.eq{background:var(--field);border:2px solid var(--hair);border-radius:6px;padding:12px}.eq span{font-size:1.4rem}.eq b{display:block;font:900 1.7rem/1 var(--disp);margin:4px 0 2px}.eq small{color:var(--dim);font-size:.82rem}
+.fac{margin:6px 0 0;padding-left:18px;font-size:.86rem;color:var(--dim)}.fac li{margin:3px 0}
+.phd{display:flex;flex-direction:column;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:12px}.phd b{font:900 1.4rem var(--disp);text-transform:uppercase}.phd small{color:var(--dim)}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kp div{background:var(--field);border:2px solid var(--hair);border-radius:4px;padding:10px 4px;text-align:center}.kp b{display:block;font:900 1.3rem var(--disp)}.kp small{font:600 .68rem var(--sans);color:var(--dim)}
 .toc{margin:12px 0 0;padding-left:20px;color:var(--dim)}.toc li{margin:3px 0}
-.foot{font:.76rem/1.5 var(--sans);color:var(--dim);text-align:center;margin:16px 0 0}
-@keyframes spin{0%,60%{transform:rotate(0)}85%,100%{transform:rotate(90deg)}}
-@keyframes rot{to{transform:rotate(360deg)}}
-@keyframes bob{50%{transform:translateY(-5px)}}
-.toast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--card);color:var(--ink);border:1px solid var(--line);font:600 .85rem var(--sans);padding:12px 20px;border-radius:99px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.3s;z-index:9;max-width:90%;text-align:center}
-.toast.on{opacity:1;transform:translate(-50%,0)}
-.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.4);transform:scale(0);animation:rp .6s ease-out forwards;pointer-events:none}
-@keyframes rp{to{transform:scale(4);opacity:0}}
-.wl{position:fixed;top:0;left:0;right:0;bottom:0;z-index:30;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 62px) 24px calc(env(safe-area-inset-bottom,0px) + 22px);background:var(--wlbg);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);transition:opacity .5s,transform .5s}
-.wl.out{opacity:0;transform:scale(1.04);pointer-events:none}
-.wmq{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;height:34px;border-bottom:1px solid var(--line);color:var(--dim);overflow:hidden;display:flex;align-items:center;font:600 .7rem var(--sans);letter-spacing:.16em;white-space:nowrap}
-.wmq div{display:flex;flex:none;animation:mq 30s linear infinite}
-@keyframes mq{to{transform:translateX(-50%)}}
-.wc{margin:auto;text-align:center;max-width:360px;width:100%}
-.wlogo{position:relative;width:124px;height:124px;margin:0 auto 28px;animation:bob 6s ease-in-out infinite}
-.wlogo::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:var(--glow),var(--shadow)}
-.wlogo .mk{position:relative;width:100%;height:100%;padding:16px;color:var(--ink)}
-.wt{font:800 clamp(2.9rem,16vw,4.3rem)/.95 var(--sans);letter-spacing:-.05em;margin:0 0 14px}
-.wt span{display:inline-block;animation:rise .9s cubic-bezier(.2,.9,.2,1) backwards}
-.wt .e{font-weight:500}
-.wt span:nth-child(2){color:var(--ac)}
-@supports ((-webkit-background-clip:text) or (background-clip:text)){.wt span:nth-child(2){background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}}
-.wt .w2{display:table;margin:16px auto 0;font:700 .85rem var(--sans);letter-spacing:.3em;padding:7px 14px 7px 20px;background:var(--grad);color:var(--on);-webkit-text-fill-color:var(--on);border-radius:99px;animation-delay:.2s}
-@keyframes rise{from{opacity:0;transform:translateY(18px);filter:blur(8px)}}
-.wtag{color:var(--dim);margin:22px 0 30px;font-size:1.08rem}
-.wsm{position:relative;width:100%;max-width:360px;margin:28px auto 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);font:.76rem/1.75 var(--sans);color:var(--dim);text-align:center}
+#p4[data-v="res"] [data-s]:not([data-s~="res"]),#p4[data-v="gra"] [data-s]:not([data-s~="gra"]),#p4[data-v="cla"] [data-s]:not([data-s~="cla"]),#p4[data-v="reg"] [data-s]:not([data-s~="reg"]),#p4[data-v="inf"] [data-s]:not([data-s~="inf"]){display:none}
+[data-ev][hidden]{display:none!important}
+
+/* ---------- Avisos, hojas y pantallas superpuestas ---------- */
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px) rotate(-1.5deg);background:var(--paper);color:var(--ink);border:2px solid var(--ink);font:800 .9rem var(--sans);padding:12px 18px;border-radius:4px;box-shadow:var(--lift);opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:90%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0) rotate(-1.5deg)}
+.pt{position:fixed;left:0;top:0;width:9px;height:12px;pointer-events:none;z-index:40;border:1.5px solid var(--ink);animation:fly .85s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes fly{from{transform:translate(var(--x),var(--y)) rotate(0)}to{transform:translate(calc(var(--x) + var(--tx)),calc(var(--y) + var(--ty))) rotate(220deg);opacity:0}}
+.sheet[hidden],.ov[hidden]{display:none}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.scrim{position:absolute;inset:0;background:rgba(20,15,10,.55)}
+.sheet .panel{position:relative;width:100%;max-width:560px;max-height:90vh;overflow:auto;background:var(--paper);border:2px solid var(--ink);border-bottom:0;border-radius:8px 8px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px));animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px)}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.sheet h2,.ov h2{font:900 1.9rem/1 var(--disp);text-transform:uppercase;margin:0}
+.cl{width:44px;height:44px;flex:none;border-radius:4px;border:2px solid var(--ink);background:var(--paper);font:700 1.4rem/1 var(--sans);color:var(--ink)}
+.sheet .sec{border-top:2px dashed var(--hair);margin-top:18px;padding-top:16px}
+.sheet .sec h3{border:0;padding:0;margin:0 0 6px;font-size:1.1rem}
+.sheet details{border:2px solid var(--hair);border-radius:6px;padding:10px 14px;margin-top:12px;background:var(--field)}
+.sheet summary{font:800 .94rem var(--sans);cursor:pointer;min-height:32px;display:flex;align-items:center}
+.row2{display:flex;gap:10px;align-items:flex-end}.row2>*{flex:1}
+.codes{font:800 1.05rem var(--sans);letter-spacing:.06em;background:var(--paper);border:2px dashed var(--ink);border-radius:4px;padding:10px 12px;margin-top:10px}
+.ov{position:fixed;inset:0;z-index:25;background-color:var(--kraft);background-image:inherit;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 28px)}
+.ov .in{max-width:620px;margin:0 auto}
+.ov .top .lb{margin:0;font:900 1.6rem/1 var(--disp);text-transform:uppercase}
+.qhd{border-top:16px solid var(--c)}
+.qhd>.tag{position:absolute;top:-24px;left:14px}
+.qhd h2{font:900 2rem/1 var(--disp);margin:10px 0 4px}
+.qhd p{margin:0;color:var(--dim);font-weight:700}
+.qf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.qf button{min-height:108px;border-radius:6px;border:2px solid var(--hair);background:var(--field);color:var(--ink);font:900 1.2rem var(--disp);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:10px 4px}
+.qf button i{display:block;width:32px;height:46px;border:2.5px solid var(--ink);border-top-width:6px;border-radius:2px 2px 6px 6px;background:linear-gradient(to top,var(--c) var(--f),transparent var(--f))}
+.qf button.sel{border-color:var(--ink);background:var(--paper);box-shadow:var(--lift-s)}
+.qf button small{font:700 .72rem var(--sans);color:var(--dim)}
+.qest{font:900 2.6rem/1 var(--disp);text-align:center;margin:10px 0 4px}
+.qest+small{display:block;text-align:center;color:var(--dim);font:.82rem var(--sans);margin-bottom:14px}
+.tl{display:grid;gap:8px}
+.tl details{border:2px solid var(--hair);border-radius:6px;padding:4px 12px;background:var(--field)}
+.tl summary{cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;font:700 .92rem var(--sans)}
+.tl .f2{gap:8px;padding:6px 0 10px}.tl .f2 label{margin-bottom:4px;font-size:.84rem}
+.tl .f2 input{min-height:44px;padding:8px 12px;font-size:16px}
+.bins .rec small{display:block}
+.bf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bf .w{grid-column:1/-1}.bf select,.bf input{min-height:48px}
+.facs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qrbox{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.qrbox svg{width:180px;height:180px;background:#fff;border:2px solid var(--ink);padding:6px}
+.scan video{width:100%;max-height:62vh;border:2px solid var(--ink);border-radius:6px;background:#000;object-fit:cover}
+.scan .frame{position:relative}.scan .frame::after{content:"";position:absolute;left:18%;right:18%;top:18%;bottom:18%;border:4px dashed var(--amar);box-shadow:0 0 0 999px rgba(0,0,0,.3)}
+.okb{background:var(--field);border:2px solid var(--ink);border-left:8px solid var(--verde);border-radius:4px;padding:12px 14px;font:600 .9rem/1.45 var(--sans);margin-bottom:14px}
+.sep{border:0;border-top:2px dashed var(--hair);margin:18px 0}
+.sh{font:800 1.1rem var(--sans);margin:0 0 12px}
+
+/* ---------- Bienvenida: la caja se abre ---------- */
+.wl{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 40px) 22px calc(env(safe-area-inset-bottom,0px) + 22px);background:inherit;background-color:var(--kraft);transition:opacity .45s,transform .45s}
+.wl.out{opacity:0;transform:translateY(-30px);pointer-events:none}
+.wc{margin:auto;width:100%;max-width:380px}
+.wt{position:relative;font:900 clamp(5rem,31vw,8.2rem)/.8 var(--disp);font-variation-settings:"opsz" 72;text-transform:uppercase;margin:0 0 26px;letter-spacing:-.005em}
+.wt span{display:block}
+.wt .e{color:var(--verde)}
+.wt .w2{position:absolute;right:-8px;top:46%;font:800 .95rem/1 var(--sans);text-transform:none;background:rgba(242,194,31,.85);color:#1F1A14;padding:9px 18px;transform:rotate(-7deg);border-left:3px dashed rgba(0,0,0,.18);border-right:3px dashed rgba(0,0,0,.18);letter-spacing:.02em}
+.wdots{display:flex;gap:6px;margin:0 0 18px}.wdots i{width:26px;height:10px;border:2px solid var(--ink);background:var(--b)}
+.wtag{font:600 1.12rem/1.45 var(--sans);margin:0 0 26px;max-width:30ch}
+.wsm{position:relative;width:100%;max-width:380px;margin:30px auto 0;padding:12px 14px 12px 14px;border:2px solid var(--ink);background:var(--paper);font:.82rem/1.6 var(--sans);color:var(--ink);box-shadow:var(--lift);transform:rotate(.8deg)}
+.wsm b{display:block;font:900 1.05rem var(--disp);text-transform:uppercase;border-bottom:2px dashed var(--hair);margin-bottom:6px;padding-bottom:4px}
+
+/* ---------- Movimiento: solo la tapa, el nivel del cubo y las respuestas al toque ---------- */
+.res{animation:drop .35s cubic-bezier(.2,1.2,.4,1) backwards}
+@keyframes drop{from{transform:translateY(-10px);opacity:0}}
+.sg{animation:drop .2s ease-out backwards}
 [data-calm] *,[data-calm] *::before,[data-calm] *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.tools button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.kgrow{display:flex;gap:10px}.kgrow input{text-align:center;font-weight:700;font-size:1.15rem}
-.kb{flex:none;width:56px;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--field);font:700 1.4rem var(--sans);color:var(--ink)}.kb:active{background:var(--tint)}
-.sheet[hidden]{display:none}
-.sheet{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.scrim{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(4,12,20,.5)}
-.sheet .panel{position:relative;width:100%;max-width:560px;background:var(--solid);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:var(--shadow);animation:up .3s cubic-bezier(.2,.8,.2,1)}
-.sheet h2{font:800 1.3rem var(--sans);letter-spacing:-.02em;margin:0}
-.sheet .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.cl{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--field);font:600 1.4rem var(--sans);color:var(--ink)}
-@keyframes up{from{transform:translateY(40px);opacity:0}}
-.pane.on>*{animation:fadeUp .5s cubic-bezier(.2,.8,.2,1) backwards}
-.pane.on>:nth-child(2){animation-delay:.04s}.pane.on>:nth-child(3){animation-delay:.08s}.pane.on>:nth-child(4){animation-delay:.12s}.pane.on>:nth-child(5){animation-delay:.16s}.pane.on>:nth-child(6){animation-delay:.2s}.pane.on>:nth-child(n+7){animation-delay:.24s}
-@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}}
-.sg{animation:pop2 .25s cubic-bezier(.2,1.2,.4,1) backwards}
-@keyframes pop2{from{opacity:0;transform:scale(.85)}}
-.pt{position:fixed;left:0;top:0;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:40;animation:fly .85s cubic-bezier(.2,.8,.3,1) forwards}
-@keyframes fly{from{transform:translate(var(--x),var(--y)) scale(1);opacity:1}to{transform:translate(calc(var(--x) + var(--tx)),calc(var(--y) + var(--ty))) scale(.2);opacity:0}}
-.ringwrap.goal .ring{filter:drop-shadow(0 0 8px var(--hot));animation:glow 2.4s ease-in-out infinite}
-@keyframes glow{50%{filter:drop-shadow(0 0 16px var(--ac2))}}
-.badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.bd{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:14px;color:var(--dim);font:600 .8rem/1.25 var(--sans);opacity:.75}
-.bd.ok{opacity:1;color:var(--ink);border:1px solid var(--ac);background:var(--tint)}
-.bd.new{animation:unlock .7s cubic-bezier(.2,1.4,.4,1)}
-@keyframes unlock{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}}
-@media (hover:hover){.chip:hover:not(:active),.seg button:hover:not(:active),.kb:hover:not(:active){transform:translateY(-2px)}.btn:hover:not(:active){transform:translateY(-1px)}}
-.tabbar,.side{-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tabbar,.side{background:var(--solid)!important}}
-.tabbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:640px;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
-.nv button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;padding:6px 2px;background:none;border:0;border-radius:16px;font:700 12px var(--sans);color:var(--dim);transition:background .2s,color .2s}
-.nv button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.nv button.on{background:var(--tint);color:var(--ac)}
-.hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px;border-radius:24px;background:var(--grad);color:var(--on);margin:8px 0 18px;box-shadow:var(--glow)}
-.hero h1{margin:4px 0 8px;font-size:clamp(1.6rem,6vw,2.3rem)}.hero p{margin:0;opacity:.95}
-.eyebrow{font:700 .78rem var(--sans);letter-spacing:.08em;text-transform:uppercase;opacity:.85}
-.ringbox{position:relative;flex:none;width:104px;height:104px}.ringbox .ring{width:104px;height:104px}
-.hero .ring .tr{stroke:rgba(255,255,255,.3)}.hero .ring .pg{stroke:var(--on)}
-.ringbox b{position:absolute;top:0;left:0;right:0;bottom:0;display:grid;place-items:center;font:800 1.3rem var(--sans)}
-.acts{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:18px}
-.act{display:flex;align-items:center;gap:14px;text-align:left;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
-.act:hover{transform:translateY(-2px);border-color:var(--ac)}
-.act .ai{flex:none;width:54px;height:54px;border-radius:16px;background:var(--tint);display:grid;place-items:center;font-size:1.7rem}
-.act b{display:block;font:800 1.05rem var(--sans)}.act small{color:var(--dim);font-size:.86rem}
-.cols,.dash{display:grid;gap:18px;margin-bottom:18px}.cols>.box,.dash>.box,.dash>.stats{margin:0}
-.sec{font:800 1.5rem var(--sans);letter-spacing:-.03em;margin:30px 0 14px}
-#cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#cats .chip{border-radius:14px;text-align:left;font-size:.82rem;line-height:1.2;padding:10px 12px}
-.bignum{font:800 2.4rem/1 var(--sans);letter-spacing:-.04em;margin:6px 0 8px}
-.side-foot{margin-top:auto;font:.75rem/1.5 var(--sans);color:var(--dim);padding:0 8px}
-@media (min-width:900px){
-.app{max-width:1260px;flex-direction:row;gap:24px;padding:20px 24px}
-.side{display:flex;flex-direction:column;width:250px;flex:none;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px 14px;box-shadow:var(--shadow)}
-.side .brand{padding:4px 8px 22px}.sidenav{display:flex;flex-direction:column;gap:6px}
-.side .nv button{flex-direction:row;justify-content:flex-start;gap:14px;min-height:52px;padding:10px 14px;font-size:.98rem}
-.tabbar{display:none}header .brand{display:none}header{justify-content:flex-end;padding:0 0 6px}
-main{padding:6px 6px 40px}
-.cols{grid-template-columns:1fr 1fr;align-items:start}.dash{grid-template-columns:1fr 1fr}.dash>.wide{grid-column:1/-1}
-.acts{grid-template-columns:repeat(3,1fr)}.sticky{position:sticky;top:0}
-#cats{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-.prompt{display:none}
-.seg button{min-height:42px;font-size:.78rem}
-.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.stat{padding:12px}.stat b{font-size:1.8rem}
-.subtabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding:2px;scrollbar-width:none}.subtabs::-webkit-scrollbar{display:none}
-.subtabs button{flex:none;min-height:44px;padding:8px 18px;border-radius:99px;border:1px solid var(--line);background:var(--field);font:700 .88rem var(--sans);color:var(--ink)}
-.subtabs button.on{background:var(--grad);color:var(--on);border-color:transparent}
-#p4[data-v="res"] [data-s]:not([data-s~="res"]),#p4[data-v="gra"] [data-s]:not([data-s~="gra"]),#p4[data-v="cla"] [data-s]:not([data-s~="cla"]),#p4[data-v="reg"] [data-s]:not([data-s~="reg"]),#p4[data-v="inf"] [data-s]:not([data-s~="inf"]){display:none}
-.stp summary{cursor:pointer;font:700 .88rem var(--sans);color:var(--ac);padding:6px 0}
-.c1{grid-template-areas:"s" "o" "c"}
+
+/* ---------- Teclado abierto ---------- */
+html[data-kb] .tabbar{display:none}
+html[data-kb] main{padding-bottom:28px}
+html[data-kb] .toast{bottom:18px}
+
+/* ---------- Móvil: compacto ---------- */
 @media (max-width:899px){
-h1{font-size:1.6rem;margin-bottom:8px}.sub{display:none}.box{padding:14px}.field{margin-bottom:10px}
+.box{padding:15px}.field{margin-bottom:12px}
 #dtipo,#rt,#rc,#rz,#cats{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-template-columns:none;grid-auto-columns:max-content;overflow-x:auto;gap:8px;padding:2px 2px 8px;scrollbar-width:none}
 #dtipo::-webkit-scrollbar,#rt::-webkit-scrollbar,#rc::-webkit-scrollbar,#rz::-webkit-scrollbar,#cats::-webkit-scrollbar{display:none}
 #dtipo button,#rt button,#rc button,#rz button,#cats .chip{white-space:nowrap;padding:8px 14px}
 #ex{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#ex .chip{flex:none}
 #dout{order:-1}
-.hero{padding:16px;gap:12px}.hero p:not(.eyebrow):not(#htxt){display:none}.ringbox,.ringbox .ring{width:84px;height:84px}
-.acts{grid-template-columns:repeat(3,1fr);gap:8px}.act{flex-direction:column;text-align:center;padding:12px 6px;gap:8px}.act small{display:none}.act .ai{width:46px;height:46px}.act b{font-size:.82rem}
-.res{padding:14px}.res h2{font-size:1.25rem}
+.sub{display:none}
+.act small{display:none}
 }
+@media (max-width:400px){
+main,header{padding-left:14px;padding-right:14px}
+.acts{gap:8px}.act{padding:10px 8px 10px 15px}.act::before{width:6px}.act b{font-size:1.12rem}
+.gauge,.gauge svg{width:88px}.gauge svg{height:106px}.gauge b{font-size:1.5rem}
+.stat b{font-size:1.9rem}.kp b{font-size:1.05rem}.kp small{font-size:.6rem}
+.brand .wm{font-size:1.5rem}.tools button{padding:0 10px}
+.nv button{font-size:11px}
+}
+@media (max-width:440px){#hsc{font-size:0;gap:0;padding:0 11px}#hsc svg{width:22px;height:22px}}
+@media (max-width:339px){.brand .tg{display:none}.tools button{font-size:0;gap:0;padding:0 11px}}
+@media (max-height:500px) and (orientation:landscape){
+header{padding-top:6px;padding-bottom:2px}
+.tabbar{padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))}
+.nv button{min-height:44px;flex-direction:row;gap:6px}.bin{width:22px;height:26px}
+main{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+.wl{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}.wt{font-size:3.6rem}.wsm{display:none}
+}
+
+/* ---------- Escritorio: estantería lateral ---------- */
 @media (min-width:900px){
-h1{font-size:2rem}.sub{margin-bottom:12px}
-#dtipo,#rt,#rc,#rz{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+.app{max-width:1280px;flex-direction:row;gap:28px;padding:22px 26px}
+.side{display:flex;flex-direction:column;width:236px;flex:none;background:var(--paper);border:2px solid var(--ink);border-radius:6px;box-shadow:var(--lift);padding:18px 14px;position:relative;overflow:hidden}
+.side .brand{flex-direction:column;align-items:flex-start;gap:8px;padding:2px 6px 18px;border-bottom:2px dashed var(--hair);margin-bottom:14px}
+.side .brand .wm{font-size:3.1rem;line-height:.82}
+.sidenav{display:flex;flex-direction:column;gap:4px}
+.side .nv button{flex-direction:row;justify-content:flex-start;gap:14px;min-height:58px;padding:8px 10px;font-size:1rem}
+.side .nv button span{padding:3px 8px}
+.side .bin{width:30px;height:36px}
+.side-foot{margin-top:auto;font:.78rem/1.5 var(--sans);color:var(--dim);padding:14px 6px 0;border-top:2px dashed var(--hair)}
+.tabbar{display:none}header .brand{display:none}header{justify-content:flex-end;padding:0 0 8px}
+main{padding:4px 10px 40px 4px}
+.cols{grid-template-columns:1fr 1fr;align-items:start}.dash{grid-template-columns:1fr 1fr}.dash>.wide{grid-column:1/-1}
+.sticky{position:sticky;top:0}
+h1{font-size:3.4rem}
+.hero{margin-top:0;gap:30px}.hero h1{font-size:clamp(4rem,6.4vw,5.6rem)}
+.gauge,.gauge svg{width:150px}.gauge svg{height:180px}.gauge b{font-size:2.4rem}
+.acts{gap:16px}.act{padding:16px 16px 16px 24px}.act::before{width:10px}.act b{font-size:1.9rem}
+#dtipo,#rt,#rc,#rz{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
 #p2 .cols{grid-template-columns:1.4fr 1fr}
 #p3 .cols{grid-template-columns:1fr}#p3 .kgrow{max-width:420px}
-.c1{grid-template-areas:"s o" "c o"}
+.c1{grid-template-areas:"s o" "c o";grid-template-columns:1fr 1fr}
 #cats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.toast{bottom:28px}
 }
 
-/* ===== Ajuste a cada móvil + sensación de app viva ===== */
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;overscroll-behavior:none}
-body{touch-action:manipulation;overscroll-behavior:none;max-width:100vw;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-html.fit,html.fit body{height:var(--vh)}
-html.fit .app{height:calc(var(--vh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
-#rain{height:var(--mh,100%)}
-main{scroll-behavior:smooth;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-h1,.hero h1,.sec{text-wrap:balance;overflow-wrap:anywhere}
-button,.nv,.chip,.act{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-input,select,textarea{font-size:max(16px,1rem)}
-.brand,.act>span:last-child,.rec>span:nth-child(2){min-width:0}
-.rec b{white-space:nowrap}
-/* fondo vivo: aurora suave que se mueve despacio */
-.aur{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;z-index:0;pointer-events:none}
-.aur i{position:absolute;width:74vmax;height:74vmax;border-radius:50%;background:radial-gradient(closest-side,var(--g1),transparent 70%);animation:drift 28s ease-in-out infinite alternate;will-change:transform}
-.aur i:nth-child(1){left:-30vmax;top:-30vmax}
-.aur i:nth-child(2){right:-36vmax;top:8vh;background:radial-gradient(closest-side,var(--g2),transparent 70%);animation-duration:34s;animation-delay:-9s}
-.aur i:nth-child(3){left:8vw;bottom:-46vmax;animation-duration:40s;animation-delay:-17s}
-@keyframes drift{to{transform:translate3d(9vmax,7vmax,0) scale(1.16)}}
-/* tarjetas: entrada escalonada dentro de cada pantalla */
-.pane.on .dash>*,.pane.on .cols>*,.pane.on .acts>*,.pane.on .stats>*,.pane.on .badges>*{animation:popIn .55s cubic-bezier(.2,.9,.25,1.05) backwards}
-.pane.on :is(.dash,.cols,.acts,.stats,.badges)>:nth-child(2){animation-delay:.06s}
-.pane.on :is(.dash,.cols,.acts,.stats,.badges)>:nth-child(3){animation-delay:.12s}
-.pane.on :is(.dash,.cols,.acts,.stats,.badges)>:nth-child(4){animation-delay:.18s}
-.pane.on :is(.dash,.cols,.acts,.stats,.badges)>:nth-child(n+5){animation-delay:.24s}
-@keyframes popIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
-/* portada con brillo y anillo que respira */
-.hero{position:relative;overflow:hidden}
-.hero>*{position:relative;z-index:1}
-.hero::after{content:"";position:absolute;top:-20%;bottom:-20%;width:46%;left:-70%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.3),transparent);transform:skewX(-18deg);animation:sheen 7s ease-in-out infinite;pointer-events:none}
-@keyframes sheen{0%,55%{left:-70%}100%{left:130%}}
-.ringbox{animation:breathe 4.2s ease-in-out infinite}
-@keyframes breathe{50%{transform:scale(1.045)}}
-.hero .ring .pg{filter:drop-shadow(0 0 6px rgba(255,255,255,.65))}
-/* barra inferior con indicador deslizante */
-.tabbar .ind{position:absolute;top:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:calc(10px + var(--i,0)*((100% - 36px)/5 + 4px));width:calc((100% - 36px)/5);border-radius:16px;background:var(--tint);box-shadow:inset 0 0 0 1px var(--ring),0 6px 18px -8px var(--ac);transition:left .5s cubic-bezier(.3,1.3,.5,1);pointer-events:none;z-index:0}
-.tabbar button{z-index:1}
-.tabbar button.on{background:transparent}
-.nv button.on svg{animation:ico .55s cubic-bezier(.3,1.6,.5,1)}
-@keyframes ico{0%{transform:scale(.7) translateY(4px)}60%{transform:scale(1.16)}}
-/* ondas al tocar */
-.act,.chip,.seg button,.kb,.subtabs button{position:relative;overflow:hidden}
-.ripple{background:var(--ac);opacity:.2}
-.btn .ripple{background:#fff;opacity:.4}
-.act:active,.box.tap:active{transform:scale(.985)}
-.stat b,.ringtxt,.bignum,.hero .ringbox b{font-variant-numeric:tabular-nums}
-/* teclado abierto: se oculta la barra para ver lo que escribes */
-html[data-kb] .tabbar{display:none}
-html[data-kb] main{padding-bottom:28px}
-html[data-kb] .toast{bottom:18px}
-/* corrige el desbordamiento lateral: las rejillas con scroll horizontal ensanchaban toda la pantalla */
-.box,.stat,.act,.hero>div{min-width:0}
-@media (max-width:899px){.cols,.dash{grid-template-columns:minmax(0,1fr)}.cols>*,.dash>*{min-width:0}}
-/* móviles pequeños */
-@media (max-width:899px){
-main{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
-header{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
-}
-@media (max-width:374px){
-main,header{padding-left:14px!important;padding-right:14px!important}
-.hero{padding:14px;gap:10px}.hero h1{font-size:1.35rem}.ringbox,.ringbox .ring{width:72px;height:72px}.ringbox b{font-size:1.05rem}
-.stat b{font-size:1.5rem}.stat{padding:10px}.kp b{font-size:.92rem}.kp small{font-size:.6rem}
-.seg button{font-size:.74rem}.tools button{padding:0 10px}.brand{font-size:1.15rem}.brand .mk{width:30px;height:30px}
-.nv button{font-size:10.5px}.act b{font-size:.74rem}.act .ai{width:40px;height:40px;font-size:1.4rem}
-.wt{font-size:2.8rem}.wl{padding-left:16px;padding-right:16px}
-}
-@media (max-width:339px){.brand .tg{display:none}.tools button{font-size:0;gap:0;padding:0 12px}.tools button svg{width:22px;height:22px}}
-/* móvil en horizontal */
-@media (max-height:500px) and (orientation:landscape){
-header{padding-top:6px;padding-bottom:2px}.brand .mk{width:28px;height:28px}
-.tabbar{padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))}.tabbar .ind{top:4px;bottom:calc(4px + env(safe-area-inset-bottom,0px))}
-.nv button{min-height:40px;flex-direction:row;gap:8px;font-size:12px}.nv button svg{width:20px;height:20px}
-main{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
-.hero{padding:12px}.acts{grid-template-columns:repeat(3,1fr)}
-.wl{padding-top:calc(env(safe-area-inset-top,0px) + 42px)}.wlogo{width:64px;height:64px;margin-bottom:10px}.wlogo .mk{padding:10px}.wt{font-size:2.3rem;margin-bottom:6px}.wtag{margin:8px 0 12px}.wsm{display:none}
-.sheet .panel{max-height:92%;overflow:auto}
-}
-.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
-.phrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
-.phbtn{cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.phrow input:focus-visible+.phm,.phbtn:focus-within{outline:2px solid var(--ac)}
-.phm{color:var(--dim);font-size:.82rem}
-.phprev{display:flex;gap:12px;align-items:center;margin:0 0 10px}
-.phprev img{width:64px;height:64px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
-.conf{font-size:.8rem;color:var(--dim)}
-.amb .chips{margin-top:12px}
-.adm{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
-.adm summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}
-.pill{background:var(--warn,#f59e0b);color:var(--onwarn,#111);border-radius:99px;font-size:.72rem;padding:2px 8px}
-.hint{color:var(--dim);font-size:.85rem;margin:6px 0 10px}
-.urow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
-.urow b{flex:1 1 140px;word-break:break-word}.urow small{color:var(--dim)}
-.urow select,.addrow select,.addrow input{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:6px 10px;font:inherit;max-width:100%}
-.addrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.addrow input{flex:1 1 180px}
-.mini{min-height:44px;padding:6px 12px}
-
-/* ---- Organización compartida ---- */
-textarea{width:100%;min-height:96px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font:500 1rem var(--sans);resize:vertical}
-.sheet .sec{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
-.sheet .sec h3{font:800 1.05rem var(--sans);margin:0 0 6px}
-.sheet details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:12px;background:var(--field)}
-.sheet summary{font:700 .92rem var(--sans);cursor:pointer;min-height:32px;display:flex;align-items:center}
-.sheet .row2{display:flex;gap:10px;align-items:flex-end}.sheet .row2>*{flex:1}
-.sheet .note{font:.8rem/1.5 var(--sans);color:var(--dim);margin:6px 0 0}
-.sheet .codes{font:700 1rem var(--mono);letter-spacing:.08em;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
-.sync{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--solid);font:700 .78rem var(--sans);color:var(--ink);max-width:46vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.sync[hidden]{display:none}
-.sync i{width:9px;height:9px;border-radius:50%;background:var(--ac);flex:none}
-.sync.off i{background:#f59e0b}
-input[readonly]{opacity:.7}
-/* ---------- v2: QR, registro rápido, configuración ---------- */
-.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.est{margin:-4px 0 14px;border:1px dashed var(--line);border-radius:14px;padding:4px 12px}
-.est summary{cursor:pointer;font:700 .86rem var(--sans);color:var(--ac);padding:10px 0;min-height:44px}
-.est .note{font:.8rem/1.45 var(--sans);color:var(--dim);margin:0 0 10px}
-.cnt{display:flex;align-items:center;gap:10px}.cnt output{min-width:3ch;text-align:center;font:800 1.3rem var(--mono)}
-.ov[hidden]{display:none}
-.ov{position:fixed;inset:0;z-index:25;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 28px)}
-.ov .in{max-width:620px;margin:0 auto}
-.ov .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
-.ov h2{font:800 1.35rem var(--sans);letter-spacing:-.02em;margin:0}
-.ov h3{margin:0 0 10px}
-.qhd{border-top:6px solid var(--c);}
-.qhd h2{font:800 1.7rem/1.1 var(--sans);margin:12px 0 4px}
-.qhd p{margin:0;color:var(--dim);font-weight:600}
-.qf{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.qf button{min-height:104px;border-radius:18px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:800 1.05rem var(--sans);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:10px 4px}
-.qf button i{display:block;width:30px;height:46px;border:2px solid currentColor;border-top-width:0;border-radius:3px 3px 8px 8px;background:linear-gradient(to top,var(--c) var(--f),transparent var(--f))}
-.qf button.sel{background:var(--tint);border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
-.qf button small{font:600 .7rem var(--sans);color:var(--dim)}
-.qrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0}
-.qrow>span{font:700 .9rem var(--sans)}
-.qrow select{max-width:60%;min-height:48px}
-.qest{font:800 2rem var(--mono);text-align:center;margin:6px 0 2px}
-.qest+small{display:block;text-align:center;color:var(--dim);font:.78rem var(--sans);margin-bottom:14px}
-.lnk{background:none;border:0;color:var(--ac);font:700 .88rem var(--sans);text-decoration:underline;padding:12px 4px;min-height:44px;width:100%}
-textarea{width:100%;min-height:130px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:500 .95rem/1.5 var(--sans);resize:vertical}
-.tl{display:grid;gap:8px}
-.tl details{border:1px solid var(--line);border-radius:14px;padding:4px 12px;background:var(--field)}
-.tl summary{cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;font:700 .9rem var(--sans)}
-.tl summary input{width:22px;min-height:22px;height:22px;accent-color:var(--ac);flex:none}
-.tl .f2{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 0 10px}
-.tl .f2 label{margin-bottom:4px}
-.tl .f2 input{min-height:44px;padding:8px 12px;font-size:.9rem}
-.bins .rec small{display:block}
-.bf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.bf .w{grid-column:1/-1}
-.bf select,.bf input{min-height:48px}
-.qrbox{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.qrbox svg{width:180px;height:180px;background:#fff;border-radius:10px;padding:6px}
-.scan video{width:100%;max-height:62vh;border-radius:18px;background:#000;object-fit:cover}
-.scan .frame{position:relative}.scan .frame::after{content:"";position:absolute;left:18%;right:18%;top:18%;bottom:18%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
-.hint{font:.82rem/1.5 var(--sans);color:var(--dim);margin:8px 0 0}
-.okb{background:var(--tint);border:1px solid var(--ac);border-radius:14px;padding:12px 14px;font:600 .88rem/1.45 var(--sans);margin-bottom:14px}
+/* ---------- Etiquetas QR impresas ---------- */
 #printv{display:none}
 @media print{
  @page{size:A4;margin:10mm}
  body{background:#fff!important}
  body>*:not(#printv){display:none!important}
  #printv{display:grid!important;grid-template-columns:1fr 1fr;gap:6mm}
- .lab{break-inside:avoid;border:1.2mm solid var(--c);border-radius:5mm;padding:5mm;height:84mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;color:#0C1B2A;font-family:system-ui,sans-serif;text-align:center}
- .lab .bd2{background:var(--c);color:var(--tc);width:100%;border-radius:3mm;padding:2mm;font-weight:800;font-size:15pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- #printv .lab svg{width:46mm!important;height:46mm!important;max-width:none!important}
- .lab b{font-size:11pt}.lab small{font-size:8.5pt;color:#51627A}
+ .lab{break-inside:avoid;border:1.2mm solid #1F1A14;border-top:7mm solid var(--c);border-radius:2mm;padding:4mm 5mm 5mm;height:84mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;color:#1F1A14;font-family:"EP Texto",system-ui,sans-serif;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .lab .bd2{color:#1F1A14;width:100%;font:900 19pt/1 "EP Stencil",Impact,sans-serif;text-transform:uppercase}
+ #printv .lab svg{width:44mm!important;height:44mm!important;max-width:none!important}
+ .lab b{font-size:11pt}.lab small{font-size:8.5pt;color:#5B4D3B}
 }
-@media (max-width:440px){#hsc{font-size:0;gap:0;padding:0 12px}#hsc svg{width:22px;height:22px}}
-
-/* ---------- v2: personalización, CO2 e inventario ---------- */
-textarea{width:100%;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font:500 1rem/1.4 var(--sans);resize:vertical}
-.sheet .panel{max-height:90vh;overflow:auto}
-.sep{border:0;border-top:1px solid var(--line);margin:18px 0}
-.sh{font:800 1.1rem var(--sans);margin:0 0 12px}
-.eqs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
-.eq{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:12px}.eq span{font-size:1.4rem}.eq b{display:block;font:800 1.4rem/1.1 var(--sans);margin:4px 0 2px;font-variant-numeric:tabular-nums}.eq small{color:var(--dim);font-size:.8rem}
-.fac{margin:6px 0 0;padding-left:18px;font-size:.85rem;color:var(--dim)}.fac li{margin:3px 0}
-.co2line{margin-top:6px;font-weight:700;color:var(--ac)}
-.inv{border-top:1px solid var(--line)}.inv:first-child{border-top:0}
-.inv summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;padding:12px 0;list-style:none}
-.inv summary::-webkit-details-marker{display:none}
-.inv .code{font:700 .8rem var(--mono);color:var(--dim)}.inv .nm{flex:1;font-weight:700;min-width:0}
-.inv .tag{font-size:.62rem;padding:4px 10px}
-.iform{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
-.iform h4{margin:0 0 10px;font:800 .95rem var(--sans)}
-label.ck{display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font:600 .9rem var(--sans);color:var(--ink);margin:4px 0 12px}
-.ck input{width:22px;height:22px;min-height:0;flex:none;padding:0;accent-color:var(--ac)}
-.inv .btn{margin-top:10px}.inv>.btn:last-child{margin-bottom:12px}
-.facs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-[data-ev][hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div class="aur" aria-hidden="true"><i></i><i></i><i></i></div>
-<canvas id="rain" aria-hidden="true"></canvas>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--hot)"/><stop offset="1" style="stop-color:var(--ac2)"/></linearGradient></defs><symbol id="mk" viewBox="0 0 64 64">
-<g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"><path d="M38.73 6.89A26 26 0 0 1 57.12 38.73"/><path d="M38.73 6.89A26 26 0 0 1 57.12 38.73" transform="rotate(120 32 32)"/><path d="M38.73 6.89A26 26 0 0 1 57.12 38.73" transform="rotate(240 32 32)"/></g>
-<g style="fill:var(--hot);stroke:currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M62.43 40.15L55.31 45.49L51.81 37.31Z"/><path d="M62.43 40.15L55.31 45.49L51.81 37.31Z" transform="rotate(120 32 32)"/><path d="M62.43 40.15L55.31 45.49L51.81 37.31Z" transform="rotate(240 32 32)"/></g>
-<rect x="22" y="22" width="20" height="20" rx="3.5" fill="none" stroke="currentColor" stroke-width="3.5"/><rect x="28" y="28" width="8" height="8" rx="1.5" style="fill:var(--ac2)"/>
-<path d="M27 17v5M32 17v5M37 17v5M27 42v5M32 42v5M37 42v5M17 27h5M17 32h5M17 37h5M42 27h5M42 32h5M42 37h5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><clipPath id="gclip"><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z"/></clipPath></defs></svg>
 
 <div class="app" id="app" inert>
-<aside class="side"><div class="brand"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><use href="#mk"/></svg><span><span class="e">Eco</span>Punto</span><span class="tg">ATECA</span></div><nav class="sidenav nv" aria-label="Secciones de la app"><button type="button" data-t="0" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>Inicio</button><button type="button" data-t="1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Clasificar</button><button type="button" data-t="2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>Equipos</button><button type="button" data-t="3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Registrar</button><button type="button" data-t="4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resultados</button></nav><p class="side-foot">Hackatón medioambiental<br>Semana Ambiental UC3M</p></aside>
+<aside class="side"><div class="brand"><svg class="bin bm" viewBox="0 0 30 36" style="--b:var(--verde)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span class="wm">EcoPunto</span><span class="tg">ATECA</span></div><nav class="sidenav nv" aria-label="Secciones de la app"><button type="button" data-t="0" class="on" aria-current="page"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--verde)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Inicio</span></button><button type="button" data-t="1"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--amar)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>¿Dónde va?</span></button><button type="button" data-t="2"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--azul)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Anotar</span></button><button type="button" data-t="3"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--naran)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Equipos</span></button><button type="button" data-t="4"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--marron)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Balance</span></button></nav><p class="side-foot">Nació en el Hackatón medioambiental de la Semana Ambiental UC3M.</p></aside>
 <div class="col">
-<header><div class="brand"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><use href="#mk"/></svg><span><span class="e">Eco</span>Punto</span><span class="tg">ATECA</span></div><div class="tools"><button id="sync" class="sync" type="button" hidden title="Organización conectada"><i aria-hidden="true"></i><span id="synct"></span></button><button id="hsc" type="button" aria-label="Escanear QR de un contenedor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 8h3v3H7zM14 8h3v3h-3zM7 14h3v3H7zM14 14h3v3h-3z"/></svg>Escanear</button><button id="st" type="button" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</button></div></header>
+<header><div class="brand"><svg class="bin bm" viewBox="0 0 30 36" style="--b:var(--verde)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span class="wm">EcoPunto</span><span class="tg">ATECA</span></div><div class="tools"><button id="sync" class="sync" type="button" hidden title="Organización conectada"><i aria-hidden="true"></i><span id="synct"></span></button><button id="hsc" type="button" aria-label="Escanear QR de un contenedor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 8h3v3H7zM14 8h3v3h-3zM7 14h3v3H7zM14 14h3v3h-3z"/></svg>Escanear</button><button id="st" type="button" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</button></div></header>
 <main id="main" tabindex="-1">
 
 <section class="pane on" id="p0" aria-labelledby="h0">
-<div class="hero"><div><p class="eyebrow" id="hg">Hola</p><h1 id="h0" tabindex="-1">Un centro más limpio, entre todos</h1><p>Clasifica residuos, da segunda vida a los equipos y mide el resultado.</p><p id="htxt" style="margin-top:10px;font-weight:700"></p><p id="hco2" class="co2line"></p></div>
-<div class="ringbox"><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="44"/><circle class="pg" id="hpg" cx="50" cy="50" r="44"/></svg><b id="hpct">0 %</b></div></div>
+<div class="hero"><div><p class="eyebrow" id="hg">Hola</p><h1 id="h0" tabindex="-1">Un centro más limpio, entre todos</h1><p id="htxt"></p><p id="hco2" class="co2line"></p></div>
+<div class="gauge" aria-hidden="true"><svg viewBox="0 0 112 134"><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z" style="fill:var(--paper)"/><g clip-path="url(#gclip)"><rect class="lv" id="hpg" x="0" y="30" width="112" height="100" style="fill:var(--pc)"/></g><path d="M38 42v74M56 42v74M74 42v74" style="stroke:rgba(0,0,0,.22)" stroke-width="3" stroke-linecap="round"/><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z" style="fill:none;stroke:var(--ink)" stroke-width="3.5" stroke-linejoin="round"/><rect x="5" y="17" width="102" height="13" rx="3" style="fill:var(--ink)"/><path d="M42 17v-6a3 3 0 0 1 3-3h22a3 3 0 0 1 3 3v6" style="fill:none;stroke:var(--ink)" stroke-width="3.5"/></svg><b id="hpct">0 %</b><small>meta del mes</small></div></div>
 <div class="acts">
-<button type="button" class="act" data-g="1"><span class="ai" aria-hidden="true">🔎</span><span><b>¿Dónde lo tiro?</b><small>Encuentra el contenedor correcto</small></span></button>
-<button type="button" class="act" data-g="2"><span class="ai" aria-hidden="true">🛠️</span><span><b>Revisar un equipo</b><small>Reparar, reutilizar o reciclar</small></span></button>
-<button type="button" class="act" data-g="3"><span class="ai" aria-hidden="true">➕</span><span><b>Registrar recogida</b><small>Anota los kilos en 20 segundos</small></span></button>
+<button type="button" class="act" data-g="1" style="--b:var(--amar)"><span class="ai" aria-hidden="true">🔎</span><b>¿Dónde va?</b><small>Escribe o haz una foto y te digo el contenedor</small></button>
+<button type="button" class="act" data-g="2" style="--b:var(--azul)"><span class="ai" aria-hidden="true">⚖️</span><b>Anotar kilos</b><small>Lo que se ha recogido, en 20 segundos</small></button>
+<button type="button" class="act" data-g="3" style="--b:var(--naran)"><span class="ai" aria-hidden="true">🛠️</span><b>Equipos</b><small>Reparar, reutilizar o reciclar, con borrado de datos</small></button>
 </div>
-<div class="cols"><div class="box"><h3>Consejo del día</h3><p id="htip" style="margin:0"></p></div><div class="box"><h3>Última actividad</h3><div id="hrl"></div></div></div>
+<div class="cols"><div class="box note-tape"><h3>Consejo del día</h3><p id="htip" style="margin:0"></p></div><div class="box"><h3>Lo último que ha entrado</h3><div id="hrl"></div></div></div>
 </section>
 
 <section class="pane" id="p1" aria-labelledby="h1c">
-<h1 id="h1c" tabindex="-1">¿Dónde lo tiro?</h1>
-<p class="sub">Escribe qué quieres tirar o elige una categoría.</p>
+<h1 id="h1c" tabindex="-1">¿Dónde va?</h1>
+<p class="sub">Escribe lo que tienes en la mano, haz una foto o elige una categoría.</p>
 <div class="cols c1">
-<div class="box" style="grid-area:s"><label for="q">Residuo</label>
+<div class="box" style="grid-area:s"><label for="q">¿Qué quieres tirar?</label>
 <input id="q" type="search" enterkeyhint="search" placeholder="Ejemplo: alcohol isopropílico" autocomplete="off" autocapitalize="off" spellcheck="false">
-<div class="chips" id="sug" aria-live="polite"></div><div class="phrow"><label class="chip phbtn" for="ph"><span aria-hidden="true">📷</span> Clasificar con una foto</label><input id="ph" type="file" accept="image/*" capture="environment" class="vh"><small id="phm" class="phm"></small></div></div>
+<div class="chips" id="sug" aria-live="polite"></div><div class="phrow"><label class="chip phbtn" for="ph"><span aria-hidden="true">📷</span> Hacer una foto</label><input id="ph" type="file" accept="image/*" capture="environment" class="vh"><small id="phm" class="phm"></small></div></div>
 <div id="out" class="sticky" style="grid-area:o" aria-live="polite"><p class="empty">Aquí aparecerá el contenedor, el destino y un consejo.</p></div>
 <div class="box" style="grid-area:c"><p class="lb">Prueba con un ejemplo:</p><div class="chips" id="ex"></div>
 <p class="lb" style="margin:14px 0 8px">O elige una categoría:</p><div id="cats"></div><details class="adm" id="adm"><summary>⚙️ Gestionar catálogo <span id="unkn" class="pill" hidden></span></summary><p class="hint">Búsquedas que la app no ha reconocido. Asigna cada una a un contenedor y quedará añadida al catálogo de este dispositivo.</p><div id="unkl"></div><p class="lb" style="margin:16px 0 8px">Palabras añadidas a mano</p><div id="cusl"></div><div class="addrow"><input id="nkw" type="text" placeholder="Nueva palabra, p. ej. cápsula de café" autocomplete="off"><select id="ncat" aria-label="Contenedor"></select><button type="button" class="chip" id="nadd">Añadir</button></div><div class="chips"><button type="button" class="chip" id="xunk">⬇️ Exportar sin reconocer (CSV)</button><button type="button" class="chip" id="xcat">⬇️ Exportar catálogo</button><label class="chip" for="icat">⬆️ Importar catálogo</label><input id="icat" type="file" accept="application/json,.json" class="vh"></div></details></div>
 </div>
 </section>
 
+<section class="pane" id="p3" aria-labelledby="h3r">
+<h1 id="h3r" tabindex="-1">Anotar</h1>
+<p class="sub">Cada vez que se vacía un contenedor: qué era, cuántos kilos, quién y dónde.</p>
+<div class="cols"><div class="box">
+<div class="field"><span class="lb">1. ¿Qué has recogido?</span><div class="seg" id="rt"></div></div>
+<div class="field" id="rre" style="display:none"><span class="lb">Destino de la electrónica</span><div class="seg" id="rseg"></div></div>
+<div class="field"><label for="rk">2. Kilos</label><div class="kgrow"><button type="button" class="kb" id="km" aria-label="Quitar medio kilo">−</button><input id="rk" type="text" inputmode="decimal" placeholder="Ejemplo: 2,5" autocomplete="off"><button type="button" class="kb" id="kp" aria-label="Añadir medio kilo">+</button></div></div>
+<details class="est" id="rest"><summary>¿Sin báscula? Calcula por bolsas o cubos</summary><p class="note">Cálculo aproximado según el residuo y el tamaño del recipiente. Se guarda marcado como estimado.</p><div class="field"><span class="lb">Recipiente</span><div class="seg seg3" id="erc"></div></div><div class="field"><span class="lb">¿Cómo de lleno?</span><div class="seg seg4" id="efl"></div></div><div class="qrow" style="margin-top:0"><span>¿Cuántos?</span><div class="cnt"><button type="button" class="kb" id="enm" aria-label="Uno menos">−</button><output id="enn">1</output><button type="button" class="kb" id="enp" aria-label="Uno más">+</button></div></div></details>
+<div class="field"><span class="lb" id="rcl">3. Clase</span><div class="seg seg3" id="rc"></div></div>
+<div class="field"><span class="lb">4. Zona</span><div class="seg" id="rz"></div></div>
+<p class="err" id="rerr" role="alert"></p>
+<button class="btn" id="radd" type="button">Guardar recogida</button>
+</div>
+<div><div class="box" id="rsum"></div><p class="foot" id="rfoot">Los registros se guardan en este dispositivo. No se recogen datos personales.</p></div></div>
+</section>
+
 <section class="pane" id="p2" aria-labelledby="h2e">
 <h1 id="h2e" tabindex="-1">Equipos</h1>
-<p class="sub">Cuéntame cómo está el aparato y te digo si repararlo, reutilizarlo o reciclarlo. Después, dalo de alta en el inventario.</p>
+<p class="sub">Dime cómo está el aparato y te digo si repararlo, reutilizarlo o reciclarlo. Luego queda en el inventario con su borrado de datos.</p>
 <div class="subtabs" role="group" aria-label="Vistas de equipos"><button type="button" class="on" data-e="dia" aria-pressed="true">Diagnóstico</button><button type="button" data-e="inv" aria-pressed="false">Inventario <span id="invn"></span></button></div>
 <div data-ev="dia"><div class="cols"><div class="box">
 <div class="field"><span class="lb">1. Tipo de equipo</span><div class="seg seg3" id="dtipo"></div></div>
@@ -471,33 +472,16 @@ label.ck{display:flex;gap:10px;align-items:center;text-transform:none;letter-spa
 </div>
 </section>
 
-<section class="pane" id="p3" aria-labelledby="h3r">
-<div class="prompt" aria-hidden="true"><b>03</b> Registrar <span>/ recogidas</span></div>
-<h1 id="h3r" tabindex="-1">Registrar</h1>
-<p class="sub">Anota cada recogida: qué, cuántos kilos, quién y dónde.</p>
-<div class="cols"><div class="box">
-<div class="field"><span class="lb">1. ¿Qué has recogido?</span><div class="seg" id="rt"></div></div>
-<div class="field" id="rre" style="display:none"><span class="lb">Destino de la electrónica</span><div class="seg" id="rseg"></div></div>
-<div class="field"><label for="rk">2. Kilos</label><div class="kgrow"><button type="button" class="kb" id="km" aria-label="Quitar medio kilo">−</button><input id="rk" type="text" inputmode="decimal" placeholder="Ejemplo: 2,5" autocomplete="off"><button type="button" class="kb" id="kp" aria-label="Añadir medio kilo">+</button></div></div>
-<details class="est" id="rest"><summary>¿Sin báscula? Calcula por bolsas o cubos</summary><p class="note">Cálculo aproximado según el residuo y el tamaño del recipiente. Se guarda marcado como estimado.</p><div class="field"><span class="lb">Recipiente</span><div class="seg seg3" id="erc"></div></div><div class="field"><span class="lb">¿Cómo de lleno?</span><div class="seg seg4" id="efl"></div></div><div class="qrow" style="margin-top:0"><span>¿Cuántos?</span><div class="cnt"><button type="button" class="kb" id="enm" aria-label="Uno menos">−</button><output id="enn">1</output><button type="button" class="kb" id="enp" aria-label="Uno más">+</button></div></div></details>
-<div class="field"><span class="lb" id="rcl">3. Clase</span><div class="seg seg3" id="rc"></div></div>
-<div class="field"><span class="lb">4. Zona</span><div class="seg" id="rz"></div></div>
-<p class="err" id="rerr" role="alert"></p>
-<button class="btn" id="radd" type="button">Guardar recogida</button>
-</div>
-<div><div class="box" id="rsum"></div><p class="foot" id="rfoot">Los registros se guardan en este dispositivo. No se recogen datos personales.</p></div></div>
-</section>
-
 <section class="pane" id="p4" aria-labelledby="h4p" data-v="res">
-<h1 id="h4p" tabindex="-1">Resultados</h1>
+<h1 id="h4p" tabindex="-1">Balance</h1>
 <div class="subtabs" role="group" aria-label="Vistas de resultados">
 <button type="button" class="on" data-v="res" aria-pressed="true">Resumen</button><button type="button" data-v="gra" aria-pressed="false">Gráficos</button><button type="button" data-v="cla" aria-pressed="false" id="stcl">Clases y logros</button><button type="button" data-v="reg" aria-pressed="false">Registros</button><button type="button" data-v="inf" aria-pressed="false">Informe</button></div>
 <div class="dash">
-<div class="box ringwrap" data-s="res"><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="44"/><circle class="pg" id="pg" cx="50" cy="50" r="44"/></svg><div style="flex:1"><div class="ringtxt" id="rpct">0 %</div><div style="font:600 .85rem var(--sans);color:var(--dim)" id="rtxt"></div>
+<div class="box ringwrap" data-s="res"><div class="gauge" aria-hidden="true"><svg viewBox="0 0 112 134"><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z" style="fill:var(--paper)"/><g clip-path="url(#gclip)"><rect class="lv" id="pg" x="0" y="30" width="112" height="100" style="fill:var(--pc)"/></g><path d="M38 42v74M56 42v74M74 42v74" style="stroke:rgba(0,0,0,.22)" stroke-width="3" stroke-linecap="round"/><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z" style="fill:none;stroke:var(--ink)" stroke-width="3.5" stroke-linejoin="round"/><rect x="5" y="17" width="102" height="13" rx="3" style="fill:var(--ink)"/><path d="M42 17v-6a3 3 0 0 1 3-3h22a3 3 0 0 1 3 3v6" style="fill:none;stroke:var(--ink)" stroke-width="3.5"/></svg></div><div style="flex:1"><div class="ringtxt" id="rpct">0 %</div><div style="font:700 .92rem var(--sans);color:var(--dim)" id="rtxt"></div>
 <label for="goal" style="margin:10px 0 4px">Objetivo mensual (kg)</label><input id="goal" type="number" min="1" inputmode="numeric" style="min-height:44px;padding:8px 12px"></div></div>
 <div class="stats" data-s="res"><div class="stat"><b id="s1">0</b><small>kg totales</small></div><div class="stat"><b id="s2">0</b><small>kg con segunda vida</small></div><div class="stat"><b id="s3">0 %</b><small>segunda vida (meta: 40 % o más)</small></div><div class="stat"><b id="s4">0</b><small>registros</small></div></div>
 <div class="box wide" data-s="res"><h3>Impacto climático</h3><div id="co2b"></div></div>
-<div class="wide" data-s="res"><button class="btn" id="tor" type="button">Crear informe PDF →</button></div>
+<div class="wide" data-s="res"><button class="btn" id="tor" type="button">Preparar el informe PDF</button></div>
 <div class="box" data-s="gra"><h3>Kilos por tipo</h3><div id="bt"></div></div>
 <div class="box" data-s="gra"><h3>Kilos por zona</h3><div id="bz"></div></div>
 <div class="box" data-s="cla"><h3 id="lgh">Liga de clases</h3><div id="lg"></div></div>
@@ -513,7 +497,7 @@ label.ck{display:flex;gap:10px;align-items:center;text-transform:none;letter-spa
 
 </main>
 </div>
-<nav class="tabbar nv" aria-label="Secciones de la app"><i class="ind" aria-hidden="true"></i><button type="button" data-t="0" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>Inicio</button><button type="button" data-t="1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Clasificar</button><button type="button" data-t="2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>Equipos</button><button type="button" data-t="3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Registrar</button><button type="button" data-t="4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resultados</button></nav>
+<nav class="tabbar nv" aria-label="Secciones de la app"><button type="button" data-t="0" class="on" aria-current="page"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--verde)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Inicio</span></button><button type="button" data-t="1"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--amar)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>¿Dónde va?</span></button><button type="button" data-t="2"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--azul)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Anotar</span></button><button type="button" data-t="3"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--naran)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Equipos</span></button><button type="button" data-t="4"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--marron)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Balance</span></button></nav>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -525,8 +509,8 @@ label.ck{display:flex;gap:10px;align-items:center;text-transform:none;letter-spa
 <p class="hint" id="sinh" hidden></p>
 <div style="height:18px"></div>
 <div class="field"><span class="lb">Tamaño del texto</span><div class="seg seg3" id="stz"></div></div>
-<div class="field"><span class="lb">Animación del fondo</span><div class="seg" id="sta"></div></div>
-<p class="foot" style="text-align:left;margin:0">Si tu equipo va lento, desactiva la animación: el fondo se sigue viendo.</p>
+<div class="field"><span class="lb">Animaciones</span><div class="seg" id="sta"></div></div>
+<p class="foot" style="margin:0">Desactívalas si el equipo va lento o prefieres una pantalla quieta.</p>
 <div class="sec" id="orgsec"><h3>Organización</h3>
 <p class="note" id="orgst" aria-live="polite"></p>
 <div id="orgjoin" class="field" style="margin-top:10px"><label for="oc">Código de la organización</label><div class="row2"><input id="oc" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ejemplo: K7P3QX" maxlength="12"><button class="btn" id="ocb" type="button" style="margin:0;max-width:150px">Conectar</button></div><p class="note">Con el código, todo el centro, empresa u oficina comparte registros, liga e informe.</p></div>
@@ -613,15 +597,14 @@ label.ck{display:flex;gap:10px;align-items:center;text-transform:none;letter-spa
 <div id="printv" aria-hidden="true"></div>
 
 <div class="wl" id="wl" role="dialog" aria-modal="true" aria-labelledby="wt">
-<div class="wmq" aria-hidden="true"><div><span>REDUCIR ● REUTILIZAR ● RECICLAR ● MEDIR ● REDUCIR ● REUTILIZAR ● RECICLAR ● MEDIR ● REDUCIR ● REUTILIZAR ● RECICLAR ● MEDIR ● REDUCIR ● REUTILIZAR ● RECICLAR ● MEDIR ● </span><span>REDUCIR ● REUTILIZAR ● RECICLAR ● MEDIR ● REDUCIR ● REUTILIZAR ● RECICLAR ● MEDIR ● REDUCIR ● REUTILIZAR ● RECICLAR ● MEDIR ● REDUCIR ● REUTILIZAR ● RECICLAR ● MEDIR ● </span></div></div>
 <div class="wc">
-<div class="wlogo" aria-hidden="true"><svg class="mk" viewBox="0 0 64 64"><use href="#mk"/></svg></div>
-<h1 class="wt" id="wt"><span class="e">Eco</span><span>Punto</span> <span class="w2">ATECA</span></h1>
-<p class="wtag">Reduce, reutiliza y recicla. Y mídelo.</p>
-<button class="btn" id="enter" type="button">Entrar en la app →</button>
+<div class="wdots" aria-hidden="true"><i style="--b:var(--azul)"></i><i style="--b:var(--amar)"></i><i style="--b:var(--verde)"></i><i style="--b:var(--marron)"></i><i style="--b:var(--gris)"></i></div>
+<h1 class="wt" id="wt"><span class="e">Eco</span><span>Punto</span><span class="w2">ATECA</span></h1>
+<p class="wtag">Saber dónde va cada cosa, apuntar lo que se recoge y ver cuánto CO2 os ahorráis entre todos.</p>
+<button class="btn" id="enter" type="button">Entrar</button>
 <button class="btn ghost" id="enter2" type="button">Personalizar para mi centro o empresa</button>
 </div>
-<p class="wsm">Hackatón medioambiental<br>Semana Ambiental UC3M<br>Rostyslav Dariichuk · Julen Tello Cervantes<br>2A SMR</p>
+<p class="wsm"><b>Remite</b>Hackatón medioambiental, Semana Ambiental UC3M<br>Rostyslav Dariichuk y Julen Tello Cervantes, 2A SMR</p>
 </div>
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="vendor/qrcode.js"></script>
@@ -635,16 +618,16 @@ const fmt=n=>(Math.round(n*10)/10).toLocaleString("es-ES"),fq=n=>n>=10?Math.roun
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* ---------- Datos ---------- */
 const T={
-papel:{n:"Papel y cartón",e:"📄",c:"#3b82f6",cont:"Contenedor azul",f:"Semanal",r:"Delegados de clase",d:"Contenedor azul de reciclado",t:"Pliega las cajas de cartón y no metas papel sucio de grasa.",k:["papel","carton","folio","cuaderno","revista","periodico","libro","apuntes","folleto","caja de carton","sobre","folios usados","hoja","papel de oficina","post it","nota adhesiva","carpeta de carton","tarjeta de visita","agenda","bolsa de papel","huevera de carton"]},
-envases:{n:"Envases y plásticos",e:"🥫",c:"#facc15",cont:"Contenedor amarillo",f:"Semanal",r:"Delegados de clase",d:"Contenedor amarillo",t:"Vacía y aplasta el envase. Mejor reutilizable: botella o fiambrera.",k:["lata","brick","plastico","botella de plastico","bolsa de plastico","envase","tapon","bandeja","yogur","botella","vaso de plastico","papel de aluminio","aluminio","tetra brik","tetrabrik","tetra pak","brik de leche","brik de zumo","lata de refresco","bote de champu","film transparente","bolsa de patatas","envoltorio","bote de plastico","garrafa"]},
-vidrio:{n:"Vidrio",e:"🍾",c:"#22c55e",cont:"Contenedor verde",f:"Semanal",r:"Cafetería y limpieza",d:"Contenedor verde",t:"Sin tapón. Los cristales rotos de ventanas o espejos no son vidrio de envase.",k:["botella de vidrio","vidrio","frasco","tarro","botella de cristal","tarro de cristal","frasco de cristal","bote de cristal","botella de vino","botella de cerveza","botella de aceite","frasco de perfume"]},
-organico:{n:"Orgánico",e:"🍎",c:"#a16207",cont:"Contenedor marrón",f:"Diaria",r:"Cafetería y limpieza",d:"Contenedor marrón",t:"Restos de comida, fruta y posos de café. Sin bolsas de plástico.",k:["restos de comida","fruta","manzana","platano","cafe","posos","cascara","bocadillo","comida","pan","naranja","mandarina"]},
-pilas:{n:"Pilas y baterías",e:"🔋",c:"#6366f1",cont:"Depósito en punto limpio",f:"Quincenal",r:"Alumnado de informática",d:"Punto limpio",t:"Nunca al gris. Aísla los bornes con cinta; si la batería está hinchada, sepárala y avisa al profesorado.",k:["pila","bateria","acumulador","pila boton","bateria hinchada","pila recargable","powerbank","bateria externa","bateria de portatil"]},
-electronica:{n:"Electrónica (RAEE)",e:"💻",c:"#06b6d4",cont:"Caja rotulada en aula ATECA",f:"Quincenal",r:"Alumnado de informática",d:"Taller ATECA; si no tiene arreglo, punto limpio",t:"No lo tires: usa la pestaña Equipo. ¡Los datos se borran antes de que salga del centro!",k:["cable","raton","teclado","portatil","sobremesa","monitor","monitor led","disco duro","ssd","placa base","router","movil","impresora","ordenador","pendrive","usb","cargador","auriculares","ram","memoria ram","tarjeta grafica","fuente de alimentacion","tablet","altavoz","webcam","consola","proyector","servidor","switch","sai","nas","smartwatch","reloj inteligente","camara","tarjeta sd","tv","television","raspberry pi","arduino","hub","escaner","microfono","mando","cable hdmi","cable de red","regleta","alargador","cd","dvd","gpu","procesador","ventilador","disco","smartphone","telefono","laptop","pantalla","telefono fijo","calculadora","disco duro externo","teclado inalambrico","auricular","cascos","lector de tarjetas","destructora de papel","cafetera","hervidor","microondas","ventilador de sobremesa","pc","ordenador portatil"]},
-toner:{n:"Tóner y cartuchos",e:"🖨️",c:"#a855f7",cont:"Caja en reprografía",f:"Mensual",r:"Reprografía",d:"Punto limpio o gestor del fabricante",t:"Guárdalo en su bolsa para que no se derrame el polvo.",k:["toner","cartucho","cartucho de tinta","tinta"]},
-bombillas:{n:"Bombillas y lámparas",e:"💡",c:"#fde047",cont:"Punto limpio",f:"Según necesidad",r:"Profesorado",d:"Punto limpio",t:"Los fluorescentes contienen mercurio: no los rompas y llévalos enteros.",k:["bombilla","fluorescente","lampara","halogeno","bombilla led","tubo fluorescente"]},
-quimicos:{n:"Productos químicos",e:"🧪",c:"#ec4899",cont:"Armario cerrado en ATECA",f:"Mensual",r:"Profesorado de taller",d:"Punto limpio (residuos peligrosos)",t:"Bien cerrado, lejos del calor y sin mezclar. Nunca por el desagüe.",k:["alcohol isopropilico","pasta termica","quimico","disolvente","aerosol","spray","pintura","limpiador","lejia","producto de limpieza","acetona","desengrasante"]},
-resto:{n:"Resto",e:"🗑️",c:"#94a3b8",cont:"Contenedor gris",f:"Diaria",r:"Limpieza",d:"Contenedor gris",t:"Es el último recurso: antes de tirar, comprueba si es reciclable.",k:["servilleta","chicle","panuelo","panuelo usado","colilla","polvo","panal","servilleta usada","bolsa de aspiradora","boligrafo","boli","rotulador","lapiz","goma de borrar","grapa","clip","cinta adhesiva","celo","papel sucio","servilleta de papel"]}};
+papel:{n:"Papel y cartón",e:"📄",c:"#1F5FAF",cont:"Contenedor azul",f:"Semanal",r:"Delegados de clase",d:"Contenedor azul de reciclado",t:"Pliega las cajas de cartón y no metas papel sucio de grasa.",k:["papel","carton","folio","cuaderno","revista","periodico","libro","apuntes","folleto","caja de carton","sobre","folios usados","hoja","papel de oficina","post it","nota adhesiva","carpeta de carton","tarjeta de visita","agenda","bolsa de papel","huevera de carton"]},
+envases:{n:"Envases y plásticos",e:"🥫",c:"#F2C21F",cont:"Contenedor amarillo",f:"Semanal",r:"Delegados de clase",d:"Contenedor amarillo",t:"Vacía y aplasta el envase. Mejor reutilizable: botella o fiambrera.",k:["lata","brick","plastico","botella de plastico","bolsa de plastico","envase","tapon","bandeja","yogur","botella","vaso de plastico","papel de aluminio","aluminio","tetra brik","tetrabrik","tetra pak","brik de leche","brik de zumo","lata de refresco","bote de champu","film transparente","bolsa de patatas","envoltorio","bote de plastico","garrafa"]},
+vidrio:{n:"Vidrio",e:"🍾",c:"#2B8150",cont:"Contenedor verde",f:"Semanal",r:"Cafetería y limpieza",d:"Contenedor verde",t:"Sin tapón. Los cristales rotos de ventanas o espejos no son vidrio de envase.",k:["botella de vidrio","vidrio","frasco","tarro","botella de cristal","tarro de cristal","frasco de cristal","bote de cristal","botella de vino","botella de cerveza","botella de aceite","frasco de perfume"]},
+organico:{n:"Orgánico",e:"🍎",c:"#7B4A26",cont:"Contenedor marrón",f:"Diaria",r:"Cafetería y limpieza",d:"Contenedor marrón",t:"Restos de comida, fruta y posos de café. Sin bolsas de plástico.",k:["restos de comida","fruta","manzana","platano","cafe","posos","cascara","bocadillo","comida","pan","naranja","mandarina"]},
+pilas:{n:"Pilas y baterías",e:"🔋",c:"#C23A2C",cont:"Depósito en punto limpio",f:"Quincenal",r:"Alumnado de informática",d:"Punto limpio",t:"Nunca al gris. Aísla los bornes con cinta; si la batería está hinchada, sepárala y avisa al profesorado.",k:["pila","bateria","acumulador","pila boton","bateria hinchada","pila recargable","powerbank","bateria externa","bateria de portatil"]},
+electronica:{n:"Electrónica (RAEE)",e:"💻",c:"#D9711C",cont:"Caja rotulada en aula ATECA",f:"Quincenal",r:"Alumnado de informática",d:"Taller ATECA; si no tiene arreglo, punto limpio",t:"No lo tires: usa la pestaña Equipo. ¡Los datos se borran antes de que salga del centro!",k:["cable","raton","teclado","portatil","sobremesa","monitor","monitor led","disco duro","ssd","placa base","router","movil","impresora","ordenador","pendrive","usb","cargador","auriculares","ram","memoria ram","tarjeta grafica","fuente de alimentacion","tablet","altavoz","webcam","consola","proyector","servidor","switch","sai","nas","smartwatch","reloj inteligente","camara","tarjeta sd","tv","television","raspberry pi","arduino","hub","escaner","microfono","mando","cable hdmi","cable de red","regleta","alargador","cd","dvd","gpu","procesador","ventilador","disco","smartphone","telefono","laptop","pantalla","telefono fijo","calculadora","disco duro externo","teclado inalambrico","auricular","cascos","lector de tarjetas","destructora de papel","cafetera","hervidor","microondas","ventilador de sobremesa","pc","ordenador portatil"]},
+toner:{n:"Tóner y cartuchos",e:"🖨️",c:"#5B3E8C",cont:"Caja en reprografía",f:"Mensual",r:"Reprografía",d:"Punto limpio o gestor del fabricante",t:"Guárdalo en su bolsa para que no se derrame el polvo.",k:["toner","cartucho","cartucho de tinta","tinta"]},
+bombillas:{n:"Bombillas y lámparas",e:"💡",c:"#E3B53C",cont:"Punto limpio",f:"Según necesidad",r:"Profesorado",d:"Punto limpio",t:"Los fluorescentes contienen mercurio: no los rompas y llévalos enteros.",k:["bombilla","fluorescente","lampara","halogeno","bombilla led","tubo fluorescente"]},
+quimicos:{n:"Productos químicos",e:"🧪",c:"#A8326A",cont:"Armario cerrado en ATECA",f:"Mensual",r:"Profesorado de taller",d:"Punto limpio (residuos peligrosos)",t:"Bien cerrado, lejos del calor y sin mezclar. Nunca por el desagüe.",k:["alcohol isopropilico","pasta termica","quimico","disolvente","aerosol","spray","pintura","limpiador","lejia","producto de limpieza","acetona","desengrasante"]},
+resto:{n:"Resto",e:"🗑️",c:"#5E6366",cont:"Contenedor gris",f:"Diaria",r:"Limpieza",d:"Contenedor gris",t:"Es el último recurso: antes de tirar, comprueba si es reciclable.",k:["servilleta","chicle","panuelo","panuelo usado","colilla","polvo","panal","servilleta usada","bolsa de aspiradora","boligrafo","boli","rotulador","lapiz","goma de borrar","grapa","clip","cinta adhesiva","celo","papel sucio","servilleta de papel"]}};
 const DEV=[["portatil","💻 Portátil",2],["sobremesa","🖥️ Sobremesa",2],["movil","📱 Móvil",2],["tablet","📲 Tablet",2],["disco","💾 Disco/SSD",2],["servidor","🗄️ Servidor/NAS",2],["consola","🎮 Consola",2],["smartwatch","⌚ Reloj smart",2],["camara","📷 Cámara/SD",2],["tv","📺 Smart TV",2],["router","📡 Router",1,"Restablece la configuración de fábrica para borrar claves wifi y credenciales."],["switch","🔀 Switch",1,"Restablece la configuración y borra las contraseñas de gestión."],["impresora","🖨️ Impresora",1,"Comprueba que no conserve documentos en su memoria interna."],["proyector","📽️ Proyector",1,"Comprueba que no guarde redes wifi ni cuentas."],["monitor","🔲 Monitor",0],["teclado","⌨️ Teclado/ratón",0],["sai","🔌 SAI/cargador",0],["placa","🧩 Placa/GPU/RAM",0],["cables","🔗 Cables/hub",0]];
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 const T0=JSON.parse(JSON.stringify(T));
@@ -691,7 +674,7 @@ const EJ=["alcohol isopropílico","monitor LED","botella de vidrio","pañuelo us
 /* ---------- Clasificador v2: catálogo ampliable + búsqueda tolerante ---------- */
 /* Destinos que se muestran al clasificar pero NO se registran en kg (no están en T) */
 const X={
-cristal_plano:{n:"Cristal plano, espejo o vajilla",e:"🪞",c:"#64748b",cont:"Punto limpio",f:"Según necesidad",r:"Mantenimiento o limpieza",d:"Punto limpio (si son trozos pequeños, bien envueltos al contenedor gris)",t:"No es vidrio de envase: funde a otra temperatura y estropea el reciclado del contenedor verde. Envuelve los trozos para que nadie se corte.",k:["cristal de ventana","ventana","espejo","cristal roto","vaso de cristal","copa","copa de cristal","plato","taza","ceramica","porcelana","vajilla","pyrex","cristal de gafas"]}};
+cristal_plano:{n:"Cristal plano, espejo o vajilla",e:"🪞",c:"#8C8F8A",cont:"Punto limpio",f:"Según necesidad",r:"Mantenimiento o limpieza",d:"Punto limpio (si son trozos pequeños, bien envueltos al contenedor gris)",t:"No es vidrio de envase: funde a otra temperatura y estropea el reciclado del contenedor verde. Envuelve los trozos para que nadie se corte.",k:["cristal de ventana","ventana","espejo","cristal roto","vaso de cristal","copa","copa de cristal","plato","taza","ceramica","porcelana","vajilla","pyrex","cristal de gafas"]}};
 const CAT=Object.assign({},T,X);
 /* Palabras ambiguas: preguntamos en vez de adivinar */
 const AMB={
@@ -733,10 +716,10 @@ function logUnk(raw,src){const t=norm(raw);if(t.length<3||t.length>60)return;
 function diagnose(d){
  const dv=DEV.find(x=>x[0]==d.tipo)||DEV[0],data=dv[2]==2;
  let dec,dest,acc,col;
- if(!d.on&&d.dano==2){dec="Reciclar";dest="Despiece y punto limpio";acc="Rescata las piezas útiles (RAM, fuente, discos) antes de entregarlo.";col="#E0364F"}
- else if(!d.on||d.dano>0){dec="Reparar";dest="Taller de hardware ATECA";acc="Diagnostica fuente de alimentación, RAM y cables.";col="#E9B80C"}
- else if(d.edad>8){dec="Reutilizar (uso ligero o repuestos)";dest="Taller de hardware ATECA";acc="Instala un sistema ligero o despiézalo para repuestos.";col="#2F7BE8"}
- else{dec="Reutilizar o donar";dest="Aula o donación";acc="Reinstala y actualiza el sistema.";col="#2DB874"}
+ if(!d.on&&d.dano==2){dec="Reciclar";dest="Despiece y punto limpio";acc="Rescata las piezas útiles (RAM, fuente, discos) antes de entregarlo.";col="#C23A2C"}
+ else if(!d.on||d.dano>0){dec="Reparar";dest="Taller de hardware ATECA";acc="Diagnostica fuente de alimentación, RAM y cables.";col="#F2C21F"}
+ else if(d.edad>8){dec="Reutilizar (uso ligero o repuestos)";dest="Taller de hardware ATECA";acc="Instala un sistema ligero o despiézalo para repuestos.";col="#1F5FAF"}
+ else{dec="Reutilizar o donar";dest="Aula o donación";acc="Reinstala y actualiza el sistema.";col="#2B8150"}
  const st=["Dalo de alta en el inventario (botón de abajo): queda su ficha con tipo, procedencia y fecha."];
  if(data)st.push("Borrado seguro de datos antes de cualquier otra acción (ref. NIST SP 800-88) y anótalo en la ficha.");
  else if(dv[2]==1)st.push(dv[3]);
@@ -758,7 +741,7 @@ function type(el,txt){clearInterval(el.h);if(calm){el.textContent=txt;return}el.
 function seg(id,opts,val,cb){const w=$(id),lb=w.parentNode.querySelector(".lb");w.setAttribute("role","radiogroup");if(lb){lb.id=lb.id||id.slice(1)+"L";w.setAttribute("aria-labelledby",lb.id)}w.innerHTML="";
  const bs=opts.map(([v,l])=>{const b=document.createElement("button"),on=v===val;b.type="button";b.setAttribute("role","radio");b.setAttribute("aria-checked",on);b.tabIndex=on?0:-1;b.className=on?"sel":"";b.textContent=l;b.onclick=()=>{bs.forEach(x=>{const o=x===b;x.classList.toggle("sel",o);x.setAttribute("aria-checked",o);x.tabIndex=o?0:-1});cb(v)};w.appendChild(b);return b});
  w.onkeydown=e=>{const k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!k)return;e.preventDefault();const i=bs.indexOf(document.activeElement);if(i<0)return;const n=bs[(i+k+bs.length)%bs.length];n.focus();n.click()}}
-document.addEventListener("pointerdown",e=>{const b=e.target.closest(".btn,.act,.chip,.seg button,.kb,.subtabs button");if(!b||calm)return;const r=b.getBoundingClientRect(),s=document.createElement("span"),z=Math.max(r.width,r.height)/4;s.className="ripple";s.style.cssText=`width:${z}px;height:${z}px;left:${e.clientX-r.left-z/2}px;top:${e.clientY-r.top-z/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),600)});
+
 
 /* ---------- Accesibilidad: tamaño de texto y animaciones ---------- */
 const SZ=[100,115,130],SN=["normal","grande","muy grande"];let zi=Number(S.get("ep_z",0));if(!(zi>=0&&zi<3))zi=0;
@@ -780,8 +763,8 @@ function setCalm(c,save){calm=c;if(c)root.setAttribute("data-calm","");else root
 let curTab=0;function go(i,f){const ps=$$(".pane");ps[i].style.setProperty("--dx",(i>curTab?30:i<curTab?-30:0)+"px");curTab=i;
  ps.forEach((p,k)=>p.classList.toggle("on",k===i));
  $$(".nv [data-t]").forEach(b=>{const o=+b.dataset.t===i;b.classList.toggle("on",o);if(o)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
- const tb=$(".tabbar");if(tb)tb.style.setProperty("--i",i);$("#main").scrollTop=0;if(i===0)home();if(i===3)rsum();if(i===4){panel();rep()}if(f)ps[i].querySelector("h1").focus({preventScroll:true})}
-const HID=["inicio","clasificar","equipos","registrar","resultados"];
+ const tb=$(".tabbar");if(tb)tb.style.setProperty("--i",i);$("#main").scrollTop=0;if(i===0)home();if(i===2)rsum();if(i===4){panel();rep()}if(f)ps[i].querySelector("h1").focus({preventScroll:true})}
+const HID=["inicio","clasificar","registrar","equipos","resultados"];
 const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 function tab(i){vib(8);go(i,true);try{if(location.hash!=="#"+HID[i])history.pushState({i},"","#"+HID[i])}catch(e){}}
 $$("[data-t],[data-g]").forEach(b=>b.onclick=()=>tab(+(b.dataset.t!==undefined?b.dataset.t:b.dataset.g)));
@@ -945,9 +928,9 @@ $("#icsv").onclick=()=>saveFile("EcoPunto_inventario.csv",["codigo,tipo,marca_mo
 function cert(it){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){toast("No se pudo cargar el generador PDF");return}
  const d=new J({unit:"mm",format:"a4"}),W=210,M=18,dv=devOf(it.tipo),b=it.bor,org=meta.centro||ORGF,cl=s=>String(s==null?"-":s).replace(/[^\x00-\xFF]/g,"").trim()||"-";
  const tx=(t,x,y,sz,bo,c,al)=>{d.setFont("helvetica",bo?"bold":"normal");d.setFontSize(sz);d.setTextColor(...(c||[20,40,32]));d.text(cl(t),x,y,al?{align:al}:undefined)};
- d.setFillColor(10,27,42);d.rect(0,0,W,42,"F");d.setFillColor(16,185,129);d.rect(0,42,W,1.8,"F");
- tx("EcoPunto "+(CFG.tag||""),M,14,11,1,[16,185,129]);tx("Certificado de borrado de datos",M,27,19,1,[255,255,255]);tx(org,M,36,10,0,[190,206,222]);tx("N.º "+it.cod,W-M,14,10,1,[255,255,255],"right");
- let y=58;const H=t=>{y+=3;d.setFillColor(16,185,129);d.rect(M,y-4.6,1.8,6.6,"F");tx(t,M+4.5,y,12,1,[10,27,42]);y+=9};
+ d.setFillColor(31,26,20);d.rect(0,0,W,42,"F");[[31,95,175],[242,194,31],[43,129,80],[123,74,38],[94,99,102]].forEach((c,i)=>{d.setFillColor(...c);d.rect(i*W/5,42,W/5+.2,3,"F")});
+ tx("EcoPunto "+(CFG.tag||""),M,14,11,1,[242,194,31]);tx("Certificado de borrado de datos",M,27,19,1,[255,255,255]);tx(org,M,36,10,0,[190,206,222]);tx("N.º "+it.cod,W-M,14,10,1,[255,255,255],"right");
+ let y=58;const H=t=>{y+=3;d.setFillColor(16,185,129);d.rect(M,y-4.6,1.8,6.6,"F");tx(t,M+4.5,y,12,1,[31,26,20]);y+=9};
  const row=(k,v)=>{tx(k,M,y,9,1,[80,100,92]);const l=d.splitTextToSize(cl(v),118);d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(20,40,32);d.text(l,M+56,y);y+=Math.max(7,l.length*5+2)};
  const P=t=>{const l=d.splitTextToSize(cl(t),W-2*M);d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(50,70,62);d.text(l,M,y);y+=l.length*4.8+3};
  H("1. Equipo");row("Tipo",dv[1]);row("Marca y modelo",it.mod||"-");row("N.º de serie o etiqueta",it.ser||"-");row("Procedencia",it.grupo+" · "+it.zona);row("Fecha de entrada",fd(it.ts));
@@ -965,7 +948,7 @@ function barsEl(el,e,cf,lf,u){const m=e[0]&&e[0][1]>0?e[0][1]:1;el.innerHTML=e.l
 function panel(){const s=stats(),pr=Math.min(1,s.mes/goal),pg=$("#pg");
  count($("#s1"),s.tot,1);count($("#s2"),s.sl,1);count($("#s3"),s.pc,0," %");$("#s4").textContent=recs.length;count($("#rpct"),pr*100,0," %");
  $("#rtxt").textContent=fmt(s.mes)+" de "+fmt(goal)+" kg este mes";$("#goal").value=goal;
- pg.style.strokeDashoffset=276.46;requestAnimationFrame(()=>requestAnimationFrame(()=>pg.style.strokeDashoffset=276.46*(1-pr)));
+ pg.style.setProperty("--lvl",0);requestAnimationFrame(()=>requestAnimationFrame(()=>pg.style.setProperty("--lvl",pr)));
  barsEl($("#bt"),s.bt.slice(0,5),k=>T[k].c,k=>T[k].e+" "+T[k].n);barsEl($("#bz"),s.bz.slice(0,5),()=>"var(--ac2)",k=>k);
  const cm=Object.fromEntries(s.cc);
  $("#co2b").innerHTML=`<div class="bignum">${fmt(s.co2)} kg CO<sub>2</sub>e</div><p style="margin:0;color:var(--dim)">evitados gracias a lo que se ha reciclado y reutilizado${s.demo?" (incluye datos de demostración)":""}. Es como:</p><div class="eqs">${EQV.map(([e,t,f])=>`<div class="eq"><span aria-hidden="true">${e}</span><b>${fq(s.co2/f)}</b><small>${t}</small></div>`).join("")}</div><details class="stp"><summary>¿Cómo se calcula?</summary><p style="margin:6px 0">Cada kilo se multiplica por un factor según el tipo de residuo (kg de CO2e evitados por kg). Son valores orientativos:</p><ul class="fac">${Object.keys(FAC0).map(k=>`<li><b>${esc(FNAME(k))}:</b> ${fmt(FAC[k])}${FAC[k]!==FAC0[k]?" (personalizado)":" ("+esc(FNOTE[k])+")"}</li>`).join("")}${EQV.map(q=>`<li>${q[0]} ${esc(q[3])}.</li>`).join("")}</ul></details>`;
@@ -995,16 +978,16 @@ $("#dpdf").onclick=()=>{const J=window.jspdf&&window.jspdf.jsPDF;if(!J){toast("N
  const s=stats(),d=new J({unit:"mm",format:"a4"}),W=210,M=16,CW=178,nm=fmt,now=new Date();let y=60;
  const tx=(t,x,yy,sz,b,c,al)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz);d.setTextColor(...(c||[20,40,32]));d.text(String(t),x,yy,al?{align:al}:undefined)};
  const fl=c=>d.setFillColor(...c),chk=h=>{if(y+h>278){d.addPage();y=20}};
- const H=t=>{chk(18);y+=5;fl([16,185,129]);d.rect(M,y-4.6,1.8,6.6,"F");tx(t,M+4.5,y,13,1,[10,27,42]);y+=8};
+ const H=t=>{chk(18);y+=5;fl([43,129,80]);d.rect(M,y-4.6,1.8,6.6,"F");tx(t,M+4.5,y,13,1,[31,26,20]);y+=8};
  const P=t=>{const l=d.splitTextToSize(t,CW);chk(l.length*5+2);d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(50,70,62);d.text(l,M,y);y+=l.length*4.8+2};
- const tbl=(cols,rows)=>{chk(14);fl([10,27,42]);d.rect(M,y-4.5,CW,7,"F");let x=M+2;cols.forEach(c=>{tx(c[0],c[2]?x+c[1]-4:x,y,9,1,[255,255,255],c[2]?"right":0);x+=c[1]});y+=5.4;
-  rows.forEach((r,i)=>{chk(8);if(i%2==0){fl([238,244,243]);d.rect(M,y-4,CW,6.4,"F")}let x=M+2;cols.forEach((c,j)=>{tx(String(r[j]).slice(0,c[3]||60),c[2]?x+c[1]-4:x,y,9,0,[30,50,42],c[2]?"right":0);x+=c[1]});y+=6.4});y+=3};
+ const tbl=(cols,rows)=>{chk(14);fl([31,26,20]);d.rect(M,y-4.5,CW,7,"F");let x=M+2;cols.forEach(c=>{tx(c[0],c[2]?x+c[1]-4:x,y,9,1,[255,255,255],c[2]?"right":0);x+=c[1]});y+=5.4;
+  rows.forEach((r,i)=>{chk(8);if(i%2==0){fl([244,238,226]);d.rect(M,y-4,CW,6.4,"F")}let x=M+2;cols.forEach((c,j)=>{tx(String(r[j]).slice(0,c[3]||60),c[2]?x+c[1]-4:x,y,9,0,[30,50,42],c[2]?"right":0);x+=c[1]});y+=6.4});y+=3};
  const bars=(arr,cf)=>{const m=arr[0]?arr[0][1]:1;arr.forEach(([k,v])=>{chk(8);tx((T[k]?T[k].n:k).slice(0,30),M,y,9,0);fl([222,230,236]);d.rect(M+62,y-3.4,88,4.4,"F");fl(cf(k));d.rect(M+62,y-3.4,Math.max(.6,88*v/m),4.4,"F");tx(nm(v)+" kg",M+CW,y,9,1,[30,50,42],"right");y+=7});y+=2};
  const sorted=recs.slice().sort((a,b)=>b.ts-a.ts),f1=sorted.length?fd(sorted[sorted.length-1].ts):"-",f2=sorted.length?fd(sorted[0].ts):"-";
- fl([10,27,42]);d.rect(0,0,W,46,"F");fl([16,185,129]);d.rect(0,46,W,1.8,"F");
- tx("EcoPunto"+(CFG.tag?" "+CFG.tag:""),M,15,11,1,[16,185,129]);tx("Informe de gestión de residuos",M,28,21,1,[255,255,255]);tx(meta.centro||CFG.nombre||"Organización",M,39,11,0,[190,206,222]);tx(fd(now),W-M,15,10,0,[190,206,222],"right");
+ d.setFillColor(31,26,20);d.rect(0,0,W,46,"F");[[31,95,175],[242,194,31],[43,129,80],[123,74,38],[94,99,102]].forEach((c,i)=>{d.setFillColor(...c);d.rect(i*W/5,46,W/5+.2,3,"F")});
+ tx("EcoPunto"+(CFG.tag?" "+CFG.tag:""),M,15,11,1,[242,194,31]);tx("Informe de gestión de residuos",M,28,21,1,[255,255,255]);tx(meta.centro||CFG.nombre||"Organización",M,39,11,0,[190,206,222]);tx(fd(now),W-M,15,10,0,[190,206,222],"right");
  tx("Autores: "+(meta.autores||"-"),M,y,10,0,[50,70,62]);y+=6;tx("Periodo analizado: "+f1+" - "+f2,M,y,10,0,[50,70,62]);y+=11;
- const w=(CW-9)/4;[[nm(s.tot),"kg totales"],[nm(s.co2),"kg CO2e evitados"],[nm(s.sl),"kg con segunda vida"],[Math.round(s.pc)+" %","segunda vida (RAEE)"]].forEach((k,i)=>{const x=M+i*(w+3);fl([238,244,243]);d.roundedRect(x,y,w,23,3,3,"F");tx(k[0],x+4,y+12,17,1,[8,127,88]);tx(k[1],x+4,y+19,8,0,[80,100,92])});y+=28;
+ const w=(CW-9)/4;[[nm(s.tot),"kg totales"],[nm(s.co2),"kg CO2e evitados"],[nm(s.sl),"kg con segunda vida"],[Math.round(s.pc)+" %","segunda vida (RAEE)"]].forEach((k,i)=>{const x=M+i*(w+3);fl([244,238,226]);d.roundedRect(x,y,w,23,3,3,"F");tx(k[0],x+4,y+12,17,1,[31,26,20]);tx(k[1],x+4,y+19,8,0,[80,100,92])});y+=28;
  const top=s.bt[0],zt=s.bz[0];
  H("1. Resumen ejecutivo");
  P(recs.length?`Entre el ${f1} y el ${f2} se han registrado ${recs.length} recogidas con un total de ${nm(s.tot)} kg. El residuo más recogido es ${T[top[0]].n.toLowerCase()} (${nm(top[1])} kg, el ${Math.round(top[1]/s.tot*100)} % del total) y la zona con más actividad es «${zt[0]}». En electrónica, ${nm(s.sl)} de ${nm(s.ek)} kg (${Math.round(s.pc)} %) han tenido una segunda vida, frente a la meta propuesta de al menos el 40 %. En total se han evitado unos ${nm(s.co2)} kg de CO2 equivalente.`:"Todavía no hay recogidas registradas.");
@@ -1029,34 +1012,15 @@ $("#dpdf").onclick=()=>{const J=window.jspdf&&window.jspdf.jsPDF;if(!J){toast("N
  if(s.demo)P("Nota: este informe incluye registros de demostración. Los resultados reales dependerán de la auditoría inicial y de los registros de la organización.");
  H("Referencias");
  ["Ley 7/2022, de 8 de abril, de residuos y suelos contaminados para una economía circular.","ITU y UNITAR (2024). The Global E-waste Monitor 2024.","Real Decreto 110/2015, sobre residuos de aparatos eléctricos y electrónicos.","NIST SP 800-88 Rev. 1, Guidelines for Media Sanitization.","U.S. EPA (2023). Waste Reduction Model (WARM) v16: Management Practices Chapters."].forEach(t=>P("- "+t));
- const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);fl([16,185,129]);d.rect(M,287,CW,.4,"F");tx("EcoPunto · Hackatón medioambiental UC3M",M,292,8,0,[100,120,112]);tx("Página "+i+" de "+N,W-M,292,8,0,[100,120,112],"right")}
+ const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);fl([43,129,80]);d.rect(M,287,CW,.4,"F");tx("EcoPunto · Hackatón medioambiental UC3M",M,292,8,0,[100,120,112]);tx("Página "+i+" de "+N,W-M,292,8,0,[100,120,112],"right")}
  saveFile("Informe_EcoPunto_"+(CFG.tag?CFG.tag+"_":"")+now.toISOString().slice(0,10)+".pdf",d.output("arraybuffer"))};
 
-/* ---------- Fondo: pistas de circuito (siempre visible; los pulsos solo se animan si hay movimiento) ---------- */
-const BG=(function(){const cv=$("#rain"),cx=cv.getContext?cv.getContext("2d"):null,CELL=44;let W,H,tr=[],ink=[12,27,42],c1=[14,159,110],c2=[29,95,214],last=0,on=false,raf=0,mul=1;
- const hx=(h,d)=>{try{h=h.trim();if(h[0]==="#"){h=h.slice(1);if(h.length===3)h=h.replace(/./g,"$&$&");const r=[0,2,4].map(i=>parseInt(h.substr(i,2),16));if(r.every(v=>v>=0))return r}else{const m=h.match(/\d+/g);if(m&&m.length>=3)return m.slice(0,3).map(Number)}}catch(e){}return d};
- function col(){try{const c=getComputedStyle(document.documentElement);ink=hx(c.getPropertyValue("--ink"),ink);c1=hx(c.getPropertyValue("--hot"),c1);c2=hx(c.getPropertyValue("--ac2"),c2)}catch(e){}}
- function mk(){let gx=Math.floor(Math.random()*W/CELL),gy=Math.floor(Math.random()*H/CELL),dir=Math.random()<.5?0:1;const pts=[[gx*CELL,gy*CELL]],n=4+Math.floor(Math.random()*4);
-  for(let i=0;i<n;i++){const len=(2+Math.floor(Math.random()*4))*(Math.random()<.5?1:-1);if(dir===0)gx+=len;else gy+=len;pts.push([gx*CELL,gy*CELL]);dir=1-dir}
-  let tot=0;const cum=[0];for(let i=1;i<pts.length;i++){tot+=Math.abs(pts[i][0]-pts[i-1][0])+Math.abs(pts[i][1]-pts[i-1][1]);cum.push(tot)}
-  return{pts,cum,tot,p:Math.random()*tot,v:30+Math.random()*34}}
- function at(t,d){d=Math.max(0,Math.min(t.tot,d));let i=1;while(i<t.cum.length-1&&t.cum[i]<d)i++;const a=t.pts[i-1],b=t.pts[i],k=(d-t.cum[i-1])/((t.cum[i]-t.cum[i-1])||1);return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}
- function paint(s){if(!cx)return;cx.clearRect(0,0,W,H);cx.lineCap="round";cx.lineJoin="round";
-  tr.forEach((r,n)=>{const c=n%2?c2:c1;if(on){r.p+=r.v*s*mul;if(r.p-90>r.tot)r.p=-20}
-   cx.strokeStyle=`rgba(${ink},.14)`;cx.lineWidth=2;cx.beginPath();r.pts.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.stroke();
-   [r.pts[0],r.pts[r.pts.length-1]].forEach(q=>{cx.fillStyle=on?`rgba(${ink},.16)`:`rgba(${c},.5)`;cx.beginPath();cx.arc(q[0],q[1],5,0,6.283);cx.fill()});
-   if(on&&r.p>0){const a=at(r,r.p-70),b=at(r,r.p);cx.strokeStyle=`rgba(${c},.95)`;cx.lineWidth=3;cx.beginPath();cx.moveTo(a[0],a[1]);
-    for(let i=1;i<r.pts.length;i++){if(r.cum[i]>r.p-70&&r.cum[i]<r.p)cx.lineTo(r.pts[i][0],r.pts[i][1])}cx.lineTo(b[0],b[1]);cx.stroke()}})}
- function size(){if(!cx)return;const p=Math.min(window.devicePixelRatio||1,1.5);W=window.innerWidth;H=Math.max(window.innerHeight,window.__MAXH||0);cv.width=W*p;cv.height=H*p;cx.setTransform(p,0,0,p,0,0);tr=Array.from({length:Math.max(6,Math.round(W*H/90000))},mk);col();paint(0)}
- function frame(t){if(!on)return;raf=requestAnimationFrame(frame);if(document.hidden)return;const dt=(t-last)/1000;if(dt<.033)return;last=t;mul+=(1-mul)*Math.min(1,dt*1.2);paint(Math.min(dt,.08))}
- let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{const w=window.innerWidth,h=Math.max(window.innerHeight,window.__MAXH||0);if(W&&Math.abs(w-W)<2&&h<=H)return;size()},220)});
- try{const mq=matchMedia("(prefers-color-scheme:dark)"),f=()=>setTimeout(()=>{col();if(!on)paint(0)},60);mq.addEventListener?mq.addEventListener("change",f):mq.addListener&&mq.addListener(f)}catch(e){}
- size();
- return{boost(){mul=5},run(v){on=!!v;cancelAnimationFrame(raf);if(!cx)return;if(v){last=performance.now();raf=requestAnimationFrame(frame)}else paint(0)}}})();
+/* ---------- Fondo: cartón quieto (sin animación) ---------- */
+const BG={boost(){},run(){}};
 
 /* ---------- Dinamismo ---------- */
 function fx(el){vib([18,40,18]);try{BG.boost()}catch(e){}if(calm||!el)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
- for(let i=0;i<16;i++){const p=document.createElement("i"),a=Math.PI*2*i/16+Math.random()*.4,d=60+Math.random()*70;p.className="pt";p.style.cssText=`--x:${x}px;--y:${y}px;--tx:${Math.cos(a)*d}px;--ty:${Math.sin(a)*d-20}px;background:${i%2?"var(--ac2)":"var(--hot)"}`;document.body.appendChild(p);setTimeout(()=>p.remove(),900)}}
+ for(let i=0;i<16;i++){const p=document.createElement("i"),a=Math.PI*2*i/16+Math.random()*.4,d=60+Math.random()*70;p.className="pt";p.style.cssText=`--x:${x}px;--y:${y}px;--tx:${Math.cos(a)*d}px;--ty:${Math.sin(a)*d-20}px;background:${["var(--azul)","var(--amar)","var(--verde)","var(--naran)","var(--paper)"][i%5]}`;document.body.appendChild(p);setTimeout(()=>p.remove(),900)}}
 let tx0=0,ty0=0;const mn=$("#main");
 mn.addEventListener("touchstart",e=>{const t=e.touches[0];tx0=t.clientX;ty0=t.clientY},{passive:true});
 mn.addEventListener("touchend",e=>{if(e.target.closest("input,select,.seg"))return;const t=e.changedTouches[0],dx=t.clientX-tx0,dy=t.clientY-ty0;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.8){const i=curTab+(dx<0?1:-1);if(i>=0&&i<5)tab(i)}},{passive:true});
@@ -1067,9 +1031,9 @@ function badges(s){const RR=recs.filter(r=>String(r.id)[0]!=="s"),n=new Date(),t
  S.set("ep_bd",now);const nb=$(".bd.new");if(nb){toast("🏅 ¡Nuevo logro desbloqueado!");fx(nb)}}
 const ago=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/6e4));if(m<2)return"ahora";if(m<60)return"hace "+m+" min";const h=Math.round(m/60);if(h<24)return"hace "+h+" h";const d=Math.round(h/24);return d<2?"ayer":"hace "+d+" d"};
 function home(){const s=stats(),pr=Math.min(1,s.mes/goal),h=new Date().getHours(),pg=$("#hpg");
- $("#hg").textContent=(h<6?"Buenas noches":h<13?"Buenos días":h<21?"Buenas tardes":"Buenas noches")+" 👋";
- count($("#hpct"),Math.round(pr*100),0," %");$("#htxt").textContent=fmt(s.mes)+" de "+fmt(goal)+" kg este mes";$("#hco2").textContent="🌍 "+fmt(s.co2)+" kg de CO2 evitados ≈ "+fq(s.co2/EQV[0][2])+" km en coche";
- pg.style.strokeDashoffset=276.46;requestAnimationFrame(()=>requestAnimationFrame(()=>pg.style.strokeDashoffset=276.46*(1-pr)));
+ $("#hg").textContent=(h<6?"Buenas noches":h<13?"Buenos días":h<21?"Buenas tardes":"Buenas noches")+(CFG.nombre?", "+CFG.nombre:"");
+ count($("#hpct"),Math.round(pr*100),0," %");$("#htxt").textContent=fmt(s.mes)+" de "+fmt(goal)+" kg este mes";$("#hco2").textContent=fmt(s.co2)+" kg de CO2 evitados, como no hacer "+fq(s.co2/EQV[0][2])+" km en coche";
+ pg.style.setProperty("--lvl",0);requestAnimationFrame(()=>requestAnimationFrame(()=>pg.style.setProperty("--lvl",pr)));
  const ids=Object.keys(T),t=T[ids[Math.floor(Date.now()/864e5)%ids.length]];$("#htip").innerHTML=`<b>${t.e} ${esc(t.n)}:</b> ${esc(t.t)}`;
  $("#hrl").innerHTML=recs.slice(0,4).map(r=>`<div class="rec"><span aria-hidden="true">${T[r.tipo].e}</span><span>${esc(T[r.tipo].n)}<small>${esc(r.clase)} · ${esc(r.zona)} · ${ago(r.ts)}</small></span><b>${fmt(r.kg)} kg</b></div>`).join("")||'<p class="empty">Aún no hay registros.</p>'}
 function rsum(){const w=Date.now()-7*864e5,r=recs.filter(x=>x.ts>w),kg=r.reduce((a,x)=>a+x.kg,0);$("#rsum").innerHTML=`<h3>Esta semana</h3><div class="bignum">${fmt(kg)} kg</div><p style="margin:0;color:var(--dim)">${r.length} recogidas registradas y ${fmt(r.reduce((a,x)=>a+co2(x),0))} kg de CO2 evitados. Cada kilo cuenta para la meta del mes.</p>`}
@@ -1236,7 +1200,7 @@ $("#qok").onclick=()=>{const k=qkg(),g=$("#qg").value,er=$("#qerr");
  if(!g){er.textContent="Elige "+GL.toLowerCase()+".";$("#qg").focus();return}
  er.textContent="";S.set("ep_rc",g);const t=QB.t,rec={id:"r"+Date.now(),ts:Date.now(),clase:g,zona:QB.z||ZONAS[0],tipo:t,kg:k,reuse:t==="electronica"&&qre,est:!QK,via:"qr"};
  if(!QK)rec.m={f:QF,n:QN,l:QB.l};addRec(rec);fx($("#qok"));closeQL();toast("✓ Guardado: "+(rec.est?"≈ ":"")+fmt(k)+" kg de "+T[t].n.toLowerCase());
- if(curTab===0)home();if(curTab===3)rsum();if(curTab===4)panel()};
+ if(curTab===0)home();if(curTab===2)rsum();if(curTab===4)panel()};
 
 /* ---------- Escáner QR dentro de la app ---------- */
 let scS=null,scT=0;

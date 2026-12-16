@@ -1,7 +1,8 @@
 /* EcoPunto: service worker. Sube VERSION cada vez que cambies algún archivo. */
-const VERSION = "ecopunto-v3.0.0";
+const VERSION = "ecopunto-v4.0.0";
 const CORE = [
   "./", "index.html", "manifest.webmanifest",
+  "fonts/bigshoulders-stencil.woff2", "fonts/atkinson-next.woff2",
   "vendor/jspdf.umd.min.js", "vendor/qrcode.js", "vendor/jsQR.js", "vendor/supabase.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"
 ];
