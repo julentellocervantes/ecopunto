@@ -1,0 +1,14 @@
+/* v13 · Modo sencillo (por defecto): se esconden las funciones avanzadas sin quitarlas.
+   Se activan en Ajustes → Apariencia → Modo avanzado (js/30-avanzado.js). */
+html.epbasic #wg>.w:is([data-w="liga"],[data-w="part"],[data-w="reco"],[data-w="ahorro"],[data-w="inv"],[data-w="reto"],[data-w="sedes"],[data-w="auto"],[data-w="app"]){display:none!important}
+html.epbasic #p4 .subtabs button:is([data-v="cla"],[data-v="ges"],[data-v="esg"],[data-v="sed"]){display:none!important}
+html.epbasic .nv [data-t="2"]{display:none!important}
+html.epbasic #hkio,html.epbasic #spkio{display:none!important}
+.wtray .wadv{margin:4px 8px 4px 0}
+/* Barra inferior del móvil con 4 huecos (Inicio, Anotar, Balance, Más) */
+@media (max-width:899px){
+html.epbasic .tabbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+html.epbasic .tabbar .ind{width:calc((100% - 22px)/4);left:calc(8px + var(--i,0) * ((100% - 22px)/4 + 2px))}
+html.epbasic .tabbar[data-i="3"] .ind{--i:2}
+}
+#sadvf{margin-top:18px}

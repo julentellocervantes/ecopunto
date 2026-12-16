@@ -18,6 +18,7 @@ async function abrirEmpresa(page, { demo = false, extra = {} } = {}) {
     sessionStorage.setItem("ep_skip", "1");
     localStorage.setItem("ep_seen", "1");
     localStorage.setItem("ep_tour", JSON.stringify(1));
+    localStorage.setItem("ep_adv", "true");
     localStorage.setItem("ep_cfg", JSON.stringify({ v: 1, tp: "emp", nombre: "Pruebas S. L.", zonas: ["Planta baja", "Planta 1", "Almacén"], grupos: ["Dirección", "IT", "Comercial"] }));
     localStorage.setItem("ep_recs", JSON.stringify(demo ? "demo" : []));
     for (const [k, v] of Object.entries(extra)) localStorage.setItem(k, JSON.stringify(v));
