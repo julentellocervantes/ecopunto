@@ -8,80 +8,176 @@
 <meta property="og:title" content="EcoPunto · Gestión de residuos para empresas">
 <meta property="og:description" content="Anota cada recogida en dos toques, compara sedes y departamentos y descarga el informe anual en PDF y Excel.">
 <meta property="og:image" content="../icons/og.jpg">
-<meta name="theme-color" content="#0B0F0C">
+<meta name="theme-color" content="#F2C21F">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="web.css">
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="i-qr" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="4" y="4" width="9" height="9" rx="1.5"/><rect x="19" y="4" width="9" height="9" rx="1.5"/><rect x="4" y="19" width="9" height="9" rx="1.5"/></g><g fill="currentColor"><rect x="19" y="19" width="4" height="4"/><rect x="24" y="24" width="4" height="4"/><rect x="24" y="19" width="4" height="3"/><rect x="19" y="25" width="3" height="3"/></g></symbol>
+  <symbol id="i-kg" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11h18l3 16H4z"/><circle cx="16" cy="7" r="3"/><path d="M12.5 17v6M12.5 20l3-3M12.5 20l3 3M19 17.5c-1.8 0-2.6 1.3-2.6 2.7s.8 2.8 2.6 2.8c1 0 1.6-.4 1.6-.4V20h-1.5"/></g></symbol>
+  <symbol id="i-mapa" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="4" y="5" width="24" height="22" rx="2"/><path d="M4 15h11V5M15 15v12M15 20h13"/></g><circle cx="22" cy="10" r="2.6" fill="currentColor"/></symbol>
+  <symbol id="i-sedes" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M4 27V9l8-4v22M12 27V12h9v15M21 27V16h7v11M2 27h28"/></g><g fill="currentColor"><rect x="7" y="12" width="2.4" height="2.4"/><rect x="7" y="18" width="2.4" height="2.4"/><rect x="15" y="16" width="2.4" height="2.4"/><rect x="15" y="21" width="2.4" height="2.4"/></g></symbol>
+  <symbol id="i-albaran" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h11l6 6v20H8z"/><path d="M19 3v6h6M12 15h9M12 20h9M12 25h5"/></g></symbol>
+  <symbol id="i-informe" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 28h24M8 28V17M14 28V9M20 28v-8M26 28V5"/></g></symbol>
+  <symbol id="i-equipo" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="20" height="14" rx="1.5"/><path d="M2 25h28l-2 3H4z"/><path d="M13 13l2 2 4-4"/></g></symbol>
+  <symbol id="i-reto" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4h12v7a6 6 0 0 1-12 0zM16 17v5M11 28h10M12 22h8v6h-8zM10 7H5c0 4 2 6 5 6M22 7h5c0 4-2 6-5 6"/></g></symbol>
+  <symbol id="i-aviso" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22V14a8 8 0 0 1 16 0v8l3 3H5zM13 28h6"/></g></symbol>
+  <symbol id="i-idioma" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4c-4 4-5 8-5 12s1 8 5 12M16 4c4 4 5 8 5 12s-1 8-5 12"/></g></symbol>
+  <symbol id="i-tv" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="26" height="17" rx="2"/><path d="M11 28h10M16 22v6"/></g><path d="M13.5 10v7l6-3.5z" fill="currentColor"/></symbol>
+  <symbol id="i-codigo" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V5h4M24 5h4v4M28 23v4h-4M8 27H4v-4"/></g><g fill="currentColor"><rect x="8" y="10" width="2" height="12"/><rect x="12" y="10" width="1.4" height="12"/><rect x="15" y="10" width="3" height="12"/><rect x="20" y="10" width="1.4" height="12"/><rect x="23" y="10" width="1.4" height="12"/></g></symbol>
+ </defs>
+</svg>
+
 <header class="top" id="top">
  <a class="logo" href="./" aria-label="EcoPunto, inicio">
-  <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="#141A16" stroke="#2C3A31" stroke-width="3"/><g class="spin" fill="none" stroke-width="5" stroke-linecap="round"><path d="M27.4 10.4A14 14 0 0 1 37.5 27.9" stroke="#D9DED9"/><path d="M34.1 33.7A14 14 0 0 1 13.9 33.7" stroke="#4ADE80"/><path d="M10.5 27.9A14 14 0 0 1 20.6 10.4" stroke="#16A34A"/></g><circle cx="24" cy="24" r="5.5" fill="#4ADE80"/></svg>
-  <span><b>Eco</b>Punto</span>
+  <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="#16181A"/><g class="spin" fill="none" stroke-width="5" stroke-linecap="round"><path d="M27.4 10.4A14 14 0 0 1 37.5 27.9" stroke="#F2C21F"/><path d="M34.1 33.7A14 14 0 0 1 13.9 33.7" stroke="#4ADE80"/><path d="M10.5 27.9A14 14 0 0 1 20.6 10.4" stroke="#5B9BEA"/></g><circle cx="24" cy="24" r="5.5" fill="#F4F6F2"/></svg>
+  <span>EcoPunto</span>
  </a>
  <nav aria-label="Secciones">
-  <a href="#que-hace">Qué hace</a><a href="#como">Cómo funciona</a><a href="#planes">Planes</a><a href="#demo" class="cta">Pedir demo</a>
+  <a href="#recorrido">Cómo funciona</a><a href="#funciones">Qué hace</a><a href="#planes">Planes</a><a href="#demo" class="cta">Pedir demo</a>
  </nav>
 </header>
 
 <main id="main">
-<section class="hero">
+<section class="hero" aria-labelledby="h1">
  <div class="hero-txt">
-  <p class="eyebrow">Residuos · Equipos · CO2</p>
-  <h1>Que cada kilo <em>cuente</em>.</h1>
+  <h1 id="h1">Que cada kilo cuente.</h1>
   <p class="lead">EcoPunto es la app con la que tu empresa anota cada recogida en dos toques, sabe qué contenedor toca vaciar, compara sedes y departamentos y descarga el informe anual para la memoria de sostenibilidad.</p>
   <div class="btns"><a class="btn pri" href="#demo">Pedir una demo</a><a class="btn alt" href="../?demo=emp">Probarla ahora, sin registro</a></div>
-  <ul class="ticks"><li>Sin instalar nada: funciona en el navegador y sin conexión</li><li>Datos en la Unión Europea</li><li>Sin datos personales para anotar</li></ul>
+  <ul class="ticks">
+   <li>Sin instalar nada: funciona en el navegador y sin conexión</li>
+   <li>Datos en la Unión Europea</li>
+   <li>Sin datos personales para anotar</li>
+  </ul>
  </div>
- <div class="hero-shots" aria-hidden="true">
-  <img class="shot desk" src="img/escritorio.jpg" alt="" width="1440" height="900">
-  <img class="shot phone" src="img/movil.jpg" alt="" width="390" height="844">
- </div>
-</section>
 
-<div class="belt" aria-hidden="true"><div><span>Papel y cartón</span><i></i><span>Envases</span><i></i><span>Vidrio</span><i></i><span>Orgánico</span><i></i><span>RAEE</span><i></i><span>Tóner</span><i></i><span>Pilas</span><i></i><span>Papel y cartón</span><i></i><span>Envases</span><i></i><span>Vidrio</span><i></i><span>Orgánico</span><i></i><span>RAEE</span><i></i><span>Tóner</span><i></i><span>Pilas</span><i></i></div></div>
-
-<section id="que-hace" class="sec">
- <h2>Todo lo que pide una auditoría, sin hojas de cálculo</h2>
- <div class="feats">
-  <article style="--c:#16A34A"><h3>Anotar en dos toques</h3><p>Cada contenedor lleva su QR. Quien lo vacía lo escanea, pone los kilos (o los calcula por bolsas) y listo.</p></article>
-  <article style="--c:#1F5FAF"><h3>Mapa del edificio</h3><p>Plantas, salas y contenedores en su sitio. En rojo, los que toca vaciar. Se dibuja a mano o desde una foto del plano.</p></article>
-  <article style="--c:#D9711C"><h3>Varias sedes</h3><p>Cada oficina con sus zonas, y una comparación entre sedes por kilos, kilos por persona, reciclaje y participación.</p></article>
-  <article style="--c:#F2C21F"><h3>Gestores y albaranes</h3><p>Haz una foto del albarán del gestor autorizado y la entrega se rellena sola: fecha, kilos, código LER y n.º de documento.</p></article>
-  <article style="--c:#5B3E8C"><h3>Informe anual</h3><p>Informe para la memoria de sostenibilidad en PDF y en Excel, con CO2 evitado según factores de la EPA, por sede, tipo y mes.</p></article>
-  <article style="--c:#C23A2C"><h3>Equipos y RAEE</h3><p>Inventario de equipos con recomendación (reparar, reutilizar o reciclar) y certificado de borrado de datos NIST SP 800-88.</p></article>
-  <article style="--c:#2B8150"><h3>Retos entre departamentos</h3><p>La empresa pone el reto y el premio; la clasificación se actualiza sola con cada recogida.</p></article>
-  <article style="--c:#7B4A26"><h3>Avisos</h3><p>Aviso cuando un contenedor está lleno o un departamento lleva días sin anotar, en la app y en el móvil.</p></article>
-  <article style="--c:#5E6366"><h3>En cuatro idiomas</h3><p>Castellano, inglés, catalán y euskera. Accesible con lector de pantalla, teclado y texto grande.</p></article>
+ <div class="sorter" id="sorter" aria-labelledby="sth">
+  <div class="st-head">
+   <h2 id="sth">¿A qué contenedor va?</h2>
+   <p class="st-score" aria-live="polite"><b id="stok">0</b>/<b id="stn">0</b><span> aciertos</span></p>
+  </div>
+  <p class="st-help" id="sthelp">Arrastra el objeto a su contenedor o toca el contenedor.</p>
+  <div class="st-stage">
+   <div class="st-item" id="stitem" role="img" aria-labelledby="stname"></div>
+   <p class="st-name" id="stname"></p>
+  </div>
+  <p class="st-msg" id="stmsg" role="status"></p>
+  <div class="bins" id="bins" role="group" aria-label="Contenedores"></div>
  </div>
 </section>
 
-<section class="sec split">
- <div><h2>Lo que ve dirección</h2><p>Kilos por tipo y por zona, evolución mes a mes, CO2 evitado con equivalencias que se entienden y una liga de departamentos que mantiene a todo el mundo anotando.</p><p>En la tele de la oficina, el <b>modo pantalla</b> muestra la meta del mes, la liga y el mapa en directo.</p></div>
- <img class="shot" src="img/balance.jpg" alt="Pantalla de Balance de EcoPunto con kilos por tipo, por zona, evolución mensual y CO2 evitado" width="1440" height="900" loading="lazy">
+<section class="story" id="recorrido" aria-labelledby="h-rec">
+ <div class="story-in">
+  <h2 id="h-rec" class="story-title">Del contenedor al informe, sin hojas de cálculo</h2>
+  <div class="story-grid">
+   <div class="frame" aria-hidden="true">
+    <div class="shot-l on" data-s="0" style="--c:#F2C21F"><img class="phone" src="img/movil.jpg" alt="" width="600" height="1298"></div>
+    <div class="shot-l" data-s="1" style="--c:#1F5FAF"><img src="img/plano.jpg" alt="" width="1200" height="571" loading="lazy"></div>
+    <div class="shot-l" data-s="2" style="--c:#2B8150"><img src="img/balance.jpg" alt="" width="1440" height="900" loading="lazy"></div>
+    <div class="shot-l" data-s="3" style="--c:#16181A"><img src="img/pantalla.jpg" alt="" width="1440" height="900" loading="lazy"></div>
+   </div>
+   <ol class="steps">
+    <li data-s="0" style="--c:#F2C21F">
+     <img class="inline" src="img/movil.jpg" alt="Inicio de EcoPunto en el móvil: anotar recogida con los tipos de residuo" width="600" height="1298" loading="lazy">
+     <h3>Se anota al vaciar</h3>
+     <p>Cada contenedor lleva su QR. Quien lo vacía lo escanea con el móvil, elige los kilos o los calcula por bolsas, y la recogida queda guardada con su zona y su departamento.</p>
+     <p class="note">Sin báscula también vale: el registro queda marcado como estimado.</p>
+    </li>
+    <li data-s="1" style="--c:#1F5FAF">
+     <img class="inline" src="img/plano.jpg" alt="Plano dibujado a mano convertido en ocho salas numeradas" width="1200" height="571" loading="lazy">
+     <h3>Se ve en el mapa</h3>
+     <p>Haz una foto al plano de la planta, aunque sea un boceto en papel, y EcoPunto encuentra las salas. Colocas los contenedores y ves en rojo los que toca vaciar.</p>
+    </li>
+    <li data-s="2" style="--c:#2B8150">
+     <img class="inline" src="img/balance.jpg" alt="Balance de EcoPunto con la meta del mes y el CO2 evitado" width="1440" height="900" loading="lazy">
+     <h3>Se mide solo</h3>
+     <p>Kilos por tipo, zona, sede y mes, la previsión de cierre y el CO2 evitado con factores de la EPA. A fin de año, el informe en PDF y Excel sale con un clic.</p>
+    </li>
+    <li data-s="3" style="--c:#16181A">
+     <img class="inline" src="img/pantalla.jpg" alt="Modo pantalla de EcoPunto en la tele de la oficina con la meta, la liga y el mapa" width="1440" height="900" loading="lazy">
+     <h3>Y se enseña</h3>
+     <p>En la tele de la oficina, el modo pantalla muestra la meta del mes, la liga de departamentos y el mapa en directo. Es lo que mantiene a todo el mundo anotando.</p>
+    </li>
+   </ol>
+  </div>
+ </div>
 </section>
 
-<section id="como" class="sec">
- <h2>En marcha en una mañana</h2>
- <ol class="steps">
-  <li><b>Crea la organización</b><span>Nombre, logo, departamentos, zonas y sedes. Tres pasos.</span></li>
-  <li><b>Imprime los QR</b><span>Seis etiquetas por A4, una por contenedor, y pégalas.</span></li>
-  <li><b>Invita al equipo</b><span>Un enlace o un QR y cada persona suma en la misma organización.</span></li>
-  <li><b>Descarga el informe</b><span>A fin de mes o de año, en PDF y Excel, listo para auditoría.</span></li>
- </ol>
+<section class="roles" id="funciones" aria-labelledby="h-fun">
+ <h2 id="h-fun">Una herramienta para cada persona del edificio</h2>
+ <div class="role-grid">
+  <div class="role" style="--c:#F2C21F;--t:#16181A">
+   <h3>Quien vacía el contenedor</h3>
+   <ul>
+    <li><svg><use href="#i-qr"/></svg><div><b>QR en cada contenedor</b><span>Escanear y anotar en dos toques, también sin conexión.</span></div></li>
+    <li><svg><use href="#i-codigo"/></svg><div><b>¿Dónde va?</b><span>Busca un residuo, hazle una foto o escanea su código de barras.</span></div></li>
+    <li><svg><use href="#i-aviso"/></svg><div><b>Avisos desde el QR</b><span>Contenedor lleno, roto o mal separado, avisado desde el propio contenedor.</span></div></li>
+   </ul>
+  </div>
+  <div class="role" style="--c:#1F5FAF;--t:#fff">
+   <h3>Quien lo gestiona</h3>
+   <ul>
+    <li><svg><use href="#i-mapa"/></svg><div><b>Mapa del edificio</b><span>Plantas, salas y contenedores, dibujados a mano o desde una foto del plano.</span></div></li>
+    <li><svg><use href="#i-albaran"/></svg><div><b>Gestores y albaranes</b><span>Foto del albarán y la entrega se rellena sola: fecha, kilos y código LER.</span></div></li>
+    <li><svg><use href="#i-equipo"/></svg><div><b>Equipos y RAEE</b><span>Inventario con reparar, reutilizar o reciclar y certificado de borrado de datos.</span></div></li>
+    <li><svg><use href="#i-sedes"/></svg><div><b>Varias sedes</b><span>Cada oficina con sus zonas y una comparación entre todas.</span></div></li>
+   </ul>
+  </div>
+  <div class="role" style="--c:#2B8150;--t:#fff">
+   <h3>Quien decide</h3>
+   <ul>
+    <li><svg><use href="#i-informe"/></svg><div><b>Informe anual</b><span>PDF y Excel para la memoria de sostenibilidad, con vista ESG según GRI 306.</span></div></li>
+    <li><svg><use href="#i-reto"/></svg><div><b>Retos entre departamentos</b><span>La empresa pone el reto y el premio; la clasificación se actualiza sola.</span></div></li>
+    <li><svg><use href="#i-tv"/></svg><div><b>Página pública de impacto</b><span>Una página y un sello con vuestros kilos y CO2 para enseñarlos fuera.</span></div></li>
+   </ul>
+  </div>
+ </div>
 </section>
 
-<section id="planes" class="sec">
- <h2>Planes</h2>
+<section class="sheet-sec" aria-labelledby="h-std">
+ <div class="sheet-txt">
+  <h2 id="h-std">Listo para una auditoría</h2>
+  <p>Las cifras de EcoPunto siguen referencias que un auditor reconoce. Cada etiqueta de esta hoja es una de ellas.</p>
+ </div>
+ <div class="sheet">
+  <div class="lbl" style="--c:#2B8150"><b>GRI 306</b><span>Residuos generados, desviados de vertedero y destinados a eliminación.</span></div>
+  <div class="lbl" style="--c:#F2C21F"><b>EPA WARM</b><span>Factores de CO2 evitado por tipo de residuo, editables por organización.</span></div>
+  <div class="lbl" style="--c:#7B4A26"><b>Códigos LER</b><span>Cada entrega al gestor autorizado con su código, kilos y documento.</span></div>
+  <div class="lbl" style="--c:#C23A2C"><b>NIST 800-88</b><span>Certificado PDF del borrado de datos antes de que un equipo salga.</span></div>
+  <div class="lbl" style="--c:#1F5FAF"><b>RGPD</b><span>Datos en la Unión Europea y nada personal para anotar una recogida.</span></div>
+  <div class="lbl" style="--c:#5E6366"><b>4 idiomas</b><span>Castellano, inglés, catalán y euskera, con lector de pantalla y teclado.</span></div>
+ </div>
+</section>
+
+<section id="planes" class="plans-sec" aria-labelledby="h-pla">
+ <h2 id="h-pla">Planes</h2>
  <div class="plans">
-  <article class="plan hi"><p class="tag">Ahora</p><h3>Piloto gratuito</h3><p class="price">0 €</p><ul><li>Todas las funciones</li><li>Organización compartida con código</li><li>Panel de administración</li><li>Acompañamiento durante el piloto</li></ul><a class="btn pri" href="#demo">Quiero el piloto</a></article>
-  <article class="plan"><p class="tag">Próximamente</p><h3>Empresas</h3><p class="price">A medida</p><ul><li>Varias sedes</li><li>Soporte y formación</li><li>Contrato de encargo de tratamiento</li></ul><a class="btn alt" href="#demo">Hablemos</a></article>
+  <article class="plan hi">
+   <h3>Piloto gratuito</h3><p class="price">0 €</p>
+   <ul><li>Todas las funciones</li><li>Organización compartida con código</li><li>Panel de administración</li><li>Acompañamiento durante el piloto</li></ul>
+   <a class="btn pri" href="#demo">Quiero el piloto</a>
+  </article>
+  <article class="plan">
+   <h3>Empresas</h3><p class="price">A medida</p>
+   <ul><li>Varias sedes</li><li>Soporte y formación</li><li>Contrato de encargo de tratamiento</li></ul>
+   <p class="soon">Próximamente</p>
+   <a class="btn alt" href="#demo">Hablemos</a>
+  </article>
  </div>
 </section>
 
-<section id="demo" class="sec demo">
- <div><h2>Pide una demo</h2><p>Cuéntanos quiénes sois y os enseñamos EcoPunto con vuestros datos. Si preferís mirarla por vuestra cuenta, la <a href="../?demo=emp">demo de empresa</a> se abre sin registro.</p></div>
+<section id="demo" class="demo" aria-labelledby="h-demo">
+ <div class="demo-txt">
+  <h2 id="h-demo">Pide una demo</h2>
+  <p>Cuéntanos quiénes sois y os enseñamos EcoPunto con vuestros datos.</p>
+  <p>Si preferís mirarla por vuestra cuenta, la demo de empresa se abre sin registro.</p>
+  <a class="btn ghost" href="../?demo=emp">Abrir la demo de empresa</a>
+ </div>
  <form id="df" novalidate>
   <div class="f"><label for="dn">Nombre</label><input id="dn" name="name" autocomplete="name" required maxlength="80"></div>
   <div class="f"><label for="do">Empresa o centro</label><input id="do" name="org" autocomplete="organization" required maxlength="120"></div>
@@ -101,8 +197,11 @@
 </main>
 
 <footer class="foot">
- <p><b>EcoPunto</b>, creada por Rostyslav Dariichuk y Julen Tello.</p>
- <nav aria-label="Legal"><a href="../legal/privacidad.html">Privacidad</a><a href="../legal/condiciones.html">Condiciones de uso</a><a href="../legal/encargo-tratamiento.html">Encargo de tratamiento (RGPD)</a><a href="../legal/accesibilidad.html">Accesibilidad</a><a href="../">Abrir la app</a></nav>
+ <div class="foot-brand">
+  <p class="foot-name">EcoPunto</p>
+  <p>Creada por Rostyslav Dariichuk y Julen Tello.</p>
+ </div>
+ <nav aria-label="Legal"><a href="../">Abrir la app</a><a href="../legal/privacidad.html">Privacidad</a><a href="../legal/condiciones.html">Condiciones de uso</a><a href="../legal/encargo-tratamiento.html">Encargo de tratamiento (RGPD)</a><a href="../legal/accesibilidad.html">Accesibilidad</a></nav>
 </footer>
 <script src="../js/22-idiomas.js"></script>
 <script src="web.js"></script>
