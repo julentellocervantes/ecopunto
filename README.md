@@ -50,3 +50,4 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 - El Inicio es una rejilla de widgets que se pueden mover y ocultar con **Personalizar** (se guarda por espacio).
 - Solo en organización: liga del mes, participación (quién falta por anotar y recordatorio), avisos que necesitan atención, código para invitar y **modo pantalla** para una tele.
 - Solo en Personal: racha semanal y reto de la semana.
+- v5.1: en ordenador cada sección cabe en la pantalla sin bajar (el Inicio es un tablero con páginas: flechas, puntos, rueda del ratón o RePág/AvPág). Los widgets se mueven manteniéndolos pulsados y arrastrando (también en el móvil).
