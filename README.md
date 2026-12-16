@@ -43,3 +43,10 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 ## Licencias de terceros
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
+
+## Espacios e Inicio con widgets (v5)
+
+- Toca el logo de EcoPunto para cambiar de espacio: **Personal** (solo para ti) o cada **organización** (centro, empresa, oficina, demo). Cada espacio guarda sus propios datos en el dispositivo; "main" conserva los datos de versiones anteriores.
+- El Inicio es una rejilla de widgets que se pueden mover y ocultar con **Personalizar** (se guarda por espacio).
+- Solo en organización: liga del mes, participación (quién falta por anotar y recordatorio), avisos que necesitan atención, código para invitar y **modo pantalla** para una tele.
+- Solo en Personal: racha semanal y reto de la semana.
