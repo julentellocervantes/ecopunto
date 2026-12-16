@@ -595,8 +595,50 @@ body:has(.wl:not(.out)) .app{opacity:0}
 @media (prefers-reduced-motion:reduce){::view-transition-old(pane),::view-transition-new(pane){animation:none}}
 .res .res{padding-top:30px!important}
 
+/* ===== v4.2 · menos menús: 4 secciones y lo útil arriba ===== */
+#p1{--pc:var(--verde)}
+.pane>h1{padding-top:.14em;margin-top:-.1em}
+#hsc{display:none}
+.tabbar{grid-template-columns:repeat(4,1fr)}
+.tabbar .ind{width:calc((100% - 22px)/4);left:calc(8px + var(--i,0) * ((100% - 22px)/4 + 2px))}
+.tabbar[data-i="0"]{--ib:var(--verde)}.tabbar[data-i="1"]{--ib:var(--azul)}.tabbar[data-i="2"]{--ib:var(--naran)}.tabbar[data-i="3"]{--ib:var(--marron)}
+.nv button{font-size:13px}
+#p1>.eyebrow{font:700 .95rem var(--sans);color:var(--dim);margin:2px 0 4px}
+#p1>h1{font-size:clamp(2.1rem,9.5vw,3.6rem);background:linear-gradient(100deg,var(--ink) 0 34%,var(--verde) 42%,var(--azul) 50%,var(--naran) 58%,var(--ink) 66% 100%) 0 0/320% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:inkflow 7s ease-in-out infinite,stencil .8s var(--ease) backwards}
+#p1>h1::after{display:none}
+.finder{padding:16px}
+.finder input{font-size:1.15rem;min-height:58px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.qa{display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 12px;border:2px solid var(--ink);border-radius:6px;font:800 .92rem/1.2 var(--sans);color:#1F1A14;text-align:left;cursor:pointer;box-shadow:var(--lift-s);background:linear-gradient(160deg,color-mix(in srgb,var(--b) 45%,#fff),var(--b));position:relative;overflow:hidden;transition:transform .45s var(--spring),box-shadow .2s}
+.qa#qsc,.qa#rsc{color:#fff}
+.qa .ic{width:2rem;height:2rem;flex:none}.qa .ic .a{animation-play-state:running}
+.qa:active{transform:scale(.95);box-shadow:none;transition-duration:.08s}
+.qa.wide1{width:100%;margin:0 0 16px}
+.phm{display:block;margin-top:6px}
+#out:empty{display:none}
+#out .empty{padding:12px;font-size:.9rem;margin-bottom:18px}
+#out>.box{margin-bottom:18px}
+.meta{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 16px 10px 10px;margin:0 0 18px;background:linear-gradient(170deg,var(--paper) 50%,color-mix(in srgb,var(--paper) 85%,var(--verde)));border:2px solid var(--ink);border-radius:6px;box-shadow:var(--lift);color:var(--ink);position:relative;overflow:hidden;transition:transform .45s var(--spring)}
+.meta:active{transform:scale(.97)}
+.gauge.mini,.gauge.mini svg{width:52px;height:62px}
+.meta .mt{flex:1;min-width:0}.meta .mt b{display:block;font:800 1rem/1.25 var(--sans)}.meta .mt small{display:block;color:var(--dim);font-size:.84rem;line-height:1.35}
+.meta .mp{font:900 2rem/1 var(--disp)}
+.acts2{grid-template-columns:1fr 1fr}
+.more summary{cursor:pointer;font:800 1rem var(--sans);min-height:44px;display:flex;align-items:center;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"+";margin-left:auto;font:900 1.6rem/1 var(--disp);transition:transform .4s var(--spring)}
+.more[open] summary::after{transform:rotate(45deg)}
+.more[open] summary{margin-bottom:12px;border-bottom:2px dashed var(--hair);padding-bottom:8px}
+@media (min-width:900px){
+ #p1{display:none}#p1.on{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:26px;align-items:start}
+ #p1>.eyebrow,#p1>h1{grid-column:1/-1}
+ #p1>.finder,#p1>.meta,#p1>.acts2{grid-column:1}
+ #p1>#out{grid-column:2;grid-row:3/span 3;position:sticky;top:0}
+ #p1>.more,#p1>.note-tape{grid-column:1/-1}
+ #p1>.finder{margin-bottom:18px}
+}
+
 /* ---------- Productos por código de barras ---------- */
-.chip.phbtn.bcbtn{background:linear-gradient(160deg,#9CC3F2,#5E97E0);color:#0E1A2B}
 .scan.bcmode .frame::after{left:8%;right:8%;top:32%;bottom:32%;border-color:#7FB0F0}
 .scan.bcmode .frame::before{content:"";position:absolute;left:10%;right:10%;top:50%;height:3px;background:#E2402F;box-shadow:0 0 12px #E2402F;z-index:1;animation:bcLine 1.6s ease-in-out infinite}
 @keyframes bcLine{0%,100%{transform:translateY(-34px);opacity:.55}50%{transform:translateY(34px);opacity:1}}
@@ -623,38 +665,32 @@ body:has(.wl:not(.out)) .app{opacity:0}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="lqs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".25" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient><clipPath id="gclip"><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z"/></clipPath></defs></svg>
 
 <div class="app" id="app" inert>
-<aside class="side"><div class="brand"><svg class="bin bm" viewBox="0 0 30 36" style="--b:var(--verde)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span class="wm">EcoPunto</span><span class="tg">ATECA</span></div><nav class="sidenav nv" aria-label="Secciones de la app"><button type="button" data-t="0" class="on" aria-current="page"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--verde)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Inicio</span></button><button type="button" data-t="1"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--amar)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>¿Dónde va?</span></button><button type="button" data-t="2"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--azul)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Anotar</span></button><button type="button" data-t="3"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--naran)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Equipos</span></button><button type="button" data-t="4"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--marron)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Balance</span></button></nav><p class="side-foot">Nació en el Hackatón medioambiental de la Semana Ambiental UC3M.</p></aside>
+<aside class="side"><div class="brand"><svg class="bin bm" viewBox="0 0 30 36" style="--b:var(--verde)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span class="wm">EcoPunto</span><span class="tg">ATECA</span></div><nav class="sidenav nv" aria-label="Secciones de la app"><button type="button" data-t="0" class="on" aria-current="page"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--verde)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Inicio</span></button><button type="button" data-t="1"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--azul)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Anotar</span></button><button type="button" data-t="2"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--naran)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Equipos</span></button><button type="button" data-t="3"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--marron)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Balance</span></button></nav><p class="side-foot">Nació en el Hackatón medioambiental de la Semana Ambiental UC3M.</p></aside>
 <div class="col">
 <header><div class="brand"><svg class="bin bm" viewBox="0 0 30 36" style="--b:var(--verde)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span class="wm">EcoPunto</span><span class="tg">ATECA</span></div><div class="tools"><button id="sync" class="sync" type="button" hidden title="Organización conectada"><i aria-hidden="true"></i><span id="synct"></span></button><button id="hsc" type="button" aria-label="Escanear QR de un contenedor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 8h3v3H7zM14 8h3v3h-3zM7 14h3v3H7zM14 14h3v3h-3z"/></svg>Escanear</button><button id="st" type="button" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</button></div></header>
 <main id="main" tabindex="-1">
 
-<section class="pane on" id="p0" aria-labelledby="h0">
-<div class="hero"><div><p class="eyebrow" id="hg">Hola</p><h1 id="h0" tabindex="-1">Un centro más limpio, entre todos</h1><p id="htxt"></p><p id="hco2" class="co2line"></p></div>
-<div class="gauge" aria-hidden="true"><svg viewBox="0 0 112 134"><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z" style="fill:var(--paper)"/><g clip-path="url(#gclip)"><g class="lv" id="hpg"><path class="wv w2" d="M-112 2 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 V112 H-112Z"/><path class="wv w1" d="M-112 5 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 V112 H-112Z"/><rect class="sh" x="0" y="4" width="112" height="108"/><circle class="bub" cx="34" cy="0" r="2.6"/><circle class="bub" cx="64" cy="0" r="1.8"/><circle class="bub" cx="80" cy="0" r="2.2"/></g></g><path d="M38 42v74M56 42v74M74 42v74" style="stroke:rgba(0,0,0,.22)" stroke-width="3" stroke-linecap="round"/><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z" style="fill:none;stroke:var(--ink)" stroke-width="3.5" stroke-linejoin="round"/><rect x="5" y="17" width="102" height="13" rx="3" style="fill:var(--ink)"/><path d="M42 17v-6a3 3 0 0 1 3-3h22a3 3 0 0 1 3 3v6" style="fill:none;stroke:var(--ink)" stroke-width="3.5"/></svg><b id="hpct">0 %</b><small>meta del mes</small></div></div>
-<div class="acts">
-<button type="button" class="act" data-g="1" style="--b:var(--amar)"><span class="ai" aria-hidden="true">🔎</span><b>¿Dónde va?</b><small>Escribe, escanea el código de barras o haz una foto</small></button>
-<button type="button" class="act" data-g="2" style="--b:var(--azul)"><span class="ai" aria-hidden="true">⚖️</span><b>Anotar kilos</b><small>Lo que se ha recogido, en 20 segundos</small></button>
-<button type="button" class="act" data-g="3" style="--b:var(--naran)"><span class="ai" aria-hidden="true">🛠️</span><b>Equipos</b><small>Reparar, reutilizar o reciclar, con borrado de datos</small></button>
+<section class="pane on" id="p1" aria-labelledby="h0">
+<p class="eyebrow" id="hg">Hola</p><h1 id="h0" tabindex="-1">Un centro más limpio, entre todos</h1>
+<div class="box finder"><label for="q">¿Qué vas a tirar?</label>
+<input id="q" type="search" enterkeyhint="search" placeholder="Escribe: lata, pila, cable…" autocomplete="off" autocapitalize="off" spellcheck="false">
+<div class="chips" id="sug" aria-live="polite"></div>
+<div class="quick"><label class="qa phbtn" for="ph" style="--b:var(--amar)"><span aria-hidden="true">📷</span>Foto del objeto</label><input id="ph" type="file" accept="image/*" capture="environment" class="vh"><button type="button" class="qa" id="qsc" style="--b:var(--azul)"><span class="bci"></span>Escanear código de barras o QR</button></div><small id="phm" class="phm"></small></div>
+<div id="out" aria-live="polite"><p class="empty">Aquí verás el contenedor, el destino y un consejo.</p></div>
+<button type="button" class="meta" data-g="3"><span class="gauge mini" aria-hidden="true"><svg viewBox="0 0 112 134"><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z" style="fill:var(--paper)"/><g clip-path="url(#gclip)"><g class="lv" id="hpg"><path class="wv w2" d="M-112 2 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 V112 H-112Z"/><path class="wv w1" d="M-112 5 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 V112 H-112Z"/><rect class="sh" x="0" y="4" width="112" height="108"/><circle class="bub" cx="34" cy="0" r="2.6"/><circle class="bub" cx="64" cy="0" r="1.8"/><circle class="bub" cx="80" cy="0" r="2.2"/></g></g><path d="M38 42v74M56 42v74M74 42v74" style="stroke:rgba(0,0,0,.22)" stroke-width="3" stroke-linecap="round"/><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z" style="fill:none;stroke:var(--ink)" stroke-width="3.5" stroke-linejoin="round"/><rect x="5" y="17" width="102" height="13" rx="3" style="fill:var(--ink)"/><path d="M42 17v-6a3 3 0 0 1 3-3h22a3 3 0 0 1 3 3v6" style="fill:none;stroke:var(--ink)" stroke-width="3.5"/></svg></span><span class="mt"><b id="htxt"></b><small id="hco2"></small></span><b class="mp" id="hpct">0 %</b></button>
+<div class="acts acts2">
+<button type="button" class="act" data-g="1" style="--b:var(--azul)"><span class="ai" aria-hidden="true">⚖️</span><b>Anotar kilos</b><small>Al vaciar un contenedor</small></button>
+<button type="button" class="act" data-g="2" style="--b:var(--naran)"><span class="ai" aria-hidden="true">🛠️</span><b>Equipos</b><small>Reparar, reutilizar o reciclar</small></button>
 </div>
-<div class="cols"><div class="box note-tape"><h3>Consejo del día</h3><p id="htip" style="margin:0"></p></div><div class="box"><h3>Lo último que ha entrado</h3><div id="hrl"></div></div></div>
-</section>
-
-<section class="pane" id="p1" aria-labelledby="h1c">
-<h1 id="h1c" tabindex="-1">¿Dónde va?</h1>
-<p class="sub">Escribe lo que tienes en la mano, escanea su código de barras o hazle una foto.</p>
-<div class="cols c1">
-<div class="box" style="grid-area:s"><label for="q">¿Qué quieres tirar?</label>
-<input id="q" type="search" enterkeyhint="search" placeholder="Ejemplo: alcohol isopropílico" autocomplete="off" autocapitalize="off" spellcheck="false">
-<div class="chips" id="sug" aria-live="polite"></div><div class="phrow"><button type="button" class="chip phbtn bcbtn" id="bcb"><span class="bci"></span> Escanear código de barras</button><label class="chip phbtn" for="ph"><span aria-hidden="true">📷</span> Hacer una foto</label><input id="ph" type="file" accept="image/*" capture="environment" class="vh"><small id="phm" class="phm"></small></div></div>
-<div id="out" class="sticky" style="grid-area:o" aria-live="polite"><p class="empty">Aquí aparecerá el contenedor, el destino y un consejo.</p></div>
-<div class="box" style="grid-area:c"><p class="lb">Prueba con un ejemplo:</p><div class="chips" id="ex"></div>
-<p class="lb" style="margin:14px 0 8px">O elige una categoría:</p><div id="cats"></div><details class="adm" id="adm"><summary>⚙️ Gestionar catálogo <span id="unkn" class="pill" hidden></span></summary><p class="hint">Búsquedas que la app no ha reconocido. Asigna cada una a un contenedor y quedará añadida al catálogo de este dispositivo.</p><div id="unkl"></div><p class="lb" style="margin:16px 0 8px">Palabras añadidas a mano</p><div id="cusl"></div><div class="addrow"><input id="nkw" type="text" placeholder="Nueva palabra, p. ej. cápsula de café" autocomplete="off"><select id="ncat" aria-label="Contenedor"></select><button type="button" class="chip" id="nadd">Añadir</button></div><div class="chips"><button type="button" class="chip" id="xunk">⬇️ Exportar sin reconocer (CSV)</button><button type="button" class="chip" id="xcat">⬇️ Exportar catálogo</button><label class="chip" for="icat">⬆️ Importar catálogo</label><input id="icat" type="file" accept="application/json,.json" class="vh"></div></details></div>
-</div>
+<details class="box more"><summary>Ejemplos, categorías y catálogo</summary><p class="lb">Ejemplos</p><div class="chips" id="ex"></div>
+<p class="lb" style="margin:14px 0 8px">Categorías</p><div id="cats"></div><details class="adm" id="adm"><summary>⚙️ Gestionar catálogo <span id="unkn" class="pill" hidden></span></summary><p class="hint">Búsquedas que la app no ha reconocido. Asigna cada una a un contenedor y quedará añadida al catálogo de este dispositivo.</p><div id="unkl"></div><p class="lb" style="margin:16px 0 8px">Palabras añadidas a mano</p><div id="cusl"></div><div class="addrow"><input id="nkw" type="text" placeholder="Nueva palabra, p. ej. cápsula de café" autocomplete="off"><select id="ncat" aria-label="Contenedor"></select><button type="button" class="chip" id="nadd">Añadir</button></div><div class="chips"><button type="button" class="chip" id="xunk">⬇️ Exportar sin reconocer (CSV)</button><button type="button" class="chip" id="xcat">⬇️ Exportar catálogo</button><label class="chip" for="icat">⬆️ Importar catálogo</label><input id="icat" type="file" accept="application/json,.json" class="vh"></div></details></details>
+<div class="box note-tape"><h3>Consejo del día</h3><p id="htip" style="margin:0"></p></div>
 </section>
 
 <section class="pane" id="p3" aria-labelledby="h3r">
 <h1 id="h3r" tabindex="-1">Anotar</h1>
 <p class="sub">Cada vez que se vacía un contenedor: qué era, cuántos kilos, quién y dónde.</p>
+<button type="button" class="qa wide1" id="rsc" style="--b:var(--azul)"><span aria-hidden="true">🔳</span>Escanear el QR del contenedor y anotar en dos toques</button>
 <div class="cols"><div class="box">
 <div class="field"><span class="lb">1. ¿Qué has recogido?</span><div class="seg" id="rt"></div></div>
 <div class="field" id="rre" style="display:none"><span class="lb">Destino de la electrónica</span><div class="seg" id="rseg"></div></div>
@@ -695,20 +731,20 @@ body:has(.wl:not(.out)) .app{opacity:0}
 <section class="pane" id="p4" aria-labelledby="h4p" data-v="res">
 <h1 id="h4p" tabindex="-1">Balance</h1>
 <div class="subtabs" role="group" aria-label="Vistas de resultados">
-<button type="button" class="on" data-v="res" aria-pressed="true">Resumen</button><button type="button" data-v="gra" aria-pressed="false">Gráficos</button><button type="button" data-v="cla" aria-pressed="false" id="stcl">Clases y logros</button><button type="button" data-v="reg" aria-pressed="false">Registros</button><button type="button" data-v="inf" aria-pressed="false">Informe</button></div>
+<button type="button" class="on" data-v="res" aria-pressed="true">Resumen</button><button type="button" data-v="cla" aria-pressed="false" id="stcl">Clases y logros</button><button type="button" data-v="inf" aria-pressed="false">Informe</button></div>
 <div class="dash">
 <div class="box ringwrap" data-s="res"><div class="gauge" aria-hidden="true"><svg viewBox="0 0 112 134"><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z" style="fill:var(--paper)"/><g clip-path="url(#gclip)"><g class="lv" id="pg"><path class="wv w2" d="M-112 2 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 V112 H-112Z"/><path class="wv w1" d="M-112 5 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 V112 H-112Z"/><rect class="sh" x="0" y="4" width="112" height="108"/><circle class="bub" cx="34" cy="0" r="2.6"/><circle class="bub" cx="64" cy="0" r="1.8"/><circle class="bub" cx="80" cy="0" r="2.2"/></g></g><path d="M38 42v74M56 42v74M74 42v74" style="stroke:rgba(0,0,0,.22)" stroke-width="3" stroke-linecap="round"/><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z" style="fill:none;stroke:var(--ink)" stroke-width="3.5" stroke-linejoin="round"/><rect x="5" y="17" width="102" height="13" rx="3" style="fill:var(--ink)"/><path d="M42 17v-6a3 3 0 0 1 3-3h22a3 3 0 0 1 3 3v6" style="fill:none;stroke:var(--ink)" stroke-width="3.5"/></svg></div><div style="flex:1"><div class="ringtxt" id="rpct">0 %</div><div style="font:700 .92rem var(--sans);color:var(--dim)" id="rtxt"></div>
 <label for="goal" style="margin:10px 0 4px">Objetivo mensual (kg)</label><input id="goal" type="number" min="1" inputmode="numeric" style="min-height:44px;padding:8px 12px"></div></div>
 <div class="stats" data-s="res"><div class="stat"><b id="s1">0</b><small>kg totales</small></div><div class="stat"><b id="s2">0</b><small>kg con segunda vida</small></div><div class="stat"><b id="s3">0 %</b><small>segunda vida (meta: 40 % o más)</small></div><div class="stat"><b id="s4">0</b><small>registros</small></div></div>
 <div class="box wide" data-s="res"><h3>Impacto climático</h3><div id="co2b"></div></div>
+<div class="box" data-s="res"><h3>Kilos por tipo</h3><div id="bt"></div></div>
+<div class="box" data-s="res"><h3>Kilos por zona</h3><div id="bz"></div></div>
 <div class="wide" data-s="res"><button class="btn" id="tor" type="button">Preparar el informe PDF</button></div>
-<div class="box" data-s="gra"><h3>Kilos por tipo</h3><div id="bt"></div></div>
-<div class="box" data-s="gra"><h3>Kilos por zona</h3><div id="bz"></div></div>
 <div class="box" data-s="cla"><h3 id="lgh">Liga de clases</h3><div id="lg"></div></div>
 <div class="box" data-s="cla"><h3 id="hcc">CO2 evitado por clase</h3><div id="bc2"></div></div>
 <div class="box" data-s="cla"><h3>Logros</h3><div class="badges" id="bd"></div></div>
-<div class="box wide" data-s="reg"><h3>Últimos registros</h3><div id="rl"></div></div>
-<div class="wide" data-s="reg"><button class="btn ghost" id="dm" type="button" hidden>Quitar datos de demostración</button></div>
+<div class="box wide" data-s="inf"><h3>Últimos registros</h3><div id="rl"></div></div>
+<div class="wide" data-s="inf"><button class="btn ghost" id="dm" type="button" hidden>Quitar datos de demostración</button></div>
 <div class="box" data-s="inf"><h3>Datos del informe</h3><div class="field"><label for="mc">Organización</label><input id="mc" type="text" placeholder="Nombre del centro, empresa u oficina" autocomplete="off"></div><div class="field" style="margin:0"><label for="ma">Autores</label><input id="ma" type="text" autocomplete="off"></div></div>
 <div class="box" data-s="inf" id="pv" aria-label="Vista previa del informe"></div>
 <div class="wide" data-s="inf"><button class="btn" id="dpdf" type="button">Descargar informe PDF</button><button class="btn ghost" id="dcsv" type="button">Descargar datos CSV</button><p class="foot">Si hay datos de demostración, el informe lo indica.</p></div>
@@ -717,14 +753,14 @@ body:has(.wl:not(.out)) .app{opacity:0}
 
 </main>
 </div>
-<nav class="tabbar nv" aria-label="Secciones de la app" data-i="0"><i class="ind" aria-hidden="true"></i><button type="button" data-t="0" class="on" aria-current="page"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--verde)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Inicio</span></button><button type="button" data-t="1"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--amar)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>¿Dónde va?</span></button><button type="button" data-t="2"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--azul)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Anotar</span></button><button type="button" data-t="3"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--naran)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Equipos</span></button><button type="button" data-t="4"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--marron)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Balance</span></button></nav>
+<nav class="tabbar nv" aria-label="Secciones de la app" data-i="0"><i class="ind" aria-hidden="true"></i><button type="button" data-t="0" class="on" aria-current="page"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--verde)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Inicio</span></button><button type="button" data-t="1"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--azul)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Anotar</span></button><button type="button" data-t="2"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--naran)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Equipos</span></button><button type="button" data-t="3"><svg class="bin" viewBox="0 0 30 36" style="--b:var(--marron)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span>Balance</span></button></nav>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sht"><div class="scrim" id="scrim"></div><div class="panel">
 <div class="top"><h2 id="sht">Ajustes</h2><button id="shx" type="button" class="cl" aria-label="Cerrar ajustes">×</button></div>
-<button class="btn" id="sqr" type="button">Escanear QR de un contenedor</button>
-<button class="btn ghost" id="scfg" type="button">Organización, contenedores y QR</button>
+<button class="btn" id="sqr" type="button" hidden>Escanear QR de un contenedor</button>
+<button class="btn" id="scfg" type="button">Organización, contenedores y QR</button>
 <button class="btn ghost" id="sins" type="button" hidden>Instalar la app en este dispositivo</button>
 <p class="hint" id="sinh" hidden></p>
 <div style="height:18px"></div>
@@ -962,8 +998,9 @@ check:["#2B8150",`<circle ${F} cx="12" cy="12" r="9.5"/><path class="s a" style=
 plus:["#2B8150",`<circle ${F} cx="12" cy="12" r="9.5"/><path class="s a" style="stroke:#fff;stroke-width:2.4" d="M12 7.5v9M7.5 12h9"/>`,"pop"],
 warn:["#F2C21F",`<path ${F} d="M12 3l10 18H2z"/><path class="s a" d="M12 10v5M12 18h.01"/>`,"blink"],
 down:["#1F5FAF",`<path class="s a" d="M12 3v12M7 10l5 5 5-5"/><path ${S} d="M5 20h14"/>`,"bob"],
+qr:["#1F1A14",`<path class="p" d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z"/><path class="s" d="M5.5 5.5h2v2h-2zM16.5 5.5h2v2h-2zM5.5 16.5h2v2h-2zM14 14h2M19 14h2v2M14 18v3M17 17h1v4h3M21 19v2"/><path class="a" style="stroke:#F2C21F;stroke-width:2.2;stroke-linecap:round" d="M2 8h20"/>`,"scan"],
 up:["#1F5FAF",`<path class="s a" d="M12 16V4M7 9l5-5 5 5"/><path ${S} d="M5 20h14"/>`,"bob"]};
-const EM={"🔎":"search","⚖":"scale","🛠":"tools","📷":"camera","⚙":"gear","📄":"paper","🥫":"can","🍾":"bottle","🍎":"apple","🔋":"battery","💻":"laptop","🖨":"printer","💡":"bulb","🧪":"flask","🗑":"trash","🖥":"desktop","📱":"phone","📲":"tablet","💾":"disk","🗄":"server","🎮":"gamepad","⌚":"watch","📺":"tv","📡":"router","🔀":"switch","📽":"projector","🔲":"monitor","⌨":"keyboard","🔌":"plug","🧩":"chip","🔗":"link","🚗":"car","🌳":"tree","🪞":"mirror","🥤":"cup","🥛":"glass","🍯":"jar","🥇":"m1","🥈":"m2","🥉":"m3","🌱":"sprout","♻":"recycle","🎯":"target","🏫":"school","🌍":"globe","🔒":"lock","🏅":"award","✓":"check","➕":"plus","⚠":"warn","⬇":"down","⬆":"up"};
+const EM={"🔎":"search","⚖":"scale","🛠":"tools","📷":"camera","⚙":"gear","📄":"paper","🥫":"can","🍾":"bottle","🍎":"apple","🔋":"battery","💻":"laptop","🖨":"printer","💡":"bulb","🧪":"flask","🗑":"trash","🖥":"desktop","📱":"phone","📲":"tablet","💾":"disk","🗄":"server","🎮":"gamepad","⌚":"watch","📺":"tv","📡":"router","🔀":"switch","📽":"projector","🔲":"monitor","⌨":"keyboard","🔌":"plug","🧩":"chip","🔗":"link","🚗":"car","🌳":"tree","🪞":"mirror","🥤":"cup","🥛":"glass","🍯":"jar","🥇":"m1","🥈":"m2","🥉":"m3","🌱":"sprout","♻":"recycle","🎯":"target","🏫":"school","🌍":"globe","🔒":"lock","🏅":"award","✓":"check","➕":"plus","⚠":"warn","⬇":"down","⬆":"up","🔳":"qr"};
 const RE=new RegExp("("+Object.keys(EM).map(reEsc).join("|")+")\\uFE0F?","gu");
 /* degradados: un tono más claro arriba a la izquierda */
 const lt=(h,k)=>"#"+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)+(255-parseInt(h.substr(i,2),16))*k).toString(16).padStart(2,"0")).join("");
@@ -1062,8 +1099,8 @@ function go(i,f){const d=i>curTab?1:i<curTab?-1:0;root.dataset.dir=d<0?"b":"f";t
 function go0(i,f){const ps=$$(".pane");ps[i].style.setProperty("--dx",(i>curTab?30:i<curTab?-30:0)+"px");curTab=i;
  ps.forEach((p,k)=>p.classList.toggle("on",k===i));
  $$(".nv [data-t]").forEach(b=>{const o=+b.dataset.t===i;b.classList.toggle("on",o);if(o)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
- const tb=$(".tabbar");if(tb){tb.style.setProperty("--i",i);tb.dataset.i=i}$("#main").scrollTop=0;if(i===0)home();if(i===2)rsum();if(i===4){panel();rep()}if(f)ps[i].querySelector("h1").focus({preventScroll:true})}
-const HID=["inicio","clasificar","registrar","equipos","resultados"];
+ const tb=$(".tabbar");if(tb){tb.style.setProperty("--i",i);tb.dataset.i=i}$("#main").scrollTop=0;if(i===0)home();if(i===1)rsum();if(i===3){panel();rep()}if(f)ps[i].querySelector("h1").focus({preventScroll:true})}
+const HID=["inicio","registrar","equipos","resultados"];
 const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 function tab(i){vib(8);go(i,true);try{if(location.hash!=="#"+HID[i])history.pushState({i},"","#"+HID[i])}catch(e){}}
 $$("[data-t],[data-g]").forEach(b=>b.onclick=()=>tab(+(b.dataset.t!==undefined?b.dataset.t:b.dataset.g)));
@@ -1072,7 +1109,7 @@ window.addEventListener("popstate",()=>{const i=HID.indexOf(location.hash.slice(
 /* ---------- 1. Clasificar ---------- */
 const q=$("#q");
 EJ.forEach(x=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=x;b.onclick=()=>{q.value=x;show();toRes()};$("#ex").appendChild(b)});
-let FORCE=null;const toRes=()=>$("#out").scrollIntoView({behavior:calm?"auto":"smooth",block:"nearest"});
+let FORCE=null;const toRes=()=>$("#out").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"});
 let PHOTO=null;/* {url,obj,conf,via,alt} si el resultado viene de una foto */
 function card(id,extra){const t=CAT[id];return `<div class="box res" style="--c:${t.c};--tc:${tc(t.c)}">${extra||""}<span class="tag">${esc(t.cont.toUpperCase())}</span><h2>${t.e} ${esc(t.n)}</h2><dl class="kv"><dt>Destino</dt><dd>${esc(t.d)}</dd><dt>Vaciado</dt><dd>${esc(t.f)}</dd><dt>Responsable</dt><dd>${esc(t.r)}</dd></dl><div class="tip" id="tp"></div></div>`}
 function pick(id){FORCE=id;show();FORCE=null;toRes()}
@@ -1223,7 +1260,7 @@ function prodCard(code,p){const o=$("#out");PROD={code,p};
  o.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>pick(b.dataset.id));
  if(t)type($("#tp"),t.t);toRes()}
 async function showProduct(code){code=String(code).replace(/\D/g,"");if(code.length===12)code="0"+code;
- if(curTab!==1)tab(1);PHOTO=null;clearTimeout(q.h);q.value="";$("#sug").innerHTML="";const o=$("#out");
+ if(curTab!==0)tab(0);PHOTO=null;clearTimeout(q.h);q.value="";$("#sug").innerHTML="";const o=$("#out");
  o.innerHTML=`<div class="box res"><span class="tag">CÓDIGO ${esc(code)}</span><h2>${ICO.html("barcode")} Buscando el producto…</h2><p class="conf">Consultando Open Food Facts y sus bases hermanas.</p></div>`;toRes();
  try{prodCard(code,await prodGet(code))}
  catch(e){o.innerHTML=`<div class="box res warn"><span class="tag">SIN CONEXIÓN</span><h2>No puedo consultar el producto</h2><p>Para buscar un código de barras hace falta internet. Mientras tanto, escribe qué es en el buscador.</p></div>`}}
@@ -1244,8 +1281,7 @@ async function photoCode(file){const img=await new Promise((ok,ko)=>{const i=new
   cv.width=rot?h:w;cv.height=rot?w:h;cx.save();if(rot){cx.translate(h,0);cx.rotate(Math.PI/2)}cx.drawImage(img,0,0,w,h);cx.restore();
   const t=zxRead(z,cx,cv.width,cv.height);if(t&&isCode(t))return t}
  return null}
-$("#bcb").querySelector(".bci").outerHTML=ICO.html("barcode");
-$("#bcb").onclick=()=>openScan("bar");
+$("#qsc").querySelector(".bci").outerHTML=ICO.html("barcode");
 /* escribir el número del código en el buscador también vale */
 q.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const v=q.value.replace(/\s/g,"");if(/^\d{8,14}$/.test(v)){e.preventDefault();if(okEAN(v)||okEAN("0"+v))showProduct(v);else toast("Ese número de código no es válido. Revísalo.")}});
 
@@ -1479,9 +1515,9 @@ function fx(el){vib([18,40,18]);try{BG.boost()}catch(e){}if(calm||!el)return;con
  for(let i=0;i<16;i++){const p=document.createElement("i"),a=Math.PI*2*i/16+Math.random()*.4,d=60+Math.random()*70;p.className="pt";p.style.borderRadius=i%3?"2px":"50%";p.style.cssText=`--x:${x}px;--y:${y}px;--tx:${Math.cos(a)*d}px;--ty:${Math.sin(a)*d-20}px;background:${["var(--azul)","var(--amar)","var(--verde)","var(--naran)","var(--paper)"][i%5]}`;document.body.appendChild(p);setTimeout(()=>p.remove(),900)}}
 let tx0=0,ty0=0;const mn=$("#main");
 mn.addEventListener("touchstart",e=>{const t=e.touches[0];tx0=t.clientX;ty0=t.clientY},{passive:true});
-mn.addEventListener("touchmove",e=>{if(calm||e.target.closest("input,select,textarea,.seg,#ex,#cats,.subtabs,.qf"))return;const t=e.touches[0],dx=t.clientX-tx0,dy=t.clientY-ty0;if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6){const k=(curTab===0&&dx>0)||(curTab===4&&dx<0)?.12:.38;mn.classList.add("drag");mn.classList.remove("back");mn.style.transform=`translateX(${(dx*k).toFixed(1)}px) rotate(${(dx*k*.012).toFixed(2)}deg)`;mn.style.opacity=String(1-Math.min(.4,Math.abs(dx)/800))}},{passive:true});
+mn.addEventListener("touchmove",e=>{if(calm||e.target.closest("input,select,textarea,.seg,#ex,#cats,.subtabs,.qf"))return;const t=e.touches[0],dx=t.clientX-tx0,dy=t.clientY-ty0;if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6){const k=(curTab===0&&dx>0)||(curTab===3&&dx<0)?.12:.38;mn.classList.add("drag");mn.classList.remove("back");mn.style.transform=`translateX(${(dx*k).toFixed(1)}px) rotate(${(dx*k*.012).toFixed(2)}deg)`;mn.style.opacity=String(1-Math.min(.4,Math.abs(dx)/800))}},{passive:true});
 ["touchend","touchcancel"].forEach(ev=>mn.addEventListener(ev,()=>{if(!mn.classList.contains("drag"))return;mn.classList.remove("drag");mn.classList.add("back");mn.style.transform="";mn.style.opacity=""},{passive:true}));
-mn.addEventListener("touchend",e=>{if(e.target.closest("input,select,.seg"))return;const t=e.changedTouches[0],dx=t.clientX-tx0,dy=t.clientY-ty0;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.8){const i=curTab+(dx<0?1:-1);if(i>=0&&i<5)tab(i)}},{passive:true});
+mn.addEventListener("touchend",e=>{if(e.target.closest("input,select,.seg"))return;const t=e.changedTouches[0],dx=t.clientX-tx0,dy=t.clientY-ty0;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.8){const i=curTab+(dx<0?1:-1);if(i>=0&&i<4)tab(i)}},{passive:true});
 function badges(s){const RR=recs.filter(r=>String(r.id)[0]!=="s"),n=new Date(),tot=RR.reduce((a,r)=>a+r.kg,0),mes=RR.filter(r=>{const d=new Date(r.ts);return d.getMonth()==n.getMonth()&&d.getFullYear()==n.getFullYear()}).reduce((a,r)=>a+r.kg,0);
  const B=[["🌱","Primer registro",RR.length>=1],["⚖️","50 kg recogidos",tot>=50],["♻️","Electrónica con segunda vida",RR.some(r=>r.tipo==="electronica"&&r.reuse)],["🎯","Meta del mes",mes>=goal],["🏫","Participa cada "+GL.toLowerCase(),new Set(RR.map(r=>r.clase)).size>=CLASES.length],["🌍","100 kg de CO2 evitados",RR.reduce((a,r)=>a+co2(r),0)>=100],["🔋","Pilas bien gestionadas",RR.some(r=>r.tipo==="pilas")]];
  const seen=S.get("ep_bd",[]),now=[];
@@ -1490,10 +1526,10 @@ function badges(s){const RR=recs.filter(r=>String(r.id)[0]!=="s"),n=new Date(),t
 const ago=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/6e4));if(m<2)return"ahora";if(m<60)return"hace "+m+" min";const h=Math.round(m/60);if(h<24)return"hace "+h+" h";const d=Math.round(h/24);return d<2?"ayer":"hace "+d+" d"};
 function home(){const s=stats(),pr=Math.min(1,s.mes/goal),h=new Date().getHours(),pg=$("#hpg");
  $("#hg").textContent=(h<6?"Buenas noches":h<13?"Buenos días":h<21?"Buenas tardes":"Buenas noches")+(CFG.nombre?", "+CFG.nombre:"");
- count($("#hpct"),Math.round(pr*100),0," %");$("#htxt").textContent=fmt(s.mes)+" de "+fmt(goal)+" kg este mes";$("#hco2").textContent=fmt(s.co2)+" kg de CO2 evitados, como no hacer "+fq(s.co2/EQV[0][2])+" km en coche";
+ count($("#hpct"),Math.round(pr*100),0," %");$("#htxt").textContent=fmt(s.mes)+" de "+fmt(goal)+" kg este mes";$("#hco2").textContent=fmt(s.co2)+" kg de CO2 evitados. Toca para ver el balance.";
  pg.style.setProperty("--lvl",0);requestAnimationFrame(()=>requestAnimationFrame(()=>pg.style.setProperty("--lvl",pr)));
  const ids=Object.keys(T),t=T[ids[Math.floor(Date.now()/864e5)%ids.length]];$("#htip").innerHTML=`<b>${t.e} ${esc(t.n)}:</b> ${esc(t.t)}`;
- $("#hrl").innerHTML=recs.slice(0,4).map(r=>`<div class="rec"><span aria-hidden="true">${T[r.tipo].e}</span><span>${esc(T[r.tipo].n)}<small>${esc(r.clase)} · ${esc(r.zona)} · ${ago(r.ts)}</small></span><b>${fmt(r.kg)} kg</b></div>`).join("")||'<p class="empty">Aún no hay registros.</p>'}
+ ($("#hrl")||{}).innerHTML=recs.slice(0,4).map(r=>`<div class="rec"><span aria-hidden="true">${T[r.tipo].e}</span><span>${esc(T[r.tipo].n)}<small>${esc(r.clase)} · ${esc(r.zona)} · ${ago(r.ts)}</small></span><b>${fmt(r.kg)} kg</b></div>`).join("")||'<p class="empty">Aún no hay registros.</p>'}
 function rsum(){const w=Date.now()-7*864e5,r=recs.filter(x=>x.ts>w),kg=r.reduce((a,x)=>a+x.kg,0);$("#rsum").innerHTML=`<h3>Esta semana</h3><div class="bignum">${fmt(kg)} kg</div><p style="margin:0;color:var(--dim)">${r.length} recogidas registradas y ${fmt(r.reduce((a,x)=>a+co2(x),0))} kg de CO2 evitados. Cada kilo cuenta para la meta del mes.</p>`}
 /* ---------- Datos compartidos (Supabase) ---------- */
 let sb=null,ORG=null,syncOff=false,pulling=null;
@@ -1508,7 +1544,7 @@ function sbInit(){const c=sbCfg();sb=null;try{if(c.url&&c.key&&window.supabase)s
 function relabel(){$("#rcl").textContent="3. "+GL;$("#hcc").textContent="CO2 evitado por "+GL.toLowerCase();$("#igrL").textContent=GL;$("#invn").textContent=INV.length?"("+INV.length+")":"";$("#lgh").textContent="Liga de "+GP.toLowerCase();$("#stcl").textContent=GP+" y logros";
  $("#rfoot").textContent=cloud()?"Los registros se comparten con "+ORG.name+" (código "+ORG.code+"). No se recogen datos personales.":"Los registros se guardan en este dispositivo. No se recogen datos personales.";
  const sy=$("#sync");sy.hidden=!cloud();if(cloud()){$("#synct").textContent=(syncOff?"Sin conexión · ":"")+ORG.name;sy.classList.toggle("off",syncOff);sy.title=syncOff?"Sin conexión: los registros se enviarán al volver":"Conectado a "+ORG.name}}
-function refreshViews(){relabel();home();rsum();if(curTab===4){panel();if($("#p4").dataset.v==="inf")rep()}}
+function refreshViews(){relabel();home();rsum();if(curTab===3){panel();if($("#p4").dataset.v==="inf")rep()}}
 function applyOrg(o){ORG=o;CLASES=o.groups.slice();ZONAS=o.zones.slice();GL=o.group_label;GP=o.group_plural;goal=Number(o.goal)||60;meta.centro=o.name;meta.autores=o.authors||"";
  S.set("ep_org",o.code);S.set("ep_orgc_"+o.code,Object.assign({},o,{admin_code:null}));buildRegSegs();invForm();relabel();
  const tp={centro:"edu",empresa:"emp",oficina:"emp",otro:"otr"}[o.kind]||"edu";
@@ -1658,14 +1694,14 @@ $("#qok").onclick=()=>{const k=qkg(),g=$("#qg").value,er=$("#qerr");
  if(!g){er.textContent="Elige "+GL.toLowerCase()+".";$("#qg").focus();return}
  er.textContent="";S.set("ep_rc",g);const t=QB.t,rec={id:"r"+Date.now(),ts:Date.now(),clase:g,zona:QB.z||ZONAS[0],tipo:t,kg:k,reuse:t==="electronica"&&qre,est:!QK,via:"qr"};
  if(!QK)rec.m={f:QF,n:QN,l:QB.l};addRec(rec);fx($("#qok"));closeQL();toast("✓ Guardado: "+(rec.est?"≈ ":"")+fmt(k)+" kg de "+T[t].n.toLowerCase());
- if(curTab===0)home();if(curTab===2)rsum();if(curTab===4)panel()};
+ if(curTab===0)home();if(curTab===1)rsum();if(curTab===3)panel()};
 
 /* ---------- Escáner QR dentro de la app ---------- */
 let scS=null,scT=0;
 const loadJS=src=>new Promise((ok,ko)=>{if(window.jsQR)return ok();const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
 let scMode="qr";
-async function openScan(mode){closeSheetQ();scMode=mode==="bar"?"bar":"qr";const v=$("#scv"),m=$("#scm"),bar=scMode==="bar",msg=bar?"Apunta al código de barras del producto. Que se vea entero y sin brillos.":"Apunta la cámara a la etiqueta QR del contenedor.";
- $("#scan").classList.toggle("bcmode",bar);$("#sct").textContent=bar?"Código de barras":"Escanear QR";$("#scan").hidden=false;$("#scx").focus();m.textContent=msg;
+async function openScan(mode){closeSheetQ();scMode=mode==="all"?"all":"qr";const v=$("#scv"),m=$("#scm"),bar=scMode==="all",msg=bar?"Apunta al código de barras del producto o al QR del contenedor. Que se vea entero y sin brillos.":"Apunta la cámara a la etiqueta QR del contenedor.";
+ $("#scan").classList.toggle("bcmode",bar);$("#sct").textContent=bar?"Escanear código":"Escanear QR";$("#scan").hidden=false;$("#scx").focus();m.textContent=msg;
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){m.textContent=bar?"Aquí no se puede usar la cámara. Haz una foto al código de barras o escribe su número en el buscador.":"Aquí no se puede usar la cámara. Abre la app desde su dirección https:// o escanea con la cámara del móvil.";return}
  try{scS=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280},height:{ideal:720}},audio:false});v.srcObject=scS;await v.play()}catch(e){scS=null;m.textContent="No se pudo abrir la cámara. Revisa el permiso de cámara del navegador.";return}
  let det=await bdet(),z=null;
@@ -1676,7 +1712,7 @@ async function openScan(mode){closeSheetQ();scMode=mode==="bar"?"bar":"qr";const
  const tick=async()=>{if(!scS)return;let txt=null;n++;
   try{if(v.readyState>=2){if(det){const r=await det.detect(v);if(r[0])txt=r[0].rawValue}
    else{const w=v.videoWidth,h=v.videoHeight;
-    if(z){/* banda central, donde está el recuadro */const s=Math.min(1,960/w),bw=Math.round(w*s),bh=Math.round(h*s*.5);cv.width=bw;cv.height=bh;cx.drawImage(v,0,h*.25,w,h*.5,0,0,bw,bh);txt=zxRead(z,cx,bw,bh)}
+    if(z){/* una vez la banda central (códigos de barras), otra la imagen entera (QR) */const s=Math.min(1,960/w),band=n%2,bw=Math.round(w*s),bh=Math.round(h*s*(band?.5:1));cv.width=bw;cv.height=bh;if(band)cx.drawImage(v,0,h*.25,w,h*.5,0,0,bw,bh);else cx.drawImage(v,0,0,bw,bh);txt=zxRead(z,cx,bw,bh)}
     else{const s=Math.min(1,640/Math.max(w,h));cv.width=w*s;cv.height=h*s;cx.drawImage(v,0,0,cv.width,cv.height);const r=jsQR(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height,{inversionAttempts:"dontInvert"});if(r)txt=r.data}}}}catch(e){}
   if(txt&&handleScan(txt))return;if(bar&&n===60)m.textContent="¿No lo lee? Acércalo o aléjalo un poco, o pulsa × y haz una foto al código.";scT=setTimeout(tick,z?120:200)};tick()}
 function stopScan(){clearTimeout(scT);if(scS){scS.getTracks().forEach(t=>t.stop());scS=null}$("#scv").srcObject=null;$("#scan").hidden=true}
@@ -1686,8 +1722,8 @@ function handleScan(txt){txt=String(txt).trim();
  const P=u&&u.searchParams;
  if(P&&P.has("t")&&T[P.get("t")]){vib([20,30,20]);stopScan();openQL(parseBin(P));return true}
  if(P&&P.has("cfg")){const c=decCfg(P.get("cfg"));if(c){stopScan();openCfg(c,true);return true}}
- $("#scm").textContent=scMode==="bar"?"Eso no es un código de barras de producto. Prueba otra vez.":"Ese QR no es una etiqueta de EcoPunto. Prueba con otro.";return false}
-$("#scx").onclick=stopScan;$("#hsc").onclick=()=>openScan("qr");
+ $("#scm").textContent=scMode==="all"?"Ese código no es de un producto ni de un contenedor de EcoPunto. Prueba otra vez.":"Ese QR no es una etiqueta de EcoPunto. Prueba con otro.";return false}
+$("#scx").onclick=stopScan;$("#hsc").onclick=()=>openScan("qr");$("#qsc").onclick=()=>openScan("all");$("#rsc").onclick=()=>openScan("qr");
 
 /* ---------- Configuración de la organización ---------- */
 const b64e=s=>{const u=new TextEncoder().encode(s);let b="";u.forEach(c=>b+=String.fromCharCode(c));return btoa(b).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};

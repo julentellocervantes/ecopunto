@@ -5,6 +5,7 @@ App de reciclaje para **centros educativos, empresas y oficinas**. Nació en el 
 ## Qué hace
 
 - **¿Dónde va?** Busca un residuo (entiende erratas y objetos de oficina) o hazle una **foto**. Pregunta si «cristal» es una botella o un vaso o ventana.
+- **Productos por código de barras.** Escanéalo con la cámara, hazle una foto o escribe su número: la app busca el producto en [Open Food Facts](https://world.openfoodfacts.org), Open Beauty Facts y Open Products Facts (bases abiertas, sin clave) y dice a qué contenedor va cada parte del envase, qué se puede aprovechar, su Nutri-Score e impacto ambiental. El mismo botón lee los QR de los contenedores.
 - **Equipos.** Te dice si reparar, reutilizar o reciclar un aparato, y lleva un **inventario RAEE** con borrado de datos (NIST SP 800-88) y **certificado PDF**.
 - **Anotar.** Con báscula, o sin ella: calcula los kilos por bolsas o cubos y lo marca como estimado.
 - **QR en cada contenedor.** Se escanea al vaciarlo y se registra en dos toques.
@@ -39,4 +40,4 @@ La app es estática (sin compilación) y se publica con GitHub Pages desde la ra
 
 ## Licencias de terceros
 
-Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
+Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.

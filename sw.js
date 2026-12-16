@@ -1,5 +1,5 @@
 /* EcoPunto: service worker. Sube VERSION cada vez que cambies algún archivo. */
-const VERSION = "ecopunto-v4.2.0";
+const VERSION = "ecopunto-v4.3.0";
 const CORE = [
   "./", "index.html", "manifest.webmanifest",
   "fonts/bigshoulders-stencil.woff2", "fonts/atkinson-next.woff2",
