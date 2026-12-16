@@ -4,13 +4,19 @@ App de reciclaje para **centros educativos, empresas y oficinas**. Nació en el 
 
 ## Qué hace
 
-- **¿Dónde lo tiro?** Busca un residuo (entiende erratas y objetos de oficina) o hazle una **foto**. Pregunta si «cristal» es una botella o un vaso o ventana.
+- **¿Dónde va?** Busca un residuo (entiende erratas y objetos de oficina) o hazle una **foto**. Pregunta si «cristal» es una botella o un vaso o ventana.
 - **Equipos.** Te dice si reparar, reutilizar o reciclar un aparato, y lleva un **inventario RAEE** con borrado de datos (NIST SP 800-88) y **certificado PDF**.
-- **Registrar.** Con báscula, o sin ella: calcula los kilos por bolsas o cubos y lo marca como estimado.
+- **Anotar.** Con báscula, o sin ella: calcula los kilos por bolsas o cubos y lo marca como estimado.
 - **QR en cada contenedor.** Se escanea al vaciarlo y se registra en dos toques.
-- **Resultados.** Objetivo mensual, gráficos, liga de grupos, logros, **CO2 evitado** con equivalencias, informe PDF y CSV.
+- **Balance.** Objetivo mensual, gráficos, liga de grupos, logros, **CO2 evitado** con equivalencias, informe PDF y CSV.
 - **Instalable y sin conexión.** Funciona como app en el móvil y sin internet.
 - **Datos compartidos (opcional).** Con un código de 6 letras, todos los móviles de la organización suman en la misma liga e informe (Supabase).
+
+## Diseño
+
+Identidad de «punto limpio de cartón»: fondo de cartón kraft, etiquetas de papel pegadas encima, letra de plantilla (la que se pinta en contenedores y cajas) y los colores reales de los contenedores como único sistema de color. La barra de navegación es una fila de contenedores: el de la sección abierta levanta la tapa. En el inicio, un cubo se llena según la meta del mes.
+
+Tipografías incluidas en `fonts/` (no dependen de internet): Big Shoulders Stencil y Atkinson Hyperlegible Next, ambas con licencia SIL Open Font License 1.1.
 
 ## Personalizar
 
@@ -33,4 +39,4 @@ La app es estática (sin compilación) y se publica con GitHub Pages desde la ra
 
 ## Licencias de terceros
 
-jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
+Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
