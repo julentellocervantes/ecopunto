@@ -20,3 +20,5 @@
    f.querySelectorAll("input,select,textarea").forEach(x=>x.disabled=true);b.hidden=true;ok.hidden=false;ok.textContent="¡Recibido, "+d.name.split(" ")[0]+"! Os escribiremos a "+d.email+" para preparar la demo. Mientras, podéis probar la demo de empresa sin registro.";ok.focus&&ok.setAttribute("tabindex","-1");ok.focus()}
   catch(x){b.disabled=false;b.textContent="Enviar solicitud";err.textContent="No se ha podido enviar ahora mismo. Vuelve a intentarlo en un rato o prueba directamente la demo de empresa."}})
 })();
+/* Selector de idioma */
+if(typeof i18nPicker==="function")i18nPicker(document.querySelector(".top nav"));

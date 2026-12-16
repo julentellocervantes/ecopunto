@@ -94,3 +94,5 @@ $("#xaud").onclick=()=>busy($("#xaud"),async()=>{const d=await exp();if(!d)retur
 if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")show("login")});
 start();
 })();
+/* Selector de idioma */
+if(typeof i18nPicker==="function"){const w=document.createElement("div");w.className="lngw";document.querySelector("header.top").appendChild(w);i18nPicker(w)}

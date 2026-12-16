@@ -22,19 +22,31 @@ function i18nLook(c){if(!c)return null;const D=I18N.D;if(D.has(c))return D.get(c
  if(r===null&&(m=c.match(/^([\s\S]*?\S)(\s*[:.…!]+)$/))){const t=i18nLook(m[1]);if(t!==null)r=t+m[2]}
  /* en mayúsculas */
  if(r===null&&c.length>2&&c===c.toUpperCase()&&/[A-ZÁÉÍÓÚÑ]{3}/.test(c)){const lo=c.toLowerCase(),t=i18nLook(lo.charAt(0).toUpperCase()+lo.slice(1))||i18nLook(lo);if(t!==null)r=t.toUpperCase()}
- /* números, meses y días como huecos */
- if(r===null&&/\d|\b(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|lunes|martes|miércoles|jueves|viernes|sábado|domingo)\b/.test(c)){
-  const v=[];let k=c.replace(/\d+(?:[.,]\d+)*/g,x=>{v.push(x);return"{"+(v.length-1)+"}"});const mm=[],ww=[];
-  k=k.replace(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/g,x=>{mm.push(I18NN.ml[MESL.indexOf(x)]);return"{M}"})
-   .replace(/\b(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\b/g,x=>{mm.push(I18NN.mc[MESC.indexOf(x)]);return"{m}"})
-   .replace(/\b(lunes|martes|miércoles|jueves|viernes|sábado|domingo)\b/g,x=>{ww.push(I18NN.dw[DIAS.indexOf(x)]);return"{w}"});
-  let t=D.get(k);if(t===undefined&&/^\{[mM]\}$/.test(k))t=k;
-  if(t!==undefined){let i=0,j=0;r=t.replace(/\{(\d+)\}/g,(_,n)=>v[+n]!==undefined?v[+n]:"").replace(/\{[mM]\}/g,()=>mm[i++]||"").replace(/\{w\}/g,()=>ww[j++]||"")}}
+ /* números, meses, días y nombres propios de la organización como huecos */
+ if(r===null){const K=i18nKey(c);if(K.k!==c){let t=D.get(K.k);if(t===undefined&&/^\{[mM]\}$/.test(K.k))t=K.k;
+  if(t!==undefined){let i=0,j=0,h=0;r=t.replace(/\{(\d+)\}/g,(_,n)=>K.v[+n]!==undefined?K.v[+n]:"").replace(/\{[mM]\}/g,()=>{const x=K.mm[i++]||"",a=MESL.indexOf(x),b=MESC.indexOf(x);return a>=0?I18NN.ml[a]:b>=0?I18NN.mc[b]:x})
+   .replace(/\{w\}/g,()=>{const x=K.ww[j++]||"";return I18NN.dw[DIAS.indexOf(x)]||x}).replace(/\{s\}/g,()=>i18nName(K.ss[h++]||""))}}}
  /* partes separadas por « · » o « — » */
  if(r===null&&/ · | — /.test(c)){let ch=false;const o=c.split(/( · | — )/).map(p=>{if(p===" · "||p===" — ")return p;const t=i18nLook(p);if(t!==null){ch=true;return t}return p});if(ch)r=o.join("")}
  /* avisos que empiezan con un texto fijo y siguen con un dato */
  if(r===null)for(const p of I18N_PRE){if(c.length>p.length&&c.startsWith(p)){const t=i18nLook(p.trim());if(t!==null){r=t+(/\s$/.test(p)?" ":"")+i18nList(c.slice(p.length));break}}}
  if(I18N.C.size>5000)I18N.C.clear();I18N.C.set(c,r);return r}
+/* Plantilla de un texto: "Lleva 5 días" → "Lleva {0} días" */
+let I18N_NR=null,I18N_NT=0;
+function i18nNamesRe(){const now=Date.now();if(I18N_NR!==null&&now-I18N_NT<3000)return I18N_NR;I18N_NT=now;const n=new Set();const add=x=>{if(typeof x==="string"&&x.trim().length>1)n.add(x.trim())};
+ try{(typeof ZONAS!=="undefined"?ZONAS:[]).forEach(add);(typeof CLASES!=="undefined"?CLASES:[]).forEach(add);if(typeof CFG!=="undefined")add(CFG.nombre);if(typeof ORG!=="undefined"&&ORG)add(ORG.name);
+  if(typeof T!=="undefined")Object.values(T).forEach(t=>{add(t.n);add(t.n.charAt(0).toLowerCase()+t.n.slice(1))});if(typeof GP!=="undefined"){add(GP);add(GP.toLowerCase())}if(typeof XS!=="undefined"&&XS&&XS.sedes)XS.sedes.forEach(z=>add(z.n))}catch(e){}
+ if(typeof I18N_XN!=="undefined")I18N_XN.forEach(add);
+ const a=[...n].filter(x=>!/^\d+$/.test(x)).sort((x,y)=>y.length-x.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+ I18N_NR=a.length?new RegExp("(?<![\\p{L}\\d])("+a.join("|")+")(?![\\p{L}\\d])","gu"):false;return I18N_NR}
+function i18nName(x){const t=i18nLook(x);if(t!==null)return t;const c=x.charAt(0).toUpperCase()+x.slice(1);if(c!==x){const u=i18nLook(c);if(u!==null)return u.charAt(0).toLowerCase()+u.slice(1)}return x}
+function i18nKey(c){const v=[],mm=[],ww=[],ss=[];let k=c;const re=i18nNamesRe();
+ if(re)k=k.replace(re,x=>{ss.push(x);return"\u0001"});
+ k=k.replace(/\d+(?:[.,]\d+)*/g,x=>{v.push(x);return"{"+(v.length-1)+"}"})
+  .replace(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/g,x=>{mm.push(x);return"{M}"})
+  .replace(/\b(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\b/g,x=>{mm.push(x);return"{m}"})
+  .replace(/\b(lunes|martes|miércoles|jueves|viernes|sábado|domingo)\b/g,x=>{ww.push(x);return"{w}"}).replace(/\u0001/g,"{s}");
+ return{k,v,mm,ww,ss}}
 /* "Orgánico 10,3 kg, Vidrio 5 kg" → cada parte por separado */
 function i18nList(s){const one=x=>{const t=i18nLook(x);if(t!==null)return t;const m=x.match(/^(.*?)( [\d.,]+ kg)$/);if(m){const u=i18nLook(m[1]);if(u!==null)return u+m[2]}return x};return s.split(", ").map(one).join(", ")}
 function i18nStr(s){if(!I18N.ready||typeof s!=="string")return s;const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);const t=i18nLook(m[2].replace(/\s+/g," "));return t===null?s:m[1]+t+m[3]}
@@ -56,13 +68,24 @@ function i18nStart(){if(I18N.ready)return;const R=window.I18N_TEXTOS||[],col={en
  i18nTree(document.body);document.title=i18nStr(document.title);
  new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")i18nText(m.target);else if(m.type==="attributes"){if(m.target.nodeType===1)i18nAttrs(m.target)}else m.addedNodes.forEach(i18nTree)}})
   .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:I18N_ATTR});
+ i18nDocs();
  /* Palabras de búsqueda en el idioma */
  const KW=(window.I18N_KW||{})[LANG];if(KW&&typeof buildKW==="function"){const add=()=>Object.entries(KW).forEach(([k,id])=>{if(CAT[id])KWX.push([norm(k),id])});const b0=buildKW;buildKW=function(){b0.apply(this,arguments);add()};add()}}
-function i18nLoad(){if(LANG==="es")return;const s=document.createElement("script");s.src="js/i18n/textos.js";s.onload=i18nStart;document.head.appendChild(s)}
+/* PDF y Excel: los textos pasan por el diccionario antes de escribirse */
+function i18nDocs(){const tr=x=>Array.isArray(x)?x.map(tr):typeof x==="string"?i18nStr(x):x;
+ const J=window.jspdf&&window.jspdf.jsPDF;if(J&&!J.__i18n){const W=function(...a){const d=new J(...a);const t0=d.text,s0=d.splitTextToSize;
+   d.text=function(t,...r){return t0.call(this,tr(t),...r)};if(s0)d.splitTextToSize=function(t,...r){return s0.call(this,tr(t),...r)};return d};
+  Object.assign(W,J);W.API=J.API;W.__i18n=true;window.jspdf.jsPDF=W}
+ if(typeof xlsx==="function"&&!xlsx.__i18n){const x0=xlsx;xlsx=function(sh){return x0.call(this,sh.map(z=>Object.assign({},z,{n:typeof z.n==="string"?i18nStr(z.n).slice(0,31):z.n,
+   rows:z.rows.map(r=>r.map(c=>typeof c==="string"?i18nStr(c):c&&typeof c==="object"&&typeof c.v==="string"?Object.assign({},c,{v:i18nStr(c.v)}):c))})))};xlsx.__i18n=true}}
+const I18N_SRC=(document.currentScript&&document.currentScript.src||"js/22-idiomas.js").replace(/22-idiomas\.js.*$/,"i18n/textos.js");
+function i18nLoad(){if(LANG==="es")return;const s=document.createElement("script");s.src=I18N_SRC;s.onload=i18nStart;document.head.appendChild(s)}
 i18nLoad();
-/* Selector de idioma en Ajustes → Apariencia */
+/* Selector de idioma en Ajustes → Apariencia (y uno pequeño para el panel y la web) */
 function setLang(l){try{localStorage.setItem("ep_lang",l)}catch(e){}try{sessionStorage.setItem("ep_skip","1");sessionStorage.setItem("ep_intro","1")}catch(e){}location.reload()}
-{const os4=openSheet;openSheet=function(){os4.apply(this,arguments);if($("#slng"))return;const ap=$("#sap");if(!ap)return;const d=document.createElement("div");d.className="sfld field";d.id="slng";
+function i18nPicker(host){if(!host)return;const s=document.createElement("select");s.className="lngsel";s.setAttribute("data-noi18n","");s.setAttribute("aria-label","Idioma · Language · Hizkuntza");
+ s.innerHTML=LANGS.map(([k,n])=>`<option value="${k}" lang="${k}"${k===LANG?" selected":""}>${n}</option>`).join("");s.onchange=()=>setLang(s.value);host.appendChild(s);return s}
+if(typeof openSheet==="function"){const os4=openSheet;openSheet=function(){os4.apply(this,arguments);if($("#slng"))return;const ap=$("#sap");if(!ap)return;const d=document.createElement("div");d.className="sfld field";d.id="slng";
  d.innerHTML=`<span class="lb" id="slngl">${sico("lang")}Idioma</span><div class="lngg" role="radiogroup" aria-labelledby="slngl">${LANGS.map(([k,n])=>`<button type="button" role="radio" lang="${k}" data-noi18n aria-checked="${k===LANG}" data-l="${k}">${n}</button>`).join("")}</div>`;
  const fz=$("#stz")&&$("#stz").closest(".field");if(fz)ap.insertBefore(d,fz);else ap.appendChild(d);
  d.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{if(b.dataset.l!==LANG)setLang(b.dataset.l)});
