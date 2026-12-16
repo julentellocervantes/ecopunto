@@ -36,3 +36,28 @@ test("las pestañas internas de Balance caben sin desplazarse ni cortarse", asyn
   expect(r.sw).toBeLessThanOrEqual(r.cw + 1);
   expect(r.cut).toBe(0);
 });
+
+test("tocar tu organización abre una hoja como la de Más", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "solo en el móvil");
+  const err = vigilar(page);
+  await abrirEmpresa(page, { demo: true });
+  await page.click("header .brand");
+  const hoja = page.locator(".orov [role=dialog]");
+  await expect(hoja).toBeVisible();
+  for (const t of ["Configurar", "Mapa del edificio", "Modo pantalla", "Tus organizaciones", "Crear una organización", "Unirme con un código"]) await expect(hoja).toContainText(t);
+  await expect(page.locator("#spjf")).toBeHidden();
+  await page.click("#orjo");
+  await expect(page.locator("#spjc")).toBeVisible();
+  await expect(hoja).toBeVisible();
+  await page.waitForTimeout(900);
+  const axe = await new AxeBuilder({ page }).include(".orov").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(axe.violations.filter(v => v.impact === "serious" || v.impact === "critical").map(v => v.id + " " + v.nodes.map(n => n.target.join(" ")).join(" | "))).toEqual([]);
+  await page.goBack();
+  await expect(page.locator(".orov")).toHaveCount(0);
+  await page.click("#tbmas");
+  await page.locator(".mvov button", { hasText: "Cambiar de organización" }).click();
+  await expect(page.locator(".orov [role=dialog]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".orov")).toHaveCount(0);
+  await sinErrores(err);
+});
