@@ -52,6 +52,15 @@
    f.querySelectorAll("input,select,textarea").forEach(x=>x.disabled=true);b.hidden=true;ok.hidden=false;ok.textContent=tr("¡Recibido, {0}! Os escribiremos a {1} para preparar la presentación con vuestros datos.").replace("{0}",d.name.split(" ")[0]).replace("{1}",d.email);ok.setAttribute("tabindex","-1");ok.focus()}
   catch(x){b.disabled=false;b.textContent="Enviar solicitud";err.textContent=tr("No se ha podido enviar ahora mismo. Vuelve a intentarlo en un rato.")}})
 })();
+/* ---------- Precios: cambia aquí los importes (sin IVA, en euros) ---------- */
+const PRECIOS={esencial:29,empresa:79,mesesGratisAlAno:2};
+(function(){const bs=[...document.querySelectorAll("[data-bill]")];if(!bs.length)return;
+ const tr=s=>typeof i18nStr==="function"?i18nStr(s):s,eur=n=>n.toLocaleString(document.documentElement.lang||"es")+" €";
+ const set=m=>{bs.forEach(b=>b.setAttribute("aria-checked",String(b.dataset.bill===m)));
+  document.querySelectorAll("[data-pr]").forEach(e=>{const v=PRECIOS[e.dataset.pr];if(v==null)return;e.textContent=eur(m==="ano"?v*(12-PRECIOS.mesesGratisAlAno):v)});
+  document.querySelectorAll("[data-per]").forEach(e=>e.textContent=tr(m==="ano"?"al año":"al mes"))};
+ bs.forEach(b=>{b.onclick=()=>set(b.dataset.bill);b.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();const o=bs[(bs.indexOf(b)+1)%bs.length];o.focus();set(o.dataset.bill)}}});
+ set("mes")})();
 /* Selector de idioma */
 if(typeof i18nPicker==="function"){const sel=i18nPicker(document.querySelector(".top nav"));
  /* En pantallas estrechas el selector muestra el código (ES, EN, CA, EU) para que no salga cortado */

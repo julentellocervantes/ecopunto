@@ -43,7 +43,7 @@
   <span>EcoPunto</span>
  </a>
  <nav aria-label="Secciones">
-  <a href="#recorrido">Cómo funciona</a><a href="#mapa">Mapa 3D</a><a href="#funciones">Qué hace</a><a href="#planes">Planes</a><a href="#preguntas">Preguntas</a><a href="#contacto" class="cta">Hablemos</a>
+  <a href="#recorrido">Cómo funciona</a><a href="#mapa">Mapa 3D</a><a href="#funciones">Qué hace</a><a href="#planes">Precios</a><a href="#preguntas">Preguntas</a><a href="#contacto" class="cta">Hablemos</a>
  </nav>
 </header>
 
@@ -203,20 +203,41 @@
 </section>
 
 <section id="planes" class="plans-sec" aria-labelledby="h-pla">
- <h2 id="h-pla">Planes</h2>
+ <div class="plans-hd">
+  <div><h2 id="h-pla" data-r>Planes y precios</h2>
+  <p class="plans-lead" data-r>Empezad con un piloto gratis. Si os convence, elegid el plan que encaje con vuestro edificio. Sin permanencia: lo que hayáis anotado se queda con vosotros.</p></div>
+  <div class="bill" role="radiogroup" aria-label="Forma de pago" data-r>
+   <button type="button" role="radio" aria-checked="true" data-bill="mes">Mensual</button>
+   <button type="button" role="radio" aria-checked="false" data-bill="ano">Anual <small>2 meses gratis</small></button>
+  </div>
+ </div>
  <div class="plans">
   <article data-r class="plan hi">
-   <h3>Piloto gratuito</h3><p class="price">0 €</p>
-   <ul><li>Todas las funciones</li><li>Organización compartida con código</li><li>Panel de administración</li><li>Acompañamiento durante el piloto</li></ul>
+   <p class="ptag">Para empezar</p>
+   <h3>Piloto gratuito</h3><p class="price">0 €<small>6 semanas</small></p>
+   <ul><li>Todas las funciones, sin límites</li><li>Os ayudamos a montarlo: mapa, contenedores y etiquetas QR</li><li>Encuesta al equipo antes y después</li><li>Informe final con vuestros resultados</li><li>Sin tarjeta y sin compromiso</li></ul>
    <a class="btn pri" href="#contacto">Quiero el piloto</a>
   </article>
   <article data-r class="plan">
-   <h3>Empresas</h3><p class="price">A medida</p>
-   <ul><li>Varias sedes</li><li>Soporte y formación</li><li>Contrato de encargo de tratamiento</li></ul>
-   <p class="soon">Próximamente</p>
+   <p class="ptag">Una oficina o un centro</p>
+   <h3>Esencial</h3><p class="price"><span data-pr="esencial">29 €</span><small data-per>al mes</small></p>
+   <ul><li>Una sede y hasta 100 personas</li><li>Anotar recogidas, contenedores con QR y mapa</li><li>Balance, meta del mes e informe en PDF</li><li>Funciona sin conexión y en 4 idiomas</li><li>Soporte por email</li></ul>
+   <a class="btn alt" href="#contacto">Pedir presupuesto</a>
+  </article>
+  <article data-r class="plan rec">
+   <p class="ptag">Recomendado</p>
+   <h3>Empresa</h3><p class="price"><span data-pr="empresa">79 €</span><small data-per>al mes</small></p>
+   <ul><li>Hasta 5 sedes y personas sin límite</li><li>Todo lo del plan Esencial</li><li>Equipos y RAEE con certificado de borrado</li><li>Indicadores ESG (GRI 306), informe anual y Excel</li><li>Piloto automático, liga y retos por departamento</li><li>Panel de administración e historial de cambios</li></ul>
+   <a class="btn pri" href="#contacto">Pedir presupuesto</a>
+  </article>
+  <article data-r class="plan">
+   <p class="ptag">Grupos y redes de centros</p>
+   <h3>Corporativo</h3><p class="price price-s">A medida</p>
+   <ul><li>Más de 5 sedes</li><li>Formación para el equipo de cada sede</li><li>Contrato de encargo de tratamiento (RGPD)</li><li>Ayuda con la puesta en marcha</li><li>Factura anual</li></ul>
    <a class="btn alt" href="#contacto">Hablemos</a>
   </article>
  </div>
+ <p class="plans-note" data-r>Precios orientativos, sin IVA, por organización. Os enviamos un presupuesto cerrado después de la primera llamada.</p>
 </section>
 
 <section class="faq" id="preguntas" aria-labelledby="h-faq">
@@ -266,6 +287,7 @@
  </div>
  <nav aria-label="Legal"><a href="../">Abrir la app</a><a href="../legal/privacidad.html">Privacidad</a><a href="../legal/condiciones.html">Condiciones de uso</a><a href="../legal/encargo-tratamiento.html">Encargo de tratamiento (RGPD)</a><a href="../legal/accesibilidad.html">Accesibilidad</a></nav>
 </footer>
+<script src="../js/00-errores.js"></script>
 <script src="../js/22-idiomas.js"></script>
 <script src="web.js"></script>
 <script src="../js/25a-maqueta3d.js"></script>

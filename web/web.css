@@ -198,18 +198,35 @@ p{margin:0 0 .9em}
 @media (max-width:900px){.sheet-sec{grid-template-columns:1fr}.sheet{transform:none}}
 @media (max-width:480px){.sheet{grid-template-columns:1fr}.lbl{min-height:0}}
 
-/* ---------- Planes ---------- */
+/* ---------- Planes y precios ---------- */
 .plans-sec{max-width:var(--max);margin:0 auto;padding:clamp(64px,9vw,130px) var(--pad)}
-.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,32px);margin-top:clamp(30px,4vw,50px);max-width:960px}
-.plan{border:3px solid var(--ink);border-radius:24px;padding:28px 28px 30px;background:#fff;display:flex;flex-direction:column}
+.plans-hd{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.plans-lead{max-width:640px;margin:12px 0 0;color:var(--mut);font-size:1.12rem}
+.bill{display:inline-flex;border:3px solid var(--ink);border-radius:999px;padding:4px;background:#fff;gap:4px}
+.bill button{border:0;background:none;border-radius:999px;min-height:44px;padding:8px 18px;font:800 1rem/1.1 Atkinson,sans-serif;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.bill button small{white-space:nowrap;font-weight:800;font-size:.75rem;background:var(--amarillo);border-radius:999px;padding:3px 8px}
+.bill button[aria-checked="true"]{background:var(--ink);color:#fff}
+.bill button[aria-checked="true"] small{color:var(--ink)}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,26px);margin-top:clamp(30px,4vw,50px)}
+.plan{border:3px solid var(--ink);border-radius:24px;padding:26px 24px 28px;background:#fff;display:flex;flex-direction:column;position:relative}
 .plan.hi{box-shadow:10px 10px 0 var(--amarillo),10px 10px 0 3px var(--ink)}
-.price{font:900 clamp(3rem,5vw,4.4rem)/1 Stencil,sans-serif;margin:12px 0 18px}
-.plan ul{margin:0 0 24px;padding:0;list-style:none;display:grid;gap:8px;flex:1}
-.plan li{padding-left:22px;position:relative}
-.plan li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;height:9px;border-radius:2px;background:var(--verde)}
-.soon{color:var(--mut);font-weight:700;margin:0 0 14px}
-.plan .btn{align-self:flex-start}
-@media (max-width:720px){.plans{grid-template-columns:1fr}}
+.plan.rec{background:var(--ink);color:#fff}
+.plan.rec li::before{background:var(--amarillo)}
+.plan.rec .btn.pri{background:var(--amarillo);color:var(--ink);border-color:var(--amarillo)}
+.ptag{margin:0 0 6px;font:800 .78rem/1.2 Atkinson,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.plan.rec .ptag{color:var(--amarillo)}
+.plan h3{margin:0;font:900 1.7rem/1.05 Stencil,sans-serif}
+.price{font:900 clamp(2.6rem,3.6vw,3.6rem)/1 Stencil,sans-serif;margin:12px 0 18px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price small{font:700 .95rem/1.2 Atkinson,sans-serif;color:var(--mut)}
+.plan.rec .price small{color:#C9CEC9}
+.price-s{font-size:clamp(2rem,2.8vw,2.7rem)}
+.plan ul{margin:0 0 24px;padding:0;list-style:none;display:grid;gap:8px;flex:1;align-content:start}
+.plan li{padding-left:22px;position:relative;line-height:1.4}
+.plan li::before{content:"";position:absolute;left:2px;top:.5em;width:9px;height:9px;border-radius:2px;background:var(--verde)}
+.plan .btn{align-self:stretch}
+.plans-note{margin:26px 0 0;color:var(--mut);font-size:.95rem}
+@media (max-width:1180px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.plans{grid-template-columns:1fr}.bill{width:100%}.bill button{flex:1;justify-content:center}}
 
 /* ---------- Demo ---------- */
 .demo{background:var(--verde);color:#fff;padding:clamp(64px,9vw,130px) var(--pad);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,90px);align-items:start}

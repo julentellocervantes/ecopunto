@@ -44,6 +44,13 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v13 · Lista para vender
+- **Modo sencillo por defecto:** la app enseña anotar, contenedores, balance e informe. Ajustes → Apariencia → **Modo avanzado** (o Inicio → Personalizar) muestra equipos/RAEE, liga, retos, sedes, gestores, ESG, piloto automático y modo pantalla. Se guarda por dispositivo (`ep_adv`). Código: `js/30-avanzado.js`, `css/avanzado.css`.
+- **Aviso de errores gratis:** `js/00-errores.js` manda los fallos de JavaScript (sin datos personales) a Supabase; los responsables los ven en `admin.html` → Errores de la app. SQL: `supabase/v13_errores.sql`.
+- **Supabase siempre despierto y copia diaria cifrada:** `.github/workflows/supabase-despierto.yml` y `copia-seguridad.yml`. Secretos y restauración en [docs/copias-y-errores.md](docs/copias-y-errores.md).
+- **Precios en la web** (`/web/#planes`): piloto gratis, Esencial, Empresa y Corporativo, mensual o anual. Los importes se cambian en `PRECIOS` al final de `web/web.js`.
+- **Kit de piloto:** acuerdo, encuesta antes y después, informe final, caso de éxito y plan de pruebas en móviles reales en [docs/kit-piloto/](docs/kit-piloto/README.md).
+
 ## Espacios e Inicio con widgets (v5)
 
 - Toca el logo de EcoPunto para cambiar de organización (centro, empresa, oficina, demo). Cada una guarda sus propios datos en el dispositivo; "main" conserva los datos de versiones anteriores.

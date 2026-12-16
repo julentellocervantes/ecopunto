@@ -82,6 +82,12 @@
         <div class="tw"><table class="tbl"><thead><tr><th>Fecha</th><th>Contenedor</th><th>Aviso</th><th>Detalle</th><th></th></tr></thead><tbody id="inc"></tbody></table></div>
       </section>
 
+      <section class="card wide" id="serr">
+        <div class="hrow"><h2>Errores de la app</h2><span class="hrow-b"><button class="btn ghost sm" id="errr" type="button">Actualizar</button> <button class="btn ghost sm danger" id="errx" type="button">Borrar la lista</button></span></div>
+        <p class="hint">Fallos que la app ha detectado sola en los móviles y ordenadores de tu organización. No incluye datos personales. Si un error se repite, mándanos la línea y lo arreglamos.</p>
+        <div class="tw"><table class="tbl"><thead><tr><th>Última vez</th><th>Veces</th><th>Error</th><th>Dónde</th><th>Dispositivo</th></tr></thead><tbody id="errs"></tbody></table></div>
+      </section>
+
       <section class="card wide" id="saud">
         <div class="hrow"><h2>Historial de cambios</h2>
           <label class="flt">Filtrar<select id="af"><option value="">Todo</option></select></label></div>
@@ -105,6 +111,7 @@
   <p class="foot">EcoPunto · Creado por Rostyslav Dariichuk y Julen Tello</p>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="js/00-errores.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="js/22-idiomas.js"></script>
 <script src="js/admin.js"></script>

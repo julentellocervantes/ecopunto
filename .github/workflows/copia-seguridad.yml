@@ -1,0 +1,75 @@
+# Copia de seguridad diaria de la base de datos de Supabase, CIFRADA.
+# El repositorio es público, así que la copia nunca se guarda en claro:
+# se cifra con AES-256 (gpg) y se guarda como artefacto privado de la ejecución durante 30 días.
+# Para descargarla: Actions → Copia de seguridad → la ejecución del día → Artifacts.
+# Para abrirla: gpg --decrypt ecopunto-AAAA-MM-DD.sql.gz.gpg | gunzip > copia.sql
+#
+# Necesita dos secretos (Settings → Secrets and variables → Actions → New repository secret):
+#   SUPABASE_DB_URL     Cadena de conexión «Session pooler» de Supabase (botón Connect del proyecto),
+#                       con la contraseña de la base de datos puesta en lugar de [YOUR-PASSWORD].
+#   BACKUP_PASSWORD     Una contraseña larga inventada por ti para cifrar las copias. Guárdala bien:
+#                       sin ella las copias no se pueden abrir.
+# Mientras falten, la tarea no hace nada y lo avisa en el resumen (no falla).
+# Más detalle en docs/copias-y-errores.md
+name: Copia de seguridad
+on:
+  schedule:
+    - cron: "41 2 * * *"   # cada día, 02:41 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  copia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      PASS: ${{ secrets.BACKUP_PASSWORD }}
+    steps:
+      - name: Comprobar los secretos
+        id: chk
+        run: |
+          if [ -z "$DB_URL" ]; then
+            echo "::warning::Falta el secreto SUPABASE_DB_URL: no se hace copia. Mira docs/copias-y-errores.md"
+            echo "### Copia de seguridad sin configurar ⚠️" >> "$GITHUB_STEP_SUMMARY"
+            echo "Añade los secretos SUPABASE_DB_URL y BACKUP_PASSWORD (docs/copias-y-errores.md)." >> "$GITHUB_STEP_SUMMARY"
+            echo "ok=no" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ -z "$PASS" ] || [ ${#PASS} -lt 12 ]; then
+            echo "::error::Falta BACKUP_PASSWORD (mínimo 12 caracteres). Sin él la copia no se cifra y no se guarda."
+            exit 1
+          fi
+          echo "ok=si" >> "$GITHUB_OUTPUT"
+      - name: Instalar pg_dump 17
+        if: steps.chk.outputs.ok == 'si'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common >/dev/null
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+          sudo apt-get install -y -qq postgresql-client-17 >/dev/null
+          /usr/lib/postgresql/17/bin/pg_dump --version
+      - name: Volcar, comprimir y cifrar
+        if: steps.chk.outputs.ok == 'si'
+        run: |
+          set -o pipefail
+          umask 077
+          F="ecopunto-$(date -u +%F).sql.gz.gpg"
+          # Datos de la app (public) y cuentas de los responsables (auth.users, auth.identities)
+          PGD=/usr/lib/postgresql/17/bin/pg_dump
+          { $PGD "$DB_URL" --no-owner --no-privileges --schema=public
+            echo "-- Cuentas de los responsables (solo datos)"
+            $PGD "$DB_URL" --no-owner --no-privileges --data-only --table=auth.users --table=auth.identities
+          } | gzip -9 \
+            | gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase-fd 3 -o "$F" 3<<<"$PASS"
+          test -s "$F"
+          echo "FILE=$F" >> "$GITHUB_ENV"
+          echo "### Copia de seguridad ✅" >> "$GITHUB_STEP_SUMMARY"
+          echo "Archivo cifrado: \`$F\` ($(du -h "$F" | cut -f1)). Se guarda 30 días en Artifacts." >> "$GITHUB_STEP_SUMMARY"
+      - name: Guardar la copia cifrada (30 días)
+        if: steps.chk.outputs.ok == 'si'
+        uses: actions/upload-artifact@v4
+        with:
+          name: copia-${{ github.run_id }}
+          path: ${{ env.FILE }}
+          retention-days: 30
+          if-no-files-found: error

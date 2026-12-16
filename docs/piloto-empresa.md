@@ -2,6 +2,10 @@
 
 Guía para probar EcoPunto durante 4 a 6 semanas en una oficina real y salir con datos que sirvan para venderlo.
 
+Plantillas listas para usar (acuerdo, encuesta antes y después, informe final, caso de éxito y pruebas en móviles reales): [kit-piloto/](kit-piloto/README.md).
+
+La app arranca en **modo sencillo** (anotar, contenedores, balance e informe). Para la liga de departamentos, Equipos/RAEE, ESG, gestores, piloto automático o modo pantalla, el responsable activa Ajustes → Apariencia → **Modo avanzado** en su dispositivo.
+
 ## Qué se quiere demostrar
 
 1. Que la plantilla anota las recogidas sin esfuerzo (menos de 15 segundos por registro).
