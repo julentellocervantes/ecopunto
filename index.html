@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EcoPunto"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="format-detection" content="telephone=no">
+<meta name="description" content="EcoPunto: reciclaje medido para centros educativos, empresas y oficinas. Dónde va cada residuo, kilos por contenedor con QR, liga entre departamentos, CO2 evitado e informe PDF.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EcoPunto · reciclaje medido">
+<meta property="og:description" content="Dónde va cada residuo, kilos por contenedor con QR, liga entre departamentos, CO2 evitado e informe PDF. Para centros educativos, empresas y oficinas.">
+<meta property="og:image" content="https://julentellocervantes.github.io/ecopunto/icons/og.jpg">
+<meta property="og:url" content="https://julentellocervantes.github.io/ecopunto/">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#D5BD94" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#211C16" media="(prefers-color-scheme:dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 30 36%27%3E%3Cpath d=%27M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z%27 fill=%27%232B8150%27 stroke=%27%231F1A14%27 stroke-width=%272.4%27/%3E%3Crect x=%273%27 y=%278%27 width=%2724%27 height=%275%27 rx=%271.5%27 fill=%27%231F1A14%27/%3E%3C/svg%3E">
 <title>EcoPunto</title>
@@ -58,7 +65,9 @@ html.fit .app{height:calc(var(--vh) - env(safe-area-inset-top,0px) - env(safe-ar
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px max(18px,env(safe-area-inset-right,0px)) 8px max(18px,env(safe-area-inset-left,0px))}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .brand .wm{font:900 1.75rem/.9 var(--disp);letter-spacing:.01em;text-transform:uppercase;font-variation-settings:"opsz" 40}
-.brand .tg{font:700 .72rem/1 var(--sans);background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);padding:4px 7px 3px;transform:rotate(-3deg);box-shadow:var(--lift-s);white-space:nowrap}
+.brand .olg{height:30px;max-width:84px;object-fit:contain;background:#fff;border:1.5px solid var(--ink);border-radius:3px;padding:2px;flex:none}
+.lgrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lgp{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:48px;padding:0 8px;border:2px dashed var(--hair);border-radius:4px;font-size:.78rem;color:var(--dim);background:#fff}.lgp img{max-height:42px;max-width:120px}.lgrow .btn.lgb{width:auto;margin:0;min-height:44px;padding:8px 14px}.lgrow .lnk{width:auto}
+.brand .tg{max-width:18ch;overflow:hidden;text-overflow:ellipsis;font:700 .72rem/1 var(--sans);background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);padding:4px 7px 3px;transform:rotate(-3deg);box-shadow:var(--lift-s);white-space:nowrap}
 .brand .bm{width:30px;height:34px;flex:none}
 .tools{display:flex;gap:8px}
 .tools button{min-height:44px;min-width:44px;padding:0 12px;border-radius:6px;border:2px solid var(--line);background:var(--paper);font:700 .84rem var(--sans);color:var(--ink);display:flex;align-items:center;gap:7px;box-shadow:var(--lift-s);transition:transform .1s,box-shadow .1s}
@@ -241,7 +250,7 @@ label.ck{display:flex;gap:10px;align-items:center;font:600 .92rem var(--sans);ma
 @keyframes shake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
 .bar{margin:12px 0}.bar>div:first-child{display:flex;justify-content:space-between;gap:8px;font:700 .86rem var(--sans);margin-bottom:6px}
 .bar .t{height:16px;border:2px solid var(--ink);background:var(--field);border-radius:2px;overflow:hidden}
-.bar .f{height:100%;width:0;background:var(--c,var(--pc));border-right:2px solid var(--ink);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bar .t>.f{height:100%;width:0;background:var(--c,var(--pc));border-right:2px solid var(--ink);transition:width .9s cubic-bezier(.2,.8,.2,1)}
 .badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .bd{display:flex;align-items:center;gap:8px;padding:10px 12px;border:2px dashed var(--hair);border-radius:6px;color:var(--dim);font:700 .84rem/1.25 var(--sans)}
 .bd.ok{color:var(--ink);border:2px solid var(--ink);background:var(--field);box-shadow:var(--lift-s)}
@@ -332,11 +341,11 @@ html[data-kb] .toast{bottom:18px}
 /* ---------- Móvil: compacto ---------- */
 @media (max-width:899px){
 .box{padding:15px}.field{margin-bottom:12px}
-#dtipo,#rt,#rc,#rz,#cats{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-template-columns:none;grid-auto-columns:max-content;overflow-x:auto;gap:8px;padding:2px 2px 8px;scrollbar-width:none}
+#dtipo,#rt,#rc,#rz,#cats{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 4px}
 #dtipo::-webkit-scrollbar,#rt::-webkit-scrollbar,#rc::-webkit-scrollbar,#rz::-webkit-scrollbar,#cats::-webkit-scrollbar{display:none}
-#dtipo button,#rt button,#rc button,#rz button,#cats .chip{white-space:nowrap;padding:8px 14px}
+#dtipo button,#rt button,#rc button,#rz button,#cats .chip{flex:1 1 auto;min-width:calc(33% - 6px);padding:8px 12px}
+#p2 .f2{grid-template-columns:1fr}#ddano button,#don button{white-space:nowrap}
 #ex{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#ex .chip{flex:none}
-#dout{order:-1}
 .sub{display:none}
 .act small{display:none}
 }
@@ -486,7 +495,7 @@ h1{font-size:3.4rem}
 .qhd::before{content:"";position:absolute;left:0;right:0;top:0;height:18px;border-bottom:2px solid var(--ink);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 65%,#fff),var(--c))}
 .qhd>.tag{top:-6px}
 .tag{background:linear-gradient(170deg,color-mix(in srgb,var(--c,var(--ink)) 75%,#fff),var(--c,var(--ink)))}
-.bar .f{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.22) 0 6px,transparent 6px 12px),linear-gradient(180deg,color-mix(in srgb,var(--c,var(--pc)) 70%,#fff),var(--c,var(--pc)));background-size:17px 17px,auto;animation:stripes 1s linear infinite}
+.bar .t>.f{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.22) 0 6px,transparent 6px 12px),linear-gradient(180deg,color-mix(in srgb,var(--c,var(--pc)) 70%,#fff),var(--c,var(--pc)));background-size:17px 17px,auto;animation:stripes 1s linear infinite}
 @keyframes stripes{to{background-position:17px 0,0 0}}
 .stat:nth-child(1){border-top:2px solid var(--line);padding-top:22px;background:linear-gradient(var(--azul),var(--azul)) top/100% 10px no-repeat,linear-gradient(170deg,var(--paper) 55%,color-mix(in srgb,var(--paper) 88%,var(--azul)))}
 .stat:nth-child(2){border-top:2px solid var(--line);padding-top:22px;background:linear-gradient(var(--naran),var(--naran)) top/100% 10px no-repeat,linear-gradient(170deg,var(--paper) 55%,color-mix(in srgb,var(--paper) 88%,var(--naran)))}
@@ -610,7 +619,7 @@ body:has(.wl:not(.out)) .app{opacity:0}
 .finder input{font-size:1.15rem;min-height:58px}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .qa{display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 12px;border:2px solid var(--ink);border-radius:6px;font:800 .92rem/1.2 var(--sans);color:#1F1A14;text-align:left;cursor:pointer;box-shadow:var(--lift-s);background:linear-gradient(160deg,color-mix(in srgb,var(--b) 45%,#fff),var(--b));position:relative;overflow:hidden;transition:transform .45s var(--spring),box-shadow .2s}
-.qa#qsc,.qa#rsc{color:#fff}
+.qa#qsc,.qa#rsc{color:#fff;background:linear-gradient(160deg,#3170BE,#1B4C8F)}
 .qa .ic{width:2rem;height:2rem;flex:none}.qa .ic .a{animation-play-state:running}
 .qa:active{transform:scale(.95);box-shadow:none;transition-duration:.08s}
 .qa.wide1{width:100%;margin:0 0 16px}
@@ -658,6 +667,24 @@ body:has(.wl:not(.out)) .app{opacity:0}
 .pgr small{font:700 .74rem var(--sans);color:var(--dim)}.pgr i{font:900 .95rem/1 var(--disp);font-style:normal;background:var(--g);color:#fff;border-radius:99px;min-width:1.9em;padding:5px 7px;text-align:center}
 .plab{border:2px dashed var(--line);border-radius:99px;padding:4px 10px;font:700 .76rem var(--sans)}
 .psrc{font-size:.78rem;color:var(--dim);margin:14px 0 0}.psrc a{color:inherit;font-weight:700}
+.demob{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;background:#F2C21F;color:#1F1A14;border:2px solid var(--ink);border-radius:6px;box-shadow:var(--lift-s);font:600 .88rem/1.35 var(--sans)}
+.demob button{background:#1F1A14;color:#fff;border:0;border-radius:4px;padding:8px 12px;font:800 .82rem var(--sans);min-height:40px;cursor:pointer}
+.wdm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.wdm .btn{margin:0;font-size:.86rem;padding:10px 8px}
+.wc .lnk{margin-top:4px}
+.idle .ext{display:none}
+@media (min-width:900px){.idle>.empty{display:none}.idle .ext{display:block}.idle .chips{display:flex;flex-wrap:wrap;gap:8px}}
+.obst{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 14px;counter-reset:ob}
+.obst li{flex:1;counter-increment:ob;font:700 .76rem/1.2 var(--sans);color:var(--dim);border-top:5px solid var(--hair);padding-top:6px}
+.obst li::before{content:counter(ob) ". "}.obst li.on{color:var(--ink);border-color:var(--verde)}.obst li.ok{border-color:color-mix(in srgb,var(--verde) 50%,var(--hair))}
+.obnav{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px}.obnav .btn{margin:0}
+.pinov{display:flex;align-items:center}.pinov .in{max-width:380px;width:100%}.pinov input{width:100%;font-size:1.4rem;letter-spacing:.3em;text-align:center}
+.priv summary{cursor:pointer;font-weight:800}
+.mbars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:170px}
+.mb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font:700 .74rem var(--sans)}
+.mb i{display:block;width:100%;max-width:46px;height:var(--h);min-height:3px;background:linear-gradient(180deg,color-mix(in srgb,var(--verde) 65%,#fff),var(--verde));border:2px solid var(--ink);border-radius:4px 4px 0 0}
+.mb small{color:var(--dim);font-weight:700}
+.demob[hidden],.wdm[hidden],.pinov[hidden]{display:none}
+#dtipo:not(.all) button:nth-child(n+7):not(.sel){display:none}.dmore{width:auto;padding:6px 2px;min-height:36px}
 </style>
 </head>
 <body>
@@ -669,6 +696,7 @@ body:has(.wl:not(.out)) .app{opacity:0}
 <div class="col">
 <header><div class="brand"><svg class="bin bm" viewBox="0 0 30 36" style="--b:var(--verde)" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><path class="rb" d="M11 18v13M15 18v13M19 18v13"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span class="wm">EcoPunto</span><span class="tg">ATECA</span></div><div class="tools"><button id="sync" class="sync" type="button" hidden title="Organización conectada"><i aria-hidden="true"></i><span id="synct"></span></button><button id="hsc" type="button" aria-label="Escanear QR de un contenedor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 8h3v3H7zM14 8h3v3h-3zM7 14h3v3H7zM14 14h3v3h-3z"/></svg>Escanear</button><button id="st" type="button" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</button></div></header>
 <main id="main" tabindex="-1">
+<div class="demob" id="demob" hidden><span><b>Modo demo.</b> Estás viendo datos de ejemplo.</span><button type="button" id="demox">Quitar y empezar de verdad</button></div>
 
 <section class="pane on" id="p1" aria-labelledby="h0">
 <p class="eyebrow" id="hg">Hola</p><h1 id="h0" tabindex="-1">Un centro más limpio, entre todos</h1>
@@ -676,7 +704,7 @@ body:has(.wl:not(.out)) .app{opacity:0}
 <input id="q" type="search" enterkeyhint="search" placeholder="Escribe: lata, pila, cable…" autocomplete="off" autocapitalize="off" spellcheck="false">
 <div class="chips" id="sug" aria-live="polite"></div>
 <div class="quick"><label class="qa phbtn" for="ph" style="--b:var(--amar)"><span aria-hidden="true">📷</span>Foto del objeto</label><input id="ph" type="file" accept="image/*" capture="environment" class="vh"><button type="button" class="qa" id="qsc" style="--b:var(--azul)"><span class="bci"></span>Escanear código de barras o QR</button></div><small id="phm" class="phm"></small></div>
-<div id="out" aria-live="polite"><p class="empty">Aquí verás el contenedor, el destino y un consejo.</p></div>
+<div id="out" aria-live="polite"></div>
 <button type="button" class="meta" data-g="3"><span class="gauge mini" aria-hidden="true"><svg viewBox="0 0 112 134"><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z" style="fill:var(--paper)"/><g clip-path="url(#gclip)"><g class="lv" id="hpg"><path class="wv w2" d="M-112 2 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 V112 H-112Z"/><path class="wv w1" d="M-112 5 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 V112 H-112Z"/><rect class="sh" x="0" y="4" width="112" height="108"/><circle class="bub" cx="34" cy="0" r="2.6"/><circle class="bub" cx="64" cy="0" r="1.8"/><circle class="bub" cx="80" cy="0" r="2.2"/></g></g><path d="M38 42v74M56 42v74M74 42v74" style="stroke:rgba(0,0,0,.22)" stroke-width="3" stroke-linecap="round"/><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z" style="fill:none;stroke:var(--ink)" stroke-width="3.5" stroke-linejoin="round"/><rect x="5" y="17" width="102" height="13" rx="3" style="fill:var(--ink)"/><path d="M42 17v-6a3 3 0 0 1 3-3h22a3 3 0 0 1 3 3v6" style="fill:none;stroke:var(--ink)" stroke-width="3.5"/></svg></span><span class="mt"><b id="htxt"></b><small id="hco2"></small></span><b class="mp" id="hpct">0 %</b></button>
 <div class="acts acts2">
 <button type="button" class="act" data-g="1" style="--b:var(--azul)"><span class="ai" aria-hidden="true">⚖️</span><b>Anotar kilos</b><small>Al vaciar un contenedor</small></button>
@@ -709,7 +737,7 @@ body:has(.wl:not(.out)) .app{opacity:0}
 <p class="sub">Dime cómo está el aparato y te digo si repararlo, reutilizarlo o reciclarlo. Luego queda en el inventario con su borrado de datos.</p>
 <div class="subtabs" role="group" aria-label="Vistas de equipos"><button type="button" class="on" data-e="dia" aria-pressed="true">Diagnóstico</button><button type="button" data-e="inv" aria-pressed="false">Inventario <span id="invn"></span></button></div>
 <div data-ev="dia"><div class="cols"><div class="box">
-<div class="field"><span class="lb">1. Tipo de equipo</span><div class="seg seg3" id="dtipo"></div></div>
+<div class="field"><span class="lb">1. Tipo de equipo</span><div class="seg seg3" id="dtipo"></div><button type="button" class="lnk dmore" id="dmore" aria-controls="dtipo">Ver todos los tipos de equipo</button></div>
 <div class="f2"><div class="field"><span class="lb">2. ¿Enciende?</span><div class="seg" id="don"></div></div>
 <div class="field"><span class="lb">3. Daños</span><div class="seg seg3" id="ddano"></div></div></div>
 <div class="field" style="margin:0"><label for="dedad">4. Antigüedad: <b id="eda" style="color:var(--ac)">4 años</b></label><input type="range" id="dedad" min="0" max="15" value="4"></div>
@@ -735,17 +763,18 @@ body:has(.wl:not(.out)) .app{opacity:0}
 <div class="dash">
 <div class="box ringwrap" data-s="res"><div class="gauge" aria-hidden="true"><svg viewBox="0 0 112 134"><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z" style="fill:var(--paper)"/><g clip-path="url(#gclip)"><g class="lv" id="pg"><path class="wv w2" d="M-112 2 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 V112 H-112Z"/><path class="wv w1" d="M-112 5 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 V112 H-112Z"/><rect class="sh" x="0" y="4" width="112" height="108"/><circle class="bub" cx="34" cy="0" r="2.6"/><circle class="bub" cx="64" cy="0" r="1.8"/><circle class="bub" cx="80" cy="0" r="2.2"/></g></g><path d="M38 42v74M56 42v74M74 42v74" style="stroke:rgba(0,0,0,.22)" stroke-width="3" stroke-linecap="round"/><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z" style="fill:none;stroke:var(--ink)" stroke-width="3.5" stroke-linejoin="round"/><rect x="5" y="17" width="102" height="13" rx="3" style="fill:var(--ink)"/><path d="M42 17v-6a3 3 0 0 1 3-3h22a3 3 0 0 1 3 3v6" style="fill:none;stroke:var(--ink)" stroke-width="3.5"/></svg></div><div style="flex:1"><div class="ringtxt" id="rpct">0 %</div><div style="font:700 .92rem var(--sans);color:var(--dim)" id="rtxt"></div>
 <label for="goal" style="margin:10px 0 4px">Objetivo mensual (kg)</label><input id="goal" type="number" min="1" inputmode="numeric" style="min-height:44px;padding:8px 12px"></div></div>
-<div class="stats" data-s="res"><div class="stat"><b id="s1">0</b><small>kg totales</small></div><div class="stat"><b id="s2">0</b><small>kg con segunda vida</small></div><div class="stat"><b id="s3">0 %</b><small>segunda vida (meta: 40 % o más)</small></div><div class="stat"><b id="s4">0</b><small>registros</small></div></div>
+<div class="stats" data-s="res"><div class="stat"><b id="s1">0</b><small>kg totales</small></div><div class="stat"><b id="s2">0</b><small>kg de electrónica con segunda vida</small></div><div class="stat"><b id="s3">0 %</b><small>de la electrónica tiene segunda vida (meta: 40 %)</small></div><div class="stat"><b id="s4">0</b><small>registros</small></div></div>
 <div class="box wide" data-s="res"><h3>Impacto climático</h3><div id="co2b"></div></div>
 <div class="box" data-s="res"><h3>Kilos por tipo</h3><div id="bt"></div></div>
 <div class="box" data-s="res"><h3>Kilos por zona</h3><div id="bz"></div></div>
+<div class="box wide" data-s="res"><h3>Evolución mes a mes</h3><div id="bm"></div></div>
 <div class="wide" data-s="res"><button class="btn" id="tor" type="button">Preparar el informe PDF</button></div>
 <div class="box" data-s="cla"><h3 id="lgh">Liga de clases</h3><div id="lg"></div></div>
 <div class="box" data-s="cla"><h3 id="hcc">CO2 evitado por clase</h3><div id="bc2"></div></div>
 <div class="box" data-s="cla"><h3>Logros</h3><div class="badges" id="bd"></div></div>
 <div class="box wide" data-s="inf"><h3>Últimos registros</h3><div id="rl"></div></div>
 <div class="wide" data-s="inf"><button class="btn ghost" id="dm" type="button" hidden>Quitar datos de demostración</button></div>
-<div class="box" data-s="inf"><h3>Datos del informe</h3><div class="field"><label for="mc">Organización</label><input id="mc" type="text" placeholder="Nombre del centro, empresa u oficina" autocomplete="off"></div><div class="field" style="margin:0"><label for="ma">Autores</label><input id="ma" type="text" autocomplete="off"></div></div>
+<div class="box" data-s="inf"><h3>Datos del informe</h3><div class="field"><label for="mper">Periodo</label><select id="mper"><option value="mes">Este mes</option><option value="pmes">Mes anterior</option><option value="tri">Últimos 3 meses</option><option value="ano">Este año</option><option value="todo" selected>Todo el historial</option></select></div><div class="field"><label for="mc">Organización</label><input id="mc" type="text" placeholder="Nombre del centro, empresa u oficina" autocomplete="off"></div><div class="field" style="margin:0"><label for="ma">Elaborado por (opcional)</label><input id="ma" type="text" autocomplete="off" placeholder="Ejemplo: Comité de sostenibilidad"></div></div>
 <div class="box" data-s="inf" id="pv" aria-label="Vista previa del informe"></div>
 <div class="wide" data-s="inf"><button class="btn" id="dpdf" type="button">Descargar informe PDF</button><button class="btn ghost" id="dcsv" type="button">Descargar datos CSV</button><p class="foot">Si hay datos de demostración, el informe lo indica.</p></div>
 </div>
@@ -770,7 +799,7 @@ body:has(.wl:not(.out)) .app{opacity:0}
 <div class="sec" id="orgsec"><h3>Organización</h3>
 <p class="note" id="orgst" aria-live="polite"></p>
 <div id="orgjoin" class="field" style="margin-top:10px"><label for="oc">Código de la organización</label><div class="row2"><input id="oc" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ejemplo: K7P3QX" maxlength="12"><button class="btn" id="ocb" type="button" style="margin:0;max-width:150px">Conectar</button></div><p class="note">Con el código, todo el centro, empresa u oficina comparte registros, liga e informe.</p></div>
-<div id="orgin" hidden><button class="btn ghost" id="olv" type="button">Desconectar y usar solo este dispositivo</button></div>
+<div id="orgin" hidden><div class="okb" style="margin:10px 0"><b>Invita a tu equipo</b><br><span class="hint">Quien abra este enlace o escanee el QR entra directamente en la organización.</span><div class="qrbox" style="margin-top:10px"><div id="oiqr"></div><button class="btn ghost" id="oicp" type="button" style="flex:1;min-width:160px">Copiar enlace de invitación</button></div></div><button class="btn ghost" id="olv" type="button">Desconectar y usar solo este dispositivo</button></div>
 <details id="sbcfg"><summary>Conexión con el servidor (Supabase)</summary>
 <div class="field" style="margin-top:10px"><label for="sbu">URL del proyecto</label><input id="sbu" type="url" autocomplete="off" spellcheck="false" placeholder="https://xxxx.supabase.co"></div>
 <div class="field"><label for="sbk">Clave pública (publishable / anon)</label><input id="sbk" type="text" autocomplete="off" spellcheck="false" placeholder="sb_publishable_..."></div>
@@ -790,6 +819,13 @@ body:has(.wl:not(.out)) .app{opacity:0}
 <button class="btn ghost" id="alo" type="button">Cerrar sesión</button></div>
 <p class="note">Los responsables pueden borrar registros y cambiar la configuración. El resto solo necesita el código.</p></details>
 </div>
+<details class="sec priv"><summary>Privacidad y datos</summary><ul class="pideas" style="margin-top:10px;font-weight:500">
+<li>La app no pide nombres ni datos personales para anotar: solo tipo de residuo, kilos, grupo y zona.</li>
+<li>Sin organización compartida, todo se queda en este dispositivo (almacenamiento del navegador).</li>
+<li>Con organización compartida, los registros se guardan en un servidor de Supabase en la Unión Europea (París). Solo los responsables, con email y contraseña, pueden borrar o cambiar la configuración.</li>
+<li>El email de los responsables se usa solo para iniciar sesión.</li>
+<li>Las fotos se analizan en el propio dispositivo y no se suben a ningún sitio. Los códigos de barras se consultan en Open Food Facts.</li>
+<li>Para borrar todo lo de este dispositivo, borra los datos del sitio en el navegador.</li></ul></details>
 </div></div>
 <!-- ---------- v2: registro rápido desde QR ---------- -->
 <div class="ov" id="ql" hidden role="dialog" aria-modal="true" aria-labelledby="qlt"><div class="in">
@@ -827,6 +863,8 @@ body:has(.wl:not(.out)) .app{opacity:0}
 <div class="field"><label for="cfgl">Cómo llamáis a cada grupo</label><input id="cfgl" type="text" maxlength="20" placeholder="Clase, Departamento, Equipo…" autocomplete="off"></div></div>
 <div class="bf"><div class="field" style="margin:0"><label for="cfgp">En plural</label><input id="cfgp" type="text" maxlength="24" autocomplete="off"></div>
 <div class="field" style="margin:0"><label for="cflu">Frase de la portada</label><input id="cflu" type="text" maxlength="60" placeholder="Una oficina más limpia, entre todos" autocomplete="off"></div></div>
+<div class="bf" style="margin-top:12px"><div class="field" style="margin:0"><span class="lb">Logo (opcional)</span><div class="lgrow"><span class="lgp" id="cflgp"></span><label class="btn ghost lgb" for="cflg">Subir logo</label><input id="cflg" type="file" accept="image/png,image/jpeg,image/webp" class="vh"><button type="button" class="lnk" id="cflgx">Quitar</button></div><p class="hint" style="margin:6px 0 0">Sale junto al nombre y en los informes PDF.</p></div>
+<div class="field" style="margin:0"><label for="cfpin">PIN de responsable (opcional)</label><input id="cfpin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="4 a 8 cifras"><p class="hint" id="cfpinh" style="margin:6px 0 0"></p><button type="button" class="lnk" id="cfpinx" hidden>Quitar el PIN</button></div></div>
 </div>
 <div class="box"><h3>2. Zonas</h3><label for="cfz">Una por línea</label><textarea id="cfz"></textarea></div>
 <div class="box"><h3 id="cfgh">3. Grupos</h3><label for="cfg2" id="cfg2l">Uno por línea</label><textarea id="cfg2"></textarea></div>
@@ -852,15 +890,46 @@ body:has(.wl:not(.out)) .app{opacity:0}
 </div></div>
 <div id="printv" aria-hidden="true"></div>
 
+<div class="ov" id="onb" hidden role="dialog" aria-modal="true" aria-labelledby="obt"><div class="in">
+<div class="top"><h2 id="obt">Tu organización</h2><button id="obx" type="button" class="cl" aria-label="Cerrar">×</button></div>
+<ol class="obst" aria-label="Pasos"><li class="on">Organización</li><li>Grupos y zonas</li><li>Compartir</li></ol>
+<div class="box" data-ob="0">
+<div class="field"><span class="lb">¿Qué sois?</span><div class="seg seg3" id="obtp"></div></div>
+<div class="field"><label for="obn">Nombre</label><input id="obn" type="text" maxlength="80" autocomplete="organization" placeholder="Ejemplo: Oficinas Norte o IES Las Encinas"></div>
+<div class="field"><span class="lb">Logo (opcional)</span><div class="lgrow"><span class="lgp" id="oblgp">Sin logo</span><label class="btn ghost lgb" for="oblg">Subir logo</label><input id="oblg" type="file" accept="image/png,image/jpeg,image/webp" class="vh"></div></div>
+<div class="field" style="margin:0"><label for="obg">Objetivo de kilos al mes</label><input id="obg" type="number" min="1" inputmode="numeric" value="60"></div>
+</div>
+<div class="box" data-ob="1" hidden>
+<div class="bf"><div class="field" style="margin:0"><label for="obgl">Cada grupo se llama</label><input id="obgl" type="text" maxlength="20" autocomplete="off"></div><div class="field" style="margin:0"><label for="obgp">En plural</label><input id="obgp" type="text" maxlength="24" autocomplete="off"></div></div>
+<div class="field" style="margin-top:12px"><label for="obgr" id="obgrl">Grupos (uno por línea)</label><textarea id="obgr" rows="6"></textarea></div>
+<div class="field" style="margin:0"><label for="obz">Zonas (una por línea)</label><textarea id="obz" rows="6"></textarea></div>
+<p class="hint" style="margin:10px 0 0">Se compiten entre grupos en la liga. Las zonas sirven para saber dónde se recoge más.</p>
+</div>
+<div class="box" data-ob="2" hidden>
+<p style="margin:0 0 10px">Para que todos los móviles sumen en la misma liga y el mismo informe, crea la organización compartida. Tú quedas como responsable: solo tú (y quien invites) puede borrar registros o cambiar la configuración.</p>
+<div id="obsb"><div class="field"><label for="obe">Tu email</label><input id="obe" type="email" autocomplete="username"></div>
+<div class="field"><label for="obp">Contraseña (8 caracteres o más)</label><input id="obp" type="password" autocomplete="new-password" minlength="8"></div>
+<button class="btn" id="obcr" type="button">Crear la organización compartida</button>
+<p class="hint" id="obm" role="status" style="margin:8px 0 0"></p>
+<details class="stp" style="margin-top:10px"><summary>Ya tengo un código de mi organización</summary><div class="row2" style="margin-top:8px"><input id="obj" type="text" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Ejemplo: K7P3QX" aria-label="Código de la organización"><button class="btn" id="objb" type="button" style="margin:0;max-width:140px">Unirme</button></div></details></div>
+<p class="hint" id="obnosb" hidden>Este dispositivo no tiene conexión con el servidor. Puedes empezar solo en este dispositivo y compartir más tarde desde Ajustes.</p>
+</div>
+<div class="obnav"><button class="btn ghost" id="obb" type="button">Atrás</button><button class="btn" id="obf" type="button">Siguiente</button></div>
+<button class="lnk" id="obl" type="button" hidden>Por ahora, solo en este dispositivo</button>
+</div></div>
+<div class="ov pinov" id="pinov" hidden role="dialog" aria-modal="true" aria-labelledby="pint"><div class="in"><div class="box"><h2 id="pint" style="margin-top:0">PIN de responsable</h2><p class="hint" id="pinm"></p><input id="pinin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-labelledby="pint"><p class="err" id="pinerr" role="alert"></p><div class="row2"><button class="btn ghost" id="pinno" type="button">Cancelar</button><button class="btn" id="pinok" type="button">Aceptar</button></div></div></div></div>
+
 <div class="wl" id="wl" role="dialog" aria-modal="true" aria-labelledby="wt">
 <div class="wc">
 <div class="wdots" aria-hidden="true"><i style="--b:var(--azul)"></i><i style="--b:var(--amar)"></i><i style="--b:var(--verde)"></i><i style="--b:var(--marron)"></i><i style="--b:var(--gris)"></i></div>
-<h1 class="wt" id="wt"><span class="e">Eco</span><span>Punto</span><span class="w2">ATECA</span></h1>
-<p class="wtag">Saber dónde va cada cosa, apuntar lo que se recoge y ver cuánto CO2 os ahorráis entre todos.</p>
-<button class="btn" id="enter" type="button">Entrar</button>
-<button class="btn ghost" id="enter2" type="button">Personalizar para mi centro o empresa</button>
+<h1 class="wt" id="wt"><span class="e">Eco</span><span>Punto</span><span class="w2"></span></h1>
+<p class="wtag">Reciclaje medido para centros educativos, empresas y oficinas: dónde va cada cosa, cuántos kilos se recogen y cuánto CO2 os ahorráis entre todos.</p>
+<button class="btn" id="enter2" type="button">Empezar con mi organización</button>
+<button class="btn ghost" id="wdemo" type="button" aria-expanded="false">Ver una demo con datos de ejemplo</button>
+<div class="wdm" id="wdm" hidden><button class="btn ghost" type="button" data-demo="emp">Demo de empresa</button><button class="btn ghost" type="button" data-demo="edu">Demo de centro educativo</button></div>
+<button class="lnk" id="enter" type="button">Solo quiero saber dónde va cada cosa</button>
 </div>
-<p class="wsm"><b>Remite</b>Hackatón medioambiental, Semana Ambiental UC3M<br>Rostyslav Dariichuk y Julen Tello Cervantes, 2A SMR</p>
+<p class="wsm"><b>Origen</b>Proyecto ganador del Hackatón medioambiental de la Semana Ambiental UC3M (2026)<br>Rostyslav Dariichuk y Julen Tello Cervantes</p>
 </div>
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="vendor/qrcode.js"></script>
@@ -868,6 +937,7 @@ body:has(.wl:not(.out)) .app{opacity:0}
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+const hsh=s=>{let h=5381;for(const c of "ep·"+s)h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36)};
 const S={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const tc=c=>{const v=[1,3,5].map(i=>{const x=parseInt(c.substr(i,2),16)/255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]>.3?"#07131E":"#fff"};
 const fmt=n=>(Math.round(n*10)/10).toLocaleString("es-ES"),fq=n=>n>=10?Math.round(n).toLocaleString("es-ES",{useGrouping:true}):fmt(n);
@@ -879,7 +949,7 @@ envases:{n:"Envases y plásticos",e:"🥫",c:"#F2C21F",cont:"Contenedor amarillo
 vidrio:{n:"Vidrio",e:"🍾",c:"#2B8150",cont:"Contenedor verde",f:"Semanal",r:"Cafetería y limpieza",d:"Contenedor verde",t:"Sin tapón. Los cristales rotos de ventanas o espejos no son vidrio de envase.",k:["botella de vidrio","vidrio","frasco","tarro","botella de cristal","tarro de cristal","frasco de cristal","bote de cristal","botella de vino","botella de cerveza","botella de aceite","frasco de perfume"]},
 organico:{n:"Orgánico",e:"🍎",c:"#7B4A26",cont:"Contenedor marrón",f:"Diaria",r:"Cafetería y limpieza",d:"Contenedor marrón",t:"Restos de comida, fruta y posos de café. Sin bolsas de plástico.",k:["restos de comida","fruta","manzana","platano","cafe","posos","cascara","bocadillo","comida","pan","naranja","mandarina"]},
 pilas:{n:"Pilas y baterías",e:"🔋",c:"#C23A2C",cont:"Depósito en punto limpio",f:"Quincenal",r:"Alumnado de informática",d:"Punto limpio",t:"Nunca al gris. Aísla los bornes con cinta; si la batería está hinchada, sepárala y avisa al profesorado.",k:["pila","bateria","acumulador","pila boton","bateria hinchada","pila recargable","powerbank","bateria externa","bateria de portatil"]},
-electronica:{n:"Electrónica (RAEE)",e:"💻",c:"#D9711C",cont:"Caja rotulada en aula ATECA",f:"Quincenal",r:"Alumnado de informática",d:"Taller ATECA; si no tiene arreglo, punto limpio",t:"No lo tires: usa la pestaña Equipo. ¡Los datos se borran antes de que salga del centro!",k:["cable","raton","teclado","portatil","sobremesa","monitor","monitor led","disco duro","ssd","placa base","router","movil","impresora","ordenador","pendrive","usb","cargador","auriculares","ram","memoria ram","tarjeta grafica","fuente de alimentacion","tablet","altavoz","webcam","consola","proyector","servidor","switch","sai","nas","smartwatch","reloj inteligente","camara","tarjeta sd","tv","television","raspberry pi","arduino","hub","escaner","microfono","mando","cable hdmi","cable de red","regleta","alargador","cd","dvd","gpu","procesador","ventilador","disco","smartphone","telefono","laptop","pantalla","telefono fijo","calculadora","disco duro externo","teclado inalambrico","auricular","cascos","lector de tarjetas","destructora de papel","cafetera","hervidor","microondas","ventilador de sobremesa","pc","ordenador portatil"]},
+electronica:{n:"Electrónica (RAEE)",e:"💻",c:"#D9711C",cont:"Caja rotulada en aula ATECA",f:"Quincenal",r:"Alumnado de informática",d:"Taller ATECA; si no tiene arreglo, punto limpio",t:"No lo tires: usa la pestaña Equipos. ¡Los datos se borran antes de que salga del centro!",k:["cable","raton","teclado","portatil","sobremesa","monitor","monitor led","disco duro","ssd","placa base","router","movil","impresora","ordenador","pendrive","usb","cargador","auriculares","ram","memoria ram","tarjeta grafica","fuente de alimentacion","tablet","altavoz","webcam","consola","proyector","servidor","switch","sai","nas","smartwatch","reloj inteligente","camara","tarjeta sd","tv","television","raspberry pi","arduino","hub","escaner","microfono","mando","cable hdmi","cable de red","regleta","alargador","cd","dvd","gpu","procesador","ventilador","disco","smartphone","telefono","laptop","pantalla","telefono fijo","calculadora","disco duro externo","teclado inalambrico","auricular","cascos","lector de tarjetas","destructora de papel","cafetera","hervidor","microondas","ventilador de sobremesa","pc","ordenador portatil"]},
 toner:{n:"Tóner y cartuchos",e:"🖨️",c:"#5B3E8C",cont:"Caja en reprografía",f:"Mensual",r:"Reprografía",d:"Punto limpio o gestor del fabricante",t:"Guárdalo en su bolsa para que no se derrame el polvo.",k:["toner","cartucho","cartucho de tinta","tinta"]},
 bombillas:{n:"Bombillas y lámparas",e:"💡",c:"#E3B53C",cont:"Punto limpio",f:"Según necesidad",r:"Profesorado",d:"Punto limpio",t:"Los fluorescentes contienen mercurio: no los rompas y llévalos enteros.",k:["bombilla","fluorescente","lampara","halogeno","bombilla led","tubo fluorescente"]},
 quimicos:{n:"Productos químicos",e:"🧪",c:"#A8326A",cont:"Armario cerrado en ATECA",f:"Mensual",r:"Profesorado de taller",d:"Punto limpio (residuos peligrosos)",t:"Bien cerrado, lejos del calor y sin mezclar. Nunca por el desagüe.",k:["alcohol isopropilico","pasta termica","quimico","disolvente","aerosol","spray","pintura","limpiador","lejia","producto de limpieza","acetona","desengrasante"]},
@@ -889,7 +959,7 @@ const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 const T0=JSON.parse(JSON.stringify(T));
 /* ---------- Organización configurable (centro educativo, empresa u oficina…) ---------- */
 const PRE={
- edu:{n:"Centro educativo",gL:"Clase",gP:"clases",lu:"Un centro más limpio, entre todos",tag:"ATECA",
+ edu:{n:"Centro educativo",gL:"Clase",gP:"clases",lu:"Un centro más limpio, entre todos",tag:"",
   zonas:["Aulas y pasillos","Cafetería y zonas comunes","Aula ATECA e informática","Reprografía y administración","Taller de hardware","Biblioteca y sala de profesores"],
   grupos:["1A SMR","1B SMR","2A SMR","2B SMR","1A DAM","2A DAM","1A ASIR","2A ASIR","Profesorado","Cafetería"],tx:{}},
  emp:{n:"Empresa u oficina",gL:"Departamento",gP:"departamentos",lu:"Una oficina más limpia, entre todos",tag:"",
@@ -897,7 +967,7 @@ const PRE={
   grupos:["Dirección","Administración","Comercial","Marketing","IT","Operaciones","Personas (RR. HH.)","Mantenimiento"],
   tx:{papel:{cont:"Papelera azul",r:"Cada departamento"},envases:{cont:"Papelera amarilla",r:"Cada departamento"},vidrio:{r:"Limpieza"},organico:{cont:"Cubo marrón del office",r:"Limpieza"},pilas:{cont:"Bote de pilas en recepción",r:"Mantenimiento"},electronica:{cont:"Caja RAEE junto a IT",r:"Equipo de IT"},toner:{cont:"Caja junto a la impresora",r:"Administración"},bombillas:{r:"Mantenimiento"},quimicos:{cont:"Armario de limpieza cerrado",r:"Mantenimiento"}}},
  otr:{n:"Otro",gL:"Grupo",gP:"grupos",lu:"Menos residuos, entre todos",tag:"",zonas:["Zona 1","Zona 2","Zona 3"],grupos:["Grupo 1","Grupo 2","Grupo 3"],tx:{}}};
-function defCfg(k){const p=PRE[k];return{v:1,tp:k,nombre:"",tag:p.tag,gL:p.gL,gP:p.gP,lu:p.lu,zonas:p.zonas.slice(),grupos:p.grupos.slice(),off:[],tx:JSON.parse(JSON.stringify(p.tx)),cal:{},fac:{},bins:[],base:""}}
+function defCfg(k){const p=PRE[k];return{v:1,tp:k,nombre:"",tag:p.tag,gL:p.gL,gP:p.gP,lu:p.lu,zonas:p.zonas.slice(),grupos:p.grupos.slice(),off:[],tx:JSON.parse(JSON.stringify(p.tx)),cal:{},fac:{},bins:[],base:"",logo:"",logoR:1,pin:""}}
 function fixCfg(c){const d=defCfg(c&&PRE[c.tp]?c.tp:"edu");if(!c||typeof c!=="object")return d;
  const o=d,str=(v,n,df)=>typeof v==="string"?v.trim().slice(0,n):df;
  o.nombre=str(c.nombre,80,"");o.tag=str(c.tag,12,d.tag);o.gL=str(c.gL,20,"")||d.gL;o.gP=str(c.gP,24,"")||d.gP;o.lu=str(c.lu,60,"")||d.lu;o.base=str(c.base,300,"");
@@ -907,6 +977,7 @@ function fixCfg(c){const d=defCfg(c&&PRE[c.tp]?c.tp:"edu");if(!c||typeof c!=="ob
  if(c.cal&&typeof c.cal==="object")Object.keys(c.cal).forEach(k=>{const n=+c.cal[k];if(T[k]&&n>0&&n<20)o.cal[k]=n});
  o.bins=(Array.isArray(c.bins)?c.bins:[]).filter(b=>b&&T[b.t]).slice(0,60).map(b=>({n:String(b.n||T[b.t].n).slice(0,40),z:String(b.z||"").slice(0,60),t:b.t,l:Math.min(1000,Math.max(1,+b.l||30)),k:Math.min(1000,Math.max(0,+b.k||0))}));
  if(c.fac&&typeof c.fac==="object")Object.keys(c.fac).forEach(k=>{const n=+c.fac[k];if(n>=0&&n<1000)o.fac[k]=n});
+ o.logo=typeof c.logo==="string"&&/^data:image\/(png|jpeg);base64,/.test(c.logo)&&c.logo.length<200000?c.logo:"";o.logoR=+c.logoR>0&&+c.logoR<20?+c.logoR:1;o.pin=typeof c.pin==="string"&&/^[0-9a-z]{1,16}$/.test(c.pin)?c.pin:"";
  return o}
 const CFG=fixCfg(S.get("ep_cfg",null));
 /* Textos de centro educativo -> empresa u oficina */
@@ -921,7 +992,7 @@ let ZONAS=CFG.zonas.slice(),CLASES=CFG.grupos.slice();
    Los marcados como estimación no tienen factor directo. Se pueden cambiar en Ajustes. */
 const FAC0={papel:3.9,envases:1.9,vidrio:0.3,organico:0.2,pilas:0,electronica:1,toner:1,bombillas:0.3,quimicos:0,resto:0,reuso:20};
 const FAC=Object.assign({},FAC0);Object.keys(CFG.fac).forEach(k=>{const v=Number(CFG.fac[k]);if(k in FAC0&&v>=0&&v<1000)FAC[k]=v});
-const FNOTE={papel:"EPA WARM, papel mezclado",envases:"estimación: 90 % plásticos (1,0) y 10 % latas de aluminio (10,1)",vidrio:"EPA WARM, vidrio",organico:"EPA WARM, compostaje de restos de comida",pilas:"sin factor de CO2: su beneficio es evitar metales tóxicos",electronica:"EPA WARM, electrónica mezclada reciclada",toner:"estimación: como plásticos mezclados",bombillas:"estimación: como vidrio",quimicos:"sin factor de CO2: su beneficio es evitar contaminación",resto:"no se recicla, no evita CO2",reuso:"estimación prudente: fabricar un portátil nuevo emite unos 200-300 kg de CO2e"};
+const FNOTE={papel:"EPA WARM, papel mezclado",envases:"estimación: 90 % plásticos (1,0) y 10 % latas de aluminio (10,1)",vidrio:"EPA WARM, vidrio",organico:"EPA WARM, compostaje de restos de comida",pilas:"sin factor de CO2: su beneficio es evitar metales tóxicos",electronica:"EPA WARM, electrónica mezclada reciclada",toner:"estimación: como plásticos mezclados",bombillas:"estimación: como vidrio",quimicos:"sin factor de CO2: su beneficio es evitar contaminación",resto:"no se recicla, no evita CO2",reuso:"estimación prudente: fabricar un portátil nuevo emite unos 200-300 kg de CO2e, más de 100 kg por kilo; se cuenta solo una quinta parte porque no todo equipo reutilizado evita comprar otro"};
 const FNAME=k=>k==="reuso"?"Electrónica reutilizada o reparada":T[k].n;
 const co2=r=>r.kg*(r.tipo==="electronica"&&r.reuse?FAC.reuso:(FAC[r.tipo]||0));
 const EQV=[["🚗","km en coche",0.15,"un coche medio emite unos 150 g de CO2 por km"],["🌳","árboles absorbiendo CO2 durante un año",22,"un árbol adulto absorbe unos 22 kg de CO2 al año"]];const TON=Object.keys(T).filter(k=>!CFG.off.includes(k));
@@ -930,16 +1001,19 @@ const EJ=["alcohol isopropílico","monitor LED","botella de vidrio","pañuelo us
 /* ---------- Clasificador v2: catálogo ampliable + búsqueda tolerante ---------- */
 /* Destinos que se muestran al clasificar pero NO se registran en kg (no están en T) */
 const X={
-cristal_plano:{n:"Cristal plano, espejo o vajilla",e:"🪞",c:"#8C8F8A",cont:"Punto limpio",f:"Según necesidad",r:"Mantenimiento o limpieza",d:"Punto limpio (si son trozos pequeños, bien envueltos al contenedor gris)",t:"No es vidrio de envase: funde a otra temperatura y estropea el reciclado del contenedor verde. Envuelve los trozos para que nadie se corte.",k:["cristal de ventana","ventana","espejo","cristal roto","vaso de cristal","copa","copa de cristal","plato","taza","ceramica","porcelana","vajilla","pyrex","cristal de gafas"]}};
+cristal_plano:{n:"Cristal plano, espejo o vajilla",e:"🪞",c:"#8C8F8A",cont:"Punto limpio",f:"Según necesidad",r:"Mantenimiento o limpieza",d:"Punto limpio (si son trozos pequeños, bien envueltos al contenedor gris)",t:"No es vidrio de envase: funde a otra temperatura y estropea el reciclado del contenedor verde. Envuelve los trozos para que nadie se corte.",k:["cristal de ventana","ventana","espejo","cristal roto","vaso de cristal","copa","copa de cristal","plato","taza","ceramica","porcelana","vajilla","pyrex","cristal de gafas"]},
+aceite:{n:"Aceite de cocina usado",e:"🍾",c:"#D9711C",cont:"Contenedor naranja de aceite o punto limpio",f:"Según necesidad",r:"Cocina o limpieza",d:"Contenedor naranja de aceite (en la calle) o punto limpio",t:"Déjalo enfriar y guárdalo en una botella de plástico bien cerrada. Nunca por el fregadero: un litro contamina miles de litros de agua.",k:["aceite","aceite usado","aceite de cocina","aceite de freir","aceite frito","aceite de oliva usado","aceite de girasol usado"]}};
 const CAT=Object.assign({},T,X);
 /* Palabras ambiguas: preguntamos en vez de adivinar */
 const AMB={
 cristal:{p:"¿Qué tipo de cristal es?",o:[["vidrio","🍾 Botella, tarro o frasco"],["cristal_plano","🪞 Vaso, ventana, espejo o plato"]]},
 botella:{p:"¿De qué material es la botella?",o:[["envases","🥤 Plástico"],["vidrio","🍾 Vidrio"]]},
 vaso:{p:"¿De qué es el vaso?",o:[["envases","🥤 Plástico de un solo uso"],["cristal_plano","🥛 Cristal"]]},
+capsula:{p:"¿De qué es la cápsula de café?",o:[["envases","🥫 Plástico o aluminio (la mayoría)"],["organico","🍎 Compostable (lo pone en la caja)"]]},
 bote:{p:"¿De qué es el bote?",o:[["envases","🥫 Plástico o lata"],["vidrio","🍯 Vidrio"]]}};
+AMB["capsula de cafe"]=AMB["monodosis de cafe"]=AMB.capsula;
 let CUS=S.get("ep_kw_custom",[]);if(!Array.isArray(CUS))CUS=[];CUS=CUS.filter(x=>Array.isArray(x)&&CAT[x[1]]&&typeof x[0]==="string");
-let KWX=[];function buildKW(){KWX=[];Object.keys(CAT).forEach(id=>CAT[id].k.forEach(k=>KWX.push([k,id])));CUS.forEach(([k,id])=>KWX.push([norm(k),id]))}buildKW();
+let KWX=[];function buildKW(){KWX=[["capsula","envases"],["capsula de cafe","envases"],["monodosis de cafe","envases"]];Object.keys(CAT).forEach(id=>CAT[id].k.forEach(k=>KWX.push([k,id])));CUS.forEach(([k,id])=>KWX.push([norm(k),id]))}buildKW();
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 /* ---------- Iconos propios animados (sustituyen a los emojis en toda la app) ---------- */
 const ICO=(function(){
@@ -1026,7 +1100,7 @@ const tol=L=>L<=3?0:L<=5?1:2;
 /* Devuelve {id,k,fz} | {amb} | null */
 const ZONAS0=ZONAS.slice(),CLASES0=CLASES.slice();let GL=CFG.gL,GP=cap(CFG.gP);
 /* Conexión por defecto: rellena estas dos líneas para que nadie tenga que escribirla en Ajustes. */
-const SB_URL="",SB_KEY="";
+const SB_URL="https://dzznmsfskcuzsteofvnj.supabase.co",SB_KEY="sb_publishable_qRfbWDM6DjIav2M1Aa8QBQ_JHZQbzZK";
 function classify(txt){const n=norm(txt);if(!n)return null;let best=null,bl=0;
  for(const [k,id] of KWX){if(k.length>bl&&new RegExp("(^| )"+reEsc(k)+"(s|es)?( |$)").test(n)){best={id,k};bl=k.length}}
  if(best){if(AMB[best.k])return{amb:best.k};return best}
@@ -1060,9 +1134,11 @@ function diagnose(d){
  return{dec,dest:AD(dest),st:st.map(AD),data,col}}
 
 /* ---------- Registros ---------- */
-function seed(){const n=new Date(),d=n.getDate(),z=ZONAS,mk=(i,c,zo,t,kg,r)=>({id:"s"+i,ts:new Date(n.getFullYear(),n.getMonth(),Math.max(1,d-(i%d))).getTime(),clase:c,zona:zo,tipo:t,kg,reuse:!!r});
- return[mk(0,"2A SMR",z[2],"electronica",2.5,1),mk(1,"1A DAM",z[0],"papel",6.2),mk(2,"2A ASIR",z[1],"envases",4.8),mk(3,"1A SMR",z[2],"electronica",3.1,1),mk(4,"2A SMR",z[2],"pilas",0.6),mk(5,"1B SMR",z[0],"papel",5.4),mk(6,"2A DAM",z[3],"toner",1.2),mk(7,"1A ASIR",z[1],"vidrio",7.5),mk(8,"2A SMR",z[2],"electronica",4.2,0),mk(9,"1A SMR",z[1],"organico",9.1),mk(10,"2B SMR",z[0],"envases",3.9),mk(11,"1A DAM",z[2],"electronica",1.8,1)].map((r,i)=>(r.clase=CLASES[i%CLASES.length],r.zona=ZONAS[[2,0,1,2,2,0,3,1,2,1,0,2][i]%ZONAS.length],r)).filter(r=>TON.includes(r.tipo))}
-let recs=S.get("ep_recs",null);if(!Array.isArray(recs)){recs=seed();S.set("ep_recs",recs)}
+function seed(){const n=Date.now();let sd=7;const R=()=>(sd=(sd*9301+49297)%233280)/233280,KG={papel:6,envases:4,organico:8,vidrio:7,electronica:3,resto:5,pilas:.6,toner:1.2,bombillas:.8,quimicos:1};
+ const ty=["papel","envases","organico","vidrio","electronica","papel","envases","resto","pilas","toner","electronica","bombillas"].filter(t=>TON.includes(t)),out=[];
+ for(let i=0;i<42;i++){const t=ty[i%ty.length];out.push({id:"s"+i,ts:n-Math.floor(i*2.1*864e5+R()*6e7),clase:CLASES[Math.floor(R()*CLASES.length)],zona:ZONAS[Math.floor(R()*ZONAS.length)],tipo:t,kg:Math.max(.2,Math.round((KG[t]||2)*(.5+R())*10)/10),reuse:t==="electronica"&&R()<.6})}
+ return out}
+let recs=S.get("ep_recs",null);if(recs==="demo"){recs=seed();S.set("ep_recs",recs)}else if(!Array.isArray(recs))recs=[];
 recs=recs.filter(r=>r&&T[r.tipo]&&r.kg>0);
 let goal=Number(S.get("ep_goal",60));if(!(goal>0))goal=60;
 const root=document.documentElement;let calm=false;
@@ -1113,7 +1189,7 @@ let FORCE=null;const toRes=()=>$("#out").scrollIntoView({behavior:calm?"auto":"s
 let PHOTO=null;/* {url,obj,conf,via,alt} si el resultado viene de una foto */
 function card(id,extra){const t=CAT[id];return `<div class="box res" style="--c:${t.c};--tc:${tc(t.c)}">${extra||""}<span class="tag">${esc(t.cont.toUpperCase())}</span><h2>${t.e} ${esc(t.n)}</h2><dl class="kv"><dt>Destino</dt><dd>${esc(t.d)}</dd><dt>Vaciado</dt><dd>${esc(t.f)}</dd><dt>Responsable</dt><dd>${esc(t.r)}</dd></dl><div class="tip" id="tp"></div></div>`}
 function pick(id){FORCE=id;show();FORCE=null;toRes()}
-function show(){const v=q.value.trim(),o=$("#out");if(!v&&!FORCE){o.innerHTML='<p class="empty">Aquí aparecerá el contenedor, el destino y un consejo.</p>';return}
+function show(){const v=q.value.trim(),o=$("#out");if(!v&&!FORCE){o.innerHTML=idleHTML();fillIdle();return}
  if(!FORCE&&/^\d[\d ]{6,}$/.test(v)){o.innerHTML='<p class="empty">Parece un código de barras. Pulsa Intro para buscar el producto.</p>';return}
  let r=FORCE?{id:FORCE}:classify(v);
  if(r&&r.amb){const a=AMB[r.amb];o.innerHTML=`<div class="box res amb"><span class="tag">DEPENDE</span><h2>${esc(a.p)}</h2><div class="chips">${a.o.map(([id,l])=>`<button type="button" class="chip" data-id="${id}">${esc(l)}</button>`).join("")}</div></div>`;o.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>pick(b.dataset.id));return}
@@ -1396,17 +1472,17 @@ function cert(it){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){toast("No se p
 
 /* ---------- 4. Panel ---------- */
 function barsEl(el,e,cf,lf,u){const m=e[0]&&e[0][1]>0?e[0][1]:1;el.innerHTML=e.length?e.map(([k,v])=>`<div class="bar" style="--c:${cf(k)}"><div><span>${esc(lf(k))}</span><span>${fmt(v)} ${u||"kg"}</span></div><div class="t"><div class="f" data-w="${v/m*100}"></div></div></div>`).join(""):'<p class="empty">Sin datos todavía</p>';
- requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll(".f").forEach(f=>f.style.width=f.dataset.w+"%")))}
+ requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll(".t>.f").forEach(f=>f.style.width=f.dataset.w+"%")))}
 function panel(){const s=stats(),pr=Math.min(1,s.mes/goal),pg=$("#pg");
- count($("#s1"),s.tot,1);count($("#s2"),s.sl,1);count($("#s3"),s.pc,0," %");$("#s4").textContent=recs.length;count($("#rpct"),pr*100,0," %");
+ count($("#s1"),s.tot,1);count($("#s2"),s.sl,1);count($("#s3"),Math.round(s.pc),0," %");$("#s4").textContent=recs.length;count($("#rpct"),Math.round(pr*100),0," %");
  $("#rtxt").textContent=fmt(s.mes)+" de "+fmt(goal)+" kg este mes";$("#goal").value=goal;
  pg.style.setProperty("--lvl",0);requestAnimationFrame(()=>requestAnimationFrame(()=>pg.style.setProperty("--lvl",pr)));
- barsEl($("#bt"),s.bt.slice(0,5),k=>T[k].c,k=>T[k].e+" "+T[k].n);barsEl($("#bz"),s.bz.slice(0,5),()=>"var(--ac2)",k=>k);
+ barsEl($("#bt"),s.bt.slice(0,5),k=>T[k].c,k=>T[k].e+" "+T[k].n);barsEl($("#bz"),s.bz.slice(0,5),k=>["#1F5FAF","#2B8150","#D9711C","#7B4A26","#C23A2C"][s.bz.findIndex(x=>x[0]===k)%5],k=>k);
  const cm=Object.fromEntries(s.cc);
  $("#co2b").innerHTML=`<div class="bignum">${fmt(s.co2)} kg CO<sub>2</sub>e</div><p style="margin:0;color:var(--dim)">evitados gracias a lo que se ha reciclado y reutilizado${s.demo?" (incluye datos de demostración)":""}. Es como:</p><div class="eqs">${EQV.map(([e,t,f])=>`<div class="eq"><span aria-hidden="true">${e}</span><b>${fq(s.co2/f)}</b><small>${t}</small></div>`).join("")}</div><details class="stp"><summary>¿Cómo se calcula?</summary><p style="margin:6px 0">Cada kilo se multiplica por un factor según el tipo de residuo (kg de CO2e evitados por kg). Son valores orientativos:</p><ul class="fac">${Object.keys(FAC0).map(k=>`<li><b>${esc(FNAME(k))}:</b> ${fmt(FAC[k])}${FAC[k]!==FAC0[k]?" (personalizado)":" ("+esc(FNOTE[k])+")"}</li>`).join("")}${EQV.map(q=>`<li>${q[0]} ${esc(q[3])}.</li>`).join("")}</ul></details>`;
- barsEl($("#bc2"),s.cc.slice(0,8),()=>"var(--hot)",k=>k,"kg CO2e");
+ barsEl($("#bc2"),s.cc.slice(0,8),()=>"var(--hot)",k=>k,"kg CO2e");{const mm=monthly(6),mx=Math.max(1,...mm.map(x=>x.kg));$("#bm").innerHTML=`<div class="mbars">${mm.map(x=>`<div class="mb"><b>${fmt(x.kg)}</b><i style="--h:${x.kg/mx*100}%"></i><small>${x.k}</small></div>`).join("")}</div><p class="hint" style="margin:8px 0 0">Kilos registrados cada mes. ${mm[5].kg&&mm[4].kg?"Este mes llevas un "+Math.round(mm[5].kg/mm[4].kg*100)+" % de lo del mes pasado.":""}</p>`}
  $("#lg").innerHTML=s.bc.slice(0,5).map(([c,v],i)=>`<div class="rec"><span class="rk">${["🥇","🥈","🥉"][i]||i+1}</span><span>${esc(c)}<small>${fmt(cm[c]||0)} kg CO2e evitados</small></span><b style="font-family:var(--mono)">${fmt(v)} kg</b></div>`).join("")||'<p class="empty">Sin datos todavía</p>';
- $("#rl").innerHTML=recs.slice(0,6).map(r=>`<div class="rec"><span aria-hidden="true">${T[r.tipo].e}</span><span>${esc(T[r.tipo].n)}<small>${esc(r.clase)} · ${esc(r.zona)}${r.tipo==="electronica"?" · "+(r.reuse?"segunda vida":"reciclado"):""}</small></span><b style="font-family:var(--mono)">${r.est?"≈ ":""}${fmt(r.kg)} kg</b><button type="button" class="x" data-id="${esc(r.id)}" aria-label="Borrar registro: ${esc(T[r.tipo].n)}, ${fmt(r.kg)} kg, ${esc(r.clase)}">×</button></div>`).join("")||'<p class="empty">Aún no hay registros. Usa la pestaña Registrar.</p>';
+ $("#rl").innerHTML=recs.slice(0,6).map(r=>`<div class="rec"><span aria-hidden="true">${T[r.tipo].e}</span><span>${esc(T[r.tipo].n)}<small>${esc(r.clase)} · ${esc(r.zona)}${r.tipo==="electronica"?" · "+(r.reuse?"segunda vida":"reciclado"):""}</small></span><b style="font-family:var(--mono)">${r.est?"≈ ":""}${fmt(r.kg)} kg</b><button type="button" class="x" data-id="${esc(r.id)}" aria-label="Borrar registro: ${esc(T[r.tipo].n)}, ${fmt(r.kg)} kg, ${esc(r.clase)}">×</button></div>`).join("")||'<p class="empty">Aún no hay registros. Usa la pestaña Anotar.</p>';
  $$(".x").forEach(b=>{b.hidden=cloud()&&!ORG.is_admin;b.onclick=()=>delRec(b.dataset.id)});
  $("#dm").hidden=!s.demo||cloud();$("#goal").readOnly=cloud()&&!ORG.is_admin;badges(s);$(".ringwrap").classList.toggle("goal",pr>=1)}
 $("#goal").onchange=e=>{const v=parseFloat(e.target.value);if(v>0&&v<100000){goal=v;if(cloud()){if(ORG.is_admin)saveOrg(Object.assign({},ORG,{goal:v}))}else S.set("ep_goal",v)}panel()};
@@ -1414,58 +1490,68 @@ function setView(v){$("#p4").dataset.v=v;$$("#p4 .subtabs button").forEach(b=>{c
 $$("#p4 .subtabs button").forEach(b=>b.onclick=()=>setView(b.dataset.v));$("#tor").onclick=()=>setView("inf");
 $("#dm").onclick=()=>{if(cloud())return;recs=recs.filter(r=>String(r.id)[0]!=="s");saveLocal();panel();toast("Datos de demostración quitados")};
 /* ---------- Informe ---------- */
-const meta=S.get("ep_meta",{centro:"",autores:CFG.tp==="edu"?"Rostyslav Dariichuk y Julen Tello Cervantes":""});
+const meta=S.get("ep_meta",{centro:"",autores:""});if(meta.autores==="Rostyslav Dariichuk y Julen Tello Cervantes"&&CFG.tp!=="edu")meta.autores="";
 const h2=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),fd=ts=>new Date(ts).toLocaleDateString("es-ES");
-function stats(){const tot=recs.reduce((a,r)=>a+r.kg,0),el=recs.filter(r=>r.tipo=="electronica"),ek=el.reduce((a,r)=>a+r.kg,0),sl=el.filter(r=>r.reuse).reduce((a,r)=>a+r.kg,0),n=new Date(),mes=recs.filter(r=>{const d=new Date(r.ts);return d.getMonth()==n.getMonth()&&d.getFullYear()==n.getFullYear()}).reduce((a,r)=>a+r.kg,0);
- const g=(f,vf)=>{const m={};recs.forEach(r=>m[r[f]]=(m[r[f]]||0)+(vf?vf(r):r.kg));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
- return{co2:recs.reduce((a,r)=>a+co2(r),0),cc:g("clase",co2),tot,ek,sl,pc:ek?sl/ek*100:0,mes,bt:g("tipo"),bz:g("zona"),bc:g("clase"),demo:recs.some(r=>String(r.id)[0]=="s"),resto:recs.filter(r=>r.tipo=="resto").reduce((a,r)=>a+r.kg,0)}}
-function pvr(){const s=stats();$("#pv").innerHTML=`<div class="phd"><b>Informe de gestión de residuos</b><small>${esc(meta.centro||CFG.nombre||"Organización")}</small></div><div class="kp">${[[fmt(s.tot),"kg totales"],[fmt(s.co2),"kg CO2e evitados"],[fmt(s.sl),"kg 2.ª vida"],[Math.round(s.pc)+"%","2.ª vida"]].map(k=>`<div><b>${k[0]}</b><small>${k[1]}</small></div>`).join("")}</div><ul class="toc"><li>Resumen ejecutivo</li><li>Indicadores frente a objetivos</li><li>Impacto climático (CO2 evitado)</li><li>Kilos por tipo y por zona</li><li>Liga de ${esc(GP.toLowerCase())}</li><li>Detalle de registros (${Math.min(recs.length,80)})</li><li>Conclusiones y referencias</li></ul>`}
+function stats(L){L=L||recs;const tot=L.reduce((a,r)=>a+r.kg,0),el=L.filter(r=>r.tipo=="electronica"),ek=el.reduce((a,r)=>a+r.kg,0),sl=el.filter(r=>r.reuse).reduce((a,r)=>a+r.kg,0),n=new Date(),mes=L.filter(r=>{const d=new Date(r.ts);return d.getMonth()==n.getMonth()&&d.getFullYear()==n.getFullYear()}).reduce((a,r)=>a+r.kg,0);
+ const g=(f,vf)=>{const m={};L.forEach(r=>m[r[f]]=(m[r[f]]||0)+(vf?vf(r):r.kg));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+ return{co2:L.reduce((a,r)=>a+co2(r),0),cc:g("clase",co2),tot,ek,sl,pc:ek?sl/ek*100:0,mes,bt:g("tipo"),bz:g("zona"),bc:g("clase"),demo:L.some(r=>String(r.id)[0]=="s"),resto:L.filter(r=>r.tipo=="resto").reduce((a,r)=>a+r.kg,0)}}
+const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+function PER(){const v=($("#mper")||{}).value||"todo",n=new Date(),y=n.getFullYear(),m=n.getMonth();let a=0,b=Infinity,lb="Todo el historial";
+ if(v==="mes"){a=new Date(y,m,1).getTime();lb="Este mes"}else if(v==="pmes"){a=new Date(y,m-1,1).getTime();b=new Date(y,m,1).getTime();lb="Mes anterior"}else if(v==="tri"){a=new Date(y,m-2,1).getTime();lb="Últimos 3 meses"}else if(v==="ano"){a=new Date(y,0,1).getTime();lb="Este año"}
+ return{a,b,lb,L:recs.filter(r=>r.ts>=a&&r.ts<b)}}
+function monthly(n){const d=new Date(),out=[];for(let i=n-1;i>=0;i--){const a=new Date(d.getFullYear(),d.getMonth()-i,1),b=new Date(d.getFullYear(),d.getMonth()-i+1,1),L=recs.filter(r=>r.ts>=a&&r.ts<b);out.push({k:MES[a.getMonth()]+" "+String(a.getFullYear()).slice(2),kg:L.reduce((x,r)=>x+r.kg,0),co2:L.reduce((x,r)=>x+co2(r),0),n:L.length})}return out}
+const low1=t=>t.charAt(0).toLowerCase()+t.slice(1);
+function pvr(){const pe=PER(),s=stats(pe.L);$("#pv").innerHTML=`<div class="phd"><b>Informe de gestión de residuos</b><small>${esc(meta.centro||CFG.nombre||"Organización")} · ${esc(pe.lb.toLowerCase())}${s.demo?" · incluye datos de ejemplo":""}</small></div><div class="kp">${[[fmt(s.tot),"kg totales"],[fmt(s.co2),"kg CO2e evitados"],[fmt(s.sl),"kg 2.ª vida"],[Math.round(s.pc)+"%","2.ª vida"]].map(k=>`<div><b>${k[0]}</b><small>${k[1]}</small></div>`).join("")}</div><ul class="toc"><li>Resumen ejecutivo</li><li>Indicadores frente a objetivos</li><li>Impacto climático (CO2 evitado)</li><li>Kilos por tipo y por zona</li><li>Liga de ${esc(GP.toLowerCase())}</li><li>Evolución mes a mes</li><li>Detalle de registros (${Math.min(pe.L.length,80)})</li><li>Conclusiones y referencias</li></ul>`}
 function rep(){$("#mc").value=meta.centro;$("#ma").value=meta.autores;$("#mc").readOnly=$("#ma").readOnly=cloud();pvr()}
-$("#mc").oninput=e=>{if(cloud())return;meta.centro=e.target.value;S.set("ep_meta",meta);pvr()};$("#ma").oninput=e=>{if(cloud())return;meta.autores=e.target.value;S.set("ep_meta",meta)};
+$("#mper").onchange=pvr;$("#mc").oninput=e=>{if(cloud())return;meta.centro=e.target.value;S.set("ep_meta",meta);pvr()};$("#ma").oninput=e=>{if(cloud())return;meta.autores=e.target.value;S.set("ep_meta",meta)};
 async function saveFile(name,data){try{const d=window.claude&&await claude.use("downloads");if(d){await d.save({filename:name,data});toast("✓ Archivo guardado");return}}catch(e){if(e&&e.code=="declined")return}
  try{const b=data instanceof Blob?data:new Blob([data]),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();toast("✓ Descargando")}catch(e){toast("No se pudo guardar")}}
-function csvText(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';return["fecha,"+q(GL.toLowerCase())+",zona,tipo,kg,segunda_vida,metodo,co2e_evitado_kg"].concat(recs.map(r=>[new Date(r.ts).toISOString().slice(0,10),q(r.clase),q(r.zona),T[r.tipo].n,r.kg,r.tipo=="electronica"?(r.reuse?"si":"no"):"",r.est?"estimado":"pesado",Math.round(co2(r)*100)/100].join(","))).join("\n")}
-$("#dcsv").onclick=()=>saveFile("EcoPunto_ATECA_datos.csv",csvText());
+function csvText(){const recs=PER().L,q=v=>'"'+String(v).replace(/"/g,'""')+'"';return["fecha,"+q(GL.toLowerCase())+",zona,tipo,kg,segunda_vida,metodo,co2e_evitado_kg"].concat(recs.map(r=>[new Date(r.ts).toISOString().slice(0,10),q(r.clase),q(r.zona),T[r.tipo].n,r.kg,r.tipo=="electronica"?(r.reuse?"si":"no"):"",r.est?"estimado":"pesado",Math.round(co2(r)*100)/100].join(","))).join("\n")}
+const fslug=()=>(meta.centro||CFG.nombre||"EcoPunto").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w]+/g,"_").replace(/^_|_$/g,"").slice(0,40)||"EcoPunto";
+$("#dcsv").onclick=()=>saveFile("EcoPunto_"+fslug()+"_datos.csv",csvText());
 $("#dpdf").onclick=()=>{const J=window.jspdf&&window.jspdf.jsPDF;if(!J){toast("No se pudo cargar el generador PDF");return}
- const s=stats(),d=new J({unit:"mm",format:"a4"}),W=210,M=16,CW=178,nm=fmt,now=new Date();let y=60;
+ const pe=PER(),RR=pe.L,s=stats(RR),d=new J({unit:"mm",format:"a4"}),W=210,M=16,CW=178,nm=fmt,now=new Date();let y=60;
  const tx=(t,x,yy,sz,b,c,al)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz);d.setTextColor(...(c||[20,40,32]));d.text(String(t),x,yy,al?{align:al}:undefined)};
  const fl=c=>d.setFillColor(...c),chk=h=>{if(y+h>278){d.addPage();y=20}};
  const H=t=>{chk(18);y+=5;fl([43,129,80]);d.rect(M,y-4.6,1.8,6.6,"F");tx(t,M+4.5,y,13,1,[31,26,20]);y+=8};
- const P=t=>{const l=d.splitTextToSize(t,CW);chk(l.length*5+2);d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(50,70,62);d.text(l,M,y);y+=l.length*4.8+2};
+ const P=t=>{d.setFont("helvetica","normal");d.setFontSize(10);const l=d.splitTextToSize(t,CW);chk(l.length*5+2);d.setTextColor(50,70,62);d.text(l,M,y);y+=l.length*4.8+2};
  const tbl=(cols,rows)=>{chk(14);fl([31,26,20]);d.rect(M,y-4.5,CW,7,"F");let x=M+2;cols.forEach(c=>{tx(c[0],c[2]?x+c[1]-4:x,y,9,1,[255,255,255],c[2]?"right":0);x+=c[1]});y+=5.4;
   rows.forEach((r,i)=>{chk(8);if(i%2==0){fl([244,238,226]);d.rect(M,y-4,CW,6.4,"F")}let x=M+2;cols.forEach((c,j)=>{tx(String(r[j]).slice(0,c[3]||60),c[2]?x+c[1]-4:x,y,9,0,[30,50,42],c[2]?"right":0);x+=c[1]});y+=6.4});y+=3};
  const bars=(arr,cf)=>{const m=arr[0]?arr[0][1]:1;arr.forEach(([k,v])=>{chk(8);tx((T[k]?T[k].n:k).slice(0,30),M,y,9,0);fl([222,230,236]);d.rect(M+62,y-3.4,88,4.4,"F");fl(cf(k));d.rect(M+62,y-3.4,Math.max(.6,88*v/m),4.4,"F");tx(nm(v)+" kg",M+CW,y,9,1,[30,50,42],"right");y+=7});y+=2};
- const sorted=recs.slice().sort((a,b)=>b.ts-a.ts),f1=sorted.length?fd(sorted[sorted.length-1].ts):"-",f2=sorted.length?fd(sorted[0].ts):"-";
+ const sorted=RR.slice().sort((a,b)=>b.ts-a.ts),f1=sorted.length?fd(sorted[sorted.length-1].ts):"-",f2=sorted.length?fd(sorted[0].ts):"-";
  d.setFillColor(31,26,20);d.rect(0,0,W,46,"F");[[31,95,175],[242,194,31],[43,129,80],[123,74,38],[94,99,102]].forEach((c,i)=>{d.setFillColor(...c);d.rect(i*W/5,46,W/5+.2,3,"F")});
- tx("EcoPunto"+(CFG.tag?" "+CFG.tag:""),M,15,11,1,[242,194,31]);tx("Informe de gestión de residuos",M,28,21,1,[255,255,255]);tx(meta.centro||CFG.nombre||"Organización",M,39,11,0,[190,206,222]);tx(fd(now),W-M,15,10,0,[190,206,222],"right");
- tx("Autores: "+(meta.autores||"-"),M,y,10,0,[50,70,62]);y+=6;tx("Periodo analizado: "+f1+" - "+f2,M,y,10,0,[50,70,62]);y+=11;
- const w=(CW-9)/4;[[nm(s.tot),"kg totales"],[nm(s.co2),"kg CO2e evitados"],[nm(s.sl),"kg con segunda vida"],[Math.round(s.pc)+" %","segunda vida (RAEE)"]].forEach((k,i)=>{const x=M+i*(w+3);fl([244,238,226]);d.roundedRect(x,y,w,23,3,3,"F");tx(k[0],x+4,y+12,17,1,[31,26,20]);tx(k[1],x+4,y+19,8,0,[80,100,92])});y+=28;
+ const ORGN=meta.centro||CFG.nombre||"Organización";let lx=M;if(CFG.logo){try{const lh=20,lw=Math.min(44,lh*(CFG.logoR||1));fl([255,255,255]);d.roundedRect(M,13,lw+4,lh+4,2,2,"F");d.addImage(CFG.logo,"PNG",M+2,15,lw,lh);lx=M+lw+10}catch(e){}}
+  tx("EcoPunto · Informe de gestión de residuos",lx,17,10,1,[242,194,31]);tx(ORGN.slice(0,48),lx,29,20,1,[255,255,255]);tx(pe.lb+(RR.length?" · "+f1+" - "+f2:""),lx,38,10,0,[190,206,222]);tx(fd(now),W-M,15,10,0,[190,206,222],"right");
+ if(s.demo){fl([242,194,31]);d.roundedRect(M,y-5,CW,9,2,2,"F");tx("Informe de demostración: incluye datos de ejemplo, no son resultados reales.",M+3,y+1,9.5,1,[31,26,20]);y+=10}
+  if(meta.autores){tx("Elaborado por: "+meta.autores,M,y,10,0,[50,70,62]);y+=6}tx("Periodo analizado: "+pe.lb.toLowerCase()+(RR.length?" ("+f1+" - "+f2+")":""),M,y,10,0,[50,70,62]);y+=11;
+ const w=(CW-9)/4,KC=[[31,95,175],[43,129,80],[217,113,28],[94,99,102]];[[nm(s.tot),"kg totales"],[nm(s.co2),"kg CO2e evitados"],[nm(s.sl),"kg de electrónica reutilizada"],[Math.round(s.pc)+" %","de la electrónica, 2.ª vida"]].forEach((k,i)=>{const x=M+i*(w+3);fl([244,238,226]);d.roundedRect(x,y,w,23,3,3,"F");fl(KC[i]);d.rect(x,y,w,2.2,"F");tx(k[0],x+4,y+12,17,1,[31,26,20]);tx(k[1],x+4,y+19,8,0,[80,100,92])});y+=28;
  const top=s.bt[0],zt=s.bz[0];
  H("1. Resumen ejecutivo");
- P(recs.length?`Entre el ${f1} y el ${f2} se han registrado ${recs.length} recogidas con un total de ${nm(s.tot)} kg. El residuo más recogido es ${T[top[0]].n.toLowerCase()} (${nm(top[1])} kg, el ${Math.round(top[1]/s.tot*100)} % del total) y la zona con más actividad es «${zt[0]}». En electrónica, ${nm(s.sl)} de ${nm(s.ek)} kg (${Math.round(s.pc)} %) han tenido una segunda vida, frente a la meta propuesta de al menos el 40 %. En total se han evitado unos ${nm(s.co2)} kg de CO2 equivalente.`:"Todavía no hay recogidas registradas.");
- const ke=recs.filter(r=>r.est).reduce((a,r)=>a+r.kg,0);if(ke>0)P("De ese total, "+nm(ke)+" kg ("+Math.round(ke/s.tot*100)+" %) se han estimado por volumen (bolsas o cubos) y el resto se ha pesado en báscula.");
+ P(RR.length?`Entre el ${f1} y el ${f2} se han registrado ${RR.length} ${RR.length===1?"recogida":"recogidas"} con un total de ${nm(s.tot)} kg. El residuo más recogido es ${low1(T[top[0]].n)} (${nm(top[1])} kg, el ${Math.round(top[1]/s.tot*100)} % del total) y la zona con más actividad es «${zt[0]}». En electrónica, ${nm(s.sl)} de ${nm(s.ek)} kg (${Math.round(s.pc)} %) han tenido una segunda vida, frente a la meta propuesta de al menos el 40 %. En total se han evitado unos ${nm(s.co2)} kg de CO2 equivalente.`:"Todavía no hay recogidas registradas.");
+ const ke=RR.filter(r=>r.est).reduce((a,r)=>a+r.kg,0);if(ke>0)P("De ese total, "+nm(ke)+" kg ("+Math.round(ke/s.tot*100)+" %) se han estimado por volumen (bolsas o cubos) y el resto se ha pesado en báscula.");
  H("2. Indicadores frente a objetivos");
- const ncl=new Set(recs.map(r=>r.clase)).size,pm=s.mes/goal*100,iw=INV.filter(needW),ib=iw.filter(i=>i.bor).length;
+ const ncl=new Set(RR.map(r=>r.clase)).size,pm=s.mes/goal*100,iw=INV.filter(needW),ib=iw.filter(i=>i.bor).length;
  tbl([["Indicador",64],["Resultado",44],["Meta",40],["Estado",30]],[["Electrónica con segunda vida",Math.round(s.pc)+" %","min. 40 %",s.pc>=40?"Cumple":"En progreso"],["Objetivo mensual de kilos",nm(s.mes)+" / "+nm(goal)+" kg",nm(goal)+" kg",pm>=100?"Cumple":"En progreso"],[GP+" que registran",ncl+" de "+CLASES.length,"Todos",ncl>=CLASES.length?"Cumple":"En progreso"],["Contenedor gris (resto)",nm(s.resto)+" kg","-20 % vs. base","Falta auditoría"],["Equipos con datos borrados",iw.length?ib+" de "+iw.length:"Sin equipos","100 %",!iw.length?"-":ib>=iw.length?"Cumple":"En progreso"]]);
  H("3. Impacto climático");
  P(`El reciclaje y la reutilización registrados han evitado unos ${nm(s.co2)} kg de CO2 equivalente. Es como no recorrer ${fq(s.co2/EQV[0][2])} km en coche, o lo que absorben ${nm(s.co2/EQV[1][2])} árboles durante un año.`);
  tbl([[GL,90,0,40],["Kilos",40,"r"],["kg CO2e evitados",48,"r"]],s.cc.map(([c,v])=>[c,nm((s.bc.find(x=>x[0]==c)||[0,0])[1])+" kg",nm(v)]));
- P("Factores usados (kg de CO2e evitados por kg): "+Object.keys(FAC0).map(k=>FNAME(k).toLowerCase()+" "+nm(FAC[k])).join("; ")+". Proceden de EPA WARM v16 salvo los estimados (envases, tóner, bombillas y electrónica reutilizada). Son valores orientativos, no una huella de carbono certificada.");
+ P("Factores usados (kg de CO2e evitados por kg): "+Object.keys(FAC0).map(k=>low1(FNAME(k))+" "+nm(FAC[k])).join("; ")+". Proceden de EPA WARM v16 salvo los estimados (envases, tóner, bombillas y electrónica reutilizada). Para la electrónica reutilizada se parte de que fabricar un portátil nuevo emite unos 200-300 kg de CO2e (fichas de huella de carbono de fabricantes como Dell o Apple), más de 100 kg por kilo de equipo, y se cuenta solo una quinta parte porque no todo equipo reutilizado evita una compra nueva. Son valores orientativos, no una huella de carbono certificada.");
  H("4. Kilos por tipo de residuo");bars(s.bt,k=>h2(T[k].c));
  H("5. Kilos por zona");bars(s.bz,()=>[36,87,197]);
  H("6. Liga de "+GP.toLowerCase());tbl([["Posición",24],[GL,90,0,40],["Kilos",30,"r"],["kg CO2e",30,"r"]],s.bc.map((c,i)=>[i+1,c[0],nm(c[1])+" kg",nm((s.cc.find(x=>x[0]==c[0])||[0,0])[1])]));
- H("7. Detalle de registros");tbl([["Fecha",24],[GL,24,0,14],["Zona",52,0,28],["Tipo",38,0,20],["Kg",20,"r"],["2.ª vida",20]],sorted.slice(0,80).map(r=>[fd(r.ts),r.clase,r.zona,T[r.tipo].n,nm(r.kg),r.tipo=="electronica"?(r.reuse?"Sí":"No"):"-"]));
- if(recs.length>80)P("Se muestran los 80 registros más recientes; el resto está disponible en el CSV.");
- H("8. Conclusiones");
+ {const mm=monthly(6);H("7. Evolución mes a mes (últimos 6 meses)");tbl([["Mes",40],["Recogidas",34,"r"],["Kilos",34,"r"],["kg CO2e",34,"r"],["Vs. mes anterior",36,"r"]],mm.map((x,i)=>[x.k,x.n,nm(x.kg)+" kg",nm(x.co2),i&&mm[i-1].kg?(x.kg>=mm[i-1].kg?"+":"")+Math.round((x.kg/mm[i-1].kg-1)*100)+" %":"-"]))}
+  H("8. Detalle de registros");tbl([["Fecha",24],[GL,24,0,14],["Zona",52,0,28],["Tipo",38,0,20],["Kg",20,"r"],["2.ª vida",20]],sorted.slice(0,80).map(r=>[fd(r.ts),r.clase,r.zona,T[r.tipo].n,nm(r.kg),r.tipo=="electronica"?(r.reuse?"Sí":"No"):"-"]));
+ if(RR.length>80)P("Se muestran los 80 registros más recientes; el resto está disponible en el CSV.");
+ H("9. Conclusiones");
  P("- La reutilización de equipos es lo que más CO2 ahorra por kilo: alargar la vida de un portátil evita mucho más que reciclarlo.");
- P("- "+(s.pc>=40?"Se supera la meta de segunda vida: conviene mantener el protocolo del taller y el borrado seguro de datos.":"La segunda vida de la electrónica está por debajo de la meta del 40 %: reforzar la evaluación y reparación en el taller antes de reciclar."));
+ P("- "+(s.pc>=40?"Se supera la meta de segunda vida: conviene mantener la revisión de equipos antes de darlos de baja y el borrado seguro de datos.":"La segunda vida de la electrónica está por debajo de la meta del 40 %: conviene revisar y reparar los equipos antes de reciclarlos."));
  P("- "+(pm>=100?"Se alcanza el objetivo mensual de kilos registrados.":"Falta un "+Math.max(0,Math.round(100-pm))+" % para el objetivo mensual: recordar el registro en las reuniones y reforzar la liga."));
  P("- "+(ncl>=CLASES.length?"Todos los grupos ("+GP.toLowerCase()+") participan en el registro.":"Participan "+ncl+" de "+CLASES.length+" "+GP.toLowerCase()+": conviene implicar al resto."));
- if(s.demo)P("Nota: este informe incluye registros de demostración. Los resultados reales dependerán de la auditoría inicial y de los registros de la organización.");
+ if(s.demo)P("Nota: este informe incluye registros de demostración. Los resultados reales dependerán de los registros de la organización.");
  H("Referencias");
- ["Ley 7/2022, de 8 de abril, de residuos y suelos contaminados para una economía circular.","ITU y UNITAR (2024). The Global E-waste Monitor 2024.","Real Decreto 110/2015, sobre residuos de aparatos eléctricos y electrónicos.","NIST SP 800-88 Rev. 1, Guidelines for Media Sanitization.","U.S. EPA (2023). Waste Reduction Model (WARM) v16: Management Practices Chapters."].forEach(t=>P("- "+t));
- const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);fl([43,129,80]);d.rect(M,287,CW,.4,"F");tx("EcoPunto · Hackatón medioambiental UC3M",M,292,8,0,[100,120,112]);tx("Página "+i+" de "+N,W-M,292,8,0,[100,120,112],"right")}
- saveFile("Informe_EcoPunto_"+(CFG.tag?CFG.tag+"_":"")+now.toISOString().slice(0,10)+".pdf",d.output("arraybuffer"))};
+ ["Ley 7/2022, de 8 de abril, de residuos y suelos contaminados para una economía circular.","ITU y UNITAR (2024). The Global E-waste Monitor 2024.","Real Decreto 110/2015, sobre residuos de aparatos eléctricos y electrónicos.","NIST SP 800-88 Rev. 1, Guidelines for Media Sanitization.","U.S. EPA (2023). Waste Reduction Model (WARM) v16: Management Practices Chapters.","Directiva (UE) 2022/2464 sobre información corporativa en materia de sostenibilidad (CSRD) y norma ESRS E5, Uso de recursos y economía circular."].forEach(t=>P("- "+t));
+ const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);fl([43,129,80]);d.rect(M,287,CW,.4,"F");tx(("EcoPunto · "+ORGN).slice(0,90),M,292,8,0,[100,120,112]);tx("Página "+i+" de "+N,W-M,292,8,0,[100,120,112],"right")}
+ saveFile("Informe_EcoPunto_"+fslug()+"_"+now.toISOString().slice(0,10)+".pdf",d.output("arraybuffer"))};
 
 /* ---------- Fondo vivo: manchas de color de contenedor y recortes que flotan ----------
    Reacciona al dedo (los aparta), a los cambios de pantalla (ráfaga) y al guardar (sacudida). */
@@ -1476,7 +1562,7 @@ const BG=(function(){const cv=$("#rain"),cx=cv&&cv.getContext?cv.getContext("2d"
  function size(){if(!cx)return;const p=Math.min(window.devicePixelRatio||1,1.5);W=window.innerWidth;H=Math.max(window.innerHeight,window.__MAXH||0);cv.width=W*p;cv.height=H*p;cx.setTransform(p,0,0,p,0,0);
   dark=matchMedia("(prefers-color-scheme:dark)").matches&&root.dataset.theme!=="light";
   blobs=[["#2B8150",.0,.15],["#1F5FAF",2.1,.8],["#F2C21F",4.2,.4],["#D9711C",1.3,1.2]].map(([c,ph,sp],i)=>({img:blob(c),ph,sp:.00006+i*.00002,r:Math.max(W,H)*(.42+.06*i)}));
-  const n=Math.round(Math.min(46,Math.max(18,W*H/26000)));bits=Array.from({length:n},(_,i)=>({x:Math.random()*W,y:Math.random()*H,vx:0,vy:-(6+Math.random()*14),r:Math.random()*6.28,vr:(Math.random()-.5)*.8,s:5+Math.random()*9,k:i%4,c:COL[i%COL.length],z:.5+Math.random()*.8}));paint(0,performance.now())}
+  const n=Math.round(Math.min(18,Math.max(8,W*H/70000)));bits=Array.from({length:n},(_,i)=>({x:Math.random()*W,y:Math.random()*H,vx:0,vy:-(6+Math.random()*14),r:Math.random()*6.28,vr:(Math.random()-.5)*.8,s:5+Math.random()*9,k:i%4,c:COL[i%COL.length],z:.5+Math.random()*.8}));paint(0,performance.now())}
  function shape(b){const s=b.s;cx.beginPath();
   if(b.k===0){cx.rect(-s*.6,-s*.8,s*1.2,s*1.6)}
   else if(b.k===1){cx.arc(0,0,s*.6,0,6.283)}
@@ -1491,7 +1577,7 @@ const BG=(function(){const cv=$("#rain"),cx=cv&&cv.getContext?cv.getContext("2d"
     b.vx+=(gust*260-b.vx)*Math.min(1,dt*1.6);b.vy+=(-(8+b.s)-b.vy)*Math.min(1,dt*.9);
     b.x+=b.vx*dt*b.z;b.y+=b.vy*dt*b.z;b.r+=(b.vr+b.vx*.01+shake*(Math.random()-.5)*6)*dt;
     if(b.y<-30){b.y=H+30;b.x=Math.random()*W}if(b.x<-30)b.x=W+30;if(b.x>W+30)b.x=-30}
-   cx.save();cx.translate(b.x,b.y);cx.rotate(b.r);cx.globalAlpha=dark?.55:.75;cx.fillStyle=b.c;shape(b);cx.fill("evenodd");cx.lineWidth=1.6;cx.strokeStyle=dark?"rgba(243,233,215,.5)":"rgba(31,26,20,.55)";cx.stroke();cx.restore()})}
+   cx.save();cx.translate(b.x,b.y);cx.rotate(b.r);cx.globalAlpha=dark?.35:.45;cx.fillStyle=b.c;shape(b);cx.fill("evenodd");cx.lineWidth=1.6;cx.strokeStyle=dark?"rgba(243,233,215,.5)":"rgba(31,26,20,.55)";cx.stroke();cx.restore()})}
  function frame(t){if(!on)return;raf=requestAnimationFrame(frame);if(document.hidden)return;const dt=(t-last)/1000;if(dt<.03)return;last=t;paint(Math.min(dt,.06),t)}
  let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(size,220)});
  window.addEventListener("pointermove",e=>{px=e.clientX;py=e.clientY},{passive:true});
@@ -1527,12 +1613,16 @@ function badges(s){const RR=recs.filter(r=>String(r.id)[0]!=="s"),n=new Date(),t
  $("#bd").innerHTML=B.map(([e,t,ok],i)=>{if(ok)now.push(i);const nw=ok&&!seen.includes(i);return `<div class="bd${ok?" ok":""}${nw?" new":""}"><span aria-hidden="true">${ok?e:"🔒"}</span>${esc(t)}</div>`}).join("");
  S.set("ep_bd",now);const nb=$(".bd.new");if(nb){toast("🏅 ¡Nuevo logro desbloqueado!");fx(nb)}}
 const ago=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/6e4));if(m<2)return"ahora";if(m<60)return"hace "+m+" min";const h=Math.round(m/60);if(h<24)return"hace "+h+" h";const d=Math.round(h/24);return d<2?"ayer":"hace "+d+" d"};
+function idleHTML(){return `<div class="idle"><p class="empty">Escribe, haz una foto o escanea el código: aquí verás el contenedor, el destino y un consejo.</p><div class="box ext"><h3>Prueba con</h3><div class="chips">${["lata de refresco","cápsula de café","pila","tóner","portátil viejo","aceite"].map(x=>`<button type="button" class="chip" data-ex="${esc(x)}">${esc(x)}</button>`).join("")}</div><h3 style="margin-top:16px">Últimas recogidas</h3><div id="hrl"></div></div></div>`}
+function fillIdle(){const h=$("#hrl");if(h)h.innerHTML=recs.slice(0,4).map(r=>`<div class="rec"><span aria-hidden="true">${T[r.tipo].e}</span><span>${esc(T[r.tipo].n)}<small>${esc(r.clase)} · ${esc(r.zona)} · ${ago(r.ts)}</small></span><b>${r.est?"≈ ":""}${fmt(r.kg)} kg</b></div>`).join("")||'<p class="empty" style="margin:0">Aún no hay recogidas. Anota la primera en la pestaña Anotar.</p>'}
+$("#out").addEventListener("click",e=>{const b=e.target.closest("[data-ex]");if(!b)return;q.value=b.dataset.ex;show();toRes()});
 function home(){const s=stats(),pr=Math.min(1,s.mes/goal),h=new Date().getHours(),pg=$("#hpg");
+ $("#demob").hidden=!s.demo||cloud();if(!q.value.trim()&&!$("#out .res")){$("#out").innerHTML=idleHTML();fillIdle()}
  $("#hg").textContent=(h<6?"Buenas noches":h<13?"Buenos días":h<21?"Buenas tardes":"Buenas noches")+(CFG.nombre?", "+CFG.nombre:"");
  count($("#hpct"),Math.round(pr*100),0," %");$("#htxt").textContent=fmt(s.mes)+" de "+fmt(goal)+" kg este mes";$("#hco2").textContent=fmt(s.co2)+" kg de CO2 evitados. Toca para ver el balance.";
  pg.style.setProperty("--lvl",0);requestAnimationFrame(()=>requestAnimationFrame(()=>pg.style.setProperty("--lvl",pr)));
  const ids=Object.keys(T),t=T[ids[Math.floor(Date.now()/864e5)%ids.length]];$("#htip").innerHTML=`<b>${t.e} ${esc(t.n)}:</b> ${esc(t.t)}`;
- ($("#hrl")||{}).innerHTML=recs.slice(0,4).map(r=>`<div class="rec"><span aria-hidden="true">${T[r.tipo].e}</span><span>${esc(T[r.tipo].n)}<small>${esc(r.clase)} · ${esc(r.zona)} · ${ago(r.ts)}</small></span><b>${fmt(r.kg)} kg</b></div>`).join("")||'<p class="empty">Aún no hay registros.</p>'}
+ }
 function rsum(){const w=Date.now()-7*864e5,r=recs.filter(x=>x.ts>w),kg=r.reduce((a,x)=>a+x.kg,0);$("#rsum").innerHTML=`<h3>Esta semana</h3><div class="bignum">${fmt(kg)} kg</div><p style="margin:0;color:var(--dim)">${r.length} recogidas registradas y ${fmt(r.reduce((a,x)=>a+co2(x),0))} kg de CO2 evitados. Cada kilo cuenta para la meta del mes.</p>`}
 /* ---------- Datos compartidos (Supabase) ---------- */
 let sb=null,ORG=null,syncOff=false,pulling=null;
@@ -1544,7 +1634,8 @@ const errMsg=e=>(e&&(e.message||e.error_description))||"Error desconocido";
 const isNet=e=>!e||!e.code||/fetch|network|Failed/i.test(e.message||"");
 function sbInit(){const c=sbCfg();sb=null;try{if(c.url&&c.key&&window.supabase)sb=supabase.createClient(c.url,c.key,{auth:{persistSession:true,storageKey:"ep_auth"}})}catch(e){sb=null}
  if(sb)sb.auth.onAuthStateChange(()=>setTimeout(()=>{if(ORG)connect(ORG.code,true);else orgUI()},0))}
-function relabel(){$("#rcl").textContent="3. "+GL;$("#hcc").textContent="CO2 evitado por "+GL.toLowerCase();$("#igrL").textContent=GL;$("#invn").textContent=INV.length?"("+INV.length+")":"";$("#lgh").textContent="Liga de "+GP.toLowerCase();$("#stcl").textContent=GP+" y logros";
+function brandUI(){const nm=(cloud()?ORG.name:CFG.nombre)||"",t=CFG.tag||nm;$$(".brand .tg").forEach(e=>{e.textContent=t;e.title=nm;e.style.display=t?"":"none"});$$(".brand .olg").forEach(e=>e.remove());if(CFG.logo)$$(".brand").forEach(b=>{const i=new Image();i.className="olg";i.src=CFG.logo;i.alt=nm?"Logo de "+nm:"Logo";b.insertBefore(i,b.querySelector(".tg"))})}
+function relabel(){brandUI();$("#rcl").textContent="3. "+GL;$("#hcc").textContent="CO2 evitado por "+GL.toLowerCase();$("#igrL").textContent=GL;$("#invn").textContent=INV.length?"("+INV.length+")":"";$("#lgh").textContent="Liga de "+GP.toLowerCase();$("#stcl").textContent=GP+" y logros";
  $("#rfoot").textContent=cloud()?"Los registros se comparten con "+ORG.name+" (código "+ORG.code+"). No se recogen datos personales.":"Los registros se guardan en este dispositivo. No se recogen datos personales.";
  const sy=$("#sync");sy.hidden=!cloud();if(cloud()){$("#synct").textContent=(syncOff?"Sin conexión · ":"")+ORG.name;sy.classList.toggle("off",syncOff);sy.title=syncOff?"Sin conexión: los registros se enviarán al volver":"Conectado a "+ORG.name}}
 function refreshViews(){relabel();home();rsum();if(curTab===3){panel();if($("#p4").dataset.v==="inf")rep()}}
@@ -1578,7 +1669,7 @@ async function cloudAdd(it){const cid="c"+Date.now().toString(36)+Math.random().
  await flush();const sent=!Q().some(x=>x.cid===cid);
  toast(sent?"✓ Guardado para todos: "+fmt(it.kg)+" kg de "+T[it.tipo].n.toLowerCase():"Guardado en el dispositivo; se enviará al volver la conexión");pull()}
 function addRec(it){if(cloud()){cloudAdd(it);return}recs.unshift(it);saveLocal()}
-async function delRec(id){if(!cloud()){recs=recs.filter(r=>String(r.id)!==id);saveLocal();panel();toast("Registro borrado");return}
+async function delRec(id){if(!cloud()){if(!(await askPin("Escribe el PIN para borrar el registro.")))return;recs=recs.filter(r=>String(r.id)!==id);saveLocal();panel();toast("Registro borrado");return}
  if(!ORG.is_admin){toast("Solo un responsable puede borrar registros");return}
  if(id[0]==="q"){setQ(Q().filter(x=>"q"+x.cid!==id));recs=recs.filter(r=>r.id!==id);panel();toast("Registro borrado");return}
  const {error}=await sb.rpc("ep_delete",{p_id:id});if(error){toast(errMsg(error));return}
@@ -1597,7 +1688,8 @@ async function orgUI(){const c=sbCfg(),u=sb?(await sb.auth.getSession()).data.se
  $("#orgjoin").hidden=!sb||cloud();$("#orgin").hidden=!cloud();$("#adm").hidden=!sb;
  $("#admout").hidden=!!user;$("#admin").hidden=!user;if(!user)return;
  $("#admwho").textContent="Sesión iniciada: "+user.email;
- const isA=cloud()&&ORG.is_admin;$("#admjoin").hidden=!cloud()||isA;$("#admcfg").hidden=cloud()&&!isA;
+ if(cloud()){const u=(defBase()||location.href.split("?")[0])+"?org="+ORG.code;try{$("#oiqr").innerHTML=qrSVG(u,"M")}catch(e){}$("#oicp").onclick=async()=>{try{await navigator.clipboard.writeText(u);toast("✓ Enlace copiado")}catch(e){prompt("Copia este enlace:",u)}}}
+  const isA=cloud()&&ORG.is_admin;$("#admjoin").hidden=!cloud()||isA;$("#admcfg").hidden=cloud()&&!isA;
  $("#admh").textContent=isA?"Configuración de «"+ORG.name+"»":"Crear una organización nueva";$("#osv").textContent=isA?"Guardar cambios":"Crear organización";
  if(!$("#admcfg").hidden&&!$("#admcfg").contains(document.activeElement))fillOrgForm(isA?ORG:{kind:{edu:"centro",emp:"empresa",otr:"otro"}[CFG.tp]||"centro",name:"",group_label:GL,group_plural:GP,groups:CLASES0,zones:ZONAS0,name:CFG.nombre,goal:60,authors:""},!isA);
  $("#ocodes").hidden=!isA;if(isA)$("#ocodes").innerHTML="Código para todos: "+esc(ORG.code)+"<br>Código de responsable: "+esc(ORG.admin_code||"")}
@@ -1606,7 +1698,7 @@ $("#olv").onclick=leaveOrg;$("#sync").onclick=()=>{openSheet();setTimeout(()=>$(
 $("#sbs").onclick=()=>{const url=$("#sbu").value.trim().replace(/\/+$/,""),key=$("#sbk").value.trim();if(url&&!/^https:\/\//.test(url)){toast("La URL debe empezar por https://");return}
  S.set("ep_sb",{url,key});sbInit();toast(sb?"✓ Conexión guardada":"Conexión quitada");if(!sb&&ORG)leaveOrg();orgUI()};
 async function auth(signUp){const email=$("#ae").value.trim(),password=$("#ap").value;if(!email||password.length<8){toast("Escribe el email y una contraseña de 8 caracteres o más");return}
- const {data,error}=signUp?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+ const {data,error}=signUp?await sb.auth.signUp({email,password,options:{emailRedirectTo:defBase()||undefined}}):await sb.auth.signInWithPassword({email,password});
  if(error){toast(errMsg(error));return}$("#ap").value="";if(signUp&&!data.session)toast("Revisa tu correo para confirmar la cuenta y luego entra");else toast("✓ Sesión iniciada")}
 $("#ali").onclick=()=>auth(false);$("#asu").onclick=()=>auth(true);
 $("#alo").onclick=async()=>{await sb.auth.signOut();toast("Sesión cerrada")};
@@ -1632,11 +1724,57 @@ if(window.visualViewport){visualViewport.addEventListener("resize",fitSoon)}docu
 document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches("input,select,textarea")&&e.target.type!=="range")setTimeout(()=>{try{e.target.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}},320)});
 setZ();setCalm(S.get("ep_calm",false)===true||matchMedia("(prefers-reduced-motion:reduce)").matches,0);
 const wl=$("#wl"),app=$("#app");
-function enter(){if(!wl.isConnected)return;app.inert=false;wl.classList.add("out");document.removeEventListener("keydown",esc2);setTimeout(()=>{wl.remove();$("#h0").focus({preventScroll:true})},calm?0:480)}
+function enter(){if(!wl.isConnected)return;S.set("ep_seen",1);app.inert=false;wl.classList.add("out");document.removeEventListener("keydown",esc2);setTimeout(()=>{wl.remove();$("#h0").focus({preventScroll:true})},calm?0:480)}
 function esc2(e){if(e.key==="Escape")enter()}
-$("#enter").onclick=enter;$("#enter2").onclick=()=>{enter();setTimeout(()=>openCfg(null,false),calm?0:500)};
-try{if(sessionStorage.getItem("ep_skip")){sessionStorage.removeItem("ep_skip");setTimeout(()=>{enter();toast("✓ Configuración aplicada")},0)}}catch(e){}
-document.addEventListener("keydown",esc2);$("#enter").focus({preventScroll:true});
+$("#enter").onclick=enter;$("#enter2").onclick=()=>{enter();setTimeout(openOnb,calm?0:500)};
+$("#wdemo").onclick=()=>{const m=$("#wdm");m.hidden=!m.hidden;$("#wdemo").setAttribute("aria-expanded",String(!m.hidden))};
+$$("[data-demo]").forEach(b=>b.onclick=()=>startDemo(b.dataset.demo));
+function startDemo(tp){if(cloud()){toast("Desconecta la organización compartida para ver la demo");return}const c=defCfg(tp);c.nombre=tp==="emp"?"Oficinas Norte (demo)":"IES Las Encinas (demo)";c.logo=CFG.logo;c.logoR=CFG.logoR;
+ S.set("ep_cfg",c);S.set("ep_recs","demo");S.set("ep_seen",1);S.set("ep_meta",{centro:c.nombre,autores:""});try{sessionStorage.setItem("ep_skip","1")}catch(e){}location.reload()}
+$("#demox").onclick=()=>{recs=recs.filter(r=>String(r.id)[0]!=="s");saveLocal();refreshViews();if(/\(demo\)$/.test(CFG.nombre)){openOnb()}else toast("Datos de ejemplo quitados")};
+/* ---------- Primeros pasos: 3 pasos para dejarlo listo ---------- */
+let OB=null;
+function openOnb(){const b=CFG.tp;OB={st:0,tp:b,logo:/\(demo\)$/.test(CFG.nombre)?"":CFG.logo,logoR:CFG.logoR,touched:false};
+ $("#obn").value=/\(demo\)$/.test(CFG.nombre)?"":CFG.nombre;$("#obg").value=goal;obFill(b,true);obLogo();obGo(0);$("#onb").hidden=false;$("#onb").scrollTop=0;setTimeout(()=>$("#obn").focus(),60)}
+function obFill(tp){const p=PRE[tp],same=tp===CFG.tp;$("#obgl").value=same?CFG.gL:p.gL;$("#obgp").value=same?CFG.gP:p.gP;$("#obgr").value=(same?CFG.grupos:p.grupos).join("\n");$("#obz").value=(same?CFG.zonas:p.zonas).join("\n");
+ seg("#obtp",Object.keys(PRE).map(k=>[k,PRE[k].n]),tp,v=>{OB.tp=v;obFill(v,false)})}
+function obLogo(){$("#oblgp").innerHTML=OB.logo?`<img src="${OB.logo}" alt="Logo">`:"Sin logo"}
+$("#oblg").onchange=e=>{loadLogo(e.target.files[0]).then(([u,r])=>{OB.logo=u;OB.logoR=r;obLogo()}).catch(()=>toast("No he podido leer esa imagen"));e.target.value=""};
+function obGo(i){OB.st=i;$$("[data-ob]").forEach(b=>b.hidden=+b.dataset.ob!==i);$$(".obst li").forEach((l,k)=>{l.classList.toggle("on",k===i);l.classList.toggle("ok",k<i)});
+ $("#obt").textContent=["Tu organización","Grupos y zonas","Compartir con tu equipo"][i];$("#obb").style.visibility=i?"visible":"hidden";
+ const last=i===2,hasSb=!!sb;$("#obf").textContent=last?(hasSb?"Terminar sin compartir":"Terminar"):"Siguiente";$("#obf").className=last&&hasSb?"btn ghost":"btn";$("#obl").hidden=true;
+ $("#obsb").hidden=!hasSb;$("#obnosb").hidden=hasSb;$("#onb").scrollTop=0}
+function obCfg(){const tp=OB.tp,c=fixCfg(JSON.parse(JSON.stringify(tp===CFG.tp?CFG:defCfg(tp))));c.tp=tp;c.nombre=$("#obn").value.trim().slice(0,80);
+ c.gL=$("#obgl").value.trim().slice(0,20)||PRE[tp].gL;c.gP=$("#obgp").value.trim().slice(0,24)||PRE[tp].gP;const g=lines($("#obgr").value),z=lines($("#obz").value);if(g.length)c.grupos=g.slice(0,40);if(z.length)c.zonas=z.slice(0,40);
+ c.logo=OB.logo||"";c.logoR=OB.logoR||1;if(tp!==CFG.tp)c.lu=PRE[tp].lu;return c}
+function obSave(){const c=obCfg(),g=parseFloat($("#obg").value);S.set("ep_cfg",c);if(g>0&&g<100000)S.set("ep_goal",g);S.set("ep_seen",1);
+ const r=S.get("ep_recs",[]);if(Array.isArray(r))S.set("ep_recs",r.filter(x=>String(x.id)[0]!=="s"));S.set("ep_meta",{centro:c.nombre,autores:""});return c}
+function obDone(msg){try{sessionStorage.setItem("ep_skip",msg||"1")}catch(e){}location.reload()}
+$("#obf").onclick=()=>{if(OB.st===0&&!$("#obn").value.trim()){toast("Escribe el nombre de tu organización");$("#obn").focus();return}
+ if(OB.st===1&&(!lines($("#obgr").value).length||!lines($("#obz").value).length)){toast("Pon al menos un grupo y una zona");return}
+ if(OB.st<2){obGo(OB.st+1);return}obSave();obDone()};
+$("#obb").onclick=()=>{if(OB.st>0)obGo(OB.st-1)};$("#obx").onclick=()=>{$("#onb").hidden=true};
+$("#obcr").onclick=async()=>{const email=$("#obe").value.trim(),password=$("#obp").value,m=$("#obm");if(!/^\S+@\S+\.\S+$/.test(email)||password.length<8){m.textContent="Escribe un email válido y una contraseña de 8 caracteres o más.";return}
+ const b=$("#obcr");b.disabled=true;m.textContent="Creando…";
+ try{let {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:defBase()||undefined}});
+  if(error&&/already|registered|exists/i.test(error.message||"")){({data,error}=await sb.auth.signInWithPassword({email,password}))}
+  if(error){m.textContent=errMsg(error);return}
+  if(!data.session){const c=obSave();m.textContent="Te he enviado un correo para confirmar la cuenta. Confírmalo, vuelve aquí y entra en Ajustes › Organización › Responsables para crear «"+c.nombre+"».";$("#obl").hidden=false;$("#obl").textContent="Entendido, seguir en este dispositivo";return}
+  const c=obCfg(),grp=lines($("#obgr").value),zn=lines($("#obz").value),kind={edu:"centro",emp:"empresa",otr:"otro"}[c.tp]||"otro";
+  const r=await sb.rpc("ep_create_org",{p_name:c.nombre,p_kind:kind,p_group_label:c.gL,p_group_plural:cap(c.gP),p_groups:grp,p_zones:zn,p_goal:parseFloat($("#obg").value)||60,p_authors:""});
+  if(r.error){m.textContent=errMsg(r.error);return}
+  obSave();S.set("ep_org",r.data.code);S.set("ep_orgc_"+r.data.code,Object.assign({},r.data,{admin_code:null}));obDone("org:"+r.data.code)}
+ catch(e){m.textContent="No he podido conectar con el servidor. Prueba de nuevo o sigue solo en este dispositivo.";$("#obl").hidden=false}finally{b.disabled=false}};
+$("#objb").onclick=async()=>{const code=$("#obj").value.trim().toUpperCase();if(!code)return;const {data,error}=await sb.rpc("ep_org",{p_code:code});if(error){$("#obm").textContent=errMsg(error);return}
+ S.set("ep_seen",1);S.set("ep_org",data.code);S.set("ep_orgc_"+data.code,Object.assign({},data,{admin_code:null}));const r=S.get("ep_recs",[]);if(Array.isArray(r))S.set("ep_recs",r.filter(x=>String(x.id)[0]!=="s"));if(!S.get("ep_cfg",null)||/\(demo\)$/.test(CFG.nombre)){const c=defCfg({centro:"edu",empresa:"emp",oficina:"emp"}[data.kind]||"otr");c.nombre=data.name;S.set("ep_cfg",c)}obDone("join:"+data.code)};
+$("#obl").onclick=()=>{obSave();obDone()};
+$("#dmore").onclick=()=>{const a=$("#dtipo").classList.toggle("all");$("#dmore").textContent=a?"Ver menos":"Ver todos los tipos de equipo"};
+/* ---------- PIN de responsable (solo en este dispositivo) ---------- */
+function askPin(msg){if(!CFG.pin||cloud())return Promise.resolve(true);return new Promise(res=>{const o=$("#pinov"),i=$("#pinin");$("#pinm").textContent=msg||"";$("#pinerr").textContent="";i.value="";o.hidden=false;setTimeout(()=>i.focus(),40);
+ const end=v=>{o.hidden=true;$("#pinok").onclick=$("#pinno").onclick=i.onkeydown=null;res(v)},ok=()=>{if(hsh(i.value.trim())===CFG.pin)end(true);else{$("#pinerr").textContent="PIN incorrecto";i.select()}};
+ $("#pinok").onclick=ok;$("#pinno").onclick=()=>end(false);i.onkeydown=e=>{if(e.key==="Enter")ok();if(e.key==="Escape")end(false)}})}
+try{const sk=sessionStorage.getItem("ep_skip");if(sk){sessionStorage.removeItem("ep_skip");setTimeout(()=>{enter();toast(/^org:/.test(sk)?"✓ Organización creada. Código para tu equipo: "+sk.slice(4):/^join:/.test(sk)?"✓ Conectado a tu organización":"✓ Listo")},0)}else if(S.get("ep_seen",0)&&!/[?&](t|cfg|scan|org)=/.test(location.search)){app.inert=false;wl.remove()}}catch(e){}
+if(wl.isConnected){document.addEventListener("keydown",esc2);$("#enter2").focus({preventScroll:true})}
 
 /* =====================================================================
    v2 · Organización configurable, QR por contenedor, registro rápido,
@@ -1655,7 +1793,7 @@ const FR=[[.25,"¼"],[.5,"½"],[.75,"¾"],[1,"Lleno"]];
 const frName=f=>(FR.find(x=>x[0]==f)||[0,""])[1];
 function binKg(b){return b.k>0?b.k:r1((b.l||30)*kgL(b.t))}
 function applyLabels(){{const h0=$("#h0");if(h0)h0.textContent=CFG.lu}
- $$(".tg,.w2").forEach(e=>{e.textContent=CFG.tag;e.style.display=CFG.tag?"":"none"})}
+ $$(".w2").forEach(e=>{e.textContent=CFG.tag;e.style.display=CFG.tag?"":"none"});brandUI()}
 applyLabels();
 const closeSheetQ=()=>{sheet.hidden=true;stb.setAttribute("aria-expanded","false")};
 
@@ -1749,7 +1887,12 @@ function renderCfg(){
  $("#cffac").innerHTML=Object.keys(FAC0).map(k=>`<div class="field" style="margin:0"><label for="ff_${k}">${esc(FNAME(k))} <small>(por defecto ${String(FAC0[k]).replace(".",",")})</small></label><input id="ff_${k}" data-k="${k}" type="text" inputmode="decimal" autocomplete="off" value="${k in W.fac?String(W.fac[k]).replace(".",","):""}" placeholder="${String(FAC0[k]).replace(".",",")}"></div>`).join("");
  const cl=cloud();$("#cfcl").hidden=!cl;if(cl)$("#cfcl").innerHTML="Estás conectado a «"+esc(ORG.name)+"». Su nombre, sus "+esc(GP.toLowerCase())+" y sus zonas son compartidos: los cambia un responsable en Ajustes → Responsables.";
  ["#cfn","#cfgl","#cfgp","#cfz","#cfg2"].forEach(id=>{$(id).readOnly=cl});
- $("#cfb").value=W.base;cfgSync()}
+ $("#cfb").value=W.base;$("#cfpin").value="";pinHint();logoPrev();cfgSync()}
+function pinHint(){$("#cfpinh").textContent=W.pin?"PIN puesto. Escribe otro para cambiarlo.":"Se pedirá en este dispositivo para borrar registros o cambiar esta configuración.";$("#cfpinx").hidden=!W.pin}
+function logoPrev(){$("#cflgp").innerHTML=W.logo?`<img src="${W.logo}" alt="Logo">`:"Sin logo";$("#cflgx").hidden=!W.logo}
+function loadLogo(f){return new Promise((ok,ko)=>{if(!f||!/^image\//.test(f.type)){ko();return}const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=260,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok([c.toDataURL("image/png"),c.width/c.height])};im.onerror=()=>{URL.revokeObjectURL(u);ko()};im.src=u})}
+$("#cflg").onchange=e=>{loadLogo(e.target.files[0]).then(([u,r])=>{W.logo=u;W.logoR=r;logoPrev()}).catch(()=>toast("No he podido leer esa imagen"));e.target.value=""};
+$("#cflgx").onclick=()=>{W.logo="";logoPrev()};$("#cfpinx").onclick=()=>{W.pin="";pinHint();toast("PIN quitado. Guarda para aplicarlo.")};
 const canon=o=>JSON.stringify(Object.keys(o||{}).sort().map(k=>[k,o[k].cont||"",o[k].r||""]));
 function readCfg(){if(!W)return;const v=id=>$(id).value.trim();
  W.nombre=v("#cfn").slice(0,80);W.tag=v("#cftg").slice(0,12);W.gL=v("#cfgl").slice(0,20)||PRE[W.tp].gL;W.gP=v("#cfgp").slice(0,24)||PRE[W.tp].gP;W.lu=v("#cflu").slice(0,60)||PRE[W.tp].lu;
@@ -1759,7 +1902,7 @@ function readCfg(){if(!W)return;const v=id=>$(id).value.trim();
   if(f==="cal"){const n=parseFloat(x.replace(",","."));if(n>0&&n<500&&Math.abs(n/30-DENS[k])>.002)W.cal[k]=Math.round(n/30*1000)/1000}
   else if(x&&x!==T0[k][f])(W.tx[k]=W.tx[k]||{})[f]=x.slice(0,60)});
  W.fac={};$$("#cffac input").forEach(i=>{const k=i.dataset.k,x=i.value.trim().replace(",",".");if(!x)return;const n=parseFloat(x);if(/^\d+(\.\d+)?$/.test(x)&&n>=0&&n<1000&&n!==FAC0[k])W.fac[k]=n});
- W.base=v("#cfb").slice(0,300)}
+ W.base=v("#cfb").slice(0,300);const pn=v("#cfpin");if(/^\d{4,8}$/.test(pn)){W.pin=hsh(pn);$("#cfpin").value="";pinHint()}}
 function cfgSync(){$("#cfgh").textContent="3. "+cap(W.gP);fillBinForm();binsR();baseHint();cfgQR()}
 function fillBinForm(){const zs=$("#bnz"),zv=zs.value;zs.innerHTML=W.zonas.map(z=>`<option>${esc(z)}</option>`).join("");if(W.zonas.includes(zv))zs.value=zv;
  const ts=$("#bnt"),tv=ts.value,on=Object.keys(T0).filter(k=>!W.off.includes(k));ts.innerHTML=on.map(k=>`<option value="${k}">${T0[k].e} ${esc(T0[k].n)}</option>`).join("");if(on.includes(tv))ts.value=tv;
@@ -1769,9 +1912,9 @@ function binsR(){$("#cfbl").innerHTML=W.bins.length?W.bins.map((b,i)=>`<div clas
  $$("#cfbl .x").forEach(x=>x.onclick=()=>{W.bins.splice(+x.dataset.i,1);binsR();cfgQR();toast("Contenedor quitado")})}
 function baseHint(){const b=W.base||defBase(),h=$("#cfbh");$("#cfb").placeholder=defBase()||"https://tu-centro.github.io/ecopunto/";
  h.textContent=/^https:\/\//.test(b)?"Los QR abrirán: "+b:/^http:\/\/(localhost|127\.)/.test(b)?"Ahora mismo es una dirección local de pruebas: los móviles no podrán abrirla. Cuando publiquéis la app, escribe aquí su dirección https://.":"Para que los QR funcionen, la app tiene que estar publicada en una web https:// (por ejemplo GitHub Pages o Netlify). Escribe aquí su dirección."}
-function binURL(b,base){const p=new URLSearchParams({t:b.t,z:b.z,l:String(b.l)});if(b.n)p.set("n",b.n);if(b.k)p.set("k",String(b.k));return base+"?"+p}
+function binURL(b,base){const p=new URLSearchParams({t:b.t,z:b.z,l:String(b.l)});if(cloud())p.set("o",ORG.code);if(b.n)p.set("n",b.n);if(b.k)p.set("k",String(b.k));return base+"?"+p}
 function qrSVG(text,ecl){const q=qrcode(0,ecl||"M");q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true,alt:"Código QR"})}
-function cfgURL(){const c=Object.assign({},W);delete c.base;return (W.base||defBase()||"https://")+"?cfg="+b64e(JSON.stringify(c))}
+function cfgURL(){const c=Object.assign({},W);delete c.base;delete c.logo;delete c.logoR;delete c.pin;return (W.base||defBase()||"https://")+"?cfg="+b64e(JSON.stringify(c))}
 function cfgQR(){try{$("#cfqr").innerHTML=qrSVG(cfgURL(),"L")}catch(e){$("#cfqr").innerHTML='<p class="hint" style="max-width:220px">Hay demasiados datos para un solo QR. Usa «Copiar enlace».</p>'}}
 $("#cfg").addEventListener("change",e=>{if(e.target.closest("#bnn,#bnz,#bnt,#bnl,#bnk"))return;readCfg();cfgSync()});
 $("#badd").onclick=()=>{readCfg();const kx=$("#bnk").value.trim().replace(",","."),kn=kx?parseFloat(kx):0,er=$("#berr");
@@ -1785,9 +1928,9 @@ $("#bprint").onclick=()=>{readCfg();const base=W.base||defBase();
  $("#printv").innerHTML=W.bins.map(b=>{const t=T0[b.t],ct=(W.tx[b.t]&&W.tx[b.t].cont)||t.cont;return `<div class="lab" style="--c:${t.c};--tc:${tc(t.c)}"><div class="bd2">${t.e} ${esc(t.n)}</div>${qrSVG(binURL(b,base))}<div><b>${esc(b.n)} · ${esc(b.z)}</b><br><small>Al vaciarlo, escanea con la cámara y registra en dos toques · ${esc(ct)}${W.nombre?" · "+esc(W.nombre):""}</small></div></div>`}).join("");
  setTimeout(()=>window.print(),80)};
 $("#cfcp").onclick=async()=>{readCfg();const u=cfgURL();try{await navigator.clipboard.writeText(u);toast("✓ Enlace copiado")}catch(e){prompt("Copia este enlace:",u)}};
-$("#cfsv").onclick=()=>{readCfg();S.set("ep_cfg",W);if(W.tp!==CFG.tp&&!cloud()&&recs.every(r=>String(r.id)[0]==="s"))S.set("ep_recs",null);if(W.nombre&&(!meta.centro||meta.centro===CFG.nombre)){meta.centro=W.nombre;S.set("ep_meta",meta)}toast("✓ Configuración guardada");try{sessionStorage.setItem("ep_skip","1")}catch(e){}
+$("#cfsv").onclick=()=>{readCfg();S.set("ep_cfg",W);if(W.tp!==CFG.tp&&!cloud()&&recs.length&&recs.every(r=>String(r.id)[0]==="s"))S.set("ep_recs","demo");if(W.nombre&&(!meta.centro||meta.centro===CFG.nombre)){meta.centro=W.nombre;S.set("ep_meta",meta)}toast("✓ Configuración guardada");try{sessionStorage.setItem("ep_skip","1")}catch(e){}
  setTimeout(()=>{try{history.replaceState(null,"",location.pathname)}catch(e){}location.reload()},450)};
-$("#cfx").onclick=closeCfg;$("#scfg").onclick=()=>openCfg(null,false);$("#sqr").onclick=openScan;
+$("#cfx").onclick=closeCfg;$("#scfg").onclick=async()=>{if(await askPin("Escribe el PIN para cambiar la configuración."))openCfg(null,false)};$("#sqr").onclick=openScan;
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#ql").hidden)closeQL();else if(!$("#scan").hidden)stopScan();else if(!$("#cfg").hidden)closeCfg()});
 
 /* ---------- Instalar y funcionar sin conexión ---------- */
@@ -1807,7 +1950,9 @@ window.addEventListener("online",()=>toast("Conexión recuperada"));window.addEv
 
 /* ---------- Abrir desde un QR o un enlace ---------- */
 {const P=new URLSearchParams(location.search),clean=()=>{try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}};
- if(P.has("t")){clean();enter();openQL(parseBin(P))}
+ if(P.has("o")&&sb&&(!ORG||ORG.code!==P.get("o").toUpperCase())){S.set("ep_seen",1);connect(P.get("o"),false)}
+ if(P.has("org")){const c=P.get("org");clean();enter();if(sb){S.set("ep_seen",1);const r=S.get("ep_recs",[]);if(Array.isArray(r)&&r.length&&r.every(x=>String(x.id)[0]==="s"))S.set("ep_recs",[]);connect(c,false)}else toast("Esta copia de la app no tiene servidor para compartir datos")}
+ else if(P.has("t")){clean();enter();openQL(parseBin(P))}
  else if(P.has("cfg")){const c=decCfg(P.get("cfg"));clean();enter();if(c)openCfg(c,true);else toast("El enlace de configuración no es válido")}
  else if(P.has("scan")){clean();enter();openScan()}}
 </script>
