@@ -670,7 +670,7 @@ create table if not exists public.demo_requests (
 alter table public.demo_requests enable row level security;
 
 create or replace function public.ep_demo_request(p_data jsonb) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = '' as $$
 declare d jsonb;
 begin
   if p_data is null or jsonb_typeof(p_data) <> 'object' then raise exception 'Datos no válidos'; end if;
