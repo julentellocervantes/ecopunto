@@ -102,7 +102,7 @@ function qlOpen(){let m=$("#qlm");if(!m){m=document.createElement("div");m.id="q
   m.querySelector(".cl").onclick=qlClose;m.addEventListener("click",e=>{if(e.target===m)qlClose()});m.addEventListener("keydown",e=>{if(e.key==="Escape")qlClose()})}
  qBuild(m.querySelector(".qlb"));m.hidden=false;document.body.classList.add("qlon");setTimeout(()=>{const i=m.querySelector(".qkg");if(i&&matchMedia("(hover:hover)").matches)i.focus()},60)}
 function qlClose(){const m=$("#qlm");if(!m||m.hidden)return;m.hidden=true;document.body.classList.remove("qlon")}
-(function(){const f=document.createElement("button");f.type="button";f.id="fab";f.className="fab";f.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Anotar</span>`;f.onclick=()=>{vib(10);qlOpen()};document.body.appendChild(f)})();
+/* El botón flotante «+ Anotar» se quitó (Julen, v12.0.1): Anotar ya está en la barra inferior y en el menú lateral */
 /* Fondo con el nombre de la empresa en movimiento */
 function orgMarquee(){let m=$("#omq");;const nm=((cloud()?ORG.name:CFG.nombre)||"EcoPunto").replace(/\s*\(demo\)$/,"").toUpperCase();
  if(m&&m.dataset.n===nm)return;if(!m){m=document.createElement("div");m.id="omq";m.className="omq";m.setAttribute("aria-hidden","true");document.body.insertBefore(m,document.body.firstChild)}
