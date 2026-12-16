@@ -33,11 +33,26 @@ test("la web pide los datos de contacto antes de enviar", async ({ page }) => {
 test("la portada enseña capturas reales, sin demo ni juego", async ({ page }) => {
   const err = vigilar(page);
   await page.goto("/web/");
-  await expect(page.locator(".lap img")).toBeVisible();
+  await expect(page.locator(".lap video")).toBeVisible();
+  await expect(page.locator(".pho video")).toBeVisible();
   await expect(page.locator(".pings li.on")).toHaveCount(1);
   await expect(page.locator("#sorter")).toHaveCount(0);
   expect(await page.$$eval("a[href]", as => as.filter(a => a.getAttribute("href").includes("demo=")).length)).toBe(0);
   const rotas = await page.$$eval("img", is => is.filter(i => !i.loading || i.complete).filter(i => i.complete && i.naturalWidth === 0).map(i => i.src));
   expect(rotas).toEqual([]);
+  await sinErrores(err);
+});
+
+test("la maqueta 3D de la web se puede girar, cambiar de planta y tocar", async ({ page }) => {
+  const err = vigilar(page);
+  await page.goto("/web/");
+  const gl = await page.evaluate(() => { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")) });
+  test.skip(!gl, "sin WebGL");
+  await page.locator("#m3live").scrollIntoViewIfNeeded();
+  await expect(page.locator("#m3live.on canvas")).toBeVisible({ timeout: 20000 });
+  await page.click('.m3-floors [data-f="1"]');
+  await expect(page.locator('.m3-floors [data-f="1"]')).toHaveAttribute("aria-pressed", "true");
+  await page.click('.m3-zoom [data-z="+"]');
+  await page.click('.m3-floors [data-f="all"]');
   await sinErrores(err);
 });
