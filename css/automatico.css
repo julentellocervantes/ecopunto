@@ -1,0 +1,31 @@
+/* v12 · Piloto automático */
+.avi .xic{width:24px;height:24px;display:block;margin:auto}
+.auic{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--verde) 14%,transparent);color:var(--verde);flex:none}
+.auic .xic{width:20px;height:20px}
+.aurl,.aulog,.wau{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:8px}
+.aurl li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:10px 12px;border:2px solid var(--hair);border-radius:12px;background:var(--field)}
+.aurl label.ck{margin:0;justify-content:space-between;gap:14px;cursor:pointer}
+.aurl label.ck b{display:block}.aurl label.ck small{display:block;font-weight:500;color:var(--dim);margin-top:2px}
+.aurl input:disabled{opacity:.45}
+.ausec{margin-top:6px}
+.auup{max-width:420px}
+.auobl{margin:8px 0}
+.aulog li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:8px 10px;border:2px solid var(--hair);border-radius:12px}
+.aulog b{display:block}.aulog small{color:var(--dim)}.aulog .wmini{margin:0;white-space:nowrap}
+.aukp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+.aukp div{padding:12px;border:2px solid var(--hair);border-radius:12px;background:var(--field)}
+.aukp b{display:block;font:900 1.5rem/1.05 var(--disp)}.aukp small{color:var(--dim)}
+.auwin{display:flex;gap:10px;align-items:center;margin:0 0 12px}.auwin .xic{width:22px;height:22px;color:var(--amar,#E7B416)}
+.aubt{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.aubt .btn{flex:1 1 180px;text-align:center;text-decoration:none}
+.aulink{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:4px 0 10px}.aulink .xic{width:20px;height:20px}
+#aupt,#aurt{width:100%;font:500 .9rem/1.45 var(--sans);resize:vertical}
+.wau li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.wau li>span:nth-child(2){font-weight:600}
+.wau li b{text-align:right;font-weight:800}
+.tbw .wau li b{white-space:normal;overflow-wrap:break-word}
+@media (max-width:560px){.aukp{grid-template-columns:1fr}.aukp div{display:flex;align-items:baseline;gap:10px}.aukp b{font-size:1.25rem}}
+@media (prefers-reduced-motion:no-preference){.aurl li,.aulog li{animation:auIn .32s cubic-bezier(.2,.8,.2,1) both}.aurl li:nth-child(2){animation-delay:.03s}.aurl li:nth-child(3){animation-delay:.06s}.aurl li:nth-child(4){animation-delay:.09s}.aurl li:nth-child(5){animation-delay:.12s}.aurl li:nth-child(6){animation-delay:.15s}}
+@keyframes auIn{from{opacity:0;transform:translateY(6px)}}
+.auobl li{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:2px solid var(--hair);border-radius:12px;background:var(--field);margin-bottom:6px}
+.auobl li::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:color-mix(in srgb,var(--verde) 18%,transparent);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.auobl li>*{position:relative}
