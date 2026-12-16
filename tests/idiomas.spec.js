@@ -33,3 +33,35 @@ for (const [l, palabra] of [["ca", "Configuració"], ["eu", "Ezarpenak"]]) {
     sinErrores(errores);
   });
 }
+
+test("los PDF y el Excel salen en el idioma elegido", async ({ page }) => {
+  const errores = vigilar(page);
+  await page.addInitScript(() => localStorage.setItem("ep_lang", "en"));
+  await abrirEmpresa(page, { demo: true });
+  const r = await page.evaluate(() => {
+    const J = window.jspdf.jsPDF;
+    return {
+      titulo: i18nStr("ECOPUNTO · INFORME ANUAL DE RESIDUOS"),
+      pagina: i18nStr("Página 2 de 5"),
+      wrapped: J.__i18n === true,
+    };
+  });
+  expect(r.titulo).toBe("ECOPUNTO · ANNUAL WASTE REPORT");
+  expect(r.pagina).toBe("Page 2 of 5");
+  expect(r.wrapped).toBe(true);
+  const [descarga] = await Promise.all([page.waitForEvent("download"), page.evaluate(() => anXLSX(new Date().getFullYear()))]);
+  expect(descarga.suggestedFilename()).toMatch(/\.xlsx$/);
+  sinErrores(errores);
+});
+
+for (const [ruta, texto] of [["/web/", "Request a demo"], ["/admin.html", "Sign in as manager"]]) {
+  test(`${ruta} se traduce y tiene selector de idioma`, async ({ page }) => {
+    const errores = vigilar(page);
+    await page.addInitScript(() => localStorage.setItem("ep_lang", "en"));
+    await page.goto(ruta);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByText(texto).first()).toBeVisible();
+    await expect(page.locator("select.lngsel")).toHaveValue("en");
+    sinErrores(errores);
+  });
+}

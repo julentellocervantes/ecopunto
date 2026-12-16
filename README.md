@@ -58,7 +58,8 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 - `js/22-idiomas.js` traduce lo que aparece en pantalla (textos, marcadores, etiquetas accesibles y avisos) con el diccionario `js/i18n/textos.js` (filas `[es, en, ca, eu]`), que solo se descarga si el idioma no es el castellano. Los números, meses y días se respetan.
 - Lo que escribe cada organización (nombres de departamentos, zonas, contenedores) no se traduce. El buscador entiende también palabras en el idioma elegido (`I18N_KW`).
 - Para añadir un texto nuevo: añade su fila a `js/i18n/textos.js`. Si un texto tiene números, escríbelo con `{0}`, `{1}`…
-- Por ahora siguen en castellano los PDF, el Excel, el panel de administración, la web de presentación y los textos legales.
+- v8.3: también se traducen los PDF (informe, informe anual y certificado de borrado), el Excel anual, el panel de administración y la web de presentación, que tienen su propio selector de idioma. Los nombres que pone la organización se mantienen y el resto de la frase se traduce (huecos `{s}` en el diccionario).
+- Siguen en castellano los textos legales, que son borradores pendientes de revisión.
 
 ## v8.1 · Accesibilidad y tutorial
 
