@@ -62,9 +62,13 @@ const RE=new RegExp("("+Object.keys(EM).map(reEsc).join("|")+")\\uFE0F?","gu");
 /* Estilo «serigrafía de plantilla»: una plancha de color plano desplazada (como la sombra dura de las tarjetas)
    y encima el trazo de tinta cortado con los puentes de la letra stencil. Sin degradados. */
 const defs=document.createElementNS("http://www.w3.org/2000/svg","svg");defs.setAttribute("width","0");defs.setAttribute("height","0");defs.setAttribute("aria-hidden","true");defs.style.position="absolute";
-defs.innerHTML='<defs><mask id="ic-cut" maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32"><rect x="-4" y="-4" width="32" height="32" fill="#fff"/><path d="M11.35 -4h1.3v9.6h-1.3zM-4 14.35h8.6v1.3H-4zM19.4 14.35H28v1.3h-8.6z" fill="#000"/></mask></defs>';
+defs.innerHTML='<defs><mask id="ic-cut" maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32"><rect x="-4" y="-4" width="32" height="32" fill="#fff"/><path d="M11.35 -4h1.3v9.6h-1.3zM-4 14.35h8.6v1.3H-4zM19.4 14.35H28v1.3h-8.6z" fill="#000"/></mask>'+
+ '<pattern id="ic-dots" patternUnits="userSpaceOnUse" width="2.4" height="2.4" patternTransform="rotate(30)"><circle cx="1.2" cy="1.2" r=".55" fill="#fff" fill-opacity=".55"/></pattern></defs>';
 document.body.prepend(defs);
-const html=k=>{const d=I[k];return d?`<span class="ic" data-a="${d[2]}" style="--ic:${d[0]}" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="pl" transform="translate(1.6 1.6)">${d[1]}</g><g class="ink" mask="url(#ic-cut)">${d[1]}</g></svg></span>`:""};
+/* cada icono arranca en un punto distinto de su ciclo para que no se muevan todos a la vez */
+let seq=0;
+const html=k=>{const d=I[k];if(!d)return"";const n=seq++,dl=-((n*0.73)%2.4).toFixed(2);
+ return `<span class="ic" data-a="${d[2]}" style="--ic:${d[0]};--dl:${dl}s;--rg:${(n%3)}" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="pl">${d[1]}</g><g class="ink" mask="url(#ic-cut)">${d[1]}</g><g class="em"><path d="M20.2 3.6l1.6-1.6M21.4 7h2.2M17.6 1.6V-.6"/></g></svg></span>`};
 const SKIP=/^(SCRIPT|STYLE|TEXTAREA|TITLE|INPUT)$/;
 function swap(root){if(!root)return;if(root.nodeType===3){root=root.parentNode;if(!root)return}
  if(root.nodeType!==1||root.closest&&root.closest("svg"))return;
