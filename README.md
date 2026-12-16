@@ -42,7 +42,7 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 ## Licencias de terceros
 
-Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
+Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
 ## Espacios e Inicio con widgets (v5)
 
@@ -74,6 +74,14 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 - **Foto del albarán** en Balance → Gestores: la app lee el texto en el dispositivo (Tesseract.js, `vendor/tesseract/`, unos 6 MB que solo se descargan la primera vez) y rellena fecha, kilos (prefiere el peso neto, pasa toneladas a kilos), residuo por su **código LER**, n.º de documento y gestor. La foto no sale del dispositivo. Nuevo campo LER en las entregas y en el CSV.
 - **Informe anual** en Balance → Informe: **PDF** para la memoria de sostenibilidad (portada, indicadores **GRI 306-3, 306-4 y 306-5**, por tipo, mes a mes, sedes, departamentos, retos, entregas a gestor con LER, equipos dados de salida y metodología con los factores de CO2) y **Excel (.xlsx)** con una hoja por apartado y todos los registros del año. El Excel se genera en el navegador sin librerías.
 - **Servidor:** `supabase/v8_empresas.sql` (también al final de `ecopunto_supabase.sql`) añade las solicitudes de demo y los ajustes compartidos (`org_settings`, `ep_xs_get`, `ep_xs_put`, solo responsables, con control de versión). Va después de v6 y v7. Sin aplicarlo, sedes y retos se guardan en el dispositivo.
+
+## v11 · El mapa del edificio en 3D
+
+- Al pulsar **Listo** en el editor del mapa, el plano se levanta como una maqueta: las plantas suben, las paredes crecen y los contenedores caen en su sitio.
+- Cada contenedor lleva un aro con su estado (al día, pronto, toca vaciar); los que toca vaciar tienen además un haz de luz que se ve desde lejos.
+- Arrastrar gira, la rueda o el pellizco acercan, y tocar un contenedor abre su ficha. Botones para ver todas las plantas apiladas, la vista desde arriba y recentrar. Interruptor 2D / 3D en la cabecera (se recuerda).
+- El widget del mapa muestra una captura en 3D de la planta y el modo pantalla enseña la maqueta girando sola.
+- Código en `js/25-mapa3d.js` y estilos al final de `css/mapa.css`. Usa un paquete reducido de three.js 0.187.0 (MIT, `vendor/three-ep.min.js`, unos 145 KB comprimido) que solo se descarga la primera vez que se abre la vista 3D. Sin WebGL, el mapa sigue en 2D.
 
 ## v7.1 · Web de presentación, textos legales y pruebas automáticas
 
