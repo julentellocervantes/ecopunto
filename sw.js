@@ -1,7 +1,7 @@
 /* EcoPunto: service worker.
    La página siempre se pide primero a la red: quien abre el enlace ve la última versión publicada.
    Sin conexión, se usa la copia guardada. Sube VERSION cuando cambies archivos de vendor/, fonts/ o icons/. */
-const VERSION = "ecopunto-v5.3.0";
+const VERSION = "ecopunto-v5.4.0";
 const CORE = [
   "./", "index.html", "manifest.webmanifest",
   "fonts/bigshoulders-stencil.woff2", "fonts/atkinson-next.woff2",

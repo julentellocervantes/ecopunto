@@ -1,6 +1,6 @@
 # EcoPunto
 
-App de reciclaje para **centros educativos, empresas y oficinas**. Nació en el Hackatón medioambiental de la Semana Ambiental UC3M (2A SMR: Rostyslav Dariichuk y Julen Tello Cervantes) y ahora reúne todas las mejoras en una sola app.
+App de reciclaje para **centros educativos, empresas y oficinas**. Creada por Rostyslav Dariichuk y Julen Tello. Todas las mejoras viven en esta misma app.
 
 ## Qué hace
 
@@ -52,6 +52,14 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 - Solo en Personal: racha semanal y reto de la semana.
 - v5.1: en ordenador cada sección cabe en la pantalla sin bajar (el Inicio es un tablero con páginas: flechas, puntos, rueda del ratón o RePág/AvPág). Los widgets se mueven manteniéndolos pulsados y arrastrando (también en el móvil).
 - v5.2: en ordenador no hay barras de desplazamiento: los widgets crecen hasta que cabe su contenido, las listas largas van por páginas dentro de su tarjeta y los desplegables que no caben se abren encima. Empresa: pestaña **Gestores** en Balance (archivo cronológico de entregas a gestor autorizado con n.º de documento y CSV para auditoría, cifras de la empresa: personas, €/kg) y widgets **Próximas recogidas** y **Ahorro estimado**.
+
+## v5.4 · Más a la vista e informe renovado
+
+- Nuevos widgets en el Inicio: **Lo que puedes hacer** (atajos a escanear, foto, equipos, informe, gestores, modo pantalla o logros), **Este mes** (reparto por tipo y comparación con el mes anterior), **Informe del mes** (descarga en un toque) y **Equipos** (inventario y borrados pendientes, en organización).
+- Widgets más claros: predominan el blanco y el gris; el color queda en los detalles.
+- El nombre de la empresa del fondo se mueve más despacio y se ve menos.
+- Informe PDF y vista previa con nuevo diseño: cabecera oscura con verde, tarjetas de cifras, barra de reparto por tipo, gráfico mensual y tablas más limpias.
+- Fuera las referencias a ATECA y a la hackatón; quedan los creadores.
 
 ## v5.3 · Anotar en el centro
 
