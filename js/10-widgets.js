@@ -5,7 +5,7 @@ var WDEF={/* id: [título en organización, título personal, icono, enlace] */
  find:["¿Dónde va?","¿Dónde va?","🔎",""],meta:["Meta del mes","Tu meta del mes","🎯","Balance"],quick:["Anotar recogida","Anotar recogida","⚖️","Formulario completo"],
  liga:["Liga del mes","","🥇","Liga"],part:["Participación","","✓",""],
  last:["Últimas recogidas","Lo último que has anotado","♻️","Todo"],
- aten:["Necesita atención","","⚠️",""],reco:["Próximas recogidas","","🗑️",""],ahorro:["Ahorro estimado","","🎯","Cifras"],team:["Tu equipo","","🔗",""],bins:["Contenedores","Contenedores","🗑️",""],tip:["Consejo del día","Consejo del día","💡",""],app:["Lo que puedes hacer","Lo que puedes hacer","🛠",""],mes:["Este mes","","♻️","Balance"],inf:["Informe del mes","Tu resumen del mes","📄",""],inv:["Equipos","","💻","Abrir"]};
+ aten:["Necesita atención","","⚠️",""],reco:["Próximas recogidas","","🗑️",""],ahorro:["Ahorro estimado","","🎯","Cifras"],team:["Tu equipo","","🔗",""],bins:["Contenedores","Contenedores","🗑️",""],tip:["Consejo del día","Consejo del día","💡",""],app:["Lo que puedes hacer","Lo que puedes hacer","🛠",""],mes:["Este mes","","♻️","Balance"],inf:["Informe del mes","Tu resumen del mes","📄",""],inv:["Equipos","","💻","Abrir"],mapa:["Mapa del edificio","","🔳","Abrir"]};
 var WST=null,WQK=null,TIPI=0,WEDIT=false,KIO=null;
 const DAY=864e5,wkStart=ts=>{const d=new Date(ts);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
 function wState(){if(!WST){const d=S.get("ep_home",null)||{};WST=Object.assign({q8:1,q9:1},d,{o:Array.isArray(d.o)?d.o:[],h:Array.isArray(d.h)?d.h:[]})}return WST}
@@ -150,7 +150,7 @@ function wPack(){const g=$("#wg");if(!g)return;let pg=$("#wpg");
  g.classList.add("board");const r=g.getBoundingClientRect(),C=Math.max(2,Math.min(5,Math.floor((r.width+14)/250))),RW=Math.max(4,Math.min(9,Math.floor((r.height+14)/112)));
  g.style.setProperty("--bc",C);g.style.setProperty("--br",RW);
  if(!r.width||!r.height)return;const vis=wOrder().filter(k=>!wState().h.includes(k)&&$(`#wg>.w[data-w="${k}"]`));let p=-1,occ;const nw=()=>{p++;occ=Array.from({length:RW},()=>Array(C).fill(0))};
- const SZ={},WS2={quick:[2,5],find:[1,4],bins:[2,2],app:[2,3],mes:[2,3],inf:[1,2],inv:[1,2]};vis.forEach(k=>SZ[k]=(WS2[k]||[1,2]).slice());if($("#out").children.length)SZ.find=[Math.min(2,C),RW];
+ const SZ={},WS2={quick:[2,5],mapa:[2,3],find:[1,4],bins:[2,2],app:[2,3],mes:[2,3],inf:[1,2],inv:[1,2]};vis.forEach(k=>SZ[k]=(WS2[k]||[1,2]).slice());if($("#out").children.length)SZ.find=[Math.min(2,C),RW];
  const place=()=>{p=-1;nw();vis.forEach(k=>{let [w,h]=SZ[k];w=Math.min(w,C);h=Math.min(h,RW);let pos=null;
   for(let t=0;t<2&&!pos;t++){for(let y=0;y<=RW-h&&!pos;y++)for(let x=0;x<=C-w&&!pos;x++){let ok=true;for(let a=0;a<h&&ok;a++)for(let b=0;b<w;b++)if(occ[y+a][x+b]){ok=false;break}if(ok)pos=[x,y]}if(!pos)nw()}
   for(let a=0;a<h;a++)for(let b=0;b<w;b++)occ[pos[1]+a][pos[0]+b]=1;

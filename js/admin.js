@@ -15,11 +15,12 @@ const show=id=>["login","noorg","panel"].forEach(x=>$("#"+x).hidden=x!==id);
 const ACT={registro_borrado:["Registro borrado","bad"],equipo_alta:["Equipo dado de alta","ok"],equipo_borrado_datos:["Borrado de datos certificado","ok"],
  equipo_salida:["Salida de equipo",""],equipo_cambio:["Equipo modificado",""],equipo_eliminado:["Equipo eliminado","bad"],
  configuracion_cambiada:["Configuración cambiada",""],responsable_anadido:["Responsable añadido","ok"],responsable_quitado:["Responsable quitado","bad"],
- codigo_cambiado:["Código de acceso cambiado","bad"],codigo_responsable_cambiado:["Código de responsable cambiado",""],permisos_cambiados:["Permisos cambiados",""],organizacion_creada:["Organización creada","ok"]};
+ codigo_cambiado:["Código de acceso cambiado","bad"],codigo_responsable_cambiado:["Código de responsable cambiado",""],permisos_cambiados:["Permisos cambiados",""],mapa_cambiado:["Mapa del edificio cambiado",""],organizacion_creada:["Organización creada","ok"]};
 const actName=a=>(ACT[a]||[a])[0];
 function detail(a,d){d=d||{};if(a==="registro_borrado")return `${fmt(d.kg)} kg de ${d.tipo} · ${d.grupo} · ${d.zona} · ${fdt(d.fecha)}${d.estimado?" · estimado":""}`;
  if(/^equipo_/.test(a))return [d.codigo,d.tipo,d.serie?"n.º serie "+d.serie:"",d.borrado&&a==="equipo_borrado_datos"?"método "+d.borrado.met+" · "+(d.borrado.resp||""):"",d.salida&&a==="equipo_salida"?"destino "+d.salida.dest+(d.salida.ent?" · "+d.salida.ent:""):""].filter(Boolean).join(" · ");
- if(a==="permisos_cambiados")return `Anotar: ${d.anotar} · Inventario: ${d.inventario}`;
+ if(a==="permisos_cambiados")return `Anotar: ${d.anotar} · Inventario: ${d.inventario}${d.mapa?" · Mapa: "+d.mapa:""}`;
+ if(a==="mapa_cambiado")return `${d.plantas} planta${d.plantas==1?"":"s"} · ${d.salas} salas · ${d.contenedores} contenedores`;
  if(a==="configuracion_cambiada")return `${d.nombre||""} · ${(d.grupos||[]).length} grupos · ${(d.zonas||[]).length} zonas · meta ${d.meta} kg`;
  if(a==="responsable_quitado")return d.email||"";if(a==="organizacion_creada")return d.nombre||"";return ""}
 let ORGS=[],CODE="",OV=null,AUD=[],AP=0;const APN=25;
@@ -45,7 +46,7 @@ function render(){const o=OV.org,p=o.perms||{};
   .map(([v,t])=>`<div class="kpi"><b>${esc(v)}</b><small>${esc(t)}</small></div>`).join("");
  $("#admins").innerHTML=OV.admins.map(a=>`<li><span class="av">${esc((a.email||"?")[0].toUpperCase())}</span><span class="tx"><b>${esc(a.email)}</b><small>Desde ${fdt(a.since).split(",")[0]} · último acceso ${fdt(a.last_sign_in)}</small></span>${a.me?'<span class="tag">Tú</span>':""}${OV.admins.length>1?`<button type="button" class="lnk" data-rm="${esc(a.user_id)}" data-em="${esc(a.email)}">Quitar</button>`:""}</li>`).join("");
  $("#acode").textContent=o.admin_code||"—";$("#ocode").textContent=o.code;
- $("#pan").value=p.anotar==="responsables"?"responsables":"todos";$("#pinv").value=p.inventario==="responsables"?"responsables":"todos";
+ $("#pan").value=p.anotar==="responsables"?"responsables":"todos";$("#pinv").value=p.inventario==="responsables"?"responsables":"todos";if($("#pmap"))$("#pmap").value=p.mapa==="responsables"?"responsables":"todos";
  const acts=[...new Set(AUD.map(a=>a.action))],cur=$("#af").value;
  $("#af").innerHTML='<option value="">Todo</option>'+acts.map(a=>`<option value="${esc(a)}"${a===cur?" selected":""}>${esc(actName(a))}</option>`).join("");
  audRender()}
@@ -80,7 +81,7 @@ const rot=(which,btn,msg)=>async()=>{if(!btn.dataset.sure){btn.dataset.sure=1;bt
  toast(msg);load()};
 $("#arot").onclick=rot("admin",$("#arot"),"Nuevo código de responsable creado");
 $("#orot").onclick=rot("code",$("#orot"),"Nuevo código de acceso. Compártelo con el equipo.");
-$("#psave").onclick=()=>busy($("#psave"),async()=>{const {error}=await sb.rpc("ep_admin_perms",{p_code:CODE,p_perms:{anotar:$("#pan").value,inventario:$("#pinv").value}});if(error){toast(errMsg(error));return}toast("Permisos guardados");load()});
+$("#psave").onclick=()=>busy($("#psave"),async()=>{const {error}=await sb.rpc("ep_admin_perms",{p_code:CODE,p_perms:{anotar:$("#pan").value,inventario:$("#pinv").value,mapa:$("#pmap").value}});if(error){toast(errMsg(error));return}toast("Permisos guardados");load()});
 
 $("#xall").onclick=()=>busy($("#xall"),async()=>{const d=await exp();if(d)save(`EcoPunto_auditoria_${slug()}_${stamp()}.json`,JSON.stringify(d,null,2),"application/json")});
 $("#xrec").onclick=()=>busy($("#xrec"),async()=>{const d=await exp();if(!d)return;
