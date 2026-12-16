@@ -42,7 +42,7 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 ## Licencias de terceros
 
-Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
+Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
 ## Espacios e Inicio con widgets (v5)
 
@@ -51,6 +51,15 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 - Solo en organización: liga del mes, participación (quién falta por anotar y recordatorio), avisos que necesitan atención, código para invitar y **modo pantalla** para una tele.
 - v5.1: en ordenador cada sección cabe en la pantalla sin bajar (el Inicio es un tablero con páginas: flechas, puntos, rueda del ratón o RePág/AvPág). Los widgets se mueven manteniéndolos pulsados y arrastrando (también en el móvil).
 - v5.2: en ordenador no hay barras de desplazamiento: los widgets crecen hasta que cabe su contenido, las listas largas van por páginas dentro de su tarjeta y los desplegables que no caben se abren encima. Empresa: pestaña **Gestores** en Balance (archivo cronológico de entregas a gestor autorizado con n.º de documento y CSV para auditoría, cifras de la empresa: personas, €/kg) y widgets **Próximas recogidas** y **Ahorro estimado**.
+
+## v8 · Sedes, retos, avisos, albaranes e informe anual
+
+- **Varias sedes.** Ajustes → Sedes: cada sede (oficina, nave, centro) con su ciudad, sus personas y sus zonas. Balance → **Sedes** las compara por kilos, kilos por persona, % separado del resto, CO2 evitado, recogidas, días con registro y evolución de 6 meses, con periodo elegible. Widget **Sedes** en Inicio. Las recogidas se asignan a la sede por su zona, así no cambia nada al anotar.
+- **Retos entre departamentos** con el premio que pone la empresa: residuo (o todo lo separado), métrica (kilos, recogidas, días anotando o kilos por persona), fechas y quién participa. Clasificación en directo en Balance → Departamentos y logros y widget **Reto** en Inicio; al terminar muestra el ganador.
+- **Avisos** (campana junto a Ajustes): contenedores que toca vaciar (según el mapa y la frecuencia de cada residuo), departamentos que llevan días sin anotar (los días se eligen) y retos que terminan o ya tienen ganador. Cada aviso tiene su acción (anotar, enviar recordatorio, ver el reto). **Notificaciones** del navegador opcionales en cada dispositivo; con la app instalada en Chrome, el service worker avisa en segundo plano de los contenedores que vencen (sincronización periódica).
+- **Foto del albarán** en Balance → Gestores: la app lee el texto en el dispositivo (Tesseract.js, `vendor/tesseract/`, unos 6 MB que solo se descargan la primera vez) y rellena fecha, kilos (prefiere el peso neto, pasa toneladas a kilos), residuo por su **código LER**, n.º de documento y gestor. La foto no sale del dispositivo. Nuevo campo LER en las entregas y en el CSV.
+- **Informe anual** en Balance → Informe: **PDF** para la memoria de sostenibilidad (portada, indicadores **GRI 306-3, 306-4 y 306-5**, por tipo, mes a mes, sedes, departamentos, retos, entregas a gestor con LER, equipos dados de salida y metodología con los factores de CO2) y **Excel (.xlsx)** con una hoja por apartado y todos los registros del año. El Excel se genera en el navegador sin librerías.
+- **Servidor:** `supabase/v8_empresas.sql` (también al final de `ecopunto_supabase.sql`) añade las solicitudes de demo y los ajustes compartidos (`org_settings`, `ep_xs_get`, `ep_xs_put`, solo responsables, con control de versión). Va después de v6 y v7. Sin aplicarlo, sedes y retos se guardan en el dispositivo.
 
 ## v7.1 · Web de presentación, textos legales y pruebas automáticas
 
@@ -99,6 +108,7 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 | `js/12-ajustes.js` | Ajustes, temas, primeros pasos, PIN |
 | `js/13-anotar-qr.js` · `14-configuracion.js` · `15-arranque.js` | Anotar por bolsas, QR de contenedores, escáner, configuración, instalación y arranque |
 | `js/16-mapa.js` · `17-plano.js`, `css/mapa.css` | Mapa del edificio y detección de bocetos y planos |
+| `js/18-empresa.js` · `19-albaran.js` · `20-informe-anual.js`, `css/empresa.css` | Sedes, retos, avisos, diálogo accesible, foto del albarán e informe anual con Excel |
 | `supabase/` | SQL del servidor (`ecopunto_supabase.sql` completo; `v6_inventario_auditoria.sql` y `v7_mapa.sql` para actualizar, en ese orden) |
 
 ## v5.7 · Móvil legible
