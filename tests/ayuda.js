@@ -26,6 +26,13 @@ async function abrirEmpresa(page, { demo = false, extra = {} } = {}) {
   await page.waitForFunction(() => typeof recs !== "undefined" && document.getElementById("app") && !document.getElementById("app").inert, null, { timeout: 15000 });
 }
 
+/** Abre Ajustes: en escritorio desde la cabecera; en el móvil desde el botón «Más» de la barra inferior. */
+async function abrirAjustes(page) {
+  if (await page.locator("#st").isVisible()) { await page.click("#st"); return; }
+  await page.click("#tbmas");
+  await page.locator(".mvov .mvt", { hasText: /Ajustes|Settings|Ezarpenak/ }).click();
+}
+
 async function sinErrores(errores) { expect(errores, "Errores de JavaScript: " + errores.join(" | ")).toEqual([]); }
 
-module.exports = { vigilar, abrirEmpresa, sinErrores };
+module.exports = { vigilar, abrirEmpresa, abrirAjustes, sinErrores };

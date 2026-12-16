@@ -1,7 +1,7 @@
 // Revisión automática de accesibilidad (WCAG 2.2 A y AA) con axe-core y comprobaciones de teclado.
 const { test, expect } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
-const { abrirEmpresa } = require("./ayuda");
+const { abrirEmpresa, abrirAjustes } = require("./ayuda");
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const graves = r => r.violations.filter(v => v.impact === "serious" || v.impact === "critical").map(v => `${v.id}: ${v.nodes.slice(0, 3).map(n => n.target.join(" ")).join(" | ")}`);
 
@@ -13,7 +13,7 @@ test("las secciones de la app no tienen fallos graves de accesibilidad", async (
     await page.waitForTimeout(600);
     graves(await new AxeBuilder({ page }).withTags(TAGS).analyze()).forEach(f => fallos.push(`${t}${v ? "/" + v : ""} ${f}`));
   }
-  await page.click("#st"); await page.waitForTimeout(400);
+  await abrirAjustes(page); await page.waitForTimeout(400);
   graves(await new AxeBuilder({ page }).withTags(TAGS).analyze()).forEach(f => fallos.push("ajustes " + f));
   expect(fallos).toEqual([]);
 });
