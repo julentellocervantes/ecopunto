@@ -160,3 +160,15 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 - Botón flotante **+ Anotar** en Equipos y Balance que abre una ventana rápida con el mismo formulario.
 - **Modo organización** con fondo en blancos, grises y negros con toques verdes (también en oscuro) y el nombre de la empresa desplazándose en el fondo con poca opacidad (se detiene con "reducir movimiento").
 - Widgets rediseñados: esquinas redondeadas, iconos en color, número con degradado, brillo en el botón de guardar.
+
+## v9 · Siguiente ronda
+
+- **Previsión del mes**: en Inicio y en Balance, «a este ritmo cerraréis el mes con X kg, el Y % del objetivo».
+- **Rachas**: cada grupo muestra cuántas semanas seguidas lleva anotando (liga del Inicio y de Balance).
+- **Avisos desde el QR**: al escanear un contenedor se puede avisar de que está lleno, roto o mal separado. Sale en la campana, pone el contenedor en rojo en el mapa y aparece en el panel de administración. Un aviso de «lleno» se resuelve solo al anotar la recogida.
+- **Página pública de impacto** (`impacto.html`): un responsable la activa en Ajustes y obtiene un enlace propio (no el código de la organización) y una insignia para incrustar en la web. Solo muestra totales.
+- **Indicadores ESG (GRI 306)** en Balance → ESG: residuos generados, no destinados y destinados a eliminación, tasa de valorización, peligrosos, kg por persona y tabla con código LER orientativo. CSV y texto para la memoria de sostenibilidad.
+- **Resumen semanal** para Teams, WhatsApp o correo; **diploma PDF** del ganador del mes; **recogidas al calendario** (.ics).
+- **Copia de seguridad** completa del dispositivo e **importar histórico** desde CSV (Ajustes).
+- **Ctrl+K** (o Cmd+K) abre un buscador de acciones en el ordenador.
+- Servidor: `supabase/v9_mejoras.sql` (también al final de `ecopunto_supabase.sql`).
