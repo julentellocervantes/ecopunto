@@ -15,13 +15,15 @@
  if(stage&&!RM&&matchMedia("(hover:hover) and (pointer:fine)").matches){let raf=0;
   addEventListener("pointermove",e=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;stage.style.setProperty("--rx",(-y*5).toFixed(2)+"deg");stage.style.setProperty("--ry",(x*7).toFixed(2)+"deg")})},{passive:true})}
 
+ /* ---------- Vídeos: solo se reproducen mientras se ven (y nunca con «reducir movimiento») ---------- */
+ const vids=$$("video[data-auto]");
+ if(RM)vids.forEach(v=>{v.removeAttribute("autoplay");v.pause();v.controls=true});
+ else if("IntersectionObserver" in window){const vo=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&v.offsetParent!==null){v.preload="auto";const p=v.play();p&&p.catch(()=>{})}else v.pause()}),{rootMargin:"120px"});vids.forEach(v=>vo.observe(v))}
+
  /* ---------- Al bajar: las secciones aparecen y la maqueta 3D se endereza ---------- */
  const rv=$$("[data-r]");
  if(rv.length&&"IntersectionObserver" in window&&!RM){document.documentElement.classList.add("rv");
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -12% 0px"});rv.forEach(e=>io.observe(e))}
- const m3=$("#m3shot");
- if(m3&&!RM){let on=false;const upd=()=>{const r=m3.getBoundingClientRect(),h=innerHeight,p=Math.max(0,Math.min(1,(h-r.top)/(h*.85)));m3.style.setProperty("--p",p.toFixed(3))};
-  new IntersectionObserver(es=>{on=es[0].isIntersecting}).observe(m3);addEventListener("scroll",()=>{if(on)requestAnimationFrame(upd)},{passive:true});upd()}
 
  /* ---------- Recorrido: la captura cambia con el paso que se lee ---------- */
  const steps=$$(".steps li"),shots=$$(".shot-l");
