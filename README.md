@@ -1,6 +1,6 @@
 # EcoPunto
 
-App de reciclaje para **centros educativos, empresas y oficinas**. Creada por Rostyslav Dariichuk y Julen Tello. Todas las mejoras viven en esta misma app.
+App de reciclaje para **empresas, oficinas y centros educativos**: mide los residuos, la trazabilidad de los equipos y el CO2 evitado, y lo deja listo para un informe o una auditoría. Creada por Rostyslav Dariichuk y Julen Tello. Todas las mejoras viven en esta misma app.
 
 ## Qué hace
 
@@ -32,7 +32,7 @@ Ajustes → **Organización, contenedores y QR**:
 
 ## Compartir datos entre dispositivos
 
-Sin servidor, cada móvil guarda sus propios registros. Para que toda la organización comparta liga e informe, sigue [supabase/LEEME_conectar_Supabase.md](supabase/LEEME_conectar_Supabase.md) (unos 10 minutos, plan gratuito). Con una organización conectada, el nombre, los grupos y las zonas los cambia un responsable en Ajustes → Responsables. El inventario de equipos sigue guardándose en cada dispositivo.
+Sin servidor, cada móvil guarda sus propios registros. Para que toda la organización comparta liga e informe, sigue [supabase/LEEME_conectar_Supabase.md](supabase/LEEME_conectar_Supabase.md) (unos 10 minutos, plan gratuito). Con una organización conectada, el nombre, los grupos y las zonas los cambia un responsable en Ajustes → Responsables. Desde v6 el inventario de equipos también se comparte (ejecuta además `supabase/v6_inventario_auditoria.sql`, ya incluido al final de `ecopunto_supabase.sql`).
 
 ## Publicación
 
@@ -46,12 +46,41 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 
 ## Espacios e Inicio con widgets (v5)
 
-- Toca el logo de EcoPunto para cambiar de espacio: **Personal** (solo para ti) o cada **organización** (centro, empresa, oficina, demo). Cada espacio guarda sus propios datos en el dispositivo; "main" conserva los datos de versiones anteriores.
+- Toca el logo de EcoPunto para cambiar de organización (centro, empresa, oficina, demo). Cada una guarda sus propios datos en el dispositivo; "main" conserva los datos de versiones anteriores.
 - El Inicio es una rejilla de widgets que se pueden mover y ocultar con **Personalizar** (se guarda por espacio).
 - Solo en organización: liga del mes, participación (quién falta por anotar y recordatorio), avisos que necesitan atención, código para invitar y **modo pantalla** para una tele.
-- Solo en Personal: racha semanal y reto de la semana.
 - v5.1: en ordenador cada sección cabe en la pantalla sin bajar (el Inicio es un tablero con páginas: flechas, puntos, rueda del ratón o RePág/AvPág). Los widgets se mueven manteniéndolos pulsados y arrastrando (también en el móvil).
 - v5.2: en ordenador no hay barras de desplazamiento: los widgets crecen hasta que cabe su contenido, las listas largas van por páginas dentro de su tarjeta y los desplegables que no caben se abren encima. Empresa: pestaña **Gestores** en Balance (archivo cronológico de entregas a gestor autorizado con n.º de documento y CSV para auditoría, cifras de la empresa: personas, €/kg) y widgets **Próximas recogidas** y **Ahorro estimado**.
+
+## v6 · Lista para empresas
+
+- **Solo organizaciones.** Se quita el modo personal: la app se centra en empresas, oficinas y centros. Si un dispositivo tenía datos en el antiguo espacio Personal, se conservan como una organización llamada «Mi casa»; si estaba vacío, desaparece.
+- **Inventario de equipos en la nube.** Con organización compartida, cada equipo (alta, borrado de datos certificado, salida) se guarda en el servidor y lo ven todos los responsables. Funciona sin conexión: los cambios esperan en el móvil y se envían al volver. La primera vez que un móvil entra en una organización, sube los equipos que tenía guardados solo en él.
+- **Panel de administración** en [`admin.html`](https://julentellocervantes.github.io/ecopunto/admin.html) (también desde Ajustes → Responsables): resumen, responsables (añadir con código, quitar), permisos (quién puede anotar y quién gestiona el inventario), cambiar el código de acceso o el de responsable, **historial de cambios** (quién borró qué y cuándo) y **exportación para auditoría** (JSON completo y CSV de registros con quién los anotó, inventario e historial).
+- **Un solo widget «Este mes»** con kilos y comparación, reparto por tipo, CO2 evitado con equivalencias y las últimas 8 semanas (sustituye a «Este mes», «Semana a semana» e «Impacto»).
+- **5 temas**: Automático, Noche, Bosque, Océano y Alto contraste. Quien tenía un tema retirado pasa al automático (Medianoche pasa a Noche).
+- **Escáner**: en modo «código de barras o QR» con ZXing, algunos QR de contenedor no se leían al reducir la imagen; ahora se prueba también jsQR sobre la imagen entera.
+- **Código separado en archivos**: `css/` (base, vivo, secciones, widgets, organización, ajustes y temas, admin) y `js/` (numerados en el orden en que se cargan). Siguen siendo scripts normales sin compilación: las funciones y variables son globales y cada archivo puede usar lo de los anteriores. El service worker pide `css/` y `js/` primero a la red.
+- Guía para un piloto con una empresa: [docs/piloto-empresa.md](docs/piloto-empresa.md).
+
+### Estructura
+
+| Archivo | Qué contiene |
+|---|---|
+| `index.html` | La app (marcado) y dos scripts pequeños que se ejecutan antes de pintar (tema y bienvenida) |
+| `admin.html`, `js/admin.js`, `css/admin.css` | Panel de administración |
+| `js/01-base.js` | Utilidades, espacios, tipos de residuo, configuración de la organización, CO2 |
+| `js/02-iconos.js` | Iconos animados propios |
+| `js/03-buscar.js` · `05-clasificar.js` | Buscador tolerante, foto, códigos de barras, catálogo |
+| `js/04-interfaz.js` | Registros, accesibilidad, pestañas |
+| `js/06-equipos.js` | Diagnóstico, registrar, inventario RAEE y certificado |
+| `js/07-balance.js` | Balance, liga, logros e informe |
+| `js/08-animacion.js` | Fondo vivo y respuesta al toque |
+| `js/09-nube.js` | Datos compartidos (Supabase) e inventario en la nube |
+| `js/10-widgets.js` · `11-mejoras.js` | Inicio con widgets, selector de organización, modo pantalla, gestores |
+| `js/12-ajustes.js` | Ajustes, temas, primeros pasos, PIN |
+| `js/13-anotar-qr.js` · `14-configuracion.js` · `15-arranque.js` | Anotar por bolsas, QR de contenedores, escáner, configuración, instalación y arranque |
+| `supabase/` | SQL del servidor (`ecopunto_supabase.sql` completo, `v6_inventario_auditoria.sql` para actualizar) |
 
 ## v5.7 · Móvil legible
 
@@ -65,7 +94,7 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 
 - **Ajustes** como panel lateral (hoja inferior en móvil) con tarjetas: Apariencia, Herramientas, Organización compartida y Datos y privacidad.
 - Las opciones son filas con icono, título, descripción y flecha; los desplegables también. Los selectores (tamaño de texto, animaciones…) son controles segmentados.
-- **Galería de temas**: Automático, Cartón, Grafito, Noche, Bosque, Océano, Arena, Lavanda, Coral, Medianoche y Alto contraste. Se guarda por espacio y se aplica al instante, también al abrir la app.
+- **Galería de temas**: se guarda por espacio y se aplica al instante, también al abrir la app. Desde v6 quedan 5: Automático, Noche, Bosque, Océano y Alto contraste.
 
 ## v5.5 · Bienvenida, logo y modo pantalla
 

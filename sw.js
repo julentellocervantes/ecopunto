@@ -1,9 +1,11 @@
 /* EcoPunto: service worker.
    La página siempre se pide primero a la red: quien abre el enlace ve la última versión publicada.
-   Sin conexión, se usa la copia guardada. Sube VERSION cuando cambies archivos de vendor/, fonts/ o icons/. */
-const VERSION = "ecopunto-v5.7.0";
+   Sin conexión, se usa la copia guardada. El código de css/ y js/ también se pide primero a la red.
+   Sube VERSION cuando cambies archivos de vendor/, fonts/ o icons/, o añadas archivos nuevos a css/ o js/. */
+const VERSION = "ecopunto-v6.0.0";
 const CORE = [
-  "./", "index.html", "manifest.webmanifest",
+  "./", "index.html", "admin.html", "manifest.webmanifest",
+  "css/admin.css", "css/ajustes-temas.css", "css/base.css", "css/organizacion.css", "css/secciones.css", "css/vivo.css", "css/widgets.css", "js/01-base.js", "js/02-iconos.js", "js/03-buscar.js", "js/04-interfaz.js", "js/05-clasificar.js", "js/06-equipos.js", "js/07-balance.js", "js/08-animacion.js", "js/09-nube.js", "js/10-widgets.js", "js/11-mejoras.js", "js/12-ajustes.js", "js/13-anotar-qr.js", "js/14-configuracion.js", "js/15-arranque.js", "js/admin.js",
   "fonts/bigshoulders-stencil.woff2", "fonts/atkinson-next.woff2",
   "vendor/jspdf.umd.min.js", "vendor/qrcode.js", "vendor/jsQR.js", "vendor/supabase.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"
@@ -34,6 +36,21 @@ self.addEventListener("fetch", e => {
 
   // Páginas (también las que abren los QR con ?t=…): primero la red, para tener siempre
   // la última versión; si no hay red o tarda más de 4 s, la copia guardada.
+  // Panel de administración: su propia página, siempre de la red (copia guardada sin conexión).
+  if (url.pathname.endsWith("/admin.html")) {
+    e.respondWith((async () => {
+      const c = await caches.open(VERSION);
+      try {
+        const r = await timeout(fetch("admin.html", { cache: "no-cache" }), 4000);
+        if (r.ok) { c.put("admin.html", r.clone()); return r; }
+        throw new Error(String(r.status));
+      } catch (err) {
+        return (await c.match("admin.html")) || new Response("Sin conexión", { status: 503 });
+      }
+    })());
+    return;
+  }
+
   if (req.mode === "navigate" || url.pathname.endsWith("/index.html")) {
     e.respondWith((async () => {
       const c = await caches.open(VERSION);
@@ -43,6 +60,21 @@ self.addEventListener("fetch", e => {
         throw new Error(String(r.status));
       } catch (err) {
         return (await c.match("index.html")) || (await c.match("./")) || new Response("Sin conexión", { status: 503 });
+      }
+    })());
+    return;
+  }
+
+  // Código de la app (css/ y js/): también primero la red, para que cada cambio publicado se vea al momento.
+  if (/\/(css|js)\/[^/]+\.(css|js)$/.test(url.pathname)) {
+    e.respondWith((async () => {
+      const c = await caches.open(VERSION);
+      try {
+        const r = await timeout(fetch(req, { cache: "no-cache" }), 4000);
+        if (r.ok) { c.put(req, r.clone()); return r; }
+        throw new Error(String(r.status));
+      } catch (err) {
+        return (await c.match(req, { ignoreSearch: true })) || new Response("", { status: 504 });
       }
     })());
     return;

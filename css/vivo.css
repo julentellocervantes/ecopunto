@@ -1,0 +1,197 @@
+/* EcoPunto · vivo */
+/* =====================================================================
+   v4.1 · vivo: iconos animados, fondo en movimiento, transiciones y
+   respuesta a cada gesto. Todo se apaga con «Animaciones: desactivadas»
+   o con «reducir movimiento» del sistema.
+   ===================================================================== */
+#rain{position:fixed;inset:0;width:100%;height:var(--mh,100%);z-index:0;pointer-events:none}
+.app{z-index:1}
+:root{--spring:cubic-bezier(.3,1.6,.45,1);--ease:cubic-bezier(.2,.9,.2,1)}
+
+/* ---- iconos ---- */
+.ic{display:inline-flex;width:1.45em;height:1.45em;vertical-align:-.36em;flex:none;margin-right:.1em}
+.ic svg{width:100%;height:100%;overflow:visible}
+.ic .s{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic .f{fill:var(--ig);stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.ic .p{fill:var(--paper);stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.ic .a{transform-box:fill-box;transform-origin:center;animation-duration:2.4s;animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-play-state:paused}
+.ic[data-a=wig] .a{animation-name:icWig;transform-origin:50% 90%}
+.ic[data-a=tilt] .a{animation-name:icTilt;transform-origin:50% 0}
+.ic[data-a=pop] .a{animation-name:icPop;animation-timing-function:var(--spring)}
+.ic[data-a=spin] .a{animation-name:icSpin;animation-duration:5s;animation-timing-function:linear}
+.ic[data-a=spin2] .a{animation-name:icSpin2;animation-duration:3.2s}
+.ic[data-a=blink] .a{animation-name:icBlink}
+.ic[data-a=squash] .a{animation-name:icSquash;transform-origin:50% 100%}
+.ic[data-a=rise] .a{animation-name:icRise;animation-timing-function:ease-in}.ic[data-a=rise] .a+.a{animation-delay:-1.2s}
+.ic[data-a=fill] .a{animation-name:icFill;transform-origin:50% 100%}
+.ic[data-a=type] .a{animation-name:icType;animation-timing-function:steps(4)}
+.ic[data-a=feed] .a{animation-name:icFeed}
+.ic[data-a=glow] .a{animation-name:icGlow}
+.ic[data-a=lid] .a{animation-name:icLid;transform-origin:0 100%}
+.ic[data-a=buzz] .a{animation-name:icBuzz;animation-duration:1.6s}
+.ic[data-a=bob] .a{animation-name:icBob}
+.ic[data-a=scan] .a{animation-name:icScan}
+.ic[data-a=drive] .a{animation-name:icDrive;animation-duration:1.4s}
+.ic[data-a=sway] .a{animation-name:icSway;transform-origin:50% 100%;animation-duration:3.2s}
+.ic[data-a=slosh] .a{animation-name:icSlosh;transform-origin:50% 100%}
+.ic[data-a=flag] .a{animation-name:icFlag;transform-origin:0 50%;animation-duration:1.2s}
+.ic[data-a=draw] .a{stroke-dasharray:16;animation-name:icDraw;animation-iteration-count:1;animation-duration:.6s;animation-delay:.1s;animation-fill-mode:backwards}
+@keyframes icWig{0%,55%,100%{transform:rotate(0)}65%{transform:rotate(-14deg)}80%{transform:rotate(10deg)}90%{transform:rotate(-4deg)}}
+@keyframes icTilt{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes icPop{0%,60%,100%{transform:scale(1)}72%{transform:scale(1.28)}84%{transform:scale(.92)}}
+@keyframes icSpin{to{transform:rotate(360deg)}}
+@keyframes icSpin2{0%,40%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@keyframes icBlink{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes icSquash{0%,60%,100%{transform:scale(1)}70%{transform:scale(1.12,.78)}82%{transform:scale(.94,1.08)}}
+@keyframes icRise{0%{transform:translateY(4px);opacity:0}25%{opacity:1}100%{transform:translateY(-8px);opacity:0}}
+@keyframes icFill{0%{transform:scaleY(.15)}55%,100%{transform:scaleY(1)}}
+@keyframes icType{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 0 0 0)}}
+@keyframes icFeed{0%{transform:translateY(-6px)}60%,100%{transform:translateY(1px)}}
+@keyframes icGlow{0%,100%{filter:none}50%{filter:drop-shadow(0 0 4px #FFD84A) drop-shadow(0 0 10px rgba(255,216,74,.8))}}
+@keyframes icLid{0%,55%,100%{transform:rotate(0)}70%,85%{transform:rotate(-28deg)}}
+@keyframes icBuzz{0%,70%,100%{transform:translateX(0)}74%{transform:translateX(-1.5px) rotate(-6deg)}78%{transform:translateX(1.5px) rotate(6deg)}82%{transform:translateX(-1px)}86%{transform:translateX(1px)}}
+@keyframes icBob{50%{transform:translateY(-2.5px)}}
+@keyframes icScan{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@keyframes icDrive{0%,100%{transform:translate(0,0)}25%{transform:translate(1px,-.8px)}75%{transform:translate(-1px,.4px)}}
+@keyframes icSway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes icSlosh{0%,100%{transform:skewY(-8deg)}50%{transform:skewY(8deg)}}
+@keyframes icFlag{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.7) skewY(8deg)}}
+@keyframes icDraw{from{stroke-dashoffset:16}}
+/* se mueven donde importan: al pasar por encima, en lo elegido, en resultados y avisos */
+:is(button,.chip,label,.rec,.act,.bd):hover .ic .a,.res .ic .a,.qhd .ic .a,.sel .ic .a,.on .ic .a,.bd.ok .ic .a,.toast .ic .a,.eq .ic .a,.note-tape .ic .a,.act .ic .a,.phbtn .ic .a,.rk .ic .a,.tip .ic .a,.wl .ic .a{animation-play-state:running}
+.act .ai .ic{width:2.3rem;height:2.3rem;margin:0}
+.res h2 .ic,.qhd h2 .ic{width:1.15em;height:1.15em;vertical-align:-.12em;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.18))}
+.rec>span:first-child .ic{width:1.9rem;height:1.9rem}
+.rk .ic{width:1.8rem;height:1.8rem}
+.eq span .ic{width:2.2rem;height:2.2rem}
+.bd .ic{width:1.7rem;height:1.7rem}
+.toast .ic{width:1.5em;height:1.5em}
+
+/* ---- color con volumen: degradados en lugar de planos ---- */
+.btn{background:linear-gradient(160deg,color-mix(in srgb,var(--ink) 72%,var(--pc)) 0%,var(--ink) 55%);overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);transition:left .7s var(--ease);pointer-events:none}
+.btn:hover::after,.btn:focus-visible::after{left:120%}
+.btn.ghost{background:linear-gradient(165deg,var(--paper),var(--field))}
+.box,.stat{background:linear-gradient(170deg,var(--paper) 55%,color-mix(in srgb,var(--paper) 88%,var(--pc)))}
+.act{background:radial-gradient(120% 140% at var(--mx,0%) var(--my,0%),color-mix(in srgb,var(--paper) 78%,var(--b)),var(--paper) 60%)}
+.act::before{background:linear-gradient(180deg,color-mix(in srgb,var(--b) 60%,#fff),var(--b))}
+.seg button.sel,.subtabs button.on{position:relative}
+.seg button.sel{background:linear-gradient(160deg,color-mix(in srgb,var(--ink) 70%,var(--pc)),var(--ink));animation:selPop .4s var(--spring)}
+@keyframes selPop{0%{transform:scale(.9)}}
+.chip.phbtn{background:linear-gradient(160deg,#FFE27A,var(--amar))}
+/* tapa del resultado: franja con brillo que recorre */
+.res{border-top:2px solid var(--line);padding-top:34px}
+.res::before{content:"";position:absolute;left:0;right:0;top:0;height:18px;border-bottom:2px solid var(--ink);border-radius:3px 3px 0 0;background:linear-gradient(90deg,transparent 30%,rgba(255,255,255,.45) 45%,transparent 60%) 0 0/250% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--c,var(--pc)) 65%,#fff),var(--c,var(--pc)));animation:band 3.2s ease-in-out infinite}
+@keyframes band{0%{background-position:120% 0,0 0}60%,100%{background-position:-120% 0,0 0}}
+.res>.tag{top:-6px}
+.qhd{border-top:2px solid var(--line);padding-top:34px}
+.qhd::before{content:"";position:absolute;left:0;right:0;top:0;height:18px;border-bottom:2px solid var(--ink);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 65%,#fff),var(--c))}
+.qhd>.tag{top:-6px}
+.tag{background:linear-gradient(170deg,color-mix(in srgb,var(--c,var(--ink)) 75%,#fff),var(--c,var(--ink)))}
+.bar .t>.f{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.22) 0 6px,transparent 6px 12px),linear-gradient(180deg,color-mix(in srgb,var(--c,var(--pc)) 70%,#fff),var(--c,var(--pc)));background-size:17px 17px,auto;animation:stripes 1s linear infinite}
+@keyframes stripes{to{background-position:17px 0,0 0}}
+.stat:nth-child(1){border-top:2px solid var(--line);padding-top:22px;background:linear-gradient(var(--azul),var(--azul)) top/100% 10px no-repeat,linear-gradient(170deg,var(--paper) 55%,color-mix(in srgb,var(--paper) 88%,var(--azul)))}
+.stat:nth-child(2){border-top:2px solid var(--line);padding-top:22px;background:linear-gradient(var(--naran),var(--naran)) top/100% 10px no-repeat,linear-gradient(170deg,var(--paper) 55%,color-mix(in srgb,var(--paper) 88%,var(--naran)))}
+.stat:nth-child(3){border-top:2px solid var(--line);padding-top:22px;background:linear-gradient(var(--verde),var(--verde)) top/100% 10px no-repeat,linear-gradient(170deg,var(--paper) 55%,color-mix(in srgb,var(--paper) 88%,var(--verde)))}
+.stat:nth-child(4){border-top:2px solid var(--line);padding-top:22px;background:linear-gradient(var(--gris),var(--gris)) top/100% 10px no-repeat,linear-gradient(170deg,var(--paper) 55%,color-mix(in srgb,var(--paper) 88%,var(--gris)))}
+/* titular de portada: tinta que se mueve entre colores de contenedor */
+.hero h1{background:linear-gradient(100deg,var(--ink) 0 34%,var(--verde) 42%,var(--azul) 50%,var(--naran) 58%,var(--ink) 66% 100%) 0 0/320% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:inkflow 7s ease-in-out infinite}
+@keyframes inkflow{0%,15%{background-position:100% 0}85%,100%{background-position:0 0}}
+.pane>h1{background:linear-gradient(90deg,var(--ink),color-mix(in srgb,var(--ink) 55%,var(--pc)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-bottom:2px}
+.pane>h1::after{background:linear-gradient(90deg,var(--pc),color-mix(in srgb,var(--pc) 50%,#fff));-webkit-text-fill-color:initial}
+
+/* ---- cubo con líquido que se mueve ---- */
+.gauge .lv{transform:translateY(calc(26px + (1 - var(--lvl,0)) * 104px));transform-box:view-box;transition:transform 1.4s var(--spring)}
+.gauge .wv{animation:wave 2.6s linear infinite}
+.gauge .w2{opacity:.55;animation-duration:3.8s;animation-direction:reverse}
+.gauge .bub{fill:rgba(255,255,255,.75);animation:bub 3s ease-in infinite}.gauge .bub+.bub{animation-delay:-1.4s}.gauge .bub+.bub+.bub{animation-delay:-.6s}
+@keyframes wave{to{transform:translateX(56px)}}
+@keyframes bub{0%{transform:translateY(96px);opacity:0}20%{opacity:1}90%{opacity:.9}100%{transform:translateY(4px);opacity:0}}
+.gauge{transition:transform .5s var(--spring)}
+.gauge.tl{transform:perspective(600px) rotateX(var(--rx,0)) rotateY(var(--ry,0))}
+.gauge b{transition:transform .4s var(--spring)}
+
+/* ---- toques: salpicadura de color y muelle ---- */
+.splash{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--b,var(--pc)) 55%,transparent) 0,transparent 62%);transform:scale(0);animation:splash .6s var(--ease) forwards;z-index:0}
+.btn .splash{background:radial-gradient(circle,rgba(255,255,255,.4),transparent 62%)}
+@keyframes splash{to{transform:scale(1);opacity:0}}
+.btn>*,.act>*{position:relative;z-index:1}
+.chip,.seg button,.kb,.subtabs button,.qf button,.cl,.x,.tools button,.nv button{overflow:hidden;transition:transform .45s var(--spring),background-color .2s,color .2s,border-color .2s,box-shadow .2s}
+:is(.chip,.seg button,.subtabs button,.qf button,.cl,.x,.nv button):active{transform:scale(.9);transition-duration:.08s}
+.btn,.act,.kb,.tools button{transition:transform .45s var(--spring),box-shadow .3s var(--ease),filter .2s}
+.btn:active,.act:active{transition-duration:.08s}
+.act,.stat,.bd.ok,.eq{transform-style:preserve-3d;transition:transform .5s var(--spring),box-shadow .3s}
+.act.tl,.stat.tl,.bd.ok.tl,.eq.tl{transform:perspective(700px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateY(-3px);box-shadow:7px 9px 0 var(--kraft3)}
+.act.tl:active{transform:perspective(700px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) scale(.96)}
+.qf button.sel i{animation:selPop .45s var(--spring)}
+
+/* ---- barra de contenedores: burbuja que salta a la sección elegida ---- */
+.tabbar .ind{display:block;position:absolute;z-index:0;top:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));width:calc((100% - 24px)/5);left:calc(8px + var(--i,0) * ((100% - 24px)/5 + 2px));border-radius:14px;border:2px solid var(--ink);background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--ib,var(--verde)) 30%,var(--paper)),var(--paper));box-shadow:0 6px 18px -8px var(--ib,var(--verde));transition:left .6s var(--spring),background .4s}
+.tabbar[data-i="0"]{--ib:var(--verde)}.tabbar[data-i="1"]{--ib:var(--amar)}.tabbar[data-i="2"]{--ib:var(--azul)}.tabbar[data-i="3"]{--ib:var(--naran)}.tabbar[data-i="4"]{--ib:var(--marron)}
+.tabbar button{z-index:1}
+.tabbar{background:linear-gradient(180deg,color-mix(in srgb,var(--paper) 88%,transparent),var(--paper));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.nv button.on .bin{animation:binHop .6s var(--spring)}
+@keyframes binHop{30%{transform:translateY(-6px) scale(1.12,.9)}60%{transform:translateY(0) scale(.95,1.06)}}
+.nv button.on span{background:none;color:var(--ink)}
+.side .nv button.on{background:radial-gradient(120% 120% at 0% 50%,color-mix(in srgb,var(--b,var(--verde)) 25%,var(--paper)),var(--paper));border:2px solid var(--ink);box-shadow:var(--lift-s)}
+.side .nv button{border:2px solid transparent;transition:background .3s,transform .45s var(--spring)}
+.side .nv button:hover{transform:translateX(4px)}
+header{position:relative;z-index:3;transition:background .3s,box-shadow .3s}
+header.sc{background:color-mix(in srgb,var(--kraft) 80%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 16px -12px rgba(0,0,0,.4)}
+
+/* ---- transiciones entre pantallas ---- */
+main{view-transition-name:pane}
+.tabbar{view-transition-name:tabbar}.side{view-transition-name:side}.col>header{view-transition-name:head}
+::view-transition-old(root),::view-transition-new(root){animation:none}
+::view-transition-old(pane){animation:vtOut .3s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(pane){animation:vtIn .5s var(--ease) both}
+html[data-dir=b]::view-transition-old(pane){animation-name:vtOutB}
+html[data-dir=b]::view-transition-new(pane){animation-name:vtInB}
+@keyframes vtOut{to{opacity:0;transform:translateX(-70px) rotate(-1.5deg) scale(.95);filter:blur(6px)}}
+@keyframes vtIn{from{opacity:0;transform:translateX(90px) rotate(1.5deg) scale(.97);filter:blur(6px)}}
+@keyframes vtOutB{to{opacity:0;transform:translateX(70px) rotate(1.5deg) scale(.95);filter:blur(6px)}}
+@keyframes vtInB{from{opacity:0;transform:translateX(-90px) rotate(-1.5deg) scale(.97);filter:blur(6px)}}
+html:not(.vt) .pane.on{animation:vtIn .5s var(--ease) both}
+html:not(.vt)[data-dir=b] .pane.on{animation-name:vtInB}
+/* las tarjetas entran como etiquetas que se pegan */
+.pane.on :is(.acts,.cols,.dash,.stats,.badges)>*{animation:stick .6s var(--spring) backwards}
+.pane.on :is(.acts,.cols,.dash,.stats,.badges)>:nth-child(2){animation-delay:.06s}
+.pane.on :is(.acts,.cols,.dash,.stats,.badges)>:nth-child(3){animation-delay:.12s}
+.pane.on :is(.acts,.cols,.dash,.stats,.badges)>:nth-child(4){animation-delay:.18s}
+.pane.on :is(.acts,.cols,.dash,.stats,.badges)>:nth-child(n+5){animation-delay:.24s}
+@keyframes stick{0%{opacity:0;transform:translateY(26px) rotate(var(--rot,-2deg)) scale(.94)}}
+.pane.on :is(.acts,.cols,.dash)>:nth-child(even){--rot:2deg}
+.pane>h1{animation:stencil .7s var(--ease) backwards}
+@keyframes stencil{from{clip-path:inset(-40px 100% -20px 0);transform:translateX(-10px)}to{clip-path:inset(-40px -20px -20px 0)}}
+.hero h1{animation:inkflow 7s ease-in-out infinite,stencil .8s var(--ease) backwards}
+/* arrastre horizontal con el dedo */
+main.drag{transition:none!important}
+main.back{transition:transform .5s var(--spring),opacity .3s}
+
+/* ---- avisos y pantallas superpuestas con muelle ---- */
+.toast{transition:opacity .25s,transform .5s var(--spring);display:flex;align-items:center;gap:8px}
+.toast:not(.on){transform:translate(-50%,40px) rotate(-6deg) scale(.8)}
+.sheet .panel{animation:sheetUp .55s var(--spring)}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+.scrim{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0}}
+.ov:not([hidden]){animation:ovIn .5s var(--spring)}
+@keyframes ovIn{from{opacity:0;transform:translateY(40px) scale(.97)}}
+.bd.new{animation:stamp .7s var(--spring)}
+.pt{border-radius:2px}
+
+/* ---- bienvenida con entrada orquestada ---- */
+.wt span{animation:dropIn .9s var(--spring) backwards}.wt span:nth-child(2){animation-delay:.12s}
+.wt .w2{animation:tape .6s var(--spring) .55s backwards}
+@keyframes dropIn{from{opacity:0;transform:translateY(-70px) rotate(-6deg)}}
+@keyframes tape{from{opacity:0;transform:rotate(-30deg) scale(1.8)}}
+.wt .e{background:linear-gradient(100deg,var(--verde),var(--azul),var(--verde)) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:dropIn .9s var(--spring) backwards,inkflow 6s ease-in-out 1s infinite}
+.wdots i{animation:dotHop 2.4s var(--spring) infinite}.wdots i:nth-child(2){animation-delay:.12s}.wdots i:nth-child(3){animation-delay:.24s}.wdots i:nth-child(4){animation-delay:.36s}.wdots i:nth-child(5){animation-delay:.48s}
+@keyframes dotHop{0%,40%,100%{transform:translateY(0)}20%{transform:translateY(-8px)}}
+.wtag,.wc .btn,.wsm{animation:stick .7s var(--spring) backwards}.wtag{animation-delay:.35s}.wc .btn{animation-delay:.45s}.wc .btn+.btn{animation-delay:.52s}.wsm{animation-delay:.65s}
+.wl{background:transparent!important}
+body:has(.wl:not(.out)) .app{opacity:0}
+.app{transition:opacity .6s ease .1s}
+.wl.out{transform:translateY(-60px) rotate(-3deg) scale(1.05);opacity:0;transition:opacity .5s,transform .6s var(--ease)}
+@media (prefers-reduced-motion:reduce){::view-transition-old(pane),::view-transition-new(pane){animation:none}}
+.res .res{padding-top:30px!important}
