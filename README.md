@@ -52,6 +52,19 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 - v5.1: en ordenador cada sección cabe en la pantalla sin bajar (el Inicio es un tablero con páginas: flechas, puntos, rueda del ratón o RePág/AvPág). Los widgets se mueven manteniéndolos pulsados y arrastrando (también en el móvil).
 - v5.2: en ordenador no hay barras de desplazamiento: los widgets crecen hasta que cabe su contenido, las listas largas van por páginas dentro de su tarjeta y los desplegables que no caben se abren encima. Empresa: pestaña **Gestores** en Balance (archivo cronológico de entregas a gestor autorizado con n.º de documento y CSV para auditoría, cifras de la empresa: personas, €/kg) y widgets **Próximas recogidas** y **Ahorro estimado**.
 
+## v8.2 · Idiomas
+
+- La app está en **castellano, inglés, catalán y euskera**. Se elige en Ajustes → Apariencia → Idioma; la primera vez se usa el idioma del navegador.
+- `js/22-idiomas.js` traduce lo que aparece en pantalla (textos, marcadores, etiquetas accesibles y avisos) con el diccionario `js/i18n/textos.js` (filas `[es, en, ca, eu]`), que solo se descarga si el idioma no es el castellano. Los números, meses y días se respetan.
+- Lo que escribe cada organización (nombres de departamentos, zonas, contenedores) no se traduce. El buscador entiende también palabras en el idioma elegido (`I18N_KW`).
+- Para añadir un texto nuevo: añade su fila a `js/i18n/textos.js`. Si un texto tiene números, escríbelo con `{0}`, `{1}`…
+- Por ahora siguen en castellano los PDF, el Excel, el panel de administración, la web de presentación y los textos legales.
+
+## v8.1 · Accesibilidad y tutorial
+
+- **Revisión de accesibilidad** (WCAG 2.2 A y AA) con axe-core en todas las secciones, Ajustes, bienvenida, panel de administración, web y textos legales; queda como prueba automática (`tests/accesibilidad.spec.js`) para que no vuelva a fallar. Arreglado: contraste del botón «+ Anotar», tamaño de los puntos de página del Inicio (24 px), nombres accesibles del logo, la campana y la bienvenida, enlace «Saltar al contenido», gráficos mensuales y de reparto con descripción en texto, ventanas con foco atrapado, Escape y vuelta del foco, y cortes de palabra en los tipos de residuo del móvil. Declaración en [`legal/accesibilidad.html`](legal/accesibilidad.html).
+- **Tutorial interactivo** la primera vez que alguien entra (también en la demo): ilumina Anotar, ¿Dónde va?, las secciones, Avisos, Ajustes y el selector de organización. Se recorre con botones o flechas, se salta con Escape y se puede repetir en Ajustes → Ver el tutorial.
+
 ## v8 · Sedes, retos, avisos, albaranes e informe anual
 
 - **Varias sedes.** Ajustes → Sedes: cada sede (oficina, nave, centro) con su ciudad, sus personas y sus zonas. Balance → **Sedes** las compara por kilos, kilos por persona, % separado del resto, CO2 evitado, recogidas, días con registro y evolución de 6 meses, con periodo elegible. Widget **Sedes** en Inicio. Las recogidas se asignan a la sede por su zona, así no cambia nada al anotar.
