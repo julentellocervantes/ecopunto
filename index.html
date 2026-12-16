@@ -1250,11 +1250,11 @@ html.introon body{overflow:hidden}
 /* Campos de apariencia */
 .sfld{margin:0 0 12px}.sfld .lb{display:flex;align-items:center;gap:8px;font:800 .86rem var(--sans);margin-bottom:8px}.sfld .lb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* Botones de opciones: control segmentado */
-.seg{gap:0;padding:4px;background:var(--field);border:2px solid var(--hair);border-radius:14px}
-.seg button{background:transparent;border:0;border-radius:10px;min-height:42px;font:800 .84rem/1.2 var(--sans);color:var(--dim);transition:background .25s,color .2s,transform .3s var(--spring)}
-.seg button:hover:not(.sel){color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.seg button.sel{background:var(--ink);color:var(--paper);box-shadow:0 3px 0 color-mix(in srgb,var(--ink) 40%,transparent)}
-.seg button.sel::before{display:none}
+.sheet .seg{gap:0;padding:4px;background:var(--field);border:2px solid var(--hair);border-radius:14px}
+.sheet .seg button{background:transparent;border:0;border-radius:10px;min-height:42px;font:800 .84rem/1.2 var(--sans);color:var(--dim);transition:background .25s,color .2s,transform .3s var(--spring)}
+.sheet .seg button:hover:not(.sel){color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.sheet .seg button.sel{background:var(--ink);color:var(--paper);box-shadow:0 3px 0 color-mix(in srgb,var(--ink) 40%,transparent)}
+.sheet .seg button.sel::before{display:none}
 /* Filas de opciones */
 .srow{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 14px;margin:0 0 8px;border:2px solid var(--hair);border-radius:14px;background:var(--field);color:var(--ink);text-align:left;font:inherit;transition:transform .35s var(--spring),border-color .2s,background .2s,box-shadow .2s}
 .srow:last-child{margin-bottom:0}
@@ -1301,6 +1301,65 @@ html[data-th="medianoche"][data-th]{--kraft:#0D1424;--kraft2:#070B15;--kraft3:#0
 html[data-th="medianoche"][data-th] body{background-color:#0D1424!important;background-image:radial-gradient(70% 55% at 100% 0%,rgba(96,165,250,0.16),transparent 60%),radial-gradient(60% 50% at 0% 100%,rgba(7,11,21,0.9),transparent 65%)!important;background-size:auto!important}
 html[data-th="contraste"][data-th]{--kraft:#FFFFFF;--kraft2:#E6E6E6;--kraft3:#000000;--paper:#FFFFFF;--field:#F2F2F2;--ink:#000000;--dim:#222222;--hair:rgba(0,0,0,0.15);--line:#000000;--ac:#007A3D;--ac2:#007A3D;--pc:#007A3D;--tint:rgba(0,122,61,0.14);--ring:rgba(0,122,61,0.3);--lift:4px 4px 0 #000000;--lift-s:2px 2px 0 #000000;--verde:#2B8150;--azul:#1F5FAF;--rojo:#C23A2C;--naran:#D9711C;--marron:#7B4A26;--gris:#5E6366;--warn:#8A5A00;--onwarn:#FFFFFF;--bad:#B3261E;--on:#FFFFFF;background:#FFFFFF!important;color-scheme:light}
 html[data-th="contraste"][data-th] body{background-color:#FFFFFF!important;background-image:radial-gradient(70% 55% at 100% 0%,rgba(0,122,61,0.16),transparent 60%),radial-gradient(60% 50% at 0% 100%,rgba(230,230,230,0.9),transparent 65%)!important;background-size:auto!important}
+/* ---------- v5.7 · Móvil legible: nada encogido, letra mínima y tarjetas que crecen ---------- */
+.seg button{border-radius:10px}
+.seg button.sel{border-radius:10px}
+@media (max-width:899px){
+ /* que nada quede debajo del botón flotante */
+ .pane{padding-bottom:96px}
+ /* títulos de los widgets: pueden ocupar dos líneas en vez de cortarse */
+ #wg .wh{flex-wrap:wrap;row-gap:4px}
+ #wg .wh h2{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.05;min-width:0;flex:1 1 140px}
+ #wg>.w::before{top:14px;right:14px}
+ /* tamaños mínimos de letra */
+ .wsub,.wempty{font-size:.95rem}
+ .wn small{font-size:1rem}
+ .qtd>span{font-size:.86rem;padding:6px 11px}
+ .qri{font-size:.86rem}.qri small{font-size:.78rem}
+ .qrh{font-size:.76rem}
+ .qsel label{font-size:.76rem}
+ .wapp b{font-size:.95rem}.wapp small{font-size:.84rem}
+ .wleg li{font-size:.95rem}
+ .wdv{font-size:.82rem}
+ .wrep-h small{font-size:.84rem}.wrep-k span{font-size:.82rem}.wrep-k b{font-size:1.5rem}
+ .winv span{font-size:.84rem}
+ .rpp-k small,.rpp-m small{font-size:.76rem}.rpp-t{font-size:.88rem}
+ .srt small,.thn small{font-size:.82rem}.thn{font-size:.84rem}
+ .weq small,.weq div small{font-size:.82rem}
+ .stat small,.stat span:not(.n){font-size:.86rem}
+ .lpg span{font-size:.86rem}
+ .eyebrow{font-size:.9rem}
+ .foot,.hint,.note{font-size:.92rem}
+ small{font-size:max(.8rem,1em)}
+ .wkb small{font-size:.72rem}
+ .qform .qt small{font-size:.76rem}
+}
+/* Anotar en móvil: tipos más grandes y legibles */
+@media (max-width:520px){
+ .qform .qt{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ .qform .qt button{min-height:78px;padding:8px 4px 10px;gap:5px}
+ .qform .qt .qti .ic{width:30px;height:30px}
+ .qform .qt small{font-size:.76rem;white-space:normal;line-height:1.1;overflow:visible;text-overflow:clip;overflow-wrap:break-word;hyphens:manual}
+ .qkw{grid-template-columns:1fr}
+ .qform .qps button{min-height:46px;font-size:.95rem}
+ .qsel{grid-template-columns:1fr}
+ .qsel select{min-height:50px;font-size:1rem}
+ .qform .qsv{min-height:60px;font-size:1.12rem}
+ .wapp{grid-template-columns:1fr 1fr}
+ .wapp button{min-height:104px;padding:12px}
+ .winv{grid-template-columns:1fr 1fr 1fr}
+ .wrep-k{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:360px){
+ .qform .qt{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .wapp{grid-template-columns:1fr}
+ .winv{grid-template-columns:1fr}
+ #wg>.w{padding:14px}
+}
+@media (max-width:520px){.fab{min-height:52px;padding:0 18px 0 13px;font-size:.98rem;right:14px}.fab svg{width:22px;height:22px}}
+@media (max-width:360px){.brand .spc .chev{display:none}}
+/* Tablet y pantallas bajas: los widgets grandes ocupan todo el ancho */
+#wg:not(.board)>.w[data-w="quick"],#wg:not(.board)>.w[data-w="app"],#wg:not(.board)>.w[data-w="find"]{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -1838,7 +1897,7 @@ let FIT=1,MAXH=0,LW=0,fitq=0;
 function fit(){const vv=window.visualViewport,w=Math.round(root.clientWidth||window.innerWidth),h=Math.round((vv&&vv.height)||window.innerHeight);
  if(Math.abs(w-LW)>2){LW=w;MAXH=0}MAXH=Math.max(MAXH,h);window.__MAXH=MAXH;
  const ph=Math.min(w,MAXH)<600,land=w>MAXH;let f=1;
- if(ph){f=land?Math.min(1,MAXH/430):Math.min(w/390,MAXH/800);f=Math.max(.84,Math.min(1.08,f))}
+ if(ph){f=land?Math.min(1,MAXH/430):Math.min(w/390,MAXH/800);f=Math.max(1,Math.min(1.08,f))}
  const ae=document.activeElement,typing=ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)&&ae.type!=="range",kb=ph&&typing&&h<MAXH*.78;
  FIT=f;root.style.setProperty("--vh",h+"px");root.style.setProperty("--mh",MAXH+"px");root.classList.add("fit");
  root.toggleAttribute("data-kb",!!kb);root.setAttribute("data-orient",land?"land":"port");setZ();if(kb||!typing)window.scrollTo(0,0)}

@@ -53,6 +53,14 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 - v5.1: en ordenador cada sección cabe en la pantalla sin bajar (el Inicio es un tablero con páginas: flechas, puntos, rueda del ratón o RePág/AvPág). Los widgets se mueven manteniéndolos pulsados y arrastrando (también en el móvil).
 - v5.2: en ordenador no hay barras de desplazamiento: los widgets crecen hasta que cabe su contenido, las listas largas van por páginas dentro de su tarjeta y los desplegables que no caben se abren encima. Empresa: pestaña **Gestores** en Balance (archivo cronológico de entregas a gestor autorizado con n.º de documento y CSV para auditoría, cifras de la empresa: personas, €/kg) y widgets **Próximas recogidas** y **Ahorro estimado**.
 
+## v5.7 · Móvil legible
+
+- El ajuste de pantalla ya no encoge la app en móviles (antes bajaba la letra hasta un 84 % según el alto). Solo puede agrandarla un poco en pantallas anchas.
+- Letra mínima en textos pequeños de widgets, Balance y Ajustes; los títulos de los widgets pasan a dos líneas en vez de cortarse.
+- Anotar en móvil: 4 tipos por fila (3 en pantallas muy estrechas) con nombres completos, kilos y selects a ancho completo.
+- Tablet: los widgets grandes ocupan todo el ancho. Los contenidos dejan sitio para el botón flotante.
+- Los controles segmentados nuevos quedan solo en Ajustes (en Anotar y Equipos aplastaban las listas).
+
 ## v5.6 · Ajustes rediseñados y temas
 
 - **Ajustes** como panel lateral (hoja inferior en móvil) con tarjetas: Apariencia, Herramientas, Organización compartida y Datos y privacidad.
