@@ -91,3 +91,28 @@ test("página pública de impacto con datos simulados y en modo insignia", async
   await expect(page.locator(".bd")).toContainText("kg separados");
   sinErrores(errores);
 });
+
+test("los widgets se mueven agarrando la luz y no cortan el texto", async ({ page }) => {
+  const err = vigilar(page);
+  await abrirEmpresa(page, { demo: true });
+  await page.evaluate(() => { tab(3); setView("res"); });
+  await page.waitForTimeout(1200);
+  // Ningún widget visible tiene contenido escondido
+  const cortados = await page.evaluate(() => [...document.querySelectorAll("#p4 .dash>.tbw")].filter(e => e.offsetParent && !e.closest(".tbscroll") && e.scrollHeight > e.clientHeight + 2).map(e => e.dataset.tk));
+  expect(cortados).toEqual([]);
+  const antes = await page.evaluate(() => { const it = TBM["bal-res"].L.find(i => !i.e.classList.contains("off")); return { k: it.k, y: it.y, x: it.x }; });
+  const h = page.locator(`#p4 .dash>.tbw[data-tk="${antes.k}"]>.tbh`);
+  let b = null; // espera a que el widget deje de moverse (animación de entrada)
+  await expect.poll(async () => { const a = await h.boundingBox(); await page.waitForTimeout(150); const c = await h.boundingBox(); b = c; return !!a && !!c && Math.abs(a.x - c.x) + Math.abs(a.y - c.y) < 0.5; }).toBe(true);
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++) { await page.mouse.move(b.x + b.width / 2 - i * 4, b.y + b.height / 2 + i * 30); await page.waitForTimeout(20); }
+  // Mientras se arrastra se ve dónde va a caer, con línea discontinua
+  await expect(page.locator(".tbtgt")).toBeVisible();
+  await page.mouse.up();
+  await expect(page.locator(".tbtgt")).toHaveCount(0);
+  const despues = await page.evaluate(k => { const it = TBM["bal-res"].L.find(i => i.k === k); return { y: it.y, x: it.x }; }, antes.k);
+  expect(despues).not.toEqual({ y: antes.y, x: antes.x });
+  expect(Object.keys(JSON.parse(await page.evaluate(() => localStorage.getItem("ep_tb")) || "{}")).length).toBeGreaterThan(0);
+  await sinErrores(err);
+});

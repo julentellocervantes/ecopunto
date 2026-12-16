@@ -88,6 +88,7 @@ test("informe anual en PDF y Excel", async ({ page }) => {
   const err = vigilar(page);
   await abrirEmpresa(page, { demo: true });
   await page.evaluate(() => { tab(3); setView("inf"); });
+  await page.waitForTimeout(300); await page.evaluate(() => tbReveal("#anpdf")); // los widgets van por páginas en ordenador
   const [pdf] = await Promise.all([page.waitForEvent("download"), page.click("#anpdf")]);
   expect(pdf.suggestedFilename()).toMatch(/informe-anual-\d{4}\.pdf$/);
   const [xl] = await Promise.all([page.waitForEvent("download"), page.click("#anxls")]);
