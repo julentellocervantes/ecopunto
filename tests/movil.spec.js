@@ -1,0 +1,38 @@
+// Menús del móvil: barra inferior con «Más», hoja que se cierra con Atrás/Escape y pestañas internas sin cortes.
+const { test, expect } = require("@playwright/test");
+const AxeBuilder = require("@axe-core/playwright").default;
+const { vigilar, abrirEmpresa, sinErrores } = require("./ayuda");
+
+test("el botón Más abre la hoja con todas las opciones y se cierra con Atrás y Escape", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "solo en el móvil");
+  const err = vigilar(page);
+  await abrirEmpresa(page, { demo: true });
+  await expect(page.locator("#st")).toBeHidden();
+  await expect(page.locator(".tabbar button")).toHaveCount(5);
+  await page.click("#tbmas");
+  const hoja = page.locator(".mvov [role=dialog]");
+  await expect(hoja).toBeVisible();
+  for (const t of ["Escanear", "Buscar", "Avisos", "Mapa del edificio", "Modo pantalla", "Ajustes", "Cambiar de organización", "Tutorial", "Liga y retos"]) await expect(hoja).toContainText(t);
+  await page.waitForTimeout(900);
+  const axe = await new AxeBuilder({ page }).include(".mvov").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(axe.violations.filter(v => v.impact === "serious" || v.impact === "critical").map(v => v.id + " " + v.nodes.map(n => n.target.join(" ") + " " + (n.any[0] && n.any[0].message)).join(" | "))).toEqual([]);
+  await page.goBack();
+  await expect(page.locator(".mvov")).toHaveCount(0);
+  expect(await page.evaluate(() => curTab)).toBe(0);
+  await page.click("#tbmas");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".mvov")).toHaveCount(0);
+  await page.click("#tbmas");
+  await page.locator(".mvov button", { hasText: "Liga y retos" }).click();
+  await expect(page.locator("#p4")).toBeVisible();
+  await sinErrores(err);
+});
+
+test("las pestañas internas de Balance caben sin desplazarse ni cortarse", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "solo en el móvil");
+  await abrirEmpresa(page, { demo: true });
+  await page.evaluate(() => tab(3));
+  const r = await page.evaluate(() => { const s = document.querySelector("#p4>.subtabs"); return { sw: s.scrollWidth, cw: s.clientWidth, cut: [...s.children].filter(b => b.offsetParent && b.scrollWidth > b.clientWidth + 1).length }; });
+  expect(r.sw).toBeLessThanOrEqual(r.cw + 1);
+  expect(r.cut).toBe(0);
+});

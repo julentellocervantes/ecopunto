@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { vigilar, abrirEmpresa, sinErrores } = require("./ayuda");
+const { vigilar, abrirEmpresa, abrirAjustes, sinErrores } = require("./ayuda");
 
 test("la app abre por primera vez sin errores", async ({ page }) => {
   const err = vigilar(page);
@@ -66,7 +66,7 @@ test("el buscador dice dónde va cada residuo", async ({ page }) => {
 test("ajustes se abre y se cierra con Escape", async ({ page }) => {
   const err = vigilar(page);
   await abrirEmpresa(page);
-  await page.click("#st");
+  await abrirAjustes(page);
   await expect(page.locator("#sheet")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator("#sheet")).toBeHidden();
