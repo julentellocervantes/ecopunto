@@ -1184,7 +1184,10 @@ const PDB=[["Open Food Facts","https://world.openfoodfacts.org","food"],["Open B
 const PFL="code,product_name,product_name_es,generic_name_es,generic_name,brands,quantity,image_front_small_url,image_small_url,packagings,packaging_tags,packaging_text_es,packaging_text,categories_tags,nutriscore_grade,ecoscore_grade,environmental_score_grade,labels_tags";
 const isCode=t=>/^\d{8,14}$/.test(String(t));
 const okEAN=c=>{if(!/^\d{8}$|^\d{12,14}$/.test(c))return false;const d=c.split("").map(Number),k=d.pop();let s=0;d.reverse().forEach((n,i)=>s+=n*(i%2?1:3));return (10-s%10)%10===k};
-const tg=t=>String(t||"").replace(/^[a-z]{2}:/,"").toLowerCase();
+const fixU=t=>{try{return /[ÃÂ]/.test(t)?decodeURIComponent(escape(t)):t}catch(e){return t}};
+const tg=t=>fixU(String(t||"")).replace(/^[a-z]{2}:/i,"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim().replace(/\s+/g,"-");
+/* pista de reciclaje que da la propia base de datos */
+const rcBin=r=>/paper|papel|azul|blue/.test(r)?"papel":/glass|vidrio|verde|green/.test(r)?"vidrio":/plastic|metal|brick|envase|yellow|amarill/.test(r)?"envases":/compost|organic|organico|marron|food-waste/.test(r)?"organico":/discard|general|resto|gris|grey/.test(r)?"resto":null;
 const SHP={bottle:"Botella",cap:"Tapón",lid:"Tapa",jar:"Tarro",can:"Lata",box:"Caja",tray:"Bandeja",film:"Film",bag:"Bolsa",pot:"Tarrina",tub:"Tarrina",wrapper:"Envoltorio",wrap:"Envoltorio",sachet:"Sobre",label:"Etiqueta",seal:"Precinto",sleeve:"Faja",brick:"Brick",capsule:"Cápsula",pod:"Cápsula",pouch:"Bolsa",cup:"Vaso",packet:"Paquete",pack:"Paquete",blister:"Blíster",cork:"Corcho",straw:"Pajita",tube:"Tubo",spray:"Spray","aerosol-can":"Aerosol",aerosol:"Aerosol",container:"Envase",case:"Estuche",net:"Malla",dispenser:"Dosificador",envelope:"Sobre",carton:"Cartón",sheet:"Lámina",stick:"Palito",spoon:"Cucharilla",clip:"Clip",tag:"Etiqueta",band:"Faja",cover:"Tapa",basket:"Cesta",bucket:"Cubo",flask:"Frasco",vial:"Frasco",canister:"Bote",drum:"Bidón",crate:"Caja",bowl:"Cuenco",plate:"Plato",glass:"Vaso",pump:"Dosificador",capsules:"Cápsulas",ring:"Anilla",tin:"Lata",wrapping:"Envoltorio",casing:"Envoltorio"};
 const MAT=[[/tetra|brick|brik|composite|compuesto|c-pap|8\d-c|multilayer|multicapa|beverage-carton|liquid-packaging/,"brick (multicapa)"],[/pet|polyethylene-terephthalate/,"plástico PET"],[/hdpe|high-density|pead/,"plástico PEAD"],[/ldpe|low-density|pebd/,"plástico PEBD"],[/polyprop|(^|-)pp($|-)|5-pp/,"plástico PP"],[/polystyr|poliestir|(^|-)e?ps($|-)|6-ps/,"plástico PS"],[/pvc/,"plástico PVC"],[/bioplast|(^|-)pla($|-)/,"bioplástico"],[/plastic|plastico/,"plástico"],[/alumin|(^|-)alu($|-)/,"aluminio"],[/steel|acero|hojalata|(^|-)fe($|-)|(^|-)tin($|-)/,"acero"],[/metal/,"metal"],[/glass|vidrio|cristal|(^|-)gl($|-)/,"vidrio"],[/cardboard|carton|fibreboard|paperboard|corrugated/,"cartón"],[/paper|papel|kraft|(^|-)pap($|-)/,"papel"],[/cork|corcho/,"corcho"],[/wood|madera/,"madera"],[/ceramic|ceramica|porcel/,"cerámica"],[/textil|fabric|cotton|algodon/,"tela"]];
 const matName=m=>{if(!m)return"";const x=MAT.find(r=>r[0].test(m));return x?x[1]:m.replace(/-/g," ")};
@@ -1200,7 +1203,7 @@ function binOf(m,s){s=s||"";
  return null}
 function pkParts(p){let L=[];const seen=new Set();
  const add=o=>{const k=(o.s||"")+"|"+(o.m||"")+"|"+(o.txt||"");if(seen.has(k))return;seen.add(k);L.push(o)};
- (Array.isArray(p.packagings)?p.packagings:[]).forEach(k=>{const s=tg(k&&k.shape),m=tg(k&&k.material);if(!s&&!m)return;add({s,m,bin:binOf(m,s),rc:tg(k.recycling),n:k.number_of_units})});
+ (Array.isArray(p.packagings)?p.packagings:[]).forEach(k=>{const s=tg(k&&k.shape),m=tg(k&&k.material);if(!s&&!m)return;const rc=tg(k.recycling);add({s,m,bin:binOf(m,s)||rcBin(rc),rc,n:k.number_of_units})});
  if(!L.length){const tags=(p.packaging_tags||[]).map(tg),mats=tags.filter(t=>binOf(t,"")),shp=tags.filter(t=>!binOf(t,"")&&shpName(t));
   if(mats.length===1&&shp.length)shp.forEach(s=>add({s,m:mats[0],bin:binOf(mats[0],s)}));
   else{mats.forEach(m=>add({s:"",m,bin:binOf(m,"")}));if(!mats.length)shp.forEach(s=>add({s,m:"",bin:binOf("",s)}))}}
