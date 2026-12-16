@@ -53,6 +53,12 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 - v5.1: en ordenador cada sección cabe en la pantalla sin bajar (el Inicio es un tablero con páginas: flechas, puntos, rueda del ratón o RePág/AvPág). Los widgets se mueven manteniéndolos pulsados y arrastrando (también en el móvil).
 - v5.2: en ordenador no hay barras de desplazamiento: los widgets crecen hasta que cabe su contenido, las listas largas van por páginas dentro de su tarjeta y los desplegables que no caben se abren encima. Empresa: pestaña **Gestores** en Balance (archivo cronológico de entregas a gestor autorizado con n.º de documento y CSV para auditoría, cifras de la empresa: personas, €/kg) y widgets **Próximas recogidas** y **Ahorro estimado**.
 
+## v5.6 · Ajustes rediseñados y temas
+
+- **Ajustes** como panel lateral (hoja inferior en móvil) con tarjetas: Apariencia, Herramientas, Organización compartida y Datos y privacidad.
+- Las opciones son filas con icono, título, descripción y flecha; los desplegables también. Los selectores (tamaño de texto, animaciones…) son controles segmentados.
+- **Galería de temas**: Automático, Cartón, Grafito, Noche, Bosque, Océano, Arena, Lavanda, Coral, Medianoche y Alto contraste. Se guarda por espacio y se aplica al instante, también al abrir la app.
+
 ## v5.5 · Bienvenida, logo y modo pantalla
 
 - **Pantalla de bienvenida** con el logo animado (y el nombre de la organización). Al tocarla se difumina y desaparece suavemente. Sale una vez por sesión.
