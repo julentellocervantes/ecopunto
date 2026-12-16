@@ -6,9 +6,37 @@
    · Radios en una sola escala: --r1 4px · --r2 8px · --r3 12px · --r4 18px (definidos en base.css).
    · Tintas planas: sin brillos, barridos ni textos en degradado. */
 
-/* Iconos de línea: misma plancha desplazada que los iconos de objetos */
+/* ---------- v15.1: iconos con carácter y siempre vivos ----------
+   · La plancha de color «baila» como una impresión mal registrada.
+   · Las formas llevan trama de puntos de imprenta.
+   · Cada icono tiene su propio gesto en bucle (arranques desfasados) y unas rayitas de cómic que saltan de vez en cuando. */
+@property --pdx{syntax:"<length>";inherits:false;initial-value:1.3px}
+@property --pdy{syntax:"<length>";inherits:false;initial-value:1.3px}
+.ic .pl{transform:translate(1.6px,1.6px);animation:icReg 3.4s ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes icReg{0%,100%{transform:translate(1.6px,1.6px)}30%{transform:translate(2.5px,.9px)}60%{transform:translate(.9px,2.5px)}}
+.ic .ink .f{fill:url(#ic-dots)}
+.ic .a{animation-play-state:running!important;animation-delay:var(--dl,0s)}
+.ic[data-a=rise] .a+.a{animation-delay:calc(var(--dl,0s) - 1.2s)}
+.ic[data-a=draw] .a{animation:icDraw2 2.8s ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes icDraw2{0%,8%{stroke-dashoffset:16}38%,100%{stroke-dashoffset:0}}
+.ic .em path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square}
+.ic .em{transform-box:view-box;transform-origin:19px 5px;opacity:0;animation:icEm 4.2s var(--spring,ease-out) infinite;animation-delay:calc(var(--dl,0s) * 1.7)}
+@keyframes icEm{0%,62%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.1)}80%{opacity:1;transform:scale(1)}90%,100%{opacity:0;transform:scale(1.25)}}
+/* en textos y etiquetas pequeñas, sin rayitas para no ensuciar */
+:is(p,li,small,.chip,.tag,.pill,td,option,.rec) .ic .em{display:none}
+
+/* Iconos de línea: misma plancha desplazada (que también baila) y un gesto propio */
 :is(.tools button svg,.sci svg,.sri svg,.sfld .lb svg,.xic,.mpk svg,.mpbtn svg,.mpfa svg,.mptl svg,.mpln svg,.mpec svg,.mp3k button svg,.mpw0 .btn svg,.mpsec .btn svg,.mpdi .btn svg,.wedit svg,.spc .spi svg,.spr .av svg){
- filter:drop-shadow(1.3px 1.3px 0 color-mix(in srgb,var(--pc,var(--ac)) 55%,transparent));stroke-width:2.1}
+ filter:drop-shadow(var(--pdx) var(--pdy) 0 color-mix(in srgb,var(--pc,var(--ac)) 55%,transparent));stroke-width:2.1;
+ transform-origin:50% 60%;animation:lnReg 3.4s ease-in-out infinite,lnNudge 4.6s ease-in-out infinite}
+:is(.tools button,.sci,.sri,.mpk,.mp3k button,.spc,.wedit):nth-child(2n) svg{animation-delay:-1.3s,-2.1s}
+:is(.tools button,.sci,.sri,.mpk,.mp3k button,.spc,.wedit):nth-child(3n) svg{animation-delay:-2.4s,-3.3s}
+@keyframes lnReg{0%,100%{--pdx:1.3px;--pdy:1.3px}30%{--pdx:2.2px;--pdy:.6px}60%{--pdx:.6px;--pdy:2.2px}}
+@keyframes lnNudge{0%,70%,100%{transform:none}76%{transform:rotate(-9deg) scale(1.08)}84%{transform:rotate(6deg)}92%{transform:rotate(-2deg)}}
+
+/* Quien pide calma, la tiene */
+@media (prefers-reduced-motion:reduce){.ic .pl,.ic .a,.ic .em,:is(.tools button svg,.sci svg,.sri svg,.xic,.wedit svg,.spc .spi svg){animation:none!important}.ic .em{display:none}}
+[data-calm] .ic .pl,[data-calm] .ic .a,[data-calm] .ic .em{animation:none!important}[data-calm] .ic .em{display:none}
 
 /* Icono sobre un fondo de color (botón elegido, chapita de cabecera de widget): tinta blanca, plancha en sombra */
 .qt button.on .ic,#wg .wh .wi .ic,.qa#qsc .ic,.qa#rsc .ic{color:#fff;--ic:rgba(0,0,0,.38)}
@@ -39,3 +67,4 @@
 .stat:nth-child(2){background:linear-gradient(var(--naran),var(--naran)) top/100% 10px no-repeat var(--paper)}
 .stat:nth-child(3){background:linear-gradient(var(--verde),var(--verde)) top/100% 10px no-repeat var(--paper)}
 .stat:nth-child(4){background:linear-gradient(var(--gris),var(--gris)) top/100% 10px no-repeat var(--paper)}
+.qform .qt .qti .ic{width:32px;height:32px}
