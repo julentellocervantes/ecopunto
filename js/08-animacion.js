@@ -38,7 +38,7 @@ document.addEventListener("pointerdown",e=>{if(calm)return;const b=e.target.clos
  if(getComputedStyle(b).position==="static")b.style.position="relative";b.appendChild(s);setTimeout(()=>s.remove(),650)},{passive:true});
 /* inclinación 3D al pasar el ratón o al pulsar */
 const TILT=".act,.stat,.bd.ok,.eq,.gauge";
-function tilt(e){const el=e.target.closest&&e.target.closest(TILT);if(!el||calm)return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.setProperty("--rx",(-y*10).toFixed(2)+"deg");el.style.setProperty("--ry",(x*12).toFixed(2)+"deg");el.style.setProperty("--mx",((x+.5)*100).toFixed(1)+"%");el.style.setProperty("--my",((y+.5)*100).toFixed(1)+"%");el.classList.add("tl")}
+function tilt(e){if(e.pointerType&&e.pointerType!=="mouse")return;const el=e.target.closest&&e.target.closest(TILT);if(!el||calm)return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.setProperty("--rx",(-y*10).toFixed(2)+"deg");el.style.setProperty("--ry",(x*12).toFixed(2)+"deg");el.style.setProperty("--mx",((x+.5)*100).toFixed(1)+"%");el.style.setProperty("--my",((y+.5)*100).toFixed(1)+"%");el.classList.add("tl")}
 document.addEventListener("pointermove",tilt,{passive:true});
 document.addEventListener("pointerout",e=>{const el=e.target.closest&&e.target.closest(TILT);if(el&&!el.contains(e.relatedTarget)){el.classList.remove("tl");el.style.removeProperty("--rx");el.style.removeProperty("--ry")}},{passive:true});
 /* cabecera que se despega al desplazar */

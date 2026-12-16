@@ -15,10 +15,13 @@
  if(stage&&!RM&&matchMedia("(hover:hover) and (pointer:fine)").matches){let raf=0;
   addEventListener("pointermove",e=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;stage.style.setProperty("--rx",(-y*5).toFixed(2)+"deg");stage.style.setProperty("--ry",(x*7).toFixed(2)+"deg")})},{passive:true})}
 
- /* ---------- Vídeos: solo se reproducen mientras se ven (y nunca con «reducir movimiento») ---------- */
+ /* ---------- Vídeos: en bucle todo el rato. Si el navegador no deja reproducir solo (p. ej. ahorro de batería en iPhone), arrancan al primer toque ---------- */
  const vids=$$("video[data-auto]");
- if(RM)vids.forEach(v=>{v.removeAttribute("autoplay");v.pause();v.controls=true});
- else if("IntersectionObserver" in window){const vo=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&v.offsetParent!==null){v.preload="auto";const p=v.play();p&&p.catch(()=>{})}else v.pause()}),{rootMargin:"120px"});vids.forEach(v=>vo.observe(v))}
+ const go=v=>{v.muted=true;v.loop=true;const p=v.play();p&&p.catch(()=>{})};
+ if("IntersectionObserver" in window){const vo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){vo.unobserve(e.target);e.target.preload="auto";go(e.target)}}),{rootMargin:"400px"});vids.forEach(v=>vo.observe(v))}else vids.forEach(go);
+ const kick=()=>vids.forEach(v=>{if(v.paused&&v.preload==="auto")go(v)});["touchstart","pointerdown","scroll"].forEach(t=>addEventListener(t,kick,{passive:true,once:t!=="scroll"}));
+ /* un vídeo que se queda parado (pestaña en segundo plano, etc.) vuelve a arrancar */
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)kick()});
 
  /* ---------- Al bajar: las secciones aparecen y la maqueta 3D se endereza ---------- */
  const rv=$$("[data-r]");

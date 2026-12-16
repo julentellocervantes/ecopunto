@@ -27,3 +27,10 @@
 .kio .klg .kr b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.1;overflow-wrap:normal;hyphens:manual}
 .kio.kmap .klg .kr{font-size:clamp(.95rem,1.25vw,1.25rem);gap:10px;padding-inline:10px}
 .kio .klg .kr em{white-space:nowrap}
+
+/* Sin parpadeos al tocar: la animación de entrada de cada widget o caja se ve una sola vez.
+   Al recolocar el tablero (tras tocar algo) los widgets se ocultan y se vuelven a mostrar en el mismo
+   instante, y eso reiniciaba la animación: el widget desaparecía y volvía a entrar. */
+.aseen{animation:none!important}
+/* El destello del toque nunca ocupa sitio dentro del botón (antes empujaba el texto un instante) */
+.splash{position:absolute!important}
