@@ -36,8 +36,9 @@ test("enlace para saltar al contenido y foco visible con teclado", async ({ page
   await abrirEmpresa(page);
   // Es el primer elemento con foco de la página
   expect(await page.evaluate(() => document.querySelector("a[href],button,input,select,textarea,[tabindex]:not([tabindex='-1'])").id)).toBe("skipl");
+  // Con foco, el enlace baja a la vista (si la app mueve el foco al arrancar, se vuelve a enfocar)
+  await expect.poll(async () => { await page.focus("#skipl"); await page.waitForTimeout(250); return page.evaluate(() => document.getElementById("skipl").getBoundingClientRect().top); }).toBeGreaterThanOrEqual(0);
   await page.focus("#skipl");
-  await expect.poll(() => page.evaluate(() => document.getElementById("skipl").getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
   await page.keyboard.press("Enter");
   await expect(page.locator("#main")).toBeFocused();
 });
