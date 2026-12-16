@@ -44,27 +44,27 @@ m1:["#E3B53C",`<path ${S} d="M8 2l3 7M16 2l-3 7"/><g class="a"><circle ${F} cx="
 m2:["#A9AEB2",`<path ${S} d="M8 2l3 7M16 2l-3 7"/><g class="a"><circle ${F} cx="12" cy="15" r="6"/><circle ${P} cx="12" cy="15" r="2.4"/></g>`,"wig"],
 m3:["#B07A45",`<path ${S} d="M8 2l3 7M16 2l-3 7"/><g class="a"><circle ${F} cx="12" cy="15" r="6"/><circle ${P} cx="12" cy="15" r="1.6"/></g>`,"wig"],
 sprout:["#2B8150",`<path ${S} d="M12 21v-8"/><g class="a"><path ${F} d="M12 13C12 8 8 6 4 6c0 4 3 7 8 7z"/><path ${F} d="M12 11c0-4 3-6 7-6 0 3.5-2.5 6-7 6z"/></g>`,"sway"],
-recycle:["#2B8150",`<g class="a"><path ${F} d="M12 3l3.5 6h-2.2l-1.3-2.2-3 5.2-2-1.2z"/><path ${F} d="M20.2 16.5l-3.5 6-1.1-1.9 1.3-2.3h-6v-2.3z" /><path ${F} d="M3.8 16.5h7l-1.1 1.9H7.1l3 5.2-2 1.2z" transform="translate(0 -2.5)"/></g>`,"spin"],
+recycle:["#2B8150",`<g class="a"><path ${S} d="M14.22 5.15A7.2 7.2 0 0 1 19.20 12.25"/><path ${F} d="M18.85 14.22 22.75 11.29 17.42 9.56 Z"/><path ${S} d="M16.82 17.35A7.2 7.2 0 0 1 8.18 18.11"/><path ${F} d="M6.65 16.82 7.25 21.66 11.41 17.92 Z"/><path ${S} d="M4.96 13.50A7.2 7.2 0 0 1 8.62 5.64"/><path ${F} d="M10.50 4.96 6.01 3.05 7.17 8.53 Z"/></g>`,"spin"],
 target:["#C23A2C",`<circle ${F} cx="12" cy="12" r="9"/><circle ${P} cx="12" cy="12" r="5.5"/><circle class="f a" cx="12" cy="12" r="2.2"/>`,"pop"],
 school:["#1F5FAF",`<path ${F} d="M3 10l9-6 9 6v11H3z"/><path class="p" d="M10 21v-5h4v5"/><path class="s" d="M12 4V1"/><path class="a" style="fill:#F2C21F;stroke:currentColor;stroke-width:1.2" d="M12 1h4l-1 1 1 1h-4z"/>`,"flag"],
 globe:["#1F5FAF",`<circle ${F} cx="12" cy="12" r="9"/><g class="a"><path class="s" style="stroke:#fff;opacity:.8" d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></g><path style="fill:#4DB57B" d="M7 7.5c1.5-.5 3 .5 3 2s-2 2-3 3-2-.5-2.3-1.7C5 9.5 5.8 8 7 7.5zM15 13c1.2-.3 3 .5 3 1.8s-1.8 2.7-3 2.7-1.5-1-1.2-2.3.1-1.9 1.2-2.2z"/>`,"spin2"],
 lock:["#8C8F8A",`<rect ${F} x="5" y="11" width="14" height="10" rx="2"/><path class="s a" d="M8 11V8a4 4 0 0 1 8 0v3"/>`,"bob"],
 award:["#F2C21F",`<path ${S} d="M8 2l3 7M16 2l-3 7"/><g class="a"><circle ${F} cx="12" cy="15" r="6"/><path ${P} d="M12 11.8l1 2 2.2.3-1.6 1.6.4 2.2-2-1-2 1 .4-2.2-1.6-1.6 2.2-.3z"/></g>`,"spin2"],
-barcode:["#1F5FAF",`<path ${S} d="M4 6v12M7 6v12M11 6v12M14 6v12M18 6v12M20 6v12"/><path style="fill:none;stroke:currentColor;stroke-width:2.8" d="M9 6v12M16 6v12"/><path ${S} d="M2 4v-1.5h3M22 4v-1.5h-3M2 20v1.5h3M22 20v1.5h-3"/><path class="a" style="stroke:#E2402F;stroke-width:2.2;stroke-linecap:round" d="M2.5 8.5h19"/>`,"scan"],
+barcode:["#1F5FAF",`<path ${S} d="M4 6v12M7 6v12M11 6v12M14 6v12M18 6v12M20 6v12"/><path style="fill:none;stroke:currentColor;stroke-width:2.8" d="M9 6v12M16 6v12"/><path ${S} d="M2 4v-1.5h3M22 4v-1.5h-3M2 20v1.5h3M22 20v1.5h-3"/><path class="a" style="stroke:#E2402F;stroke-width:2.2;stroke-linecap:square" d="M2.5 8.5h19"/>`,"scan"],
 check:["#2B8150",`<circle ${F} cx="12" cy="12" r="9.5"/><path class="s a" style="stroke:#fff;stroke-width:2.4" d="M7.5 12.5l3 3 6-6.5"/>`,"draw"],
 plus:["#2B8150",`<circle ${F} cx="12" cy="12" r="9.5"/><path class="s a" style="stroke:#fff;stroke-width:2.4" d="M12 7.5v9M7.5 12h9"/>`,"pop"],
 warn:["#F2C21F",`<path ${F} d="M12 3l10 18H2z"/><path class="s a" d="M12 10v5M12 18h.01"/>`,"blink"],
 down:["#1F5FAF",`<path class="s a" d="M12 3v12M7 10l5 5 5-5"/><path ${S} d="M5 20h14"/>`,"bob"],
-qr:["#1F1A14",`<path class="p" d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z"/><path class="s" d="M5.5 5.5h2v2h-2zM16.5 5.5h2v2h-2zM5.5 16.5h2v2h-2zM14 14h2M19 14h2v2M14 18v3M17 17h1v4h3M21 19v2"/><path class="a" style="stroke:#F2C21F;stroke-width:2.2;stroke-linecap:round" d="M2 8h20"/>`,"scan"],
+qr:["#1F1A14",`<path class="p" d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z"/><path class="s" d="M5.5 5.5h2v2h-2zM16.5 5.5h2v2h-2zM5.5 16.5h2v2h-2zM14 14h2M19 14h2v2M14 18v3M17 17h1v4h3M21 19v2"/><path class="a" style="stroke:#F2C21F;stroke-width:2.2;stroke-linecap:square" d="M2 8h20"/>`,"scan"],
 up:["#1F5FAF",`<path class="s a" d="M12 16V4M7 9l5-5 5 5"/><path ${S} d="M5 20h14"/>`,"bob"]};
 const EM={"🔎":"search","⚖":"scale","🛠":"tools","📷":"camera","⚙":"gear","📄":"paper","🥫":"can","🍾":"bottle","🍎":"apple","🔋":"battery","💻":"laptop","🖨":"printer","💡":"bulb","🧪":"flask","🗑":"trash","🖥":"desktop","📱":"phone","📲":"tablet","💾":"disk","🗄":"server","🎮":"gamepad","⌚":"watch","📺":"tv","📡":"router","🔀":"switch","📽":"projector","🔲":"monitor","⌨":"keyboard","🔌":"plug","🧩":"chip","🔗":"link","🚗":"car","🌳":"tree","🪞":"mirror","🥤":"cup","🥛":"glass","🍯":"jar","🥇":"m1","🥈":"m2","🥉":"m3","🌱":"sprout","♻":"recycle","🎯":"target","🏫":"school","🌍":"globe","🔒":"lock","🏅":"award","✓":"check","➕":"plus","⚠":"warn","⬇":"down","⬆":"up","🔳":"qr"};
 const RE=new RegExp("("+Object.keys(EM).map(reEsc).join("|")+")\\uFE0F?","gu");
-/* degradados: un tono más claro arriba a la izquierda */
-const lt=(h,k)=>"#"+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)+(255-parseInt(h.substr(i,2),16))*k).toString(16).padStart(2,"0")).join("");
+/* Estilo «serigrafía de plantilla»: una plancha de color plano desplazada (como la sombra dura de las tarjetas)
+   y encima el trazo de tinta cortado con los puentes de la letra stencil. Sin degradados. */
 const defs=document.createElementNS("http://www.w3.org/2000/svg","svg");defs.setAttribute("width","0");defs.setAttribute("height","0");defs.setAttribute("aria-hidden","true");defs.style.position="absolute";
-defs.innerHTML="<defs>"+Object.keys(I).map(k=>`<linearGradient id="ig-${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${lt(I[k][0],.45)}"/><stop offset=".55" stop-color="${I[k][0]}"/><stop offset="1" stop-color="${lt(I[k][0],-.0)}"/></linearGradient>`).join("")+"</defs>";
+defs.innerHTML='<defs><mask id="ic-cut" maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32"><rect x="-4" y="-4" width="32" height="32" fill="#fff"/><path d="M11.35 -4h1.3v9.6h-1.3zM-4 14.35h8.6v1.3H-4zM19.4 14.35H28v1.3h-8.6z" fill="#000"/></mask></defs>';
 document.body.prepend(defs);
-const html=k=>{const d=I[k];return d?`<span class="ic" data-a="${d[2]}" style="--ig:url(#ig-${k})" aria-hidden="true"><svg viewBox="0 0 24 24">${d[1]}</svg></span>`:""};
+const html=k=>{const d=I[k];return d?`<span class="ic" data-a="${d[2]}" style="--ic:${d[0]}" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="pl" transform="translate(1.6 1.6)">${d[1]}</g><g class="ink" mask="url(#ic-cut)">${d[1]}</g></svg></span>`:""};
 const SKIP=/^(SCRIPT|STYLE|TEXTAREA|TITLE|INPUT)$/;
 function swap(root){if(!root)return;if(root.nodeType===3){root=root.parentNode;if(!root)return}
  if(root.nodeType!==1||root.closest&&root.closest("svg"))return;

@@ -1,0 +1,41 @@
+/* ---------- Armonía visual (v15) ----------
+   Un solo lenguaje para toda la app, sacado de la letra stencil y de las tarjetas con sombra dura:
+   · Iconos de «serigrafía»: tinta con puentes de plantilla + plancha de color plano desplazada abajo a la derecha,
+     igual que la sombra de las tarjetas. Los iconos de línea reciben la misma plancha con una sombra dura.
+   · Remates rectos (sin puntas redondas) y uniones en ángulo, como los trazos de la fuente.
+   · Radios en una sola escala: --r1 4px · --r2 8px · --r3 12px · --r4 18px (definidos en base.css).
+   · Tintas planas: sin brillos, barridos ni textos en degradado. */
+
+/* Iconos de línea: misma plancha desplazada que los iconos de objetos */
+:is(.tools button svg,.sci svg,.sri svg,.sfld .lb svg,.xic,.mpk svg,.mpbtn svg,.mpfa svg,.mptl svg,.mpln svg,.mpec svg,.mp3k button svg,.mpw0 .btn svg,.mpsec .btn svg,.mpdi .btn svg,.wedit svg,.spc .spi svg,.spr .av svg){
+ filter:drop-shadow(1.3px 1.3px 0 color-mix(in srgb,var(--pc,var(--ac)) 55%,transparent));stroke-width:2.1}
+
+/* Icono sobre un fondo de color (botón elegido, chapita de cabecera de widget): tinta blanca, plancha en sombra */
+.qt button.on .ic,#wg .wh .wi .ic,.qa#qsc .ic,.qa#rsc .ic{color:#fff;--ic:rgba(0,0,0,.38)}
+.qt button.on .ic .ink .p,#wg .wh .wi .ic .ink .p,.qa#qsc .ic .ink .p,.qa#rsc .ic .ink .p{fill:rgba(255,255,255,.18)}
+#wg .wh .wi .ic{filter:none}
+
+/* Tintas planas: fuera brillos y barridos */
+.btn{background:var(--ink)}
+.btn::after,.qform .qsv::after{display:none}
+.btn.ghost{background:var(--paper)}
+.qform .qsv{background:var(--ink)}
+.qa#qsc,.qa#rsc{background:#1F5FAF}
+.chip.phbtn{background:var(--amar)}
+.seg button.sel{background:var(--ink)}
+.tag{background:var(--c,var(--ink))}
+.qhd::before{background:var(--c)}
+.act::before{background:var(--b)}
+.box,.stat{background-color:var(--paper)}
+.box:not(.res):not(.w):not(.ringwrap){background-image:none}
+#wg .wn,.pane>h1{background:none;-webkit-text-fill-color:currentColor}
+.pane>h1::after{background:var(--pc)}
+#wg>.w::after{background:none}
+#wg>.w[data-w="quick"],html[data-sp="org"] #wg>.w[data-w="quick"],html[data-sp="demo"] #wg>.w[data-w="quick"]{background:var(--paper)}
+.kbar i{background:repeating-linear-gradient(135deg,var(--verde) 0 6px,color-mix(in srgb,var(--verde) 78%,#fff) 6px 12px)}
+.mb i{background:var(--verde)}
+.meta{background:var(--paper)}
+.stat:nth-child(1){background:linear-gradient(var(--azul),var(--azul)) top/100% 10px no-repeat var(--paper)}
+.stat:nth-child(2){background:linear-gradient(var(--naran),var(--naran)) top/100% 10px no-repeat var(--paper)}
+.stat:nth-child(3){background:linear-gradient(var(--verde),var(--verde)) top/100% 10px no-repeat var(--paper)}
+.stat:nth-child(4){background:linear-gradient(var(--gris),var(--gris)) top/100% 10px no-repeat var(--paper)}

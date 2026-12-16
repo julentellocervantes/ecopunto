@@ -11,9 +11,12 @@
 /* ---- iconos ---- */
 .ic{display:inline-flex;width:1.45em;height:1.45em;vertical-align:-.36em;flex:none;margin-right:.1em}
 .ic svg{width:100%;height:100%;overflow:visible}
-.ic .s{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.ic .f{fill:var(--ig);stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
-.ic .p{fill:var(--paper);stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.ic .ink .s{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:3}
+.ic .ink .f{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:miter;stroke-miterlimit:3}
+.ic .ink .p{fill:var(--paper);stroke:currentColor;stroke-width:1.6;stroke-linejoin:miter;stroke-miterlimit:3}
+.ic .pl .f{fill:var(--ic);stroke:var(--ic);stroke-width:1}
+.ic .pl .s{fill:none;stroke:var(--ic);stroke-width:2;stroke-linecap:square;opacity:.55}
+.ic .pl .p,.ic .pl [style]{display:none}
 .ic .a{transform-box:fill-box;transform-origin:center;animation-duration:2.4s;animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-play-state:paused}
 .ic[data-a=wig] .a{animation-name:icWig;transform-origin:50% 90%}
 .ic[data-a=tilt] .a{animation-name:icTilt;transform-origin:50% 0}
@@ -81,7 +84,7 @@
 .chip.phbtn{background:linear-gradient(160deg,#FFE27A,var(--amar))}
 /* tapa del resultado: franja con brillo que recorre */
 .res{border-top:2px solid var(--line);padding-top:34px}
-.res::before{content:"";position:absolute;left:0;right:0;top:0;height:18px;border-bottom:2px solid var(--ink);border-radius:3px 3px 0 0;background:linear-gradient(90deg,transparent 30%,rgba(255,255,255,.45) 45%,transparent 60%) 0 0/250% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--c,var(--pc)) 65%,#fff),var(--c,var(--pc)));animation:band 3.2s ease-in-out infinite}
+.res::before{content:"";position:absolute;left:0;right:0;top:0;height:18px;border-bottom:2px solid var(--ink);border-radius:var(--r1) var(--r1) 0 0;background:linear-gradient(90deg,transparent 30%,rgba(255,255,255,.45) 45%,transparent 60%) 0 0/250% 100% no-repeat,linear-gradient(180deg,color-mix(in srgb,var(--c,var(--pc)) 65%,#fff),var(--c,var(--pc)));animation:band 3.2s ease-in-out infinite}
 @keyframes band{0%{background-position:120% 0,0 0}60%,100%{background-position:-120% 0,0 0}}
 .res>.tag{top:-6px}
 .qhd{border-top:2px solid var(--line);padding-top:34px}
@@ -126,7 +129,7 @@
 .qf button.sel i{animation:selPop .45s var(--spring)}
 
 /* ---- barra de contenedores: burbuja que salta a la sección elegida ---- */
-.tabbar .ind{display:block;position:absolute;z-index:0;top:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));width:calc((100% - 24px)/5);left:calc(8px + var(--i,0) * ((100% - 24px)/5 + 2px));border-radius:14px;border:2px solid var(--ink);background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--ib,var(--verde)) 30%,var(--paper)),var(--paper));box-shadow:0 6px 18px -8px var(--ib,var(--verde));transition:left .6s var(--spring),background .4s}
+.tabbar .ind{display:block;position:absolute;z-index:0;top:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));width:calc((100% - 24px)/5);left:calc(8px + var(--i,0) * ((100% - 24px)/5 + 2px));border-radius:var(--r3);border:2px solid var(--ink);background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--ib,var(--verde)) 30%,var(--paper)),var(--paper));box-shadow:0 6px 18px -8px var(--ib,var(--verde));transition:left .6s var(--spring),background .4s}
 .tabbar[data-i="0"]{--ib:var(--verde)}.tabbar[data-i="1"]{--ib:var(--amar)}.tabbar[data-i="2"]{--ib:var(--azul)}.tabbar[data-i="3"]{--ib:var(--naran)}.tabbar[data-i="4"]{--ib:var(--marron)}
 .tabbar button{z-index:1}
 .tabbar{background:linear-gradient(180deg,color-mix(in srgb,var(--paper) 88%,transparent),var(--paper));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
@@ -178,7 +181,7 @@ main.back{transition:transform .5s var(--spring),opacity .3s}
 .ov:not([hidden]){animation:ovIn .5s var(--spring)}
 @keyframes ovIn{from{opacity:0;transform:translateY(40px) scale(.97)}}
 .bd.new{animation:stamp .7s var(--spring)}
-.pt{border-radius:2px}
+.pt{border-radius:var(--r1)}
 
 /* ---- bienvenida con entrada orquestada ---- */
 .wt span{animation:dropIn .9s var(--spring) backwards}.wt span:nth-child(2){animation-delay:.12s}
