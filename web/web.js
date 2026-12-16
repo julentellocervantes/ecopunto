@@ -48,4 +48,6 @@
   catch(x){b.disabled=false;b.textContent="Enviar solicitud";err.textContent=tr("No se ha podido enviar ahora mismo. Vuelve a intentarlo en un rato.")}})
 })();
 /* Selector de idioma */
-if(typeof i18nPicker==="function")i18nPicker(document.querySelector(".top nav"));
+if(typeof i18nPicker==="function"){const sel=i18nPicker(document.querySelector(".top nav"));
+ /* En pantallas estrechas el selector muestra el código (ES, EN, CA, EU) para que no salga cortado */
+ if(sel){const mq=matchMedia("(max-width:760px)"),full=[...sel.options].map(o=>o.textContent);const fit=()=>[...sel.options].forEach((o,i)=>o.textContent=mq.matches?o.value.toUpperCase():full[i]);fit();mq.addEventListener("change",fit)}}
