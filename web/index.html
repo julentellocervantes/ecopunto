@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EcoPunto · Gestión de residuos para empresas, oficinas y centros</title>
-<meta name="description" content="EcoPunto mide los residuos de tu organización, la trazabilidad de los equipos y el CO2 evitado, y lo deja listo para el informe de sostenibilidad. Pide una demo.">
+<meta name="description" content="EcoPunto mide los residuos de tu organización, la trazabilidad de los equipos y el CO2 evitado, y lo deja listo para el informe de sostenibilidad.">
 <meta property="og:title" content="EcoPunto · Gestión de residuos para empresas">
 <meta property="og:description" content="Anota cada recogida en dos toques, compara sedes y departamentos y descarga el informe anual en PDF y Excel.">
 <meta property="og:image" content="../icons/og.jpg">
@@ -39,41 +39,40 @@
   <span>EcoPunto</span>
  </a>
  <nav aria-label="Secciones">
-  <a href="#recorrido">Cómo funciona</a><a href="#funciones">Qué hace</a><a href="#planes">Planes</a><a href="#demo" class="cta">Pedir demo</a>
+  <a href="#recorrido">Cómo funciona</a><a href="#mapa">Mapa 3D</a><a href="#funciones">Qué hace</a><a href="#planes">Planes</a><a href="#contacto" class="cta">Hablemos</a>
  </nav>
 </header>
 
 <main id="main">
 <section class="hero" aria-labelledby="h1">
  <div class="hero-txt">
+  <p class="kick"><span class="live" aria-hidden="true"></span>Gestión de residuos para empresas, oficinas y centros</p>
   <h1 id="h1">Que cada kilo cuente.</h1>
   <p class="lead">EcoPunto es la app con la que tu empresa anota cada recogida en dos toques, sabe qué contenedor toca vaciar, compara sedes y departamentos y descarga el informe anual para la memoria de sostenibilidad.</p>
-  <div class="btns"><a class="btn pri" href="#demo">Pedir una demo</a><a class="btn alt" href="../?demo=emp">Probarla ahora, sin registro</a></div>
+  <div class="btns"><a class="btn pri" href="#contacto">Solicitar una presentación</a><a class="btn alt" href="#recorrido">Ver cómo funciona</a></div>
   <ul class="ticks">
    <li>Sin instalar nada: funciona en el navegador y sin conexión</li>
    <li>Datos en la Unión Europea</li>
    <li>Sin datos personales para anotar</li>
   </ul>
  </div>
-
- <div class="sorter" id="sorter" aria-labelledby="sth">
-  <div class="st-head">
-   <h2 id="sth">¿A qué contenedor va?</h2>
-   <p class="st-score" aria-live="polite"><b id="stok">0</b>/<b id="stn">0</b><span> aciertos</span></p>
-  </div>
-  <p class="st-help" id="sthelp">Arrastra el objeto a su contenedor o toca el contenedor.</p>
-  <div class="st-stage">
-   <div class="st-item" id="stitem" role="img" aria-labelledby="stname"></div>
-   <p class="st-name" id="stname"></p>
-  </div>
-  <p class="st-msg" id="stmsg" role="status"></p>
-  <div class="bins" id="bins" role="group" aria-label="Contenedores"></div>
+ <div class="stage" id="stage">
+  <figure class="lap"><div class="lap-bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="img/escritorio.jpg" alt="Inicio de EcoPunto en el ordenador: anotar recogida, ¿dónde va? y la meta del mes" width="1600" height="1000" fetchpriority="high"></figure>
+  <figure class="pho"><img src="img/movil.jpg" alt="EcoPunto en el móvil, con los tipos de residuo para anotar" width="600" height="1298"></figure>
+  <ul class="pings" aria-hidden="true">
+   <li style="--c:#1F5FAF"><b>Recogida anotada</b><span>Papel · 4,5 kg · Despacho 1</span></li>
+   <li style="--c:#C23A2C"><b>Aviso desde el QR</b><span>Contenedor C7 lleno · Almacén</span></li>
+   <li style="--c:#2B8150"><b>Meta del mes</b><span>65 % · a este ritmo, se cumple</span></li>
+   <li style="--c:#F2C21F"><b>CO2 evitado</b><span>350 kg este año</span></li>
+  </ul>
  </div>
 </section>
 
+<div class="band" aria-hidden="true"><div class="band-in"><span>QR en cada contenedor</span><span>Mapa 3D del edificio</span><span>Informe anual en PDF y Excel</span><span>GRI 306</span><span>Varias sedes</span><span>Retos entre departamentos</span><span>Certificado de borrado</span><span>Modo pantalla</span><span>Sin conexión</span><span>4 idiomas</span><span>QR en cada contenedor</span><span>Mapa 3D del edificio</span><span>Informe anual en PDF y Excel</span><span>GRI 306</span><span>Varias sedes</span><span>Retos entre departamentos</span><span>Certificado de borrado</span><span>Modo pantalla</span><span>Sin conexión</span><span>4 idiomas</span></div></div>
+
 <section class="story" id="recorrido" aria-labelledby="h-rec">
  <div class="story-in">
-  <h2 id="h-rec" class="story-title">Del contenedor al informe, sin hojas de cálculo</h2>
+  <h2 id="h-rec" class="story-title" data-r>Del contenedor al informe, sin hojas de cálculo</h2>
   <div class="story-grid">
    <div class="frame" aria-hidden="true">
     <div class="shot-l on" data-s="0" style="--c:#F2C21F"><img class="phone" src="img/movil.jpg" alt="" width="600" height="1298"></div>
@@ -108,10 +107,23 @@
  </div>
 </section>
 
+<section class="m3" id="mapa" aria-labelledby="h-m3">
+ <div class="m3-head" data-r>
+  <h2 id="h-m3">Tu edificio, en 3D</h2>
+  <p>Cada planta, cada sala y cada contenedor en una maqueta que se gira con el dedo. Rojo es que toca vaciar, ámbar que falta poco y verde que está al día.</p>
+ </div>
+ <figure class="m3-shot" id="m3shot"><img src="img/mapa3d.jpg" alt="Mapa 3D de una planta de oficinas con sus salas, los contenedores de colores y la lista de los que toca vaciar" width="1600" height="1000" loading="lazy"></figure>
+ <ol class="m3-pts">
+  <li data-r><b>Del boceto a la maqueta</b><span>Haz una foto al plano, aunque esté dibujado a mano: EcoPunto encuentra las salas y levanta las paredes.</span></li>
+  <li data-r><b>Lo que toca vaciar, a la vista</b><span>El color sale de las recogidas anotadas y de cada cuánto se vacía cada tipo de contenedor.</span></li>
+  <li data-r><b>También en la tele</b><span>El modo pantalla gira la maqueta del edificio junto a la meta y la liga del mes.</span></li>
+ </ol>
+</section>
+
 <section class="roles" id="funciones" aria-labelledby="h-fun">
  <h2 id="h-fun">Una herramienta para cada persona del edificio</h2>
  <div class="role-grid">
-  <div class="role" style="--c:#F2C21F;--t:#16181A">
+  <div class="role" data-r style="--c:#F2C21F;--t:#16181A">
    <h3>Quien vacía el contenedor</h3>
    <ul>
     <li><svg><use href="#i-qr"/></svg><div><b>QR en cada contenedor</b><span>Escanear y anotar en dos toques, también sin conexión.</span></div></li>
@@ -119,7 +131,7 @@
     <li><svg><use href="#i-aviso"/></svg><div><b>Avisos desde el QR</b><span>Contenedor lleno, roto o mal separado, avisado desde el propio contenedor.</span></div></li>
    </ul>
   </div>
-  <div class="role" style="--c:#1F5FAF;--t:#fff">
+  <div class="role" data-r style="--c:#1F5FAF;--t:#fff">
    <h3>Quien lo gestiona</h3>
    <ul>
     <li><svg><use href="#i-mapa"/></svg><div><b>Mapa del edificio</b><span>Plantas, salas y contenedores, dibujados a mano o desde una foto del plano.</span></div></li>
@@ -128,7 +140,7 @@
     <li><svg><use href="#i-sedes"/></svg><div><b>Varias sedes</b><span>Cada oficina con sus zonas y una comparación entre todas.</span></div></li>
    </ul>
   </div>
-  <div class="role" style="--c:#2B8150;--t:#fff">
+  <div class="role" data-r style="--c:#2B8150;--t:#fff">
    <h3>Quien decide</h3>
    <ul>
     <li><svg><use href="#i-informe"/></svg><div><b>Informe anual</b><span>PDF y Excel para la memoria de sostenibilidad, con vista ESG según GRI 306.</span></div></li>
@@ -139,12 +151,32 @@
  </div>
 </section>
 
+<section class="gal" aria-labelledby="h-gal">
+ <h2 id="h-gal" data-r>Así se ve por dentro</h2>
+ <p class="gal-sub">Capturas reales de EcoPunto, sin retoques.</p>
+ <div class="gal-run" id="galrun">
+  <div class="gal-track">
+   <figure><img src="img/balance.jpg" alt="Balance: meta del mes, previsión de cierre y CO2 evitado" width="1600" height="1000" loading="lazy"><figcaption>Balance y previsión del mes</figcaption></figure>
+   <figure><img src="img/esg.jpg" alt="Vista ESG con los indicadores GRI 306 y los códigos LER" width="1600" height="1000" loading="lazy"><figcaption>Indicadores ESG · GRI 306</figcaption></figure>
+   <figure class="tall"><img src="img/movil-equipos.jpg" alt="Diagnóstico de equipos en el móvil: reparar, reutilizar o reciclar" width="600" height="1298" loading="lazy"><figcaption>Equipos y RAEE</figcaption></figure>
+   <figure><img src="img/pantalla.jpg" alt="Modo pantalla con la meta, la liga de departamentos y el mapa" width="1600" height="1000" loading="lazy"><figcaption>Modo pantalla para la tele</figcaption></figure>
+   <figure><img src="img/plano.jpg" alt="Plano dibujado a mano convertido en salas numeradas" width="1200" height="571" loading="lazy"><figcaption>Plano detectado desde un boceto</figcaption></figure>
+
+   <figure aria-hidden="true"><img src="img/balance.jpg" alt="" width="1600" height="1000" loading="lazy"><figcaption>Balance y previsión del mes</figcaption></figure>
+   <figure aria-hidden="true"><img src="img/esg.jpg" alt="" width="1600" height="1000" loading="lazy"><figcaption>Indicadores ESG · GRI 306</figcaption></figure>
+   <figure class="tall" aria-hidden="true"><img src="img/movil-equipos.jpg" alt="" width="600" height="1298" loading="lazy"><figcaption>Equipos y RAEE</figcaption></figure>
+   <figure aria-hidden="true"><img src="img/pantalla.jpg" alt="" width="1600" height="1000" loading="lazy"><figcaption>Modo pantalla para la tele</figcaption></figure>
+   <figure aria-hidden="true"><img src="img/plano.jpg" alt="" width="1200" height="571" loading="lazy"><figcaption>Plano detectado desde un boceto</figcaption></figure>
+  </div>
+ </div>
+</section>
+
 <section class="sheet-sec" aria-labelledby="h-std">
- <div class="sheet-txt">
+ <div class="sheet-txt" data-r>
   <h2 id="h-std">Listo para una auditoría</h2>
   <p>Las cifras de EcoPunto siguen referencias que un auditor reconoce. Cada etiqueta de esta hoja es una de ellas.</p>
  </div>
- <div class="sheet">
+ <div class="sheet" data-r>
   <div class="lbl" style="--c:#2B8150"><b>GRI 306</b><span>Residuos generados, desviados de vertedero y destinados a eliminación.</span></div>
   <div class="lbl" style="--c:#F2C21F"><b>EPA WARM</b><span>Factores de CO2 evitado por tipo de residuo, editables por organización.</span></div>
   <div class="lbl" style="--c:#7B4A26"><b>Códigos LER</b><span>Cada entrega al gestor autorizado con su código, kilos y documento.</span></div>
@@ -157,26 +189,29 @@
 <section id="planes" class="plans-sec" aria-labelledby="h-pla">
  <h2 id="h-pla">Planes</h2>
  <div class="plans">
-  <article class="plan hi">
+  <article data-r class="plan hi">
    <h3>Piloto gratuito</h3><p class="price">0 €</p>
    <ul><li>Todas las funciones</li><li>Organización compartida con código</li><li>Panel de administración</li><li>Acompañamiento durante el piloto</li></ul>
-   <a class="btn pri" href="#demo">Quiero el piloto</a>
+   <a class="btn pri" href="#contacto">Quiero el piloto</a>
   </article>
-  <article class="plan">
+  <article data-r class="plan">
    <h3>Empresas</h3><p class="price">A medida</p>
    <ul><li>Varias sedes</li><li>Soporte y formación</li><li>Contrato de encargo de tratamiento</li></ul>
    <p class="soon">Próximamente</p>
-   <a class="btn alt" href="#demo">Hablemos</a>
+   <a class="btn alt" href="#contacto">Hablemos</a>
   </article>
  </div>
 </section>
 
-<section id="demo" class="demo" aria-labelledby="h-demo">
- <div class="demo-txt">
-  <h2 id="h-demo">Pide una demo</h2>
-  <p>Cuéntanos quiénes sois y os enseñamos EcoPunto con vuestros datos.</p>
-  <p>Si preferís mirarla por vuestra cuenta, la demo de empresa se abre sin registro.</p>
-  <a class="btn ghost" href="../?demo=emp">Abrir la demo de empresa</a>
+<section id="contacto" class="demo" aria-labelledby="h-demo">
+ <div class="demo-txt" data-r>
+  <h2 id="h-demo">Hablemos</h2>
+  <p>Cuéntanos quiénes sois y os enseñamos EcoPunto con vuestros datos: vuestras plantas, vuestros contenedores y vuestros departamentos.</p>
+  <ol class="next">
+   <li><b>Os escribimos</b><span>En unos días, para conocer el edificio y lo que queréis medir.</span></li>
+   <li><b>Lo preparamos</b><span>Mapa, contenedores con su QR y grupos, listos para empezar.</span></li>
+   <li><b>Piloto gratuito</b><span>Unas semanas con todo el equipo y el primer informe al terminar.</span></li>
+  </ol>
  </div>
  <form id="df" novalidate>
   <div class="f"><label for="dn">Nombre</label><input id="dn" name="name" autocomplete="name" required maxlength="80"></div>
