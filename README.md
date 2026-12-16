@@ -42,7 +42,7 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 ## Licencias de terceros
 
-Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
+Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
 ## Espacios e Inicio con widgets (v5)
 
@@ -51,6 +51,17 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 - Solo en organización: liga del mes, participación (quién falta por anotar y recordatorio), avisos que necesitan atención, código para invitar y **modo pantalla** para una tele.
 - v5.1: en ordenador cada sección cabe en la pantalla sin bajar (el Inicio es un tablero con páginas: flechas, puntos, rueda del ratón o RePág/AvPág). Los widgets se mueven manteniéndolos pulsados y arrastrando (también en el móvil).
 - v5.2: en ordenador no hay barras de desplazamiento: los widgets crecen hasta que cabe su contenido, las listas largas van por páginas dentro de su tarjeta y los desplegables que no caben se abren encima. Empresa: pestaña **Gestores** en Balance (archivo cronológico de entregas a gestor autorizado con n.º de documento y CSV para auditoría, cifras de la empresa: personas, €/kg) y widgets **Próximas recogidas** y **Ahorro estimado**.
+
+## v7 · Mapa del edificio
+
+- **Mapa por plantas.** Widget «Mapa del edificio» en Inicio y fila en Ajustes. Cada planta tiene sus salas (con nombre y zona) y sus contenedores colocados en su sitio. Hasta 12 plantas; se pueden duplicar si son iguales.
+- **Tres formas de empezar:** subir un **boceto o plano** (foto, imagen o PDF), una **plantilla** (pasillo central, oficina diáfana, nave con oficinas, edificio en U) o **dibujar a mano** arrastrando sobre la cuadrícula.
+- **Detección del boceto** (`js/17-plano.js`, todo en el navegador, la imagen no sale del dispositivo): umbral adaptativo para fotos con sombras, quita letras y manchas, endereza la foto, cierra los huecos de las puertas prolongando las paredes, convierte cada espacio cerrado en una sala (las salas en L se parten en rectángulos unidos) y lo ajusta a la cuadrícula. Se puede elegir el tamaño de los huecos de las puertas y dejar el dibujo de fondo en suave. Después se escribe el nombre de cada sala en una lista; si coincide con una zona, se asigna sola.
+- **Editor:** mover y cambiar el tamaño de las salas (los contenedores de dentro se mueven con ellas), deshacer (Ctrl+Z), Supr para borrar, flechas para ajustar. Los contenedores de Ajustes se colocan tocando y luego tocando el mapa, o todos de golpe en la sala de su zona. Los nuevos se añaden también a la lista de contenedores para imprimir su QR.
+- **Estado de cada contenedor:** verde (al día), ámbar (pronto), rojo con pulso (toca vaciarlo) o gris (sin datos), según el tiempo desde la última recogida y cada cuánto se vacía ese tipo (se puede cambiar por contenedor). Al tocarlo: últimas recogidas, cómo de lleno se vacía de media, **Anotar recogida** y su QR.
+- **Modo pantalla:** el mapa en directo, rotando por las plantas.
+- **Compartido:** con organización compartida, el mapa se guarda en el servidor (`supabase/v7_mapa.sql`, tabla `maps`, funciones `ep_map_get` y `ep_map_put` con control de versión para no pisar cambios de otro dispositivo). Sin esas funciones en el servidor, se guarda en el dispositivo. Permiso nuevo en el panel de administración: quién puede cambiar el mapa.
+- Lectura de PDF con pdf.js 6.5 (Apache 2.0, `vendor/pdfjs/`), que solo se descarga al subir un PDF.
 
 ## v6 · Lista para empresas
 
@@ -80,7 +91,8 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 | `js/10-widgets.js` · `11-mejoras.js` | Inicio con widgets, selector de organización, modo pantalla, gestores |
 | `js/12-ajustes.js` | Ajustes, temas, primeros pasos, PIN |
 | `js/13-anotar-qr.js` · `14-configuracion.js` · `15-arranque.js` | Anotar por bolsas, QR de contenedores, escáner, configuración, instalación y arranque |
-| `supabase/` | SQL del servidor (`ecopunto_supabase.sql` completo, `v6_inventario_auditoria.sql` para actualizar) |
+| `js/16-mapa.js` · `17-plano.js`, `css/mapa.css` | Mapa del edificio y detección de bocetos y planos |
+| `supabase/` | SQL del servidor (`ecopunto_supabase.sql` completo; `v6_inventario_auditoria.sql` y `v7_mapa.sql` para actualizar, en ese orden) |
 
 ## v5.7 · Móvil legible
 

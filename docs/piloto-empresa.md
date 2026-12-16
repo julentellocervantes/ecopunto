@@ -17,6 +17,7 @@ La Ley 7/2022 de residuos obliga a separar y a llevar control de lo que se entre
 - Crear la organización en la app: Ajustes → Organización compartida → Responsables → crear cuenta → crear organización. Tipo «Empresa», departamentos y zonas reales.
 - Añadir al segundo responsable con el código de responsable (panel de administración → Responsables).
 - Dar de alta cada papelera o contenedor con su QR (Ajustes → Organización, contenedores y QR) e imprimir las etiquetas.
+- Hacer el mapa del edificio (Inicio → Mapa del edificio): foto al plano de evacuación o a un boceto de cada planta, nombrar las salas y colocar los contenedores. Ponerlo en la tele de la entrada con el modo pantalla.
 - Decidir permisos en el panel: si anota toda la plantilla o solo el personal de limpieza o mantenimiento.
 - Medir el punto de partida: qué se hace hoy, cuánto tiempo lleva y con qué herramienta.
 
