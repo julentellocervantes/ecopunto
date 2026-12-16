@@ -1,0 +1,24 @@
+/* v11.1 · Pulido: textos que no se parten a trozos en widgets estrechos y botón Anotar que no tapa al leer. */
+
+/* ¿Dónde va?: en un widget estrecho, los dos botones van uno debajo del otro, con el texto entero */
+.w-find,.tbw.w-find{container-type:inline-size}
+@container (max-width:360px){
+ .quick{grid-template-columns:1fr}
+ .quick .qa{min-height:52px;hyphens:manual!important;overflow-wrap:normal!important}
+}
+
+/* Cifras del Balance: cada cifra es un widget pequeño; el texto va en palabras enteras, sin guiones */
+.stats>.stat{container-type:inline-size}
+@container (max-width:150px){
+ .stat b{font-size:1.75rem}
+ .stat small{font-size:.74rem;line-height:1.3;hyphens:manual!important;-webkit-hyphens:manual!important;overflow-wrap:normal!important;word-break:normal}
+}
+
+/* Tipos de residuo en el móvil: la palabra entera en dos líneas antes que cortada con guion */
+@media (max-width:420px){
+ .qform .qt small,.tbw .qform .qt small{hyphens:manual!important;-webkit-hyphens:manual!important;font-size:.72rem;letter-spacing:-.01em}
+}
+
+/* Botón flotante: se aparta al bajar leyendo y vuelve al subir */
+.fab.away{transform:translateY(calc(100% + 120px))!important;transition:transform .35s cubic-bezier(.4,0,.2,1)}
+@media (prefers-reduced-motion:reduce){.fab.away{transition:none}}

@@ -172,7 +172,11 @@ function wReto(){const b=$("#w-reto");if(!b)return;xsLoad();const L=XS.retos.fil
  r=L[0]||XS.retos.slice().sort((a,b)=>a.d1<b.d1?1:-1)[0];
  if(!r){b.innerHTML=`<p class="wsub">Un reto entre ${esc(GP.toLowerCase())} con premio anima a anotar. Lo pone la empresa.</p>${xsCanEdit()?`<button type="button" class="wmini" id="wrtn">Crear un reto</button>`:""}`;const x=$("#wrtn");if(x)x.onclick=()=>retEdit();return}
  b.innerHTML=retCard(r,false)}
-{const wr0=wRender;wRender=function(){wr0.apply(this,arguments);try{wSedes();wReto()}catch(e){}}}
+function wXsHead(){["sedes","reto"].forEach(k=>{const w=$(`#wg>.w[data-w="${k}"]`),d=WDEF[k];if(!w||!d||w.querySelector(".wh"))return;const h=document.createElement("header");h.className="wh";
+ h.innerHTML=`<span class="wi" aria-hidden="true">${d[2]}</span><h2>${esc(d[0])}</h2>${d[3]?`<button type="button" class="wlk" data-wl="${k}">${esc(d[3])} <span aria-hidden="true">→</span></button>`:""}<span class="wctl"><button type="button" data-wm="-1" aria-label="Mover antes">‹</button><button type="button" data-wm="1" aria-label="Mover después">›</button><button type="button" data-wx aria-label="Ocultar">×</button></span>`;w.insertBefore(h,w.firstChild)})}
+{const wr0=wRender;wRender=function(){wr0.apply(this,arguments);try{wXsHead();wSedes();wReto()}catch(e){}}}
+/* El arranque pinta Inicio antes de que este archivo cargue: se vuelve a pintar para que sedes y reto no salgan vacíos */
+try{if($("#wg .wh"))wRender()}catch(e){}
 
 /* ---------- Avisos ---------- */
 const AV0={full:true,idle:true,days:7,reto:true,push:false};

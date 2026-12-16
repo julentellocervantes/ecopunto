@@ -17,8 +17,8 @@ for (const url of paginas) {
   });
 }
 
-test("la web pide los datos de la demo antes de enviar", async ({ page }) => {
-  await page.goto("/web/#demo");
+test("la web pide los datos de contacto antes de enviar", async ({ page }) => {
+  await page.goto("/web/#contacto");
   await page.click("#dsend");
   await expect(page.locator("#derr")).not.toBeEmpty();
   await page.fill("#dn", "Ana");
@@ -30,17 +30,14 @@ test("la web pide los datos de la demo antes de enviar", async ({ page }) => {
   await expect(page.locator("#dokm")).toBeVisible();
 });
 
-test("el juego de la portada reconoce el contenedor bueno y el malo", async ({ page }) => {
+test("la portada enseña capturas reales, sin demo ni juego", async ({ page }) => {
   const err = vigilar(page);
   await page.goto("/web/");
-  const sitio = { "Lata de refresco": "env", "Botella de agua": "env", "Brik de leche": "env", "Periódico": "pap", "Caja de cartón": "pap", "Tarro de mermelada": "vid", "Botella de vino": "vid", "Corazón de manzana": "org", "Piel de plátano": "org", "Pila": "pun", "Móvil viejo": "pun" };
-  const bueno = sitio[(await page.textContent("#stname")).trim()];
-  expect(bueno).toBeTruthy();
-  await page.click(`.bin[data-b="${bueno === "env" ? "pap" : "env"}"]`);
-  await expect(page.locator("#stmsg")).toHaveClass(/bad/);
-  await page.waitForTimeout(600);
-  await page.click(`.bin[data-b="${bueno}"]`);
-  await expect(page.locator("#stmsg")).toHaveClass(/ok/);
-  await expect(page.locator("#stok")).toHaveText("1");
+  await expect(page.locator(".lap img")).toBeVisible();
+  await expect(page.locator(".pings li.on")).toHaveCount(1);
+  await expect(page.locator("#sorter")).toHaveCount(0);
+  expect(await page.$$eval("a[href]", as => as.filter(a => a.getAttribute("href").includes("demo=")).length)).toBe(0);
+  const rotas = await page.$$eval("img", is => is.filter(i => !i.loading || i.complete).filter(i => i.complete && i.naturalWidth === 0).map(i => i.src));
+  expect(rotas).toEqual([]);
   await sinErrores(err);
 });

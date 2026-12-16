@@ -149,7 +149,7 @@ function mpDraw(){if(!MPO)return;if(!mpCan()){MPO.edit=false;MPO.place=null}cons
  if(!p){mpEmpty();return}
  mpStage();mpSide();mpFit()}
 function mpEmpty(){if(!mpCan()){const w=$("#mpwrap");w.classList.add("none");$("#mpside").innerHTML="";w.innerHTML=`<div class="mpe"><h3>Aún no hay mapa</h3><p>En ${esc(ORG.name)} solo los responsables pueden crear y cambiar el mapa del edificio.</p></div>`;return}
- {const st=$("#mpst");if(st){st.innerHTML="";st.style.cssText=""}}$("#mpwrap").classList.add("none");$("#mphint").textContent="";
+ {const st=$("#mpst");if(st){st.innerHTML="";st.style.cssText=""}}$("#mpwrap").classList.add("none");{const h=$("#mphint");if(h)h.textContent=""}
  $("#mpside").innerHTML="";const w=$("#mpwrap");w.innerHTML=`<div class="mpe"><h3>Crea el mapa de tu edificio</h3><p>Elige cómo empezar. Luego podrás mover y cambiar todo.</p>
  <div class="mpeo"><button type="button" class="mpec" data-e="sk"><span class="mpei">${mico("cam")}</span><b>Desde un boceto o plano</b><small>Haz una foto a un dibujo en papel o sube el plano (imagen o PDF). Detectamos las salas solas.</small></button>
  <button type="button" class="mpec" data-e="tp"><span class="mpei">${mico("grid")}</span><b>Con una plantilla</b><small>Pasillo central, oficina diáfana, nave con oficinas…</small></button>
