@@ -36,7 +36,9 @@ Sin servidor, cada móvil guarda sus propios registros. Para que toda la organiz
 
 ## Publicación
 
-La app es estática (sin compilación) y se publica con GitHub Pages desde la rama `main`. Al cambiar cualquier archivo, sube `VERSION` en `sw.js` para que los móviles descarguen la versión nueva.
+La app es estática (sin compilación) y se publica con GitHub Pages desde la rama `main`, que es la principal y siempre tiene la última versión: **https://julentellocervantes.github.io/ecopunto/**
+
+Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno o dos minutos. La app pide la página a la red cada vez que se abre, así que el enlace muestra siempre la última versión. Sin conexión, usa la copia guardada. Si cambias archivos de `vendor/`, `fonts/` o `icons/`, sube `VERSION` en `sw.js`.
 
 ## Licencias de terceros
 
