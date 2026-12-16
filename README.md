@@ -52,3 +52,10 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 - Solo en Personal: racha semanal y reto de la semana.
 - v5.1: en ordenador cada sección cabe en la pantalla sin bajar (el Inicio es un tablero con páginas: flechas, puntos, rueda del ratón o RePág/AvPág). Los widgets se mueven manteniéndolos pulsados y arrastrando (también en el móvil).
 - v5.2: en ordenador no hay barras de desplazamiento: los widgets crecen hasta que cabe su contenido, las listas largas van por páginas dentro de su tarjeta y los desplegables que no caben se abren encima. Empresa: pestaña **Gestores** en Balance (archivo cronológico de entregas a gestor autorizado con n.º de documento y CSV para auditoría, cifras de la empresa: personas, €/kg) y widgets **Próximas recogidas** y **Ahorro estimado**.
+
+## v5.3 · Anotar en el centro
+
+- **Anotar recogida** es ahora el widget principal del Inicio: tipos grandes, kilos con − / + y atajos, departamento y zona (en organización), botón de QR, contador de hoy y últimos registros. Se guarda con un toque y una animación.
+- Botón flotante **+ Anotar** en Equipos y Balance que abre una ventana rápida con el mismo formulario.
+- **Modo organización** con fondo en blancos, grises y negros con toques verdes (también en oscuro) y el nombre de la empresa desplazándose en el fondo con poca opacidad (se detiene con "reducir movimiento").
+- Widgets rediseñados: esquinas redondeadas, iconos en color, número con degradado, brillo en el botón de guardar.
