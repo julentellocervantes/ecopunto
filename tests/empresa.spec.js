@@ -24,7 +24,8 @@ test("crear sedes y compararlas en Balance", async ({ page }) => {
 test("crear un reto con premio y verlo en Inicio", async ({ page }) => {
   const err = vigilar(page);
   await abrirEmpresa(page, { demo: true });
-  await page.evaluate(() => retEdit());
+  /* el piloto automático crea el reto del mes: se apaga para crear uno a mano */
+  await page.evaluate(() => { auSave(Object.assign(auCfg(), { reto: false })); XS.retos = XS.retos.filter(r => !r.auto); retEdit(); });
   await page.fill("#rtn", "Reto de papel");
   await page.selectOption("#rtt", "papel");
   await page.fill("#rtp", "Desayuno");
