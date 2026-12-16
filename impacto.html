@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Impacto en reciclaje · EcoPunto</title>
+<meta name="description" content="Lo que una organización ha separado y reciclado, medido con EcoPunto.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:"BS";src:url(fonts/bigshoulders-stencil.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"AT";src:url(fonts/atkinson-next.woff2) format("woff2");font-display:swap}
+:root{--ink:#161816;--paper:#FBF8F0;--kraft:#C9A877;--dim:#5A5D58;--ac:#2B8150;--disp:"BS",Impact,sans-serif;--sans:"AT",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:radial-gradient(1200px 600px at 80% -10%,#E9D9B8,transparent),var(--kraft);min-height:100vh}
+main{max-width:980px;margin:0 auto;padding:28px 18px 40px}
+.card{background:var(--paper);border:2.5px solid var(--ink);border-radius:22px;box-shadow:8px 8px 0 var(--ink);padding:24px;margin-bottom:22px;animation:up .6s cubic-bezier(.2,.8,.2,1) both}
+.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}.card:nth-child(4){animation-delay:.24s}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.kick{font:800 .8rem var(--sans);text-transform:uppercase;letter-spacing:.12em;color:var(--dim);margin:0}
+h1{font:900 clamp(2.2rem,7vw,4.4rem)/.92 var(--disp);text-transform:uppercase;margin:6px 0 10px}
+h2{font:900 1.5rem/1 var(--disp);text-transform:uppercase;margin:0 0 14px}
+.lead{font-size:1.1rem;margin:0;color:var(--dim)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.big>div{border:2px solid var(--ink);border-radius:16px;padding:16px;background:#fff}
+.big b{display:block;font:900 clamp(2rem,6vw,3.2rem)/1 var(--disp)}
+.big small{font-weight:700;color:var(--dim)}
+.big .g{background:var(--ac);color:#fff}.big .g small{color:#E4F2E9}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(120px,190px) 1fr auto;gap:10px;align-items:center;font-weight:700}
+.bar i{display:block;height:16px;border-radius:8px;background:var(--c);border:2px solid var(--ink);width:var(--w);transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.bar span:last-child{font-family:ui-monospace,monospace}
+.mb{display:flex;align-items:flex-end;gap:6px;height:150px}
+.mb div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.mb i{display:block;width:100%;height:var(--h);min-height:3px;background:var(--ink);border-radius:6px 6px 2px 2px;transform-origin:bottom;animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.mb div:last-child i{background:var(--ac)}
+@keyframes rise{from{transform:scaleY(0)}}
+.mb small{font:700 .72rem var(--sans);color:var(--dim)}
+.eq{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.eq span{border:2px dashed var(--ink);border-radius:999px;padding:6px 14px;font-weight:700}
+footer{text-align:center;font-weight:700;color:var(--ink)}
+footer a{color:var(--ink)}
+.msg{text-align:center;padding:60px 20px;font-size:1.1rem}
+/* Insignia para incrustar */
+body.badge{background:transparent;min-height:0}
+body.badge main{padding:4px}
+.bd{display:block;text-decoration:none;color:var(--ink);background:var(--paper);border:2.5px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:14px 16px;max-width:330px}
+.bd p{margin:0;font:800 .7rem var(--sans);text-transform:uppercase;letter-spacing:.1em;color:var(--dim)}
+.bd h1{font-size:1.5rem;margin:4px 0 8px}
+.bd .r{display:flex;gap:14px}
+.bd b{display:block;font:900 1.9rem/1 var(--disp)}
+.bd small{font-weight:700;color:var(--dim);font-size:.75rem}
+.bd .g b{color:var(--ac)}
+</style>
+</head>
+<body>
+<main id="m"><p class="msg">Cargando…</p></main>
+<script>
+(function(){
+var SB_URL="https://dzznmsfskcuzsteofvnj.supabase.co",SB_KEY="sb_publishable_qRfbWDM6DjIav2M1Aa8QBQ_JHZQbzZK";
+var T={papel:["Papel y cartón","#1F5FAF",3.9],envases:["Envases y plásticos","#F2C21F",1.9],vidrio:["Vidrio","#2B8150",.3],organico:["Orgánico","#7B4A26",.2],pilas:["Pilas y baterías","#C23A2C",0],electronica:["Electrónica reciclada","#D9711C",1],reuso:["Electrónica reutilizada","#2B8150",20],toner:["Tóner y cartuchos","#5B3E8C",1],bombillas:["Bombillas y lámparas","#E3B53C",.3],quimicos:["Productos químicos","#A8326A",0],resto:["Resto","#5E6366",0],aceite:["Aceite usado","#B08D2E",0]};
+var MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+var q=new URLSearchParams(location.search),slug=q.get("p")||"",badge=q.has("badge"),m=document.getElementById("m");
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+var fmt=function(n){return(Math.round(n*10)/10).toLocaleString("es-ES")},fq=function(n){return n>=10?Math.round(n).toLocaleString("es-ES"):fmt(n)};
+if(badge)document.body.classList.add("badge");
+if(!/^[a-f0-9]{6,40}$/.test(slug)){m.innerHTML='<p class="msg">Este enlace no es válido.</p>';return}
+fetch(SB_URL+"/rest/v1/rpc/ep_public_stats",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_slug:slug})})
+.then(function(r){return r.json()}).then(function(d){
+ if(!d||!d.name){m.innerHTML='<p class="msg">Esta página no existe o la organización la ha desactivada.</p>';return}
+ var fac=d.fac||{},F=function(k){var v=Number(fac[k]);return v>=0&&v<1000?v:(T[k]?T[k][2]:0)};
+ var tot=0,co2=0,rows=[];Object.keys(d.tot||{}).forEach(function(k){var kg=Number(d.tot[k])||0;tot+=kg;co2+=kg*F(k);rows.push([k,kg])});
+ var mes=0;Object.keys(d.mes||{}).forEach(function(k){mes+=Number(d.mes[k])||0});
+ var nm=esc(d.name),self=location.href.replace(/[?&]badge=1/,"");document.title="Impacto en reciclaje · "+d.name;
+ if(badge){m.innerHTML='<a class="bd" href="'+esc(self)+'" target="_blank" rel="noopener"><p>Reciclaje medido con EcoPunto</p><h1>'+nm+'</h1><div class="r"><div><b>'+fq(tot)+'</b><small>kg separados</small></div><div class="g"><b>'+fq(co2)+'</b><small>kg CO2e evitados</small></div></div></a>';return}
+ rows.sort(function(a,b){return b[1]-a[1]});var mx=rows.length?rows[0][1]:1;
+ var since=d.since?new Date(d.since).toLocaleDateString("es-ES",{month:"long",year:"numeric"}):"";
+ var months=[],n=new Date();for(var i=11;i>=0;i--){var x=new Date(n.getFullYear(),n.getMonth()-i,1),key=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0"),f=(d.months||[]).filter(function(y){return y.m===key})[0];months.push([MES[x.getMonth()],f?Number(f.kg):0])}
+ var mm=Math.max.apply(null,[1].concat(months.map(function(x){return x[1]})));
+ m.innerHTML='<section class="card"><p class="kick">Impacto en reciclaje</p><h1>'+nm+'</h1><p class="lead">'+(since?"Desde "+esc(since)+", ":"")+"cada recogida se pesa o se estima y se anota. Estas son las cifras de toda la organización.</p></section>"+
+ '<section class="card"><div class="big"><div><b>'+fq(tot)+'</b><small>kg de residuos separados</small></div><div class="g"><b>'+fq(co2)+'</b><small>kg de CO2e evitados</small></div><div><b>'+fq(mes)+'</b><small>kg este mes</small></div></div>'+
+ '<div class="eq"><span>≈ '+fq(co2/0.15)+' km en coche que no se han emitido</span><span>≈ '+fq(co2/22)+' árboles absorbiendo CO2 un año</span></div></section>'+
+ (rows.length?'<section class="card"><h2>Por tipo de residuo</h2><div class="bars">'+rows.map(function(r){var t=T[r[0]]||[r[0],"#5E6366"];return'<div class="bar" style="--c:'+t[1]+';--w:'+Math.max(2,r[1]/mx*100)+'%"><span>'+esc(t[0])+'</span><i></i><span>'+fmt(r[1])+' kg</span></div>'}).join("")+"</div></section>":"")+
+ '<section class="card"><h2>Últimos 12 meses</h2><div class="mb" role="img" aria-label="Kilos por mes en los últimos 12 meses">'+months.map(function(x){return'<div title="'+x[0]+': '+fmt(x[1])+' kg"><i style="--h:'+(x[1]/mm*100)+'%"></i><small>'+x[0]+"</small></div>"}).join("")+"</div></section>"+
+ '<footer><p>Datos medidos con <a href="./web/">EcoPunto</a>. CO2 calculado con factores orientativos por tipo de residuo.</p></footer>';
+}).catch(function(){m.innerHTML='<p class="msg">No se pudieron cargar los datos. Prueba de nuevo en un momento.</p>'});
+})();
+</script>
+</body>
+</html>
