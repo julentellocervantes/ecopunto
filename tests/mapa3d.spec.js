@@ -4,7 +4,7 @@ const { vigilar, abrirEmpresa, sinErrores } = require("./ayuda");
 
 test("al pulsar Listo el mapa se levanta en 3D y se puede tocar un contenedor", async ({ page }) => {
   const errores = vigilar(page);
-  await abrirEmpresa(page);
+  await abrirEmpresa(page, { extra: { ep_m3soft: true } });  // en las pruebas WebGL va por software
   test.skip(!(await page.evaluate(() => m3Ok())), "Este navegador no tiene WebGL");
   await page.evaluate(() => {
     mapLoad(); const p = mpTpl("pasillo"); p.n = "Planta baja";

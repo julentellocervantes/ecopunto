@@ -9,7 +9,9 @@
    ===================================================================== */
 const M3={lib:null,p:null,ok:null,snap:{},sr:null,tv:null,view:null};
 function m3Lib(){if(M3.lib)return Promise.resolve(M3.lib);if(!M3.p)M3.p=import(new URL("vendor/three-ep.min.js",document.baseURI).href).then(m=>(M3.lib=m)).catch(e=>{M3.p=null;throw e});return M3.p}
-function m3Ok(){if(M3.ok!==null)return M3.ok;try{const c=document.createElement("canvas");M3.ok=!!(window.WebGLRenderingContext&&(c.getContext("webgl2")||c.getContext("webgl")))}catch(e){M3.ok=false}return M3.ok}
+/* Sin tarjeta gráfica (WebGL por software) la maqueta iría a trompicones: entonces se queda en 2D */
+function m3Ok(){if(M3.ok!==null)return M3.ok;try{const c=document.createElement("canvas"),g=window.WebGLRenderingContext&&(c.getContext("webgl2")||c.getContext("webgl"));M3.ok=!!g;
+ if(g){const d=g.getExtension("WEBGL_debug_renderer_info"),n=String(d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)||"");if(/swiftshader|llvmpipe|softpipe|software/i.test(n)&&!S.get("ep_m3soft",false))M3.ok=false;const l=g.getExtension("WEBGL_lose_context");l&&l.loseContext()}}catch(e){M3.ok=false}return M3.ok}
 const m3Has=()=>MAP.pl.some(p=>p.rs.length);
 const M3WH=2.5,M3FH=4.4,M3T=.24;
 const m3Ease=k=>1-Math.pow(1-k,3),m3Back=k=>{const c=1.7;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)};
