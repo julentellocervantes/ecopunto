@@ -2,10 +2,10 @@
    La página siempre se pide primero a la red: quien abre el enlace ve la última versión publicada.
    Sin conexión, se usa la copia guardada. El código de css/ y js/ también se pide primero a la red.
    Sube VERSION cuando cambies archivos de vendor/, fonts/ o icons/, o añadas archivos nuevos a css/ o js/. */
-const VERSION = "ecopunto-v7.1.0";
+const VERSION = "ecopunto-v8.0.0";
 const CORE = [
   "./", "index.html", "admin.html", "manifest.webmanifest",
-  "css/admin.css", "css/ajustes-temas.css", "css/mapa.css", "css/base.css", "css/organizacion.css", "css/secciones.css", "css/vivo.css", "css/widgets.css", "js/01-base.js", "js/02-iconos.js", "js/03-buscar.js", "js/04-interfaz.js", "js/05-clasificar.js", "js/06-equipos.js", "js/07-balance.js", "js/08-animacion.js", "js/09-nube.js", "js/10-widgets.js", "js/11-mejoras.js", "js/12-ajustes.js", "js/13-anotar-qr.js", "js/14-configuracion.js", "js/15-arranque.js", "js/16-mapa.js", "js/17-plano.js", "js/admin.js",
+  "css/admin.css", "css/ajustes-temas.css", "css/mapa.css", "css/empresa.css", "css/base.css", "css/organizacion.css", "css/secciones.css", "css/vivo.css", "css/widgets.css", "js/01-base.js", "js/02-iconos.js", "js/03-buscar.js", "js/04-interfaz.js", "js/05-clasificar.js", "js/06-equipos.js", "js/07-balance.js", "js/08-animacion.js", "js/09-nube.js", "js/10-widgets.js", "js/11-mejoras.js", "js/12-ajustes.js", "js/13-anotar-qr.js", "js/14-configuracion.js", "js/15-arranque.js", "js/16-mapa.js", "js/17-plano.js", "js/18-empresa.js", "js/19-albaran.js", "js/20-informe-anual.js", "js/admin.js",
   "fonts/bigshoulders-stencil.woff2", "fonts/atkinson-next.woff2",
   "vendor/jspdf.umd.min.js", "vendor/qrcode.js", "vendor/jsQR.js", "vendor/supabase.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"
@@ -21,7 +21,7 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== "ecopunto-avisos").map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -111,5 +111,30 @@ self.addEventListener("fetch", e => {
     } catch (err) {
       return new Response("", { status: 504 });
     }
+  }));
+});
+
+// Avisos en segundo plano: la app deja en la caché «ecopunto-avisos» cuándo vence cada contenedor.
+// Con la sincronización periódica (Chrome con la app instalada) se avisa aunque la app esté cerrada.
+async function avisosPendientes() {
+  const c = await caches.open("ecopunto-avisos");
+  const r = await c.match("plan.json"); if (!r) return;
+  const plan = await r.json().catch(() => null); if (!plan || !Array.isArray(plan.P)) return;
+  const s = await c.match("vistos.json"); const vistos = new Set(s ? await s.json().catch(() => []) : []);
+  const now = Date.now(), nuevos = plan.P.filter(x => x.at <= now && !vistos.has(x.id)).slice(0, 3);
+  for (const x of nuevos) {
+    await self.registration.showNotification(x.t, { body: x.b, tag: x.id, icon: "icons/icon-192.png", badge: "icons/icon-192.png", data: { url: "./?avisos=1" } });
+    vistos.add(x.id);
+  }
+  await c.put("vistos.json", new Response(JSON.stringify([...vistos].slice(-300)), { headers: { "Content-Type": "application/json" } }));
+}
+self.addEventListener("periodicsync", e => { if (e.tag === "ep-avisos") e.waitUntil(avisosPendientes()); });
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "./", self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
+    const w = cs.find(c => c.url.startsWith(self.registration.scope));
+    if (w) { w.focus(); return w.navigate ? w.navigate(url).catch(() => {}) : null; }
+    return self.clients.openWindow(url);
   }));
 });
