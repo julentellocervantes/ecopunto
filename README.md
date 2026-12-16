@@ -53,6 +53,13 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 - v5.1: en ordenador cada sección cabe en la pantalla sin bajar (el Inicio es un tablero con páginas: flechas, puntos, rueda del ratón o RePág/AvPág). Los widgets se mueven manteniéndolos pulsados y arrastrando (también en el móvil).
 - v5.2: en ordenador no hay barras de desplazamiento: los widgets crecen hasta que cabe su contenido, las listas largas van por páginas dentro de su tarjeta y los desplegables que no caben se abren encima. Empresa: pestaña **Gestores** en Balance (archivo cronológico de entregas a gestor autorizado con n.º de documento y CSV para auditoría, cifras de la empresa: personas, €/kg) y widgets **Próximas recogidas** y **Ahorro estimado**.
 
+## v5.5 · Bienvenida, logo y modo pantalla
+
+- **Pantalla de bienvenida** con el logo animado (y el nombre de la organización). Al tocarla se difumina y desaparece suavemente. Sale una vez por sesión.
+- **Logo nuevo**: tres flechas de reciclaje girando alrededor de un punto verde, y "Eco" en verde.
+- **Modo pantalla** ahora está junto a Ajustes en modo organización y se ha rediseñado para la tele: reloj y fecha, anillo de meta, kilos de hoy, CO2 evitado, liga animada, gráfico de 6 meses, últimas recogidas, consejo y QR para unirse.
+- **Widgets sin cortes**: el tablero se vuelve a medir cuando terminan de cargar letras e iconos, y las tarjetas del Balance se reducen lo necesario para que se vea todo.
+
 ## v5.4 · Más a la vista e informe renovado
 
 - Nuevos widgets en el Inicio: **Lo que puedes hacer** (atajos a escanear, foto, equipos, informe, gestores, modo pantalla o logros), **Este mes** (reparto por tipo y comparación con el mes anterior), **Informe del mes** (descarga en un toque) y **Equipos** (inventario y borrados pendientes, en organización).
