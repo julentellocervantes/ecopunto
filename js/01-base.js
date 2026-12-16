@@ -1,0 +1,106 @@
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+const hsh=s=>{let h=5381;for(const c of "ep·"+s)h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36)};
+/* ---------- Espacios: cada organización con sus propios datos ----------
+   ep_spaces = [{id,k:"org",n}] · ep_space = espacio actual. Las claves de SPK se guardan con prefijo por espacio
+   ("main" no lleva prefijo para conservar los datos de antes). */
+const SPK=new Set(["ep_cfg","ep_recs","ep_goal","ep_meta","ep_org","ep_inv","ep_bd","ep_rc","ep_rz","ep_home","ep_reto","ep_ges","ep_biz","ep_gg"]);
+const SP=(function(){const g=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}},s=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ const px=id=>id==="main"?"":id+":";
+ let L=g("ep_spaces"),cur=g("ep_space");if(!Array.isArray(L))L=[];
+ /* v6: la app es solo para organizaciones. El antiguo espacio "Personal" se conserva como una organización
+    más si tenía registros (no se pierde nada); si estaba vacío, se quita. */
+ const pp=L.find(x=>x&&x.k==="per");
+ if(pp){const r=g(px(pp.id)+"ep_recs"),inv=g(px(pp.id)+"ep_inv");
+  if((Array.isArray(r)&&r.length)||(Array.isArray(inv)&&inv.length)){pp.k="org";pp.n="Mi casa";const c=g(px(pp.id)+"ep_cfg");if(c&&c.tp==="per"){c.tp="otr";c.nombre=c.nombre||"Mi casa";s(px(pp.id)+"ep_cfg",c)}}
+  else L=L.filter(x=>x!==pp);s("ep_spaces",L)}
+ if(!L.length){L=[{id:"main",k:"org",n:((g("ep_cfg")||{}).nombre)||"Mi organización"}];s("ep_spaces",L)}
+ if(!L.some(x=>x.id===cur)){cur=(L.find(x=>x.id===g("ep_lastorg"))||L[0]).id;s("ep_space",cur)}
+ const peek=(id,k)=>g((SPK.has(k)?px(id):"")+k),put=(id,k,v)=>s((SPK.has(k)?px(id):"")+k,v);
+ const me=()=>L.find(x=>x.id===cur);
+ return{get list(){return L.slice()},get id(){return cur},get cur(){return me()},get per(){return false},px,peek,put,
+  key:k=>SPK.has(k)?px(cur)+k:k,
+  go(id){cur=id;s("ep_space",id);if((L.find(x=>x.id===id)||{}).k==="org")s("ep_lastorg",id)},
+  add(o){L=L.filter(x=>x.id!==o.id).concat([o]);s("ep_spaces",L);return o},
+  name(id,n){const x=L.find(y=>y.id===id);if(x&&n&&x.n!==n){x.n=n;s("ep_spaces",L)}},
+  newId(){return L.some(x=>x.id==="main")?"o"+Date.now().toString(36):"main"},
+  del(id){const p=px(id);SPK.forEach(k=>{try{localStorage.removeItem(p+k)}catch(e){}});L=L.filter(x=>x.id!==id);if(!L.length)L=[{id:"main",k:"org",n:"Mi organización"}];s("ep_spaces",L);if(cur===id){cur=L[0].id;s("ep_space",cur)}return cur}}})();
+document.documentElement.dataset.sp=SP.id==="demo"?"demo":"org";
+const S={get(k,d){try{const v=localStorage.getItem(SP.key(k));return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(SP.key(k),JSON.stringify(v))}catch(e){}}};
+const tc=c=>{const v=[1,3,5].map(i=>{const x=parseInt(c.substr(i,2),16)/255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]>.3?"#07131E":"#fff"};
+const fmt=n=>(Math.round(n*10)/10).toLocaleString("es-ES"),fq=n=>n>=10?Math.round(n).toLocaleString("es-ES",{useGrouping:true}):fmt(n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* ---------- Datos ---------- */
+const T={
+papel:{n:"Papel y cartón",e:"📄",c:"#1F5FAF",cont:"Contenedor azul",f:"Semanal",r:"Delegados de clase",d:"Contenedor azul de reciclado",t:"Pliega las cajas de cartón y no metas papel sucio de grasa.",k:["papel","carton","folio","cuaderno","revista","periodico","libro","apuntes","folleto","caja de carton","sobre","folios usados","hoja","papel de oficina","post it","nota adhesiva","carpeta de carton","tarjeta de visita","agenda","bolsa de papel","huevera de carton"]},
+envases:{n:"Envases y plásticos",e:"🥫",c:"#F2C21F",cont:"Contenedor amarillo",f:"Semanal",r:"Delegados de clase",d:"Contenedor amarillo",t:"Vacía y aplasta el envase. Mejor reutilizable: botella o fiambrera.",k:["lata","brick","plastico","botella de plastico","bolsa de plastico","envase","tapon","bandeja","yogur","botella","vaso de plastico","papel de aluminio","aluminio","tetra brik","tetrabrik","tetra pak","brik de leche","brik de zumo","lata de refresco","bote de champu","film transparente","bolsa de patatas","envoltorio","bote de plastico","garrafa"]},
+vidrio:{n:"Vidrio",e:"🍾",c:"#2B8150",cont:"Contenedor verde",f:"Semanal",r:"Cafetería y limpieza",d:"Contenedor verde",t:"Sin tapón. Los cristales rotos de ventanas o espejos no son vidrio de envase.",k:["botella de vidrio","vidrio","frasco","tarro","botella de cristal","tarro de cristal","frasco de cristal","bote de cristal","botella de vino","botella de cerveza","botella de aceite","frasco de perfume"]},
+organico:{n:"Orgánico",e:"🍎",c:"#7B4A26",cont:"Contenedor marrón",f:"Diaria",r:"Cafetería y limpieza",d:"Contenedor marrón",t:"Restos de comida, fruta y posos de café. Sin bolsas de plástico.",k:["restos de comida","fruta","manzana","platano","cafe","posos","cascara","bocadillo","comida","pan","naranja","mandarina"]},
+pilas:{n:"Pilas y baterías",e:"🔋",c:"#C23A2C",cont:"Depósito en punto limpio",f:"Quincenal",r:"Alumnado de informática",d:"Punto limpio",t:"Nunca al gris. Aísla los bornes con cinta; si la batería está hinchada, sepárala y avisa al profesorado.",k:["pila","bateria","acumulador","pila boton","bateria hinchada","pila recargable","powerbank","bateria externa","bateria de portatil"]},
+electronica:{n:"Electrónica (RAEE)",e:"💻",c:"#D9711C",cont:"Caja rotulada en el aula de informática",f:"Quincenal",r:"Alumnado de informática",d:"Taller de informática; si no tiene arreglo, punto limpio",t:"No lo tires: usa la pestaña Equipos. ¡Los datos se borran antes de que salga del centro!",k:["cable","raton","teclado","portatil","sobremesa","monitor","monitor led","disco duro","ssd","placa base","router","movil","impresora","ordenador","pendrive","usb","cargador","auriculares","ram","memoria ram","tarjeta grafica","fuente de alimentacion","tablet","altavoz","webcam","consola","proyector","servidor","switch","sai","nas","smartwatch","reloj inteligente","camara","tarjeta sd","tv","television","raspberry pi","arduino","hub","escaner","microfono","mando","cable hdmi","cable de red","regleta","alargador","cd","dvd","gpu","procesador","ventilador","disco","smartphone","telefono","laptop","pantalla","telefono fijo","calculadora","disco duro externo","teclado inalambrico","auricular","cascos","lector de tarjetas","destructora de papel","cafetera","hervidor","microondas","ventilador de sobremesa","pc","ordenador portatil"]},
+toner:{n:"Tóner y cartuchos",e:"🖨️",c:"#5B3E8C",cont:"Caja en reprografía",f:"Mensual",r:"Reprografía",d:"Punto limpio o gestor del fabricante",t:"Guárdalo en su bolsa para que no se derrame el polvo.",k:["toner","cartucho","cartucho de tinta","tinta"]},
+bombillas:{n:"Bombillas y lámparas",e:"💡",c:"#E3B53C",cont:"Punto limpio",f:"Según necesidad",r:"Profesorado",d:"Punto limpio",t:"Los fluorescentes contienen mercurio: no los rompas y llévalos enteros.",k:["bombilla","fluorescente","lampara","halogeno","bombilla led","tubo fluorescente"]},
+quimicos:{n:"Productos químicos",e:"🧪",c:"#A8326A",cont:"Armario cerrado del taller",f:"Mensual",r:"Profesorado de taller",d:"Punto limpio (residuos peligrosos)",t:"Bien cerrado, lejos del calor y sin mezclar. Nunca por el desagüe.",k:["alcohol isopropilico","pasta termica","quimico","disolvente","aerosol","spray","pintura","limpiador","lejia","producto de limpieza","acetona","desengrasante"]},
+resto:{n:"Resto",e:"🗑️",c:"#5E6366",cont:"Contenedor gris",f:"Diaria",r:"Limpieza",d:"Contenedor gris",t:"Es el último recurso: antes de tirar, comprueba si es reciclable.",k:["servilleta","chicle","panuelo","panuelo usado","colilla","polvo","panal","servilleta usada","bolsa de aspiradora","boligrafo","boli","rotulador","lapiz","goma de borrar","grapa","clip","cinta adhesiva","celo","papel sucio","servilleta de papel"]}};
+const DEV=[["portatil","💻 Portátil",2],["sobremesa","🖥️ Sobremesa",2],["movil","📱 Móvil",2],["tablet","📲 Tablet",2],["disco","💾 Disco/SSD",2],["servidor","🗄️ Servidor/NAS",2],["consola","🎮 Consola",2],["smartwatch","⌚ Reloj smart",2],["camara","📷 Cámara/SD",2],["tv","📺 Smart TV",2],["router","📡 Router",1,"Restablece la configuración de fábrica para borrar claves wifi y credenciales."],["switch","🔀 Switch",1,"Restablece la configuración y borra las contraseñas de gestión."],["impresora","🖨️ Impresora",1,"Comprueba que no conserve documentos en su memoria interna."],["proyector","📽️ Proyector",1,"Comprueba que no guarde redes wifi ni cuentas."],["monitor","🔲 Monitor",0],["teclado","⌨️ Teclado/ratón",0],["sai","🔌 SAI/cargador",0],["placa","🧩 Placa/GPU/RAM",0],["cables","🔗 Cables/hub",0]];
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+const T0=JSON.parse(JSON.stringify(T));
+/* ---------- Organización configurable (centro educativo, empresa u oficina…) ---------- */
+const PRE={
+ edu:{n:"Centro educativo",gL:"Clase",gP:"clases",lu:"Un centro más limpio, entre todos",tag:"",
+  zonas:["Aulas y pasillos","Cafetería y zonas comunes","Aula de informática","Reprografía y administración","Taller de hardware","Biblioteca y sala de profesores"],
+  grupos:["1A SMR","1B SMR","2A SMR","2B SMR","1A DAM","2A DAM","1A ASIR","2A ASIR","Profesorado","Cafetería"],tx:{}},
+ emp:{n:"Empresa u oficina",gL:"Departamento",gP:"departamentos",lu:"Una oficina más limpia, entre todos",tag:"",
+  zonas:["Planta baja","Planta 1","Planta 2","Office y cocina","Salas de reuniones","Recepción","Almacén"],
+  grupos:["Dirección","Administración","Comercial","Marketing","IT","Operaciones","Personas (RR. HH.)","Mantenimiento"],
+  tx:{papel:{cont:"Papelera azul",r:"Cada departamento"},envases:{cont:"Papelera amarilla",r:"Cada departamento"},vidrio:{r:"Limpieza"},organico:{cont:"Cubo marrón del office",r:"Limpieza"},pilas:{cont:"Bote de pilas en recepción",r:"Mantenimiento"},electronica:{cont:"Caja RAEE junto a IT",r:"Equipo de IT"},toner:{cont:"Caja junto a la impresora",r:"Administración"},bombillas:{r:"Mantenimiento"},quimicos:{cont:"Armario de limpieza cerrado",r:"Mantenimiento"}}},
+ otr:{n:"Otro",gL:"Grupo",gP:"grupos",lu:"Menos residuos, entre todos",tag:"",zonas:["Zona 1","Zona 2","Zona 3"],grupos:["Grupo 1","Grupo 2","Grupo 3"],tx:{}},
+};
+function defCfg(k){const p=PRE[k];return{v:1,tp:k,nombre:"",tag:p.tag,gL:p.gL,gP:p.gP,lu:p.lu,zonas:p.zonas.slice(),grupos:p.grupos.slice(),off:[],tx:JSON.parse(JSON.stringify(p.tx)),cal:{},fac:{},bins:[],base:"",logo:"",logoR:1,pin:""}}
+function fixCfg(c){const d=defCfg(c&&PRE[c.tp]?c.tp:"edu");if(!c||typeof c!=="object")return d;
+ const o=d,str=(v,n,df)=>typeof v==="string"?v.trim().slice(0,n):df;
+ o.nombre=str(c.nombre,80,"");o.tag=str(c.tag,12,d.tag);o.gL=str(c.gL,20,"")||d.gL;o.gP=str(c.gP,24,"")||d.gP;o.lu=str(c.lu,60,"")||d.lu;o.base=str(c.base,300,"");
+ ["zonas","grupos"].forEach(k=>{const a=(Array.isArray(c[k])?c[k]:[]).map(s=>String(s).trim().slice(0,60)).filter(Boolean).slice(0,40);if(a.length)o[k]=[...new Set(a)]});
+ o.off=(Array.isArray(c.off)?c.off:[]).filter(k=>T[k]);if(o.off.length>=Object.keys(T).length)o.off=[];
+ if(c.tx&&typeof c.tx==="object"){o.tx={};Object.keys(c.tx).forEach(k=>{if(!T[k]||!c.tx[k])return;const x={};["cont","r"].forEach(f=>{if(typeof c.tx[k][f]==="string"&&c.tx[k][f].trim())x[f]=c.tx[k][f].trim().slice(0,60)});if(Object.keys(x).length)o.tx[k]=x})}
+ if(c.cal&&typeof c.cal==="object")Object.keys(c.cal).forEach(k=>{const n=+c.cal[k];if(T[k]&&n>0&&n<20)o.cal[k]=n});
+ o.bins=(Array.isArray(c.bins)?c.bins:[]).filter(b=>b&&T[b.t]).slice(0,60).map(b=>({n:String(b.n||T[b.t].n).slice(0,40),z:String(b.z||"").slice(0,60),t:b.t,l:Math.min(1000,Math.max(1,+b.l||30)),k:Math.min(1000,Math.max(0,+b.k||0))}));
+ if(c.fac&&typeof c.fac==="object")Object.keys(c.fac).forEach(k=>{const n=+c.fac[k];if(n>=0&&n<1000)o.fac[k]=n});
+ o.logo=typeof c.logo==="string"&&/^data:image\/(png|jpeg);base64,/.test(c.logo)&&c.logo.length<200000?c.logo:"";o.logoR=+c.logoR>0&&+c.logoR<20?+c.logoR:1;o.pin=typeof c.pin==="string"&&/^[0-9a-z]{1,16}$/.test(c.pin)?c.pin:"";
+ return o}
+const CFG=fixCfg(S.get("ep_cfg",null));
+/* Textos de centro educativo -> empresa u oficina */
+const EMP=CFG.tp!=="edu",LUG=EMP?"espacio de trabajo":"centro",ORGF=EMP?"Empresa u organización":"Centro educativo";
+const ADM=[["Taller de hardware","Departamento de IT"],["Taller de informática","Departamento de IT"],["Caja rotulada en el aula de informática","Caja rotulada en el departamento de IT"],["Armario cerrado del taller","Armario cerrado de mantenimiento"],["Delegados de clase","Responsables de cada planta"],["Alumnado de informática","Equipo de IT"],["Profesorado de taller","Mantenimiento"],["Profesorado","Mantenimiento"],["al profesorado","a mantenimiento"],["Cafetería y limpieza","Limpieza"],["Caja en reprografía","Caja en la sala de impresión"],["Reprografía","Sala de impresión"],["salga del centro","salga de la empresa"],["Aula o donación","Otro puesto o donación"]];
+const AD=s=>EMP?ADM.reduce((a,[f,t])=>a.split(f).join(t),s):s;
+Object.values(T).forEach(t=>["cont","r","d","t"].forEach(f=>t[f]=AD(t[f])));
+Object.keys(CFG.tx).forEach(k=>{const x=CFG.tx[k];if(x.cont){T[k].cont=x.cont;T[k].d=x.cont}if(x.r)T[k].r=x.r});
+let ZONAS=CFG.zonas.slice(),CLASES=CFG.grupos.slice();
+/* ---------- Impacto climático: kg de CO2 equivalente evitados por cada kg ----------
+   Factores de reciclaje de EPA WARM v16 (dic. 2023), pasados de t CO2e/tonelada corta a kg/kg (÷0,907).
+   Los marcados como estimación no tienen factor directo. Se pueden cambiar en Ajustes. */
+const FAC0={papel:3.9,envases:1.9,vidrio:0.3,organico:0.2,pilas:0,electronica:1,toner:1,bombillas:0.3,quimicos:0,resto:0,reuso:20};
+const FAC=Object.assign({},FAC0);Object.keys(CFG.fac).forEach(k=>{const v=Number(CFG.fac[k]);if(k in FAC0&&v>=0&&v<1000)FAC[k]=v});
+const FNOTE={papel:"EPA WARM, papel mezclado",envases:"estimación: 90 % plásticos (1,0) y 10 % latas de aluminio (10,1)",vidrio:"EPA WARM, vidrio",organico:"EPA WARM, compostaje de restos de comida",pilas:"sin factor de CO2: su beneficio es evitar metales tóxicos",electronica:"EPA WARM, electrónica mezclada reciclada",toner:"estimación: como plásticos mezclados",bombillas:"estimación: como vidrio",quimicos:"sin factor de CO2: su beneficio es evitar contaminación",resto:"no se recicla, no evita CO2",reuso:"estimación prudente: fabricar un portátil nuevo emite unos 200-300 kg de CO2e, más de 100 kg por kilo; se cuenta solo una quinta parte porque no todo equipo reutilizado evita comprar otro"};
+const FNAME=k=>k==="reuso"?"Electrónica reutilizada o reparada":T[k].n;
+const co2=r=>r.kg*(r.tipo==="electronica"&&r.reuse?FAC.reuso:(FAC[r.tipo]||0));
+const EQV=[["🚗","km en coche",0.15,"un coche medio emite unos 150 g de CO2 por km"],["🌳","árboles absorbiendo CO2 durante un año",22,"un árbol adulto absorbe unos 22 kg de CO2 al año"]];const TON=Object.keys(T).filter(k=>!CFG.off.includes(k));
+const EJ=["lata de refresco","cápsula de café","pila","portátil viejo","bombilla","pañuelo usado"];
+
+/* ---------- Clasificador v2: catálogo ampliable + búsqueda tolerante ---------- */
+/* Destinos que se muestran al clasificar pero NO se registran en kg (no están en T) */
+const X={
+cristal_plano:{n:"Cristal plano, espejo o vajilla",e:"🪞",c:"#8C8F8A",cont:"Punto limpio",f:"Según necesidad",r:"Mantenimiento o limpieza",d:"Punto limpio (si son trozos pequeños, bien envueltos al contenedor gris)",t:"No es vidrio de envase: funde a otra temperatura y estropea el reciclado del contenedor verde. Envuelve los trozos para que nadie se corte.",k:["cristal de ventana","ventana","espejo","cristal roto","vaso de cristal","copa","copa de cristal","plato","taza","ceramica","porcelana","vajilla","pyrex","cristal de gafas"]},
+aceite:{n:"Aceite de cocina usado",e:"🍾",c:"#D9711C",cont:"Contenedor naranja de aceite o punto limpio",f:"Según necesidad",r:"Cocina o limpieza",d:"Contenedor naranja de aceite (en la calle) o punto limpio",t:"Déjalo enfriar y guárdalo en una botella de plástico bien cerrada. Nunca por el fregadero: un litro contamina miles de litros de agua.",k:["aceite","aceite usado","aceite de cocina","aceite de freir","aceite frito","aceite de oliva usado","aceite de girasol usado"]}};
+const CAT=Object.assign({},T,X);
+/* Palabras ambiguas: preguntamos en vez de adivinar */
+const AMB={
+cristal:{p:"¿Qué tipo de cristal es?",o:[["vidrio","🍾 Botella, tarro o frasco"],["cristal_plano","🪞 Vaso, ventana, espejo o plato"]]},
+botella:{p:"¿De qué material es la botella?",o:[["envases","🥤 Plástico"],["vidrio","🍾 Vidrio"]]},
+vaso:{p:"¿De qué es el vaso?",o:[["envases","🥤 Plástico de un solo uso"],["cristal_plano","🥛 Cristal"]]},
+capsula:{p:"¿De qué es la cápsula de café?",o:[["envases","🥫 Plástico o aluminio (la mayoría)"],["organico","🍎 Compostable (lo pone en la caja)"]]},
+bote:{p:"¿De qué es el bote?",o:[["envases","🥫 Plástico o lata"],["vidrio","🍯 Vidrio"]]}};
+AMB["capsula de cafe"]=AMB["monodosis de cafe"]=AMB.capsula;
+let CUS=S.get("ep_kw_custom",[]);if(!Array.isArray(CUS))CUS=[];CUS=CUS.filter(x=>Array.isArray(x)&&CAT[x[1]]&&typeof x[0]==="string");
+let KWX=[];function buildKW(){KWX=[["capsula","envases"],["capsula de cafe","envases"],["monodosis de cafe","envases"]];Object.keys(CAT).forEach(id=>CAT[id].k.forEach(k=>KWX.push([k,id])));CUS.forEach(([k,id])=>KWX.push([norm(k),id]))}buildKW();
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");

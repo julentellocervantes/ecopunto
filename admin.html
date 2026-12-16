@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EcoPunto · Panel de administración</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111412">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./" aria-label="Volver a EcoPunto">
+    <svg class="lg" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#111412"/><circle cx="24" cy="24" r="6" fill="#22C55E"/><path d="M24 9a15 15 0 0 1 13 7.5M37.5 30A15 15 0 0 1 24 39M10.5 30A15 15 0 0 1 11 16.5" stroke="#E8ECE8" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg>
+    <span><b>Eco</b>Punto <small>Panel de administración</small></span>
+  </a>
+  <div class="who" id="who" hidden><span id="whoe"></span><button type="button" class="lnk" id="out">Cerrar sesión</button></div>
+</header>
+
+<main id="main">
+  <!-- Acceso -->
+  <section class="card login" id="login" hidden>
+    <h1>Entrar como responsable</h1>
+    <p class="hint">Usa la misma cuenta con la que eres responsable en la app (Ajustes → Organización compartida).</p>
+    <label>Email<input id="le" type="email" autocomplete="username"></label>
+    <label>Contraseña<input id="lp" type="password" autocomplete="current-password"></label>
+    <button class="btn" id="lgo" type="button">Entrar</button>
+    <p class="err" id="lerr" role="alert"></p>
+  </section>
+
+  <section class="card" id="noorg" hidden>
+    <h1>No eres responsable de ninguna organización</h1>
+    <p class="hint">Crea una organización o únete como responsable desde la app: Ajustes → Organización compartida → Responsables.</p>
+    <a class="btn" href="./">Abrir EcoPunto</a>
+  </section>
+
+  <div id="panel" hidden>
+    <div class="bar">
+      <label class="orgsel">Organización<select id="org"></select></label>
+      <button class="btn ghost" id="reload" type="button">Actualizar</button>
+    </div>
+
+    <section class="kpis" id="kpis" aria-label="Resumen"></section>
+
+    <div class="grid">
+      <section class="card" id="sadm">
+        <h2>Responsables</h2>
+        <p class="hint">Pueden borrar registros y equipos, cambiar la configuración y ver este panel. Quien tenga el código de acceso puede anotar.</p>
+        <ul class="list" id="admins"></ul>
+        <div class="sub">
+          <h3>Añadir un responsable</h3>
+          <p class="hint">La otra persona crea su cuenta en la app y escribe este código de responsable en Ajustes → Responsables.</p>
+          <div class="code"><span id="acode">—</span><button type="button" class="lnk" id="acopy">Copiar</button></div>
+          <button class="btn ghost sm" id="arot" type="button">Cambiar el código de responsable</button>
+        </div>
+      </section>
+
+      <section class="card" id="sperm">
+        <h2>Permisos</h2>
+        <label>Quién puede anotar recogidas
+          <select id="pan"><option value="todos">Cualquiera con el código de la organización</option><option value="responsables">Solo responsables</option></select>
+        </label>
+        <label>Quién ve y gestiona el inventario de equipos
+          <select id="pinv"><option value="todos">Cualquiera con el código de la organización</option><option value="responsables">Solo responsables</option></select>
+        </label>
+        <button class="btn" id="psave" type="button">Guardar permisos</button>
+        <div class="sub">
+          <h3>Código de acceso</h3>
+          <p class="hint">Es el código que usa todo el equipo para unirse. Si se ha compartido donde no debía, cámbialo: los móviles que ya están dentro tendrán que entrar con el nuevo.</p>
+          <div class="code"><span id="ocode">—</span><button type="button" class="lnk" id="ocopy">Copiar enlace</button></div>
+          <button class="btn ghost sm danger" id="orot" type="button">Cambiar el código de acceso</button>
+        </div>
+      </section>
+
+      <section class="card wide" id="saud">
+        <div class="hrow"><h2>Historial de cambios</h2>
+          <label class="flt">Filtrar<select id="af"><option value="">Todo</option></select></label></div>
+        <p class="hint">Queda constancia de quién y cuándo borra registros, da de alta equipos, certifica borrados de datos, registra salidas o cambia la configuración y los permisos.</p>
+        <div class="tw"><table class="tbl"><thead><tr><th>Fecha</th><th>Quién</th><th>Acción</th><th>Detalle</th></tr></thead><tbody id="aud"></tbody></table></div>
+        <div class="pager" id="apg"></div>
+      </section>
+
+      <section class="card wide" id="sexp">
+        <h2>Exportar para auditoría</h2>
+        <p class="hint">Descarga los datos tal como están en el servidor, con la persona que anotó cada registro. Útil para la memoria de sostenibilidad, para un auditor o para guardar copia.</p>
+        <div class="exps">
+          <button class="btn" id="xall" type="button">Paquete completo (JSON)</button>
+          <button class="btn ghost" id="xrec" type="button">Registros (CSV)</button>
+          <button class="btn ghost" id="xinv" type="button">Inventario de equipos (CSV)</button>
+          <button class="btn ghost" id="xaud" type="button">Historial de cambios (CSV)</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <p class="foot">EcoPunto · Creado por Rostyslav Dariichuk y Julen Tello</p>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="vendor/supabase.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

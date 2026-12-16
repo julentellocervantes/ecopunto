@@ -1,0 +1,95 @@
+/* EcoPunto · panel de administración (admin.html)
+   Usa la misma sesión que la app (storageKey "ep_auth") y las funciones del servidor de supabase/v6_inventario_auditoria.sql. */
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SB_URL="https://dzznmsfskcuzsteofvnj.supabase.co",SB_KEY="sb_publishable_qRfbWDM6DjIav2M1Aa8QBQ_JHZQbzZK";
+const cfg=(()=>{try{const c=JSON.parse(localStorage.getItem("ep_sb")||"null");return c&&c.url&&c.key?c:{url:SB_URL,key:SB_KEY}}catch(e){return{url:SB_URL,key:SB_KEY}}})();
+const sb=window.supabase?supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,storageKey:"ep_auth"}}):null;
+const base=location.href.split(/[?#]/)[0].replace(/admin\.html$/,"");
+const fdt=s=>s?new Date(s).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
+const fmt=n=>(Math.round((+n||0)*10)/10).toLocaleString("es-ES");
+const errMsg=e=>(e&&(e.message||e.error_description))||"Error desconocido";
+let T=null;const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(T);T=setTimeout(()=>t.classList.remove("on"),3200)};
+const show=id=>["login","noorg","panel"].forEach(x=>$("#"+x).hidden=x!==id);
+const ACT={registro_borrado:["Registro borrado","bad"],equipo_alta:["Equipo dado de alta","ok"],equipo_borrado_datos:["Borrado de datos certificado","ok"],
+ equipo_salida:["Salida de equipo",""],equipo_cambio:["Equipo modificado",""],equipo_eliminado:["Equipo eliminado","bad"],
+ configuracion_cambiada:["Configuración cambiada",""],responsable_anadido:["Responsable añadido","ok"],responsable_quitado:["Responsable quitado","bad"],
+ codigo_cambiado:["Código de acceso cambiado","bad"],codigo_responsable_cambiado:["Código de responsable cambiado",""],permisos_cambiados:["Permisos cambiados",""],organizacion_creada:["Organización creada","ok"]};
+const actName=a=>(ACT[a]||[a])[0];
+function detail(a,d){d=d||{};if(a==="registro_borrado")return `${fmt(d.kg)} kg de ${d.tipo} · ${d.grupo} · ${d.zona} · ${fdt(d.fecha)}${d.estimado?" · estimado":""}`;
+ if(/^equipo_/.test(a))return [d.codigo,d.tipo,d.serie?"n.º serie "+d.serie:"",d.borrado&&a==="equipo_borrado_datos"?"método "+d.borrado.met+" · "+(d.borrado.resp||""):"",d.salida&&a==="equipo_salida"?"destino "+d.salida.dest+(d.salida.ent?" · "+d.salida.ent:""):""].filter(Boolean).join(" · ");
+ if(a==="permisos_cambiados")return `Anotar: ${d.anotar} · Inventario: ${d.inventario}`;
+ if(a==="configuracion_cambiada")return `${d.nombre||""} · ${(d.grupos||[]).length} grupos · ${(d.zonas||[]).length} zonas · meta ${d.meta} kg`;
+ if(a==="responsable_quitado")return d.email||"";if(a==="organizacion_creada")return d.nombre||"";return ""}
+let ORGS=[],CODE="",OV=null,AUD=[],AP=0;const APN=25;
+
+async function start(){if(!sb){show("noorg");$("#noorg h1").textContent="No se pudo cargar la conexión con el servidor";return}
+ const {data}=await sb.auth.getSession();const u=data.session&&data.session.user;
+ $("#who").hidden=!u;if(!u){show("login");$("#le").focus();return}
+ $("#whoe").textContent=u.email;
+ const r=await sb.rpc("ep_my_orgs");if(r.error){toast(errMsg(r.error));show("noorg");return}
+ ORGS=r.data||[];if(!ORGS.length){show("noorg");return}
+ const want=(new URLSearchParams(location.search).get("org")||localStorage.getItem("ep_admin_org")||"").toUpperCase();
+ CODE=(ORGS.find(o=>o.code===want)||ORGS[0]).code;
+ $("#org").innerHTML=ORGS.map(o=>`<option value="${esc(o.code)}"${o.code===CODE?" selected":""}>${esc(o.name)} · ${esc(o.code)}</option>`).join("");
+ show("panel");await load()}
+
+async function load(){localStorage.setItem("ep_admin_org",CODE);
+ const [ov,au]=await Promise.all([sb.rpc("ep_admin_overview",{p_code:CODE}),sb.rpc("ep_audit",{p_code:CODE,p_limit:2000})]);
+ if(ov.error){toast(/Could not find|PGRST202/.test(errMsg(ov.error))?"Falta actualizar el servidor: ejecuta supabase/v6_inventario_auditoria.sql":errMsg(ov.error));return}
+ OV=ov.data;AUD=au.error?[]:au.data||[];AP=0;render()}
+
+function render(){const o=OV.org,p=o.perms||{};
+ $("#kpis").innerHTML=[[OV.records,"registros"],[fmt(OV.kg)+" kg","recogidos en total"],[OV.devices,"equipos en inventario"],[OV.admins.length,OV.admins.length===1?"responsable":"responsables"],[OV.last_record?fdt(OV.last_record).split(",")[0]:"—","último registro"]]
+  .map(([v,t])=>`<div class="kpi"><b>${esc(v)}</b><small>${esc(t)}</small></div>`).join("");
+ $("#admins").innerHTML=OV.admins.map(a=>`<li><span class="av">${esc((a.email||"?")[0].toUpperCase())}</span><span class="tx"><b>${esc(a.email)}</b><small>Desde ${fdt(a.since).split(",")[0]} · último acceso ${fdt(a.last_sign_in)}</small></span>${a.me?'<span class="tag">Tú</span>':""}${OV.admins.length>1?`<button type="button" class="lnk" data-rm="${esc(a.user_id)}" data-em="${esc(a.email)}">Quitar</button>`:""}</li>`).join("");
+ $("#acode").textContent=o.admin_code||"—";$("#ocode").textContent=o.code;
+ $("#pan").value=p.anotar==="responsables"?"responsables":"todos";$("#pinv").value=p.inventario==="responsables"?"responsables":"todos";
+ const acts=[...new Set(AUD.map(a=>a.action))],cur=$("#af").value;
+ $("#af").innerHTML='<option value="">Todo</option>'+acts.map(a=>`<option value="${esc(a)}"${a===cur?" selected":""}>${esc(actName(a))}</option>`).join("");
+ audRender()}
+
+function audRender(){const f=$("#af").value,L=AUD.filter(a=>!f||a.action===f),n=Math.max(1,Math.ceil(L.length/APN));AP=Math.min(AP,n-1);
+ $("#aud").innerHTML=L.length?L.slice(AP*APN,AP*APN+APN).map(a=>`<tr><td>${fdt(a.ts)}</td><td>${esc(a.actor_email||"Alguien con el código")}</td><td class="act ${(ACT[a.action]||[])[1]||""}">${esc(actName(a.action))}</td><td>${esc(detail(a.action,a.detail))}</td></tr>`).join(""):'<tr><td colspan="4" class="empty">Aún no hay cambios registrados.</td></tr>';
+ $("#apg").innerHTML=n>1?`<button type="button" class="btn ghost sm" id="app"${AP?"":" disabled"}>‹ Anteriores</button><span>${AP+1} / ${n}</span><button type="button" class="btn ghost sm" id="apn"${AP<n-1?"":" disabled"}>Siguientes ›</button>`:"";
+ const a=$("#app"),b=$("#apn");if(a)a.onclick=()=>{AP--;audRender()};if(b)b.onclick=()=>{AP++;audRender()}}
+
+const cq=s=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
+const csv=(head,rows)=>"﻿"+[head.join(",")].concat(rows.map(r=>r.map(cq).join(","))).join("\n");
+function save(name,text,type){const b=new Blob([text],{type:type||"text/csv;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+const stamp=()=>new Date().toISOString().slice(0,10),slug=()=>((OV&&OV.org.name)||"org").normalize("NFD").replace(/[^\w]+/g,"_").replace(/^_|_$/g,"");
+async function exp(){const {data,error}=await sb.rpc("ep_export",{p_code:CODE});if(error){toast(errMsg(error));return null}return data}
+async function busy(btn,fn){btn.disabled=true;try{await fn()}finally{btn.disabled=false}}
+
+$("#lgo").onclick=()=>busy($("#lgo"),async()=>{const email=$("#le").value.trim(),password=$("#lp").value;$("#lerr").textContent="";
+ const {error}=await sb.auth.signInWithPassword({email,password});if(error){$("#lerr").textContent=errMsg(error);return}$("#lp").value="";start()});
+$("#lp").addEventListener("keydown",e=>{if(e.key==="Enter")$("#lgo").click()});
+$("#out").onclick=async()=>{await sb.auth.signOut();location.reload()};
+$("#org").onchange=e=>{CODE=e.target.value;load()};
+$("#reload").onclick=()=>busy($("#reload"),load);
+$("#af").onchange=()=>{AP=0;audRender()};
+$("#admins").onclick=async e=>{const b=e.target.closest("[data-rm]");if(!b)return;
+ if(!b.dataset.sure){b.dataset.sure=1;b.textContent="¿Seguro? Pulsa otra vez";return}
+ const {error}=await sb.rpc("ep_admin_remove",{p_code:CODE,p_user:b.dataset.rm});if(error){toast(errMsg(error));return}toast("Responsable quitado: "+b.dataset.em);load()};
+$("#acopy").onclick=async()=>{try{await navigator.clipboard.writeText(OV.org.admin_code);toast("Código de responsable copiado")}catch(e){prompt("Copia el código:",OV.org.admin_code)}};
+$("#ocopy").onclick=async()=>{const u=base+"?org="+OV.org.code;try{await navigator.clipboard.writeText(u);toast("Enlace para unirse copiado")}catch(e){prompt("Copia el enlace:",u)}};
+const rot=(which,btn,msg)=>async()=>{if(!btn.dataset.sure){btn.dataset.sure=1;btn.dataset.t=btn.textContent;btn.textContent="¿Seguro? Pulsa otra vez";setTimeout(()=>{btn.textContent=btn.dataset.t;delete btn.dataset.sure},5000);return}
+ delete btn.dataset.sure;btn.textContent=btn.dataset.t;const {data,error}=await sb.rpc("ep_admin_rotate",{p_code:CODE,p_which:which});if(error){toast(errMsg(error));return}
+ if(which==="code"){CODE=data.code;const o=ORGS.find(x=>x.name===OV.org.name);if(o)o.code=CODE;$("#org").innerHTML=ORGS.map(o=>`<option value="${esc(o.code)}"${o.code===CODE?" selected":""}>${esc(o.name)} · ${esc(o.code)}</option>`).join("")}
+ toast(msg);load()};
+$("#arot").onclick=rot("admin",$("#arot"),"Nuevo código de responsable creado");
+$("#orot").onclick=rot("code",$("#orot"),"Nuevo código de acceso. Compártelo con el equipo.");
+$("#psave").onclick=()=>busy($("#psave"),async()=>{const {error}=await sb.rpc("ep_admin_perms",{p_code:CODE,p_perms:{anotar:$("#pan").value,inventario:$("#pinv").value}});if(error){toast(errMsg(error));return}toast("Permisos guardados");load()});
+
+$("#xall").onclick=()=>busy($("#xall"),async()=>{const d=await exp();if(d)save(`EcoPunto_auditoria_${slug()}_${stamp()}.json`,JSON.stringify(d,null,2),"application/json")});
+$("#xrec").onclick=()=>busy($("#xrec"),async()=>{const d=await exp();if(!d)return;
+ save(`EcoPunto_registros_${slug()}_${stamp()}.csv`,csv(["id","fecha","grupo","zona","tipo","kg","reutilizado","estimado","anotado_por","guardado_en_servidor"],d.registros.map(r=>[r.id,r.fecha,r.grupo,r.zona,r.tipo,String(r.kg).replace(".",","),r.reutilizado?"sí":"no",r.estimado?"sí":"no",r.anotado_por||"código de organización",r.guardado])))});
+$("#xinv").onclick=()=>busy($("#xinv"),async()=>{const d=await exp();if(!d)return;
+ save(`EcoPunto_equipos_${slug()}_${stamp()}.csv`,csv(["codigo","tipo","marca_modelo","n_serie","grupo","zona","fecha_entrada","peso_kg","recomendacion","borrado_metodo","borrado_herramienta","borrado_fecha","borrado_responsable","verificado_por","salida_destino","salida_receptor","salida_fecha","actualizado"],
+  d.equipos.map(i=>[i.cod,i.tipo,i.mod,i.ser,i.grupo,i.zona,i.ts?new Date(i.ts).toISOString().slice(0,10):"",i.kg||"",i.dec,i.bor&&i.bor.met,i.bor&&i.bor.herr,i.bor&&i.bor.fecha,i.bor&&i.bor.resp,i.bor&&i.bor.ver,i.sal&&i.sal.dest,i.sal&&i.sal.ent,i.sal&&i.sal.fecha,i.actualizado])))});
+$("#xaud").onclick=()=>busy($("#xaud"),async()=>{const d=await exp();if(!d)return;
+ save(`EcoPunto_historial_${slug()}_${stamp()}.csv`,csv(["fecha","quien","accion","detalle"],d.auditoria.map(a=>[a.fecha,a.quien||"alguien con el código",actName(a.accion),detail(a.accion,a.detalle)])))});
+if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")show("login")});
+start();
+})();
