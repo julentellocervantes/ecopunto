@@ -22,3 +22,8 @@
 /* Botón flotante: se aparta al bajar leyendo y vuelve al subir */
 .fab.away{transform:translateY(calc(100% + 120px))!important;transition:transform .35s cubic-bezier(.4,0,.2,1)}
 @media (prefers-reduced-motion:reduce){.fab.away{transition:none}}
+
+/* Modo pantalla con mapa: la liga va en una columna estrecha; el nombre del grupo pasa a dos líneas en vez de cortarse */
+.kio .klg .kr b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.1;overflow-wrap:normal;hyphens:manual}
+.kio.kmap .klg .kr{font-size:clamp(.95rem,1.25vw,1.25rem);gap:10px;padding-inline:10px}
+.kio .klg .kr em{white-space:nowrap}
