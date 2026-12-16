@@ -7,7 +7,7 @@ p.v9fc.ok{color:var(--ac)}
 .v9st .xic{width:1em;height:1em;stroke-width:2.2;animation:v9fl 2.4s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes v9fl{0%,100%{transform:scale(1) rotate(0)}40%{transform:scale(1.12,.94) rotate(-4deg)}70%{transform:scale(.96,1.08) rotate(3deg)}}
 :root[data-calm] .v9st .xic{animation:none}
-:root[data-th="noche"] .v9st,:root[data-th="contraste"] .v9st{color:#FFB37A}
+:root[data-th="noche"] .v9st,:root[data-th="lima"] .v9st,:root[data-th="contraste"] .v9st{color:#FFB37A}
 
 /* Avisos desde el QR */
 .v9qi .lb{margin:0 0 8px}

@@ -2,8 +2,9 @@
    v5.6 · Ajustes rediseñados y galería de temas
    ===================================================================== */
 SPK.add("ep_th");
-/* 5 temas: Automático + estos 4. Los temas retirados se pasan a uno parecido (THOLD). */
-const THEMES=[["noche", "Noche", "#0E100F", "#171A18", "#EEF2EE", "#4ADE80", "#060707"], ["bosque", "Bosque", "#1F4D36", "#F7FAF5", "#10241A", "#2F9E62", "#173B29"], ["oceano", "Océano", "#CFE3F2", "#FFFFFF", "#0E2236", "#1F6FB2", "#B4D0E6"], ["contraste", "Alto contraste", "#FFFFFF", "#FFFFFF", "#000000", "#007A3D", "#E6E6E6"]],THOLD={medianoche:"noche"};
+/* 8 temas, todos con fondo animado. Datos en THX (js/08-animacion.js). Clarita es el de por defecto.
+   Los temas retirados se pasan a uno parecido (THOLD). */
+const THEMES=THX,THOLD={auto:"clarita",medianoche:"noche"};
 const SIC={
  pal:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1-.1-2.2 1.2-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.8" r="1.2"/>',
  org:'<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-5h6v5M8 8h2M14 8h2M8 12h2M14 12h2"/>',
@@ -18,9 +19,11 @@ const SIC={
  txt:'<path d="M4 7V5h11v2M9.5 5v14M7 19h5"/><path d="M14 12v-1.5h7V12M17.5 10.5V19M16 19h3"/>',
  mo:'<path d="M3 12h3l3-7 4 14 3-7h5"/>'};
 const sico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SIC[k]}</svg>`;
-function thApply(id){if(id&&id!=="auto")root.dataset.th=id;else delete root.dataset.th;try{BG.run(!calm)}catch(e){}}
-function thRender(){const g=$("#thg");if(!g)return;const cur=S.get("ep_th","auto")||"auto",auto=["auto","Automático","#ECEEEA","#FFFFFF","#111412","#16A34A","#D9DCD7"];
- g.innerHTML=[auto,...THEMES].map(([id,n,bg,pa,ink,ac,bg2])=>`<button type="button" class="thc${id===cur?" on":""}" data-th="${id}" role="radio" aria-checked="${id===cur}" style="--tb:${bg};--tp:${pa};--ti:${ink};--ta:${ac};--t2:${bg2}"><span class="thp" aria-hidden="true"><i class="thk"><b></b><b></b><em></em></i><i class="thk s"><b></b><em></em></i></span><span class="thn">${esc(n)}${id==="auto"?"<small>según el modo</small>":""}</span></button>`).join("")}
+function thApply(id){const t=thOf(id);root.dataset.th=t[0];if(t[8])delete root.dataset.theme;else root.dataset.theme="light";
+ document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute("content",t[3]));
+ try{BG.theme();BG.run(!calm)}catch(e){}}
+function thRender(){const g=$("#thg");if(!g)return;const cur=thOf(S.get("ep_th",THD)||THD)[0];
+ g.innerHTML=THEMES.map(([id,n,d,bg,pa,ink,ac,bg2])=>`<button type="button" class="thc${id===cur?" on":""}" data-th="${id}" role="radio" aria-checked="${id===cur}" style="--tb:${bg};--tp:${pa};--ti:${ink};--ta:${ac};--t2:${bg2}"><span class="thp" aria-hidden="true"><i class="thk"><b></b><b></b><em></em></i><i class="thk s"><b></b><em></em></i></span><span class="thn">${esc(n)}<small>${esc(d)}</small>${id===THD?"<small class=\"thd\">Por defecto</small>":""}</span></button>`).join("")}
 function setUp(){const pn=$("#sheet .panel");if(!pn||pn.dataset.v6)return;pn.dataset.v6=1;
  const top=pn.querySelector(".top");top.insertAdjacentHTML("beforeend",`<p class="ssub" id="ssub"></p>`);
  const mk=(id,ic,t,d)=>{const s=document.createElement("section");s.className="scard";s.id=id;s.innerHTML=`<h3><span class="sci">${sico(ic)}</span><span>${t}${d?`<small>${d}</small>`:""}</span></h3>`;return s};
@@ -49,9 +52,9 @@ function setUp(){const pn=$("#sheet .panel");if(!pn||pn.dataset.v6)return;pn.dat
  top.after(ap,tl);tl.after(os);os.after(adv);
  $("#thg").addEventListener("click",e=>{const b=e.target.closest("[data-th]");if(!b)return;const id=b.dataset.th;S.set("ep_th",id);thApply(id);thRender();vib(8);
   b.animate&&!calm&&$(`#thg [data-th="${id}"]`).animate([{transform:"scale(.92)"},{transform:"scale(1.04)"},{transform:"scale(1)"}],{duration:380,easing:"cubic-bezier(.3,1.5,.5,1)"});
-  toast("Tema: "+(id==="auto"?"automático":THEMES.find(t=>t[0]===id)[1]))})}
+  toast("Tema: "+thOf(id)[1])})}
 {const os0=openSheet;openSheet=function(){setUp();os0();thRender();const me=SP.cur,ss=$("#ssub");if(ss)ss.textContent="Espacio de "+((cloud()?ORG.name:CFG.nombre)||"tu organización")}}
-{let t=S.get("ep_th","auto");if(t&&t!=="auto"&&!THEMES.some(x=>x[0]===t)){t=THOLD[t]||"auto";S.set("ep_th",t)}thApply(t)}
+{let t=S.get("ep_th",THD)||THD;if(!THEMES.some(x=>x[0]===t)){t=THOLD[t]||THD;S.set("ep_th",t)}thApply(t)}
 /* ---------- Ajustes ---------- */
 const sheet=$("#sheet"),stb=$("#st");
 function openSheet(){seg("#stz",[[0,"Normal"],[1,"Grande"],[2,"Muy grande"]],zi,v=>{zi=v;setZ();S.set("ep_z",zi)});seg("#sta",[[true,"Activada"],[false,"Desactivada"]],!calm,v=>setCalm(!v,1));sheet.hidden=false;stb.setAttribute("aria-expanded","true");orgUI();$("#stz .sel").focus()}

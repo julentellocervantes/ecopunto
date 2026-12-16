@@ -114,7 +114,7 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 - **Inventario de equipos en la nube.** Con organización compartida, cada equipo (alta, borrado de datos certificado, salida) se guarda en el servidor y lo ven todos los responsables. Funciona sin conexión: los cambios esperan en el móvil y se envían al volver. La primera vez que un móvil entra en una organización, sube los equipos que tenía guardados solo en él.
 - **Panel de administración** en [`admin.html`](https://julentellocervantes.github.io/ecopunto/admin.html) (también desde Ajustes → Responsables): resumen, responsables (añadir con código, quitar), permisos (quién puede anotar y quién gestiona el inventario), cambiar el código de acceso o el de responsable, **historial de cambios** (quién borró qué y cuándo) y **exportación para auditoría** (JSON completo y CSV de registros con quién los anotó, inventario e historial).
 - **Un solo widget «Este mes»** con kilos y comparación, reparto por tipo, CO2 evitado con equivalencias y las últimas 8 semanas (sustituye a «Este mes», «Semana a semana» e «Impacto»).
-- **5 temas**: Automático, Noche, Bosque, Océano y Alto contraste. Quien tenía un tema retirado pasa al automático (Medianoche pasa a Noche).
+- **8 temas (v14)**: Clarita (por defecto), Noche, Bosque, Océano, Atardecer, Lavanda, Lima y Alto contraste, todos con fondo animado propio. Quien tenía «Automático» pasa a Clarita (Medianoche pasa a Noche).
 - **Escáner**: en modo «código de barras o QR» con ZXing, algunos QR de contenedor no se leían al reducir la imagen; ahora se prueba también jsQR sobre la imagen entera.
 - **Código separado en archivos**: `css/` (base, vivo, secciones, widgets, organización, ajustes y temas, admin) y `js/` (numerados en el orden en que se cargan). Siguen siendo scripts normales sin compilación: las funciones y variables son globales y cada archivo puede usar lo de los anteriores. El service worker pide `css/` y `js/` primero a la red.
 - Guía para un piloto con una empresa: [docs/piloto-empresa.md](docs/piloto-empresa.md).
@@ -152,7 +152,7 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 
 - **Ajustes** como panel lateral (hoja inferior en móvil) con tarjetas: Apariencia, Herramientas, Organización compartida y Datos y privacidad.
 - Las opciones son filas con icono, título, descripción y flecha; los desplegables también. Los selectores (tamaño de texto, animaciones…) son controles segmentados.
-- **Galería de temas**: se guarda por espacio y se aplica al instante, también al abrir la app. Desde v6 quedan 5: Automático, Noche, Bosque, Océano y Alto contraste.
+- **Galería de temas**: se guarda por espacio y se aplica al instante, también al abrir la app. Desde v14 son 8, todos con fondo animado: Clarita (por defecto), Noche, Bosque, Océano, Atardecer, Lavanda, Lima y Alto contraste. Los datos de cada tema (colores, manchas y motivo del fondo) están en `THX` (`js/08-animacion.js`); sus variables CSS, en `css/ajustes-temas.css`.
 
 ## v5.5 · Bienvenida, logo y modo pantalla
 
