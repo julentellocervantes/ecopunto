@@ -29,3 +29,18 @@ test("la web pide los datos de la demo antes de enviar", async ({ page }) => {
   await page.click("#dsend");
   await expect(page.locator("#dokm")).toBeVisible();
 });
+
+test("el juego de la portada reconoce el contenedor bueno y el malo", async ({ page }) => {
+  const err = vigilar(page);
+  await page.goto("/web/");
+  const sitio = { "Lata de refresco": "env", "Botella de agua": "env", "Brik de leche": "env", "Periódico": "pap", "Caja de cartón": "pap", "Tarro de mermelada": "vid", "Botella de vino": "vid", "Corazón de manzana": "org", "Piel de plátano": "org", "Pila": "pun", "Móvil viejo": "pun" };
+  const bueno = sitio[(await page.textContent("#stname")).trim()];
+  expect(bueno).toBeTruthy();
+  await page.click(`.bin[data-b="${bueno === "env" ? "pap" : "env"}"]`);
+  await expect(page.locator("#stmsg")).toHaveClass(/bad/);
+  await page.waitForTimeout(600);
+  await page.click(`.bin[data-b="${bueno}"]`);
+  await expect(page.locator("#stmsg")).toHaveClass(/ok/);
+  await expect(page.locator("#stok")).toHaveText("1");
+  await sinErrores(err);
+});
