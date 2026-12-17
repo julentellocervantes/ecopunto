@@ -46,6 +46,7 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 
 ## v17.1 · Estilo profesional más estable y legible
 
+- El estilo profesional sale de serie en todos los espacios, también en centros educativos (el divertido se elige en Ajustes → Apariencia).
 - En el estilo profesional las secciones se desplazan como una página normal: ya no se encogen con zoom ni se recortan para caber en pantalla.
 - Fuera los bucles que parpadeaban: luces de estado de los widgets, banda de la recomendación, rayas de las barras, olas y burbujas del cubo, giro del logo.
 - Equipos rediseñado: «Pasos a seguir» siempre visible, etiquetas dentro de la ficha, inventario a dos columnas con la lista a todo lo ancho.
