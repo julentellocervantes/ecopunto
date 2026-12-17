@@ -68,3 +68,30 @@ test("cambiar el formulario o pulsar Escape descarta la pregunta", async ({ page
   await page.press("#rk", "Enter");
   await expect(page.locator("#rdup")).toBeVisible();
 });
+
+// ---------- v32: todo lo que carga la app funciona sin conexión ----------
+test("v32 · cada script, estilo y librería que usa la app está en la caché sin conexión", async () => {
+  const fs = require("fs"), path = require("path"), raiz = path.join(__dirname, "..");
+  const h = fs.readFileSync(path.join(raiz, "index.html"), "utf8"), sw = fs.readFileSync(path.join(raiz, "sw.js"), "utf8");
+  const locales = [...h.matchAll(/<(?:script[^>]*\ssrc|link[^>]*\shref)="([^"]+)"/g)].map(m => m[1]).filter(u => !/^(https?:|data:|#)/.test(u));
+  // Librerías que se cargan bajo demanda desde el código
+  const js = fs.readdirSync(path.join(raiz, "js")).filter(f => f.endsWith(".js")).map(f => fs.readFileSync(path.join(raiz, "js", f), "utf8")).join("\n");
+  const bajoDemanda = [...js.matchAll(/["'](vendor\/[^"']+\.js)["']/g)].map(m => m[1]);
+  const todo = [...new Set(locales.concat(bajoDemanda))].map(u => u.replace(/^\.\//, ""));
+  expect(todo.length).toBeGreaterThan(40);
+  // Lo que carga la página y el PDF, en la caché desde la instalación. zxing y el OCR pesan
+  // mucho: el service worker los guarda la primera vez que se usan.
+  const precache = locales.map(u => u.replace(/^\.\//, "")).concat(["vendor/jspdf.umd.min.js"]);
+  const faltan = precache.filter(u => !sw.includes(`"${u}"`) && !sw.includes(`"./${u}"`));
+  expect(faltan).toEqual([]);
+  // Y existen de verdad
+  expect(todo.filter(u => !fs.existsSync(path.join(raiz, u.split("?")[0])))).toEqual([]);
+});
+
+test("v32 · un departamento con nombre largo se lee entero en Anotar", async ({ page }) => {
+  const G = ["Departamento de Administración y Finanzas Corporativas", "Recursos Humanos y Prevención de Riesgos", "IT"];
+  await abrirEmpresa(page, { extra: { ep_cfg: { v: 1, tp: "emp", nombre: "P", zonas: ["Almacén logístico exterior junto al muelle de carga", "Recepción"], grupos: G } } });
+  await page.evaluate(() => tab(1));
+  const cortados = await page.evaluate(() => [...document.querySelectorAll("#rc button,#rz button")].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent));
+  expect(cortados).toEqual([]);
+});
