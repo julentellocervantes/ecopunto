@@ -44,6 +44,16 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v21 · Enfoque: datos fiables y un Inicio que va al grano
+
+EcoPunto vende un informe en el que se pueda confiar (auditoría, ESG, CO2). Esta versión cuida eso:
+
+- **Deshacer tras guardar.** Al anotar una recogida (Inicio, Anotar, QR o Equipos) aparece una barra con «Deshacer» durante 8 segundos. En una organización compartida se puede deshacer si el registro aún no ha salido del dispositivo o si eres responsable; si no, la barra indica que lo borre un responsable en Balance.
+- **Aviso de kilos fuera de lo normal.** Si lo anotado es 5 veces la mediana de los últimos registros de ese tipo (y al menos 5 kg más), la barra se pone amarilla y lo dice, con «Deshacer» a mano. Evita el típico 45 por 4,5.
+- **Inicio centrado en un dispositivo nuevo.** «Lo que puedes hacer», «Consejo del día», «Este mes» y «Ahorro estimado» repetían la navegación o los indicadores: empiezan guardados en Personalizar. Quien ya tenía su Inicio lo conserva tal cual.
+- **Buscador Ctrl+K:** el cursor entra en el campo al momento (antes se podían perder las primeras teclas).
+- Código: `js/34-enfoque.js`; estilos de la barra al final de `css/vida.css`; pruebas en `tests/v21.spec.js`.
+
 ## v20.1 · El tipo de residuo elegido se mueve
 
 - En «Anotar recogida» (Inicio) y en la sección Anotar, el icono del tipo de residuo seleccionado se anima en bucle mientras está elegido (la bombilla brilla, el vidrio se balancea…). Los demás siguen quietos hasta pasar el ratón. Sin animación con «Movimiento reducido» o el modo calma.

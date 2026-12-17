@@ -236,7 +236,7 @@ function v9Pal(){if(PAL)return;const A=v9Acts(),back=document.activeElement,o=do
   PAL.i=Math.min(PAL.i,PAL.L.length-1);ul.innerHTML=PAL.L.map((a,i)=>`<li role="option" id="v9po${i}" aria-selected="${i===PAL.i}" data-i="${i}">${esc(a[0])}</li>`).join("")||`<li class="none">Sin resultados</li>`;q.setAttribute("aria-activedescendant",PAL.L.length?"v9po"+PAL.i:"")};
  const run=i=>{const a=PAL.L[i];if(!a)return;v9PalClose(true);setTimeout(a[2],30)};
  q.oninput=()=>{PAL.i=0;draw()};q.onkeydown=e=>{if(e.key==="ArrowDown"){e.preventDefault();PAL.i=(PAL.i+1)%Math.max(1,PAL.L.length);draw()}else if(e.key==="ArrowUp"){e.preventDefault();PAL.i=(PAL.i-1+PAL.L.length)%Math.max(1,PAL.L.length);draw()}else if(e.key==="Enter"){e.preventDefault();run(PAL.i)}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();v9PalClose()}else if(e.key==="Tab")e.preventDefault()};
- ul.onclick=e=>{const li=e.target.closest("[data-i]");if(li)run(+li.dataset.i)};o.addEventListener("pointerdown",e=>{if(e.target===o)v9PalClose()});draw();setTimeout(()=>q.focus(),10)}
+ ul.onclick=e=>{const li=e.target.closest("[data-i]");if(li)run(+li.dataset.i)};o.addEventListener("pointerdown",e=>{if(e.target===o)v9PalClose()});draw();if(o.isConnected)q.focus();setTimeout(()=>q.focus(),10)/* v21: foco al momento (antes se perdían las primeras teclas) */}
 function v9PalClose(go){if(!PAL)return;const p=PAL;PAL=null;p.o.remove();if(!$(".mpdlg")&&!$("#mpo:not([hidden])"))$("#app").inert=false;if(!go&&p.back&&p.back.isConnected)p.back.focus({preventScroll:true})}
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==="k"||e.key==="K")){const w=$("#wl");if(w&&w.isConnected&&!w.classList.contains("out"))return;e.preventDefault();PAL?v9PalClose():v9Pal()}});
 
