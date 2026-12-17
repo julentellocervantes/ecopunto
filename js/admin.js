@@ -76,7 +76,7 @@ function audRender(){const f=$("#af").value,L=AUD.filter(a=>!f||a.action===f),n=
 const cq=s=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
 const csv=(head,rows)=>"﻿"+[head.join(",")].concat(rows.map(r=>r.map(cq).join(","))).join("\n");
 function save(name,text,type){const b=new Blob([text],{type:type||"text/csv;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
-const stamp=()=>new Date().toISOString().slice(0,10),slug=()=>((OV&&OV.org.name)||"org").normalize("NFD").replace(/[^\w]+/g,"_").replace(/^_|_$/g,"");
+const isoD=(d=new Date())=>{d=new Date(d);return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)},stamp=()=>isoD(),slug=()=>((OV&&OV.org.name)||"org").normalize("NFD").replace(/[^\w]+/g,"_").replace(/^_|_$/g,"");
 async function exp(){const {data,error}=await sb.rpc("ep_export",{p_code:CODE});if(error){toast(errMsg(error));return null}return data}
 async function busy(btn,fn){btn.disabled=true;try{await fn()}finally{btn.disabled=false}}
 
@@ -105,7 +105,7 @@ $("#xrec").onclick=()=>busy($("#xrec"),async()=>{const d=await exp();if(!d)retur
  save(`EcoPunto_registros_${slug()}_${stamp()}.csv`,csv(["id","fecha","grupo","zona","tipo","kg","reutilizado","estimado","anotado_por","guardado_en_servidor"],d.registros.map(r=>[r.id,r.fecha,r.grupo,r.zona,r.tipo,String(r.kg).replace(".",","),r.reutilizado?"sí":"no",r.estimado?"sí":"no",r.anotado_por||"código de organización",r.guardado])))});
 $("#xinv").onclick=()=>busy($("#xinv"),async()=>{const d=await exp();if(!d)return;
  save(`EcoPunto_equipos_${slug()}_${stamp()}.csv`,csv(["codigo","tipo","marca_modelo","n_serie","grupo","zona","fecha_entrada","peso_kg","recomendacion","borrado_metodo","borrado_herramienta","borrado_fecha","borrado_responsable","verificado_por","salida_destino","salida_receptor","salida_fecha","actualizado"],
-  d.equipos.map(i=>[i.cod,i.tipo,i.mod,i.ser,i.grupo,i.zona,i.ts?new Date(i.ts).toISOString().slice(0,10):"",i.kg||"",i.dec,i.bor&&i.bor.met,i.bor&&i.bor.herr,i.bor&&i.bor.fecha,i.bor&&i.bor.resp,i.bor&&i.bor.ver,i.sal&&i.sal.dest,i.sal&&i.sal.ent,i.sal&&i.sal.fecha,i.actualizado])))});
+  d.equipos.map(i=>[i.cod,i.tipo,i.mod,i.ser,i.grupo,i.zona,i.ts?isoD(i.ts):"",i.kg||"",i.dec,i.bor&&i.bor.met,i.bor&&i.bor.herr,i.bor&&i.bor.fecha,i.bor&&i.bor.resp,i.bor&&i.bor.ver,i.sal&&i.sal.dest,i.sal&&i.sal.ent,i.sal&&i.sal.fecha,i.actualizado])))});
 $("#xaud").onclick=()=>busy($("#xaud"),async()=>{const d=await exp();if(!d)return;
  save(`EcoPunto_historial_${slug()}_${stamp()}.csv`,csv(["fecha","quien","accion","detalle"],d.auditoria.map(a=>[a.fecha,a.quien||"alguien con el código",actName(a.accion),detail(a.accion,a.detalle)])))});
 if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")show("login")});

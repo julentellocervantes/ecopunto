@@ -179,7 +179,7 @@ function v9Ics(){const now=Date.now(),z=n=>String(n).padStart(2,"0"),dt=t=>{cons
 const BKX=/^(ep_auth|ep_prod|ep_admin_org)|sb-.*-auth-token/;
 function v9BkKeys(){const o=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/(^|:)ep_/.test(k)&&!BKX.test(k.replace(/^[^:]*:/,"")))o.push(k)}return o.sort()}
 function v9Backup(){const D={};v9BkKeys().forEach(k=>D[k]=localStorage.getItem(k));const f={app:"EcoPunto",v:9,fecha:new Date().toISOString(),datos:D};
- saveFile("EcoPunto_copia_"+new Date().toISOString().slice(0,10)+".json",new Blob([JSON.stringify(f)],{type:"application/json"}))}
+ saveFile("EcoPunto_copia_"+isoD()+".json",new Blob([JSON.stringify(f)],{type:"application/json"}))}
 async function v9Restore(file){let f;try{f=JSON.parse(await file.text())}catch(e){toast("El archivo no es una copia de EcoPunto");return}
  if(!f||f.app!=="EcoPunto"||!f.datos||typeof f.datos!=="object"){toast("El archivo no es una copia de EcoPunto");return}
  const ks=Object.keys(f.datos).filter(k=>/(^|:)ep_/.test(k)&&!BKX.test(k.replace(/^[^:]*:/,"")));if(!ks.length){toast("La copia está vacía");return}
@@ -209,7 +209,7 @@ function v9Data(){const d=xDlg("Copia de seguridad e importar",`<h4 class="v9h">
  <h4 class="v9h">Importar histórico desde CSV</h4><p class="wsub">Para traer registros antiguos de una hoja de cálculo o del gestor. Columnas: <b>fecha, ${esc(GL.toLowerCase())}, zona, tipo, kg</b> (las mismas que el CSV que descarga la app).${cloud()?` Se suman a ${esc(ORG.name)} para todos.`:""}</p>
  <div class="v9row"><label class="btn ghost" for="v9csv">Elegir CSV</label><input type="file" id="v9csv" accept=".csv,text/csv" class="vh"><button type="button" class="lnk" id="v9csvt">Descargar plantilla</button></div><div id="v9csvo" aria-live="polite"></div>`,{wide:true});
  $("#v9bk").onclick=v9Backup;$("#v9rs").onchange=e=>{const f=e.target.files[0];if(f)v9Restore(f)};
- $("#v9csvt").onclick=()=>saveFile("Plantilla_EcoPunto.csv","﻿fecha,"+GL.toLowerCase()+",zona,tipo,kg\n"+new Date().toISOString().slice(0,10)+","+(CLASES[0]||"")+","+(ZONAS[0]||"")+",Papel y cartón,3.5\n");
+ $("#v9csvt").onclick=()=>saveFile("Plantilla_EcoPunto.csv","﻿fecha,"+GL.toLowerCase()+",zona,tipo,kg\n"+isoD()+","+(CLASES[0]||"")+","+(ZONAS[0]||"")+",Papel y cartón,3.5\n");
  $("#v9csv").onchange=async e=>{const f=e.target.files[0];if(!f)return;const R=v9CsvRecs(await f.text()),o=$("#v9csvo");
   o.innerHTML=`<p class="${R.ok.length?"wok":"err"}">${R.ok.length} registros listos para importar (${fmt(v9kg(R.ok))} kg).</p>${R.bad.length?`<details class="sdet"><summary>${R.bad.length} filas con problemas</summary><ul class="v9bad">${R.bad.slice(0,30).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:""}${R.ok.length?`<button type="button" class="btn" id="v9csvgo">Importar ${R.ok.length} registros</button>`:""}`;
   const g=$("#v9csvgo");if(g)g.onclick=async()=>{g.disabled=true;await v9Import(R);xDlgClose()}}}

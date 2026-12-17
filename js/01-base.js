@@ -1,4 +1,6 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* Fecha local AAAA-MM-DD (toISOString da la de UTC: entre las 00:00 y las 02:00 en España saldría el día anterior) */
+const isoD=(d=new Date())=>{d=new Date(d);return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
 const hsh=s=>{let h=5381;for(const c of "ep·"+s)h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36)};
 /* ---------- Espacios: cada organización con sus propios datos ----------

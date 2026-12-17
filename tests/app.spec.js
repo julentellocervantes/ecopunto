@@ -84,6 +84,21 @@ test("descarga el informe PDF y el CSV", async ({ page }) => {
   await sinErrores(err);
 });
 
+test("las fechas exportadas son las de España, no las de UTC", async ({ page }) => {
+  await abrirEmpresa(page);
+  // 1 de marzo a las 00:30 en Madrid es todavía 28 de febrero en UTC
+  const d = await page.evaluate(() => isoD(new Date(2026, 2, 1, 0, 30)));
+  expect(d).toBe("2026-03-01");
+});
+
+test("un logo importado con código dentro se descarta", async ({ page }) => {
+  await abrirEmpresa(page);
+  const r = await page.evaluate(() => [
+    fixCfg({ logo: 'data:image/png;base64,"><img src=x onerror=alert(1)>' }).logo,
+    fixCfg({ logo: "data:image/png;base64,iVBORw0KGgo=" }).logo]);
+  expect(r).toEqual(["", "data:image/png;base64,iVBORw0KGgo="]);
+});
+
 test("el panel de administración carga", async ({ page }) => {
   const err = vigilar(page);
   await page.goto("/admin.html");

@@ -38,7 +38,7 @@ function fitModal(d){const ov=document.createElement("div");ov.className="fitm";
 let GES=S.get("ep_ges",[]);if(!Array.isArray(GES))GES=[];
 const BIZ0={pers:0,tasa:0.1,reu:60};let BIZ=Object.assign({},BIZ0,S.get("ep_biz",{}));
 function gesInit(){if(!$("#gform")||$("#gform").dataset.ok)return;$("#gform").dataset.ok=1;
- $("#gt").innerHTML=TON.map(k=>`<option value="${k}">${esc(T[k].n)}</option>`).join("");$("#gf").value=new Date().toISOString().slice(0,10);
+ $("#gt").innerHTML=TON.map(k=>`<option value="${k}">${esc(T[k].n)}</option>`).join("");$("#gf").value=isoD();
  $("#gadd").onclick=()=>{const kg=parseFloat($("#gk").value.replace(",",".")),g=$("#gg").value.trim(),f=$("#gf").value,e=$("#gerr");
   if(!f||!(kg>0)||!g){e.textContent="Pon la fecha, los kilos y el nombre del gestor.";return}e.textContent="";
   GES.unshift({id:"g"+Date.now(),f,t:$("#gt").value,kg,g:g.slice(0,80),n:$("#gn").value.trim().slice(0,40),o:$("#go").value.trim().slice(0,120)});S.set("ep_gg",g);S.set("ep_ges",GES);

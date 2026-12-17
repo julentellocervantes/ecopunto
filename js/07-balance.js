@@ -34,7 +34,7 @@ function rep(){$("#mc").value=meta.centro;$("#ma").value=meta.autores;$("#mc").r
 $("#mper").onchange=()=>pvr();$("#mc").oninput=e=>{if(cloud())return;meta.centro=e.target.value;S.set("ep_meta",meta);pvr()};$("#ma").oninput=e=>{if(cloud())return;meta.autores=e.target.value;S.set("ep_meta",meta)};
 async function saveFile(name,data){try{const d=window.claude&&await claude.use("downloads");if(d){await d.save({filename:name,data});toast("✓ Archivo guardado");return}}catch(e){if(e&&e.code=="declined")return}
  try{const b=data instanceof Blob?data:new Blob([data]),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();toast("✓ Descargando")}catch(e){toast("No se pudo guardar")}}
-function csvText(){const recs=PER().L,q=v=>'"'+String(v).replace(/"/g,'""')+'"';return["fecha,"+q(GL.toLowerCase())+",zona,tipo,kg,segunda_vida,metodo,co2e_evitado_kg"].concat(recs.map(r=>[new Date(r.ts).toISOString().slice(0,10),q(r.clase),q(r.zona),T[r.tipo].n,r.kg,r.tipo=="electronica"?(r.reuse?"si":"no"):"",r.est?"estimado":"pesado",Math.round(co2(r)*100)/100].join(","))).join("\n")}
+function csvText(){const recs=PER().L,q=v=>'"'+String(v).replace(/"/g,'""')+'"';return["fecha,"+q(GL.toLowerCase())+",zona,tipo,kg,segunda_vida,metodo,co2e_evitado_kg"].concat(recs.map(r=>[isoD(r.ts),q(r.clase),q(r.zona),T[r.tipo].n,r.kg,r.tipo=="electronica"?(r.reuse?"si":"no"):"",r.est?"estimado":"pesado",Math.round(co2(r)*100)/100].join(","))).join("\n")}
 const fslug=()=>(meta.centro||CFG.nombre||"EcoPunto").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w]+/g,"_").replace(/^_|_$/g,"").slice(0,40)||"EcoPunto";
 $("#dcsv").onclick=()=>saveFile("EcoPunto_"+fslug()+"_datos.csv",csvText());
 $("#dpdf").onclick=()=>{const J=window.jspdf&&window.jspdf.jsPDF;if(!J){toast("No se pudo cargar el generador PDF");return}
@@ -80,5 +80,5 @@ $("#dpdf").onclick=()=>{const J=window.jspdf&&window.jspdf.jsPDF;if(!J){toast("N
  H("Referencias");
  ["Ley 7/2022, de 8 de abril, de residuos y suelos contaminados para una economía circular.","ITU y UNITAR (2024). The Global E-waste Monitor 2024.","Real Decreto 110/2015, sobre residuos de aparatos eléctricos y electrónicos.","NIST SP 800-88 Rev. 1, Guidelines for Media Sanitization.","U.S. EPA (2023). Waste Reduction Model (WARM) v16: Management Practices Chapters.","Directiva (UE) 2022/2464 sobre información corporativa en materia de sostenibilidad (CSRD) y norma ESRS E5, Uso de recursos y economía circular."].forEach(t=>P("- "+t));
  const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);fl([22,163,74]);d.rect(M,287,CW,.5,"F");tx(("EcoPunto · "+ORGN).slice(0,90),M,292,8,0,[100,120,112]);tx("Página "+i+" de "+N,W-M,292,8,0,[100,120,112],"right")}
- saveFile("Informe_EcoPunto_"+fslug()+"_"+now.toISOString().slice(0,10)+".pdf",d.output("arraybuffer"))};
+ saveFile("Informe_EcoPunto_"+fslug()+"_"+isoD(now)+".pdf",d.output("arraybuffer"))};
 
