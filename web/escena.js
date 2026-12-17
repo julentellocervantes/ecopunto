@@ -15,7 +15,11 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mixHex=(a,b,t)=>{const 
 
 let P=0,p=0,K=-1,scene=null,raf=0,vis=true,last=performance.now(),mx=0,my=0,MX=0,MY=0;
 const unit=()=>stick.clientHeight||innerHeight;
-const readScroll=()=>{p=cl(-sec.getBoundingClientRect().top/unit(),0,4)};
+/* Al volver a la portada desde más abajo, la entrada (plantas que caen, contenedores y titular) se repite */
+let away=false;
+const heroIn=[...sec.querySelectorAll(".x3-hero h1,.x3-hero .lead,.x3-hero .btns,.x3-hero .ticks")];
+const replay=()=>{if(RM)return;heroIn.forEach(el=>{el.style.animation="none";void el.offsetWidth;el.style.animation=""});scene&&scene.replay()};
+const readScroll=()=>{p=cl(-sec.getBoundingClientRect().top/unit(),0,4);if(p>.9)away=true;else if(away&&p<.3){away=false;replay()}};
 
 /* Lo que no es 3D: paso activo, raíl de progreso y color de fondo de respaldo */
 function ui(){const k=Math.round(P);if(k!==K){K=k;sec.dataset.k=k}
@@ -124,7 +128,7 @@ function build(L){
  const fpos=()=>{const g=focus.G.position;return[g.x,2*FA,g.z]},[fx,fy,fz]=fpos();
  const KF=[[[14,10.5,17.5],[0,1.7,0]],[[fx+2.6,fy+5.6,fz+5.2],[fx+.4,fy+.3,fz]],[[17,15.5,21],[0,4.4,0]],[[5,8.2,22.5],[3.4,2.2,-1]],[[0,6.2,24],[3.2,3.9,-1.6]]];
  const cp=new L.Vector3(),ct=new L.Vector3(),a0=new L.Vector3(),a1=new L.Vector3(),b0=new L.Vector3(),b1=new L.Vector3();
- let W=1,H=1;const t0=performance.now()/1000;
+ let W=1,H=1,t0=performance.now()/1000;
  function resize(){W=host.clientWidth||innerWidth;H=host.clientHeight||innerHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.fov=W/H<.8?40:30;cam.updateProjectionMatrix()}
  resize();
  const anchor={c1:new L.Vector3(),c7:new L.Vector3(),bars:new L.Vector3(),ring:new L.Vector3()};
@@ -167,5 +171,5 @@ function build(L){
   chips.forEach(c=>{const a=+c.dataset.a,op=1-cl((Math.abs(P-a)-.12)/.33);c.style.opacity=op.toFixed(3);if(op<=0)return;
    V.copy(anchor[c.dataset.at]).project(cam);const hw=(c.offsetWidth||200)/2+10,x=cl((V.x*.5+.5)*W,hw,W-hw),y=(-V.y*.5+.5)*H,ring=c.dataset.at==="ring";
    c.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,${ring?-50:-100}%) scale(${(.9+.1*op).toFixed(3)})`})}
- return{draw,resize}}
+ return{draw,resize,replay:()=>{t0=performance.now()/1000}}}
 })();
