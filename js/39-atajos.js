@@ -14,9 +14,13 @@ function atjOcupado(e){const t=e.target;if(e.ctrlKey||e.metaKey||e.altKey||e.def
  const a=$("#app");return !!(a&&a.inert)}
 function atjAyuda(){xDlg("Atajos de teclado",`<dl class="atj">${ATJ.map(([k,d])=>`<div><dt>${k.split(" ").map(x=>x==="+"||x==="–"?x:`<kbd>${esc(x)}</kbd>`).join(" ")}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>
  <p class="foot">No funcionan mientras escribes en un campo.</p>`)}
+/* Al cambiar de sección la app lleva el foco a su título (para lectores de pantalla), a veces tras la
+   transición. Se enfoca el destino y se repite si el foco acabó en el título o en ninguna parte. */
+function atjFoco(get,sel){const go=()=>{const ae=document.activeElement;if(ae&&ae!==document.body&&ae.tagName!=="H1")return;const el=get();if(el){el.focus({preventScroll:false});if(sel&&el.select)el.select()}};
+ [60,300,700].forEach(t=>setTimeout(go,t))}
 document.addEventListener("keydown",e=>{if(atjOcupado(e))return;const k=e.key;
- if(k==="n"||k==="N"){e.preventDefault();tab(1);setTimeout(()=>{const b=$("#rt [aria-checked=true]")||$("#rt button");b&&b.focus({preventScroll:false})},60);return}
- if(k==="/"){e.preventDefault();tab(0);setTimeout(()=>{const q=$("#q");if(q){q.focus();q.select()}},60);return}
+ if(k==="n"||k==="N"){e.preventDefault();tab(1);atjFoco(()=>$("#rt [aria-checked=true]")||$("#rt button"));return}
+ if(k==="/"){e.preventDefault();tab(0);atjFoco(()=>$("#q"),true);return}
  if(/^[1-4]$/.test(k)){e.preventDefault();tab(+k-1);return}
  if(k==="h"||k==="H"){if(!recs.length)return;e.preventDefault();tab(3);try{setView("inf")}catch(er){}hisAbre();return}
  if(k==="?"){e.preventDefault();atjAyuda()}});

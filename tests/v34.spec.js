@@ -74,3 +74,26 @@ test("en una organización compartida, deshacer vuelve a anotarlo con su fecha",
   await expect.poll(() => page.evaluate(() => recs.length)).toBe(1);
   await sinErrores(err);
 });
+
+// ---------- v35: Balance ya no secuestra todos los botones «×» de la página ----------
+test("v35 · con el historial abierto, un repintado de Balance no cambia lo que hacen sus ×", async ({ page }) => {
+  const err = vigilar(page);
+  await abrirEmpresa(page, { demo: true });
+  await page.evaluate(() => { tab(3); setView("inf"); hisAbre(); });
+  await page.evaluate(() => panel());
+  const id = await page.locator("#hisl .hisx").nth(1).getAttribute("data-id");
+  await page.locator("#hisl .hisx").nth(1).click();
+  // El historial se vuelve a pintar sin ese registro
+  await expect(page.locator(`#hisl .hisx[data-id="${id}"]`)).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "Historial de registros" })).toBeVisible();
+  await sinErrores(err);
+});
+
+test("v35 · los demás botones × (contenedores, entregas) conservan su función tras repintar Balance", async ({ page }) => {
+  await abrirEmpresa(page, { demo: true });
+  const r = await page.evaluate(() => {
+    const b = document.createElement("button"); b.className = "x"; b.dataset.i = "0"; let ok = 0; b.onclick = () => ok++; document.body.appendChild(b);
+    panel(); b.click(); const res = { ok, hidden: b.hidden }; b.hidden = true; return res;
+  });
+  expect(r).toEqual({ ok: 1, hidden: false });
+});

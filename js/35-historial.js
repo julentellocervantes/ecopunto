@@ -33,7 +33,7 @@ function hisAbre(seguir){if(!seguir){HIS.q="";HIS.t="";HIS.m="";HIS.n=50}
  d.querySelector("#hist").onchange=e=>{HIS.t=e.target.value;re()};
  d.querySelector("#hism0").onchange=e=>{HIS.m=e.target.value;re()};
  d.querySelector("#hism").onclick=()=>{HIS.n+=50;hisPinta(d)};
- hisPinta(d)}
+ hisPinta(d);if(seguir)setTimeout(()=>{if(!d.isConnected)return;const m=d.querySelector(".mpdi");if(m)m.scrollTop=0;const q=d.querySelector("#hisq");if(q&&!d.contains(document.activeElement)||document.activeElement.closest("#hisl"))q.focus({preventScroll:true})},80)}
 /* Botón bajo «Últimos registros» y la fecha de cada uno en la lista corta */
 function hisBoton(){const rl=$("#rl");if(!rl)return;let b=$("#hisv");
  if(!recs.length){if(b)b.remove();return}

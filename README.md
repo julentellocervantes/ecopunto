@@ -44,6 +44,16 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v35 · Los botones «×» vuelven a hacer lo suyo
+
+- **Fallo corregido:** cada vez que se repintaba Balance, su código conectaba *todos* los botones «×» de la página a «borrar registro», no solo los de su lista. Si eso ocurría con otra cosa abierta:
+  - en el historial, la × borraba sin refrescar la lista y el registro seguía viéndose;
+  - «Borrar entrega» (Gestores) y «Quitar contenedor» (Ajustes) dejaban de hacer su función.
+  
+  Ahora solo se conectan los de «Últimos registros».
+- Al volver al historial tras borrar o corregir, el foco y la vista vuelven al buscador.
+- Pruebas de regresión en `tests/v34.spec.js` (bloque v35).
+
 ## v34 · Deshacer un borrado
 
 - Borrar un registro, en Balance o en el historial, era definitivo: un toque en la × equivocada y se perdía. Ahora, durante 10 segundos, una barra «Registro borrado: 5,5 kg de envases… · Deshacer» lo recupera tal cual estaba.
