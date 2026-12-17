@@ -137,3 +137,46 @@ html[data-pro] #rt button,html[data-pro] #rt button *{white-space:normal!importa
 html[data-pro] .tb:not(#wg){grid-auto-rows:minmax(8px,auto)!important}
 html[data-pro] .mpdi *{animation:none!important}
 html[data-pro] .aurl label.ck small{font-size:13px!important;line-height:1.35}
+
+/* ---------- v18 · Fondo en movimiento con el nombre de la organización ---------- */
+#orgbg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict;
+ display:flex;flex-direction:column;justify-content:space-around;
+ -webkit-mask-image:radial-gradient(130% 100% at 60% 40%,#000 35%,transparent 95%);mask-image:radial-gradient(130% 100% at 60% 40%,#000 35%,transparent 95%)}
+#orgbg .obr{white-space:nowrap;line-height:1;transform:rotate(-6deg)}
+#orgbg .obr::before{content:attr(data-t) attr(data-t);display:inline-block;white-space:pre;
+ font:900 clamp(56px,9vw,150px)/1 var(--disp);letter-spacing:.02em;
+ color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--ink) 13%,transparent);
+ animation:obMove var(--d,80s) linear infinite;will-change:transform}
+#orgbg .obr:nth-child(3n+2)::before{color:color-mix(in srgb,var(--ink) 5%,transparent);-webkit-text-stroke:0}
+#orgbg .obr.rv::before{animation-direction:reverse}
+@keyframes obMove{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@media (prefers-reduced-motion:reduce){#orgbg .obr::before{animation:none}}
+html[data-calm] #orgbg .obr::before{animation-play-state:paused}
+@media print{#orgbg{display:none}}
+
+/* ---------- v18 · Rediseño: títulos de tarjeta limpios, cabeceras de página más amables ---------- */
+/* Cabecera de página: título de marca + subtítulo legible */
+html[data-pro] :is(.pane>h1,#p1 .hhead h1){letter-spacing:.01em}
+html[data-pro] .pane>h1::after,html[data-pro] #p1 .hhead h1::after{background:var(--pc)!important;border-radius:3px;height:4px!important;width:40px!important}
+html[data-pro] .pane>.sub,html[data-pro] .kpcap,html[data-pro] #hg{font-size:.95rem;color:var(--dim);max-width:68ch}
+/* Títulos de tarjeta: letra de texto, en minúsculas normales y sin marcas de cómic */
+html[data-pro] :is(#wg>.w .wh h2,.box>h3,.box h3,.tbw>.box>h3,.scard h3,.wsm h3){font:700 1.06rem/1.25 var(--sans)!important;text-transform:none!important;letter-spacing:-.005em!important;color:var(--ink)}
+html[data-pro] :is(.box>h3,.box h3)::before{width:8px!important;height:8px!important;border-radius:50%!important;transform:none!important;border:0!important;background:var(--c,var(--pc))!important;margin-right:8px;vertical-align:.12em}
+html[data-pro] .res h2{font:800 clamp(1.35rem,2vw,1.7rem)/1.15 var(--sans)!important;text-transform:none!important;letter-spacing:-.01em}
+/* Etiquetas de campo en versalita discreta */
+html[data-pro] :is(.field>.lb,.field>label,.qgl,label>span.qgl){letter-spacing:.06em;color:var(--dim)!important;font-weight:700}
+/* Botones de tipo de residuo y opciones: bordes finos y color solo al elegir */
+html[data-pro] :is(.qt button,.chips button,.opt,.seg button,#tipo button,#dtipo button){border-width:1px!important;border-color:var(--pline)!important}
+html[data-pro] :is(.qt button,#tipo button,#dtipo button):hover{border-color:color-mix(in srgb,var(--ink) 35%,transparent)!important}
+/* Tarjetas: esquinas más suaves y aire */
+html[data-pro] :is(#wg>.w,.box,.stat,.kpt){border-radius:16px!important}
+html[data-pro] :is(.box,#wg>.w){padding:18px 18px 16px}
+/* Barra lateral: el apartado activo como pastilla suave */
+html[data-pro] aside.side nav button[aria-current="page"],html[data-pro] aside.side nav .on{border-radius:12px}
+/* Barras: finas, redondeadas y de color liso */
+html[data-pro] .bar .t{height:10px!important;border:0!important;border-radius:999px!important;background:color-mix(in srgb,var(--ink) 8%,var(--paper))!important}
+html[data-pro] .bar .t>.f{background:var(--c,var(--pc))!important;border:0!important;border-radius:999px}
+/* Cifras de las casillas: un punto menos de tamaño y texto sin cortes raros */
+html[data-pro] .stat{hyphens:none;overflow-wrap:normal}
+html[data-pro] .sbar{border:0!important;background:color-mix(in srgb,var(--ink) 10%,var(--paper))!important;height:8px}
+html[data-pro] .sbar i{background:var(--verde,var(--pc))!important;animation:none!important;border-radius:999px}
