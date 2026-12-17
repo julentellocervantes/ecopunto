@@ -44,6 +44,15 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v34 · Deshacer un borrado
+
+- Borrar un registro, en Balance o en el historial, era definitivo: un toque en la × equivocada y se perdía. Ahora, durante 10 segundos, una barra «Registro borrado: 5,5 kg de envases… · Deshacer» lo recupera tal cual estaba.
+  - **En este dispositivo:** vuelve el mismo registro, en su sitio por fecha.
+  - **En una organización compartida:** se anota de nuevo con su fecha original, usando las mismas funciones del servidor que al anotar.
+  - No sale al deshacer una recogida recién guardada, porque eso ya es un deshacer.
+- Comprobado en la web publicada: funciona en los cuatro idiomas, sin errores, y sin conexión abre, guarda y genera el PDF.
+- Pruebas en `tests/v34.spec.js`.
+
 ## v33 · Atajos de teclado
 
 - En el ordenador: **N** anota, **/** busca dónde va un residuo, **1–4** cambian de sección, **H** abre el historial y **?** muestra la lista. **Ctrl+K** sigue abriendo el buscador de acciones, que ahora incluye «Atajos de teclado» (solo con ratón y teclado).
