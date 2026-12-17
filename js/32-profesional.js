@@ -51,7 +51,7 @@ function kpiRender(){const b=$("#kpis");if(!b)return;if(!proOn()){b.innerHTML=""
 {const wr0=wRender;wRender=function(){wr0.apply(this,arguments);try{kpiRender()}catch(e){}}}
 
 /* ---------- Arranque (v18: sin selector de estilo) ---------- */
-(function proInit(){try{localStorage.removeItem("ep_estilo")}catch(e){}
+(function proInit(){try{localStorage.removeItem("ep_estilo");localStorage.removeItem("ep_adv")}catch(e){}/* v19: todas las funciones siempre visibles (ya no hay modo sencillo) */
  proApply();try{if($("#wg .wh"))wRender()}catch(e){}
 })();
 

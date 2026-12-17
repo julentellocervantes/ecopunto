@@ -46,9 +46,12 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 
 ## v19 · Acabado más sobrio y un arreglo de seguridad
 
+- Todas las funciones siempre visibles: se retira el modo sencillo (y su selector en Ajustes y en Personalizar). Se borran `js/30-avanzado.js`, `css/avanzado.css` y la clave `ep_adv`.
 - Seguridad: el logo de una configuración importada (enlace, QR o nube) se comprueba entero; antes solo se miraba el principio y se podía colar código en la página.
 - Fechas: los CSV, el inventario, los nombres de archivo y la fecha por defecto de los formularios usan la fecha local (antes la de UTC: entre las 00:00 y las 02:00 salía el día anterior).
 - El fondo con el nombre de la organización es mucho más tenue (y más aún en el móvil): ya no se cruza con los títulos.
+- Acabado de oficina en toda la app: separadores finos y continuos (antes discontinuos de 2 px), recuadros interiores con borde fino y suave, e icono, título y enlace de cada tarjeta en una sola fila.
+- El diploma del mes ya no se sale de su tarjeta cuando es estrecha.
 - El punto para mover cada tarjeta es gris y solo toma color al pasar el ratón o al arrastrar.
 - Las cifras que se escriben (kilos, objetivo) van en letra de texto: en la stencil el «0» parecía «()».
 - Indicadores: «Participación» dice de cuántos grupos (p. ej. «3 / 3») y las subidas grandes se redondean («×70» en vez de «×70,3»).

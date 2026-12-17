@@ -1,21 +1,18 @@
-// v13: modo sencillo por defecto, modo avanzado, aviso de errores y precios de la web.
+// v13: aviso de errores y precios de la web. v19: todas las funciones siempre visibles.
 const { test, expect } = require("@playwright/test");
 const { vigilar, abrirEmpresa, abrirAjustes, sinErrores } = require("./ayuda");
 
-test("por defecto se ve lo esencial y el modo avanzado lo enseña todo", async ({ page }) => {
+test("todas las funciones se ven siempre, también con el antiguo modo sencillo guardado", async ({ page }) => {
   const err = vigilar(page);
   await abrirEmpresa(page, { demo: true, extra: { ep_adv: false } });
-  await expect(page.locator("html")).toHaveClass(/epbasic/);
-  for (const b of await page.locator('.nv [data-t="2"]').all()) await expect(b).toBeHidden();
-  await page.evaluate(() => tab(3));
-  await expect(page.locator('#p4 .subtabs [data-v="inf"]')).toBeVisible();
-  await expect(page.locator('#p4 .subtabs [data-v="ges"]')).toBeHidden();
-  await abrirAjustes(page);
-  await page.locator("#sadv button", { hasText: "Avanzado" }).click();
   await expect(page.locator("html")).not.toHaveClass(/epbasic/);
-  expect(await page.evaluate(() => localStorage.getItem("ep_adv"))).toBe("true");
-  await page.keyboard.press("Escape");
-  await expect(page.locator('#p4 .subtabs [data-v="ges"]')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("ep_adv"))).toBeNull();
+  await expect(page.locator('.nv [data-t="2"]:visible').first()).toBeVisible();
+  await page.evaluate(() => tab(3));
+  for (const v of ["inf", "ges", "esg", "sed"]) await expect(page.locator(`#p4 .subtabs [data-v="${v}"]`)).toBeVisible();
+  await abrirAjustes(page);
+  await expect(page.locator("#sheet")).toBeVisible();
+  await expect(page.locator("#sheet")).not.toContainText("Modo avanzado");
   await sinErrores(err);
 });
 

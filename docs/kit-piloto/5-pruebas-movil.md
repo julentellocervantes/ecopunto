@@ -17,10 +17,10 @@ Prepara antes: imprime 2 etiquetas QR (Ajustes → Organización, contenedores y
 | 1.4 | Abre la app desde el icono | Se abre a pantalla completa, sin barra del navegador | | |
 | 1.5 | Gira el móvil en horizontal y vuelve | Nada se corta ni se solapa | | |
 
-## 2. Lo esencial (modo sencillo)
+## 2. Lo esencial
 | # | Paso | Resultado esperado | iPhone | Android |
 |---|---|---|---|---|
-| 2.1 | Mira la barra de abajo | Inicio, Anotar, Balance y Más (sin Equipos) | | |
+| 2.1 | Mira la barra de abajo | Inicio, Anotar, Equipos, Balance y Más | | |
 | 2.2 | En «Anotar recogida», elige Papel, pulsa + dos veces y Guardar | Sale el aviso de guardado y aparece en «Últimos» | | |
 | 2.3 | Escribe «cápsula de café» en ¿Dónde va? | Dice Envases | | |
 | 2.4 | Balance → Informe → descarga el PDF | Se abre o se descarga un PDF legible | | |

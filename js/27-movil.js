@@ -46,7 +46,7 @@ function mvTiles(){const T=[];
  T.push(["mvsearch","Buscar",()=>v9Pal()]);
  if($("#hav"))T.push(["bell","Avisos",()=>avOpen(),"av"]);
  if(typeof mapOpen==="function")T.push(["map","Mapa del edificio",()=>mapOpen()]);
- if(typeof kioOpen==="function"&&(typeof advOn!=="function"||advOn()))T.push(["mvtv","Modo pantalla",kioOpen]);
+ if(typeof kioOpen==="function")T.push(["mvtv","Modo pantalla",kioOpen]);
  T.push(["mvgear","Ajustes",()=>openSheet()]);
  T.push(["mvswap","Cambiar de organización",()=>{const b=$("header .brand");if(b)openSpm(b)}]);
  if(typeof tourStart==="function")T.push(["help","Tutorial",tourStart]);

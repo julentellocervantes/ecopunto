@@ -189,3 +189,27 @@ html[data-pro] .bar .t>.f{background:var(--c,var(--pc))!important;border:0!impor
 html[data-pro] .stat{hyphens:none;overflow-wrap:normal}
 html[data-pro] .sbar{border:0!important;background:color-mix(in srgb,var(--ink) 10%,var(--paper))!important;height:8px}
 html[data-pro] .sbar i{background:var(--verde,var(--pc))!important;animation:none!important;border-radius:999px}
+
+/* ---------- v19 · Acabado: líneas finas y continuas, cabeceras de tarjeta en una fila ----------
+   El estilo de cartón usaba separadores discontinuos de 2 px y bordes negros gruesos dentro de las tarjetas.
+   En el estilo profesional los separadores son una línea fina continua y los recuadros interiores llevan borde fino y suave.
+   Las zonas de soltar al arrastrar y los huecos vacíos siguen discontinuos (ahí la línea discontinua significa «aquí cabe algo»). */
+html[data-pro] :is(h3,.urow,.wsm b,.side .brand,.more[open] summary,.pane .box>h3:first-child,.pane .box>h4:first-child){border-bottom-style:solid!important;border-bottom-width:1px!important;border-bottom-color:var(--pline)!important}
+html[data-pro] :is(.rec,.adm,.inv,.sheet .sec,.sep,.side-foot,.mvls li+li,.qrec,.rpp-t,.spm .sep,.wmx,.lpg){border-top-style:solid!important;border-top-width:1px!important;border-top-color:var(--pline)!important}
+html[data-pro] .rec:first-of-type,html[data-pro] .inv:first-child{border-top:0!important}
+/* Recuadros interiores: borde fino y suave en vez de negro de 2 px */
+html[data-pro] :is(.wapp button,.weq>div,.v9kp>div,.v9kp .hi,.rtc,.v9dl li,.badges .bd,.eqs .eq,.wtip .wtc,.qtd .qtn2,.qtd .qtk,.bt .bti,.wstk i,.now i,.mb i,.rec .x,.qrec .qri){border-width:1px!important;border-color:var(--pline)!important}
+html[data-pro] :is(.empty,.est){border-width:1px!important;border-color:color-mix(in srgb,var(--ink) 22%,transparent)!important}
+html[data-pro] #p4 th{border-width:0 0 1px!important;border-color:var(--pline)!important}
+html[data-pro] .wrep-h,html[data-pro] .rpp-k>div{border-width:1px!important}
+/* Cabecera de tarjeta: icono, título y enlace en una sola fila; el título se parte en dos líneas si no cabe */
+html[data-pro] #wg .wh,html[data-pro] .tbw .wh{flex-wrap:nowrap!important;align-items:center}
+html[data-pro] #wg .wh h2,html[data-pro] .tbw .wh h2{flex:1 1 auto!important;min-width:0!important;white-space:normal!important;line-height:1.2!important}
+html[data-pro] .wh .wlk{flex:none;margin-left:auto;font-weight:700;color:var(--dim)}
+html[data-pro] .wh .wi{border-width:1px!important;box-shadow:none!important}
+html[data-pro] .wh .wi{border-color:color-mix(in srgb,var(--ink) 18%,transparent)!important}
+html[data-pro] .wlg>li{border-color:var(--pline)!important}
+/* Diploma del mes: en una tarjeta estrecha el botón baja debajo en vez de salirse por la derecha */
+.v9dl{grid-template-columns:minmax(0,1fr)}
+.v9dl li{flex-wrap:wrap;min-width:0}
+.v9dl li>span{flex:1 1 150px;min-width:0}
