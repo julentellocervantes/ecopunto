@@ -47,6 +47,7 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 ## v19 · Acabado más sobrio y un arreglo de seguridad
 
 - Seguridad: el logo de una configuración importada (enlace, QR o nube) se comprueba entero; antes solo se miraba el principio y se podía colar código en la página.
+- Fechas: los CSV, el inventario, los nombres de archivo y la fecha por defecto de los formularios usan la fecha local (antes la de UTC: entre las 00:00 y las 02:00 salía el día anterior).
 - El fondo con el nombre de la organización es mucho más tenue (y más aún en el móvil): ya no se cruza con los títulos.
 - El punto para mover cada tarjeta es gris y solo toma color al pasar el ratón o al arrastrar.
 - Las cifras que se escriben (kilos, objetivo) van en letra de texto: en la stencil el «0» parecía «()».
