@@ -6,6 +6,8 @@ const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const graves = r => r.violations.filter(v => v.impact === "serious" || v.impact === "critical").map(v => `${v.id}: ${v.nodes.slice(0, 3).map(n => n.target.join(" ")).join(" | ")}`);
 
 test("las secciones de la app no tienen fallos graves de accesibilidad", async ({ page }) => {
+  /* contraste medido con la pantalla quieta: los iconos animados y las entradas no se cruzan con el texto a mitad de animación */
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await abrirEmpresa(page, { demo: true });
   const fallos = [];
   for (const [t, v] of [[0], [1], [2], [3, "res"], [3, "cla"], [3, "inf"], [3, "sed"], [3, "ges"]]) {
