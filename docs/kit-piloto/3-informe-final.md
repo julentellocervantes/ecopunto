@@ -50,4 +50,4 @@ En [N] semanas, [N] personas de [N] departamentos anotaron [N] recogidas, [N] kg
 Plan recomendado: **[Esencial / Empresa]**, [N] € al mes sin IVA ([N] € al año con 2 meses gratis). Incluye [ ].
 Próximo paso: [reunión con quien aprueba, fecha].
 
-*Preparado por Rostyslav Dariichuk y Julen Tello · [email de contacto]*
+*Preparado por Rostyslav Dariichuk y Julen Tello · ecopunto.work@gmail.com*
