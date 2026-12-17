@@ -60,7 +60,10 @@ html:not([data-calm])[data-pro] :is(.btn,.qt button,.wapp button,.chip,.kb,.seg 
  /* Tipo de residuo: al pasar se levanta; al elegirlo, el icono da un saltito */
 html:not([data-calm])[data-pro] .qt button:not(.on):hover{translate:0 -2px}
 html:not([data-calm])[data-pro] .qt button{transition:translate .3s var(--v-out),scale .35s var(--v-spring),background-color .2s,border-color .2s,box-shadow .25s}
-html:not([data-calm])[data-pro] .qt button.on .ic{animation:vPop .5s var(--v-spring)}
+html:not([data-calm])[data-pro] :is(.qt button.on,#rt button.sel) .ic{animation:vPop .5s var(--v-spring)}
+/* v20.1 · El tipo de residuo elegido (Inicio → Anotar recogida y la sección Anotar) mueve su icono en bucle
+   mientras está seleccionado; los demás siguen quietos hasta pasar el ratón */
+html:not([data-calm])[data-pro] :is(.qt button.on,#rt button.sel) .ic .a{animation-play-state:running!important}
 
  /* Accesos y avisos: la flecha o el icono avanzan un poco */
 html:not([data-calm])[data-pro] .wapp button{transition:transform .3s var(--v-out),box-shadow .3s,border-color .2s,scale .35s var(--v-spring)}

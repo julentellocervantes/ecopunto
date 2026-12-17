@@ -44,6 +44,10 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v20.1 · El tipo de residuo elegido se mueve
+
+- En «Anotar recogida» (Inicio) y en la sección Anotar, el icono del tipo de residuo seleccionado se anima en bucle mientras está elegido (la bombilla brilla, el vidrio se balancea…). Los demás siguen quietos hasta pasar el ratón. Sin animación con «Movimiento reducido» o el modo calma.
+
 ## v20 · Movimiento suave y más personalidad
 
 - Al abrir una sección las tarjetas entran subiendo un poco, escalonadas, y las barras se llenan desde cero. Lo hace `js/33-vida.js` con la API de animaciones: así no vuelve a empezar (ni parpadea) cuando la app recoloca las tarjetas al cargar.
