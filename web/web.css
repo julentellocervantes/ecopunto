@@ -482,3 +482,11 @@ video{background:#E9EDE7}
  .cmp td{flex:0 0 auto;width:auto;max-width:42%;text-align:right;padding-right:2px}
  .cmp tr.grp th{flex:1}
 }
+
+/* ---------- Sin desplazamiento lateral ----------
+   Nada puede ensanchar la página: la cinta inclinada y las tarjetas en 3D se recortan en los bordes.
+   «clip» no crea una caja con scroll, así que el lienzo fijo de la portada sigue funcionando. */
+html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}
+main,.foot{overflow-x:clip}
+body{overscroll-behavior-x:none}
+@media (max-width:760px){.band{transform:rotate(-1.6deg)}}
