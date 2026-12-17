@@ -33,9 +33,11 @@ test("la web pide los datos de contacto antes de enviar", async ({ page }) => {
 test("la portada enseña capturas reales, sin demo ni juego", async ({ page }) => {
   const err = vigilar(page);
   await page.goto("/web/");
-  await expect(page.locator(".lap video")).toBeVisible();
-  await expect(page.locator(".pho video")).toBeVisible();
-  await expect(page.locator(".pings li.on")).toHaveCount(1);
+  /* Portada 3D: la maqueta del edificio con una captura real de respaldo, y en la galería vídeos de la app de verdad */
+  await expect(page.locator("#recorrido .x3-poster")).toHaveAttribute("src", /^img\//);
+  await expect(page.locator(".x3-hero h1")).toBeVisible();
+  expect(await page.locator("#recorrido .x3-media").count()).toBeGreaterThan(0);
+  expect(await page.locator(".ring video").count()).toBeGreaterThan(0);
   await expect(page.locator("#sorter")).toHaveCount(0);
   expect(await page.$$eval("a[href]", as => as.filter(a => a.getAttribute("href").includes("demo=")).length)).toBe(0);
   const rotas = await page.$$eval("img", is => is.filter(i => !i.loading || i.complete).filter(i => i.complete && i.naturalWidth === 0).map(i => i.src));
