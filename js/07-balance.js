@@ -37,14 +37,17 @@ async function saveFile(name,data){try{const d=window.claude&&await claude.use("
 function csvText(){const recs=PER().L,q=v=>'"'+String(v).replace(/"/g,'""')+'"';return["fecha,"+q(GL.toLowerCase())+",zona,tipo,kg,segunda_vida,metodo,co2e_evitado_kg"].concat(recs.map(r=>[isoD(r.ts),q(r.clase),q(r.zona),T[r.tipo].n,r.kg,r.tipo=="electronica"?(r.reuse?"si":"no"):"",r.est?"estimado":"pesado",Math.round(co2(r)*100)/100].join(","))).join("\n")}
 const fslug=()=>(meta.centro||CFG.nombre||"EcoPunto").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w]+/g,"_").replace(/^_|_$/g,"").slice(0,40)||"EcoPunto";
 $("#dcsv").onclick=()=>saveFile("EcoPunto_"+fslug()+"_datos.csv",csvText());
-$("#dpdf").onclick=()=>{const J=window.jspdf&&window.jspdf.jsPDF;if(!J){toast("No se pudo cargar el generador PDF");return}
+$("#dpdf").onclick=()=>{const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>$("#dpdf").onclick());return}
  const pe=PER(),RR=pe.L,s=stats(RR),d=new J({unit:"mm",format:"a4"}),W=210,M=16,CW=178,nm=fmt,now=new Date();let y=60;
  const tx=(t,x,yy,sz,b,c,al)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz);d.setTextColor(...(c||[20,40,32]));d.text(String(t),x,yy,al?{align:al}:undefined)};
  const fl=c=>d.setFillColor(...c),chk=h=>{if(y+h>278){d.addPage();y=20}};
- const H=t=>{chk(22);y+=7;tx(t,M,y,14,1,[17,20,18]);fl([22,163,74]);d.rect(M,y+2.2,16,1.3,"F");fl([226,230,226]);d.rect(M+16,y+2.6,CW-16,.5,"F");y+=10};
+ /* v22: el título se lleva consigo lo que va debajo (nada de títulos sueltos al pie de página) */
+ const H=(t,sig=22)=>{chk(17+sig);y+=7;tx(t,M,y,14,1,[17,20,18]);fl([22,163,74]);d.rect(M,y+2.2,16,1.3,"F");fl([226,230,226]);d.rect(M+16,y+2.6,CW-16,.5,"F");y+=10};
  const P=t=>{d.setFont("helvetica","normal");d.setFontSize(10);const l=d.splitTextToSize(t,CW);chk(l.length*5+2);d.setTextColor(50,70,62);d.text(l,M,y);y+=l.length*4.8+2};
- const tbl=(cols,rows)=>{chk(14);fl([17,20,18]);d.roundedRect(M,y-4.6,CW,7.4,1.5,1.5,"F");let x=M+2;cols.forEach(c=>{tx(c[0],c[2]?x+c[1]-4:x,y,9,1,[255,255,255],c[2]?"right":0);x+=c[1]});y+=5.4;
-  rows.forEach((r,i)=>{chk(8);if(i%2==0){fl([244,246,243]);d.rect(M,y-4,CW,6.4,"F")}let x=M+2;cols.forEach((c,j)=>{tx(String(r[j]).slice(0,c[3]||60),c[2]?x+c[1]-4:x,y,9,0,[30,50,42],c[2]?"right":0);x+=c[1]});y+=6.4});y+=3};
+ /* v22: una tabla corta (hasta 10 filas) no se parte; una larga repite la cabecera en cada página */
+ const tbl=(cols,rows)=>{chk(rows.length<=10?14+rows.length*6.4:14+3*6.4);
+  const head=()=>{fl([17,20,18]);d.roundedRect(M,y-4.6,CW,7.4,1.5,1.5,"F");let x=M+2;cols.forEach(c=>{tx(c[0],c[2]?x+c[1]-4:x,y,9,1,[255,255,255],c[2]?"right":0);x+=c[1]});y+=5.4};head();
+  rows.forEach((r,i)=>{if(y+8>278){d.addPage();y=20;head()}if(i%2==0){fl([244,246,243]);d.rect(M,y-4,CW,6.4,"F")}let x=M+2;cols.forEach((c,j)=>{tx(String(r[j]).slice(0,c[3]||60),c[2]?x+c[1]-4:x,y,9,0,[30,50,42],c[2]?"right":0);x+=c[1]});y+=6.4});y+=3};
  const bars=(arr,cf)=>{const m=arr[0]?arr[0][1]:1;arr.forEach(([k,v])=>{chk(8);tx((T[k]?T[k].n:k).slice(0,30),M,y,9,0);fl([236,239,235]);d.roundedRect(M+62,y-3.6,88,4.8,2.4,2.4,"F");const bw=Math.max(1.2,88*v/m);fl(cf(k));d.roundedRect(M+62,y-3.6,bw,4.8,Math.min(2.4,bw/2),Math.min(2.4,bw/2),"F");tx(nm(v)+" kg",M+CW,y,9,1,[30,50,42],"right");y+=7});y+=2};
  const sorted=RR.slice().sort((a,b)=>b.ts-a.ts),f1=sorted.length?fd(sorted[sorted.length-1].ts):"-",f2=sorted.length?fd(sorted[0].ts):"-";
  d.setFillColor(17,20,18);d.rect(0,0,W,46,"F");d.setFillColor(22,163,74);d.rect(0,46,W*.62,3,"F");d.setFillColor(74,222,128);d.rect(W*.62,46,W*.23,3,"F");d.setFillColor(201,206,201);d.rect(W*.85,46,W*.15+.2,3,"F");d.setFillColor(28,33,30);d.circle(W-10,4,34,"F");
@@ -68,7 +71,9 @@ $("#dpdf").onclick=()=>{const J=window.jspdf&&window.jspdf.jsPDF;if(!J){toast("N
  H("4. Kilos por tipo de residuo");bars(s.bt,k=>h2(T[k].c));
  H("5. Kilos por zona");bars(s.bz,()=>[22,163,74]);
  H("6. Liga de "+GP.toLowerCase());tbl([["Posición",24],[GL,90,0,40],["Kilos",30,"r"],["kg CO2e",30,"r"]],s.bc.map((c,i)=>[i+1,c[0],nm(c[1])+" kg",nm((s.cc.find(x=>x[0]==c[0])||[0,0])[1])]));
- {const mm=monthly(6);H("7. Evolución mes a mes (últimos 6 meses)");{chk(52);const mx=Math.max(1,...mm.map(x=>x.kg)),bw=CW/mm.length,ch=34;fl([244,246,243]);d.roundedRect(M,y-2,CW,ch+12,2,2,"F");mm.forEach((x,i)=>{const hh=Math.max(.8,ch*x.kg/mx),bx=M+i*bw+bw*.25;fl(i===mm.length-1?[22,163,74]:[74,222,128]);d.roundedRect(bx,y+ch-hh,bw*.5,hh,1.2,1.2,"F");tx(nm(x.kg),bx+bw*.25,y+ch-hh-1.5,7.5,1,[17,20,18],"center");tx(x.k,bx+bw*.25,y+ch+5,8,0,[89,97,91],"center")});y+=ch+16}tbl([["Mes",40],["Recogidas",34,"r"],["Kilos",34,"r"],["kg CO2e",34,"r"],["Vs. mes anterior",36,"r"]],mm.map((x,i)=>[x.k,x.n,nm(x.kg)+" kg",nm(x.co2),i&&mm[i-1].kg?(x.kg>=mm[i-1].kg?"+":"")+Math.round((x.kg/mm[i-1].kg-1)*100)+" %":"-"]))}
+ {/* v22: la evolución empieza en el primer mes con registros (sin meses vacíos de antes de empezar) */
+  let mm=monthly(6);while(mm.length>2&&!mm[0].n)mm=mm.slice(1);
+  H("7. Evolución mes a mes (últimos "+mm.length+" meses)",52);{chk(52);const mx=Math.max(1,...mm.map(x=>x.kg)),bw=CW/mm.length,ch=34;fl([244,246,243]);d.roundedRect(M,y-2,CW,ch+12,2,2,"F");mm.forEach((x,i)=>{const hh=Math.max(.8,ch*x.kg/mx),bx=M+i*bw+bw*.25;fl(i===mm.length-1?[22,163,74]:[74,222,128]);d.roundedRect(bx,y+ch-hh,bw*.5,hh,1.2,1.2,"F");tx(nm(x.kg),bx+bw*.25,y+ch-hh-1.5,7.5,1,[17,20,18],"center");tx(x.k,bx+bw*.25,y+ch+5,8,0,[89,97,91],"center")});y+=ch+16}tbl([["Mes",40],["Recogidas",34,"r"],["Kilos",34,"r"],["kg CO2e",34,"r"],["Vs. mes anterior",36,"r"]],mm.map((x,i)=>[x.k,x.n,nm(x.kg)+" kg",nm(x.co2),i&&mm[i-1].kg?(x.kg>=mm[i-1].kg?"+":"")+Math.round((x.kg/mm[i-1].kg-1)*100)+" %":"-"]))}
   H("8. Detalle de registros");tbl([["Fecha",24],[GL,24,0,14],["Zona",52,0,28],["Tipo",38,0,20],["Kg",20,"r"],["2.ª vida",20]],sorted.slice(0,80).map(r=>[fd(r.ts),r.clase,r.zona,T[r.tipo].n,nm(r.kg),r.tipo=="electronica"?(r.reuse?"Sí":"No"):"-"]));
  if(RR.length>80)P("Se muestran los 80 registros más recientes; el resto está disponible en el CSV.");
  H("9. Conclusiones");
@@ -77,7 +82,7 @@ $("#dpdf").onclick=()=>{const J=window.jspdf&&window.jspdf.jsPDF;if(!J){toast("N
  P("- "+(pm>=100?"Se alcanza el objetivo mensual de kilos registrados.":"Falta un "+Math.max(0,Math.round(100-pm))+" % para el objetivo mensual: recordar el registro en las reuniones y reforzar la liga."));
  P("- "+(ncl>=CLASES.length?"Todos los grupos ("+GP.toLowerCase()+") participan en el registro.":"Participan "+ncl+" de "+CLASES.length+" "+GP.toLowerCase()+": conviene implicar al resto."));
  if(s.demo)P("Nota: este informe incluye registros de demostración. Los resultados reales dependerán de los registros de la organización.");
- H("Referencias");
+ H("Referencias",38);/* v22: la lista entera en la misma página */
  ["Ley 7/2022, de 8 de abril, de residuos y suelos contaminados para una economía circular.","ITU y UNITAR (2024). The Global E-waste Monitor 2024.","Real Decreto 110/2015, sobre residuos de aparatos eléctricos y electrónicos.","NIST SP 800-88 Rev. 1, Guidelines for Media Sanitization.","U.S. EPA (2023). Waste Reduction Model (WARM) v16: Management Practices Chapters.","Directiva (UE) 2022/2464 sobre información corporativa en materia de sostenibilidad (CSRD) y norma ESRS E5, Uso de recursos y economía circular."].forEach(t=>P("- "+t));
  const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);fl([22,163,74]);d.rect(M,287,CW,.5,"F");tx(("EcoPunto · "+ORGN).slice(0,90),M,292,8,0,[100,120,112]);tx("Página "+i+" de "+N,W-M,292,8,0,[100,120,112],"right")}
  saveFile("Informe_EcoPunto_"+fslug()+"_"+isoD(now)+".pdf",d.output("arraybuffer"))};

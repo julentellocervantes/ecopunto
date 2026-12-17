@@ -106,3 +106,12 @@ AMB["capsula de cafe"]=AMB["monodosis de cafe"]=AMB.capsula;
 let CUS=S.get("ep_kw_custom",[]);if(!Array.isArray(CUS))CUS=[];CUS=CUS.filter(x=>Array.isArray(x)&&CAT[x[1]]&&typeof x[0]==="string");
 let KWX=[];function buildKW(){KWX=[["capsula","envases"],["capsula de cafe","envases"],["monodosis de cafe","envases"]];Object.keys(CAT).forEach(id=>CAT[id].k.forEach(k=>KWX.push([k,id])));CUS.forEach(([k,id])=>KWX.push([norm(k),id]))}buildKW();
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+
+/* v22 · El generador de PDF (356 KB) ya no se carga al abrir la app: se pide la primera vez que hace falta
+   y, por si acaso, unos segundos después de abrir, cuando el móvil está libre. */
+let pdfP=null;
+function pdfLoad(cb){if(window.jspdf&&window.jspdf.jsPDF){if(cb)cb();return Promise.resolve()}
+ if(!pdfP){pdfP=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="vendor/jspdf.umd.min.js";s.onload=ok;s.onerror=()=>{pdfP=null;s.remove();ko()};document.head.appendChild(s)})
+  .then(()=>{if(typeof i18nDocs==="function"&&typeof I18N!=="undefined"&&I18N.ready)i18nDocs()})}
+ return pdfP.then(()=>{if(cb)cb()},()=>{if(typeof toast==="function")toast("No se pudo cargar el generador PDF")})}
+addEventListener("load",()=>{const f=()=>pdfLoad().catch(()=>{});setTimeout(()=>"requestIdleCallback" in window?requestIdleCallback(f,{timeout:8000}):f(),5000)});

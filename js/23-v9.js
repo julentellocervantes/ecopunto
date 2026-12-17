@@ -144,7 +144,7 @@ function v9Week(){const txt=v9WeekText(),d=xDlg("Resumen semanal",`<p class="wsu
 function v9Winner(off){const n=new Date(),a=new Date(n.getFullYear(),n.getMonth()-off,1),b=new Date(n.getFullYear(),n.getMonth()-off+1,1),L=recs.filter(r=>r.ts>=a&&r.ts<b),g={};
  L.forEach(r=>{g[r.clase]=g[r.clase]||{kg:0,c2:0,n:0};g[r.clase].kg+=r.kg;g[r.clase].c2+=co2(r);g[r.clase].n++});const e=Object.entries(g).sort((x,y)=>y[1].kg-x[1].kg)[0];
  return{a,mes:a.toLocaleDateString("es-ES",{month:"long",year:"numeric"}),g:e?e[0]:null,v:e?e[1]:null,tot:v9kg(L),cur:off===0}}
-function v9Diploma(off){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){toast("No se pudo cargar el generador PDF");return}const w=v9Winner(off);if(!w.g){toast("No hay registros ese mes");return}
+function v9Diploma(off){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>v9Diploma(off));return}const w=v9Winner(off);if(!w.g){toast("No hay registros ese mes");return}
  const d=new J({orientation:"landscape",unit:"mm",format:"a4"}),W=297,H=210,G=[43,129,80],K=[22,24,22];
  d.setFillColor(247,243,232);d.rect(0,0,W,H,"F");d.setDrawColor(...K);d.setLineWidth(2.2);d.rect(10,10,W-20,H-20);d.setLineWidth(.6);d.rect(14,14,W-28,H-28);
  const bins=["#1F5FAF","#F2C21F","#2B8150","#7B4A26","#C23A2C","#5E6366"].map(h2);bins.forEach((c,i)=>{d.setFillColor(...c);d.rect(14+i*(W-28)/6,H-22,(W-28)/6,8,"F")});

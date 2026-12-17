@@ -65,3 +65,37 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&ENF.bar&&ENF.bar.classList.c
 (function enfInicio(){try{if(S.get("ep_home",null)!==null||typeof wState!=="function")return;
  const s=wState(),fuera=["app","tip","mes","ahorro"].filter(k=>$(`#wg>.w[data-w="${k}"]`));
  fuera.forEach(k=>{if(!s.h.includes(k))s.h.push(k)});if(typeof wSave==="function")wSave();if(typeof wLayout==="function")wLayout()}catch(e){}})();
+
+/* =====================================================================
+   v22 · Primeros pasos
+   Una organización recién creada veía los indicadores a cero (y «previsión 0 %» en rojo).
+   Ahora el Inicio enseña una lista de puesta en marcha con 5 pasos que se marcan solos:
+   primera recogida, objetivo del mes, contenedores con QR, compartir con el equipo y primer informe.
+   Desaparece al completarla o con «Ocultar». No sale con los datos de demostración.
+   ===================================================================== */
+const ARR={off:()=>!!S.get("ep_arr_off",false),rep:()=>!!S.get("ep_rep1",false)};
+function arrReal(){return recs.filter(r=>String(r.id)[0]!=="s")}
+function arrPasos(){const nube=typeof cloud==="function"&&cloud();return[
+ {k:"rec",t:"Anota tu primera recogida",d:"Elige el tipo, escribe los kilos y guarda.",ok:arrReal().length>0,go:()=>{const w=$('#wg>.w[data-w="quick"]');if(w){w.scrollIntoView({block:"center",behavior:"smooth"});const i=w.querySelector(".qkg");if(i)setTimeout(()=>i.focus({preventScroll:true}),350)}else tab(1)}},
+ {k:"meta",t:"Fija el objetivo de kilos del mes",d:"Con él se calculan la previsión y el avance.",ok:nube||S.get("ep_goal",null)!==null,go:()=>{tab(3);setView("res");setTimeout(()=>{const g=$("#goal");if(g){g.focus();g.select&&g.select()}},400)}},
+ {k:"qr",t:"Da de alta los contenedores e imprime sus QR",d:"Escaneando el QR se anota en dos toques.",ok:CFG.bins&&CFG.bins.length>0,go:()=>{if(typeof openCfg==="function"){openCfg();setTimeout(()=>{const l=$("#cfbl");if(l)l.scrollIntoView({block:"center"})},350)}}},
+ {k:"eq",t:"Comparte la organización con tu equipo",d:"Todos los móviles suman en la misma liga e informe.",ok:nube,go:()=>{if(typeof openOnb==="function"){openOnb();if(typeof obGo==="function")obGo(2)}}},
+ {k:"inf",t:"Descarga tu primer informe",d:"Listo para dirección o una auditoría.",ok:ARR.rep(),go:()=>{tab(3);setView("inf")}}]}
+function arrRender(){let b=$("#arr");const h=$("#kpis")||$("#p1 .hhead");if(!h)return;
+ const P=arrPasos(),hechos=P.filter(p=>p.ok).length,demo=recs.some(r=>String(r.id)[0]==="s");
+ if(ARR.off()||demo||hechos===P.length){if(b)b.remove();return}
+ if(!b){b=document.createElement("section");b.id="arr";b.className="arr";b.setAttribute("aria-labelledby","arrt");(($("#kpis"))||h).before(b)}
+ b.innerHTML=`<div class="arrh"><div><h2 id="arrt">Primeros pasos</h2><p>${hechos} de ${P.length} hechos · en unos minutos la app queda lista para tu organización.</p></div>
+  <button type="button" class="arrx">Ocultar</button></div>
+  <div class="arrbar" role="progressbar" aria-label="Primeros pasos" aria-valuemin="0" aria-valuemax="${P.length}" aria-valuenow="${hechos}"><i style="width:${hechos/P.length*100}%"></i></div>
+  <ol class="arrl">${P.map((p,i)=>`<li class="${p.ok?"ok":""}"><button type="button" data-a="${i}"${p.ok?' aria-disabled="true"':""}><span class="arrn" aria-hidden="true">${p.ok?"✓":i+1}</span><span class="arrtx"><b>${esc(p.t)}</b><small>${p.ok?"Hecho":esc(p.d)}</small></span>${p.ok?"":'<span class="arrgo" aria-hidden="true">→</span>'}</button></li>`).join("")}</ol>`;
+ b.querySelector(".arrx").onclick=()=>{S.set("ep_arr_off",true);b.remove();toast("Primeros pasos ocultos. Todo sigue en Ajustes y en cada sección.")};
+ b.querySelectorAll("[data-a]").forEach(x=>x.onclick=()=>{const p=P[+x.dataset.a];if(p&&!p.ok)p.go()})}
+/* Con la lista a la vista, los indicadores a cero sobran: se esconden hasta la primera recogida */
+{const kr0=kpiRender;kpiRender=function(){const r=kr0.apply(this,arguments);const b=$("#kpis");if(b&&!recs.length)b.innerHTML="";return r}}
+{const wr2=wRender;wRender=function(){const r=wr2.apply(this,arguments);try{arrRender()}catch(e){}return r}}
+/* El paso «informe» se marca al descargar el PDF */
+document.addEventListener("click",e=>{if(e.target.closest("#dpdf")&&!ARR.rep()){S.set("ep_rep1",true);setTimeout(()=>{try{arrRender()}catch(e){}},50)}},true);
+/* Los demás pasos se revisan al volver al Inicio y al cerrar Ajustes */
+{const g2=go;go=function(i){const r=g2.apply(this,arguments);if(i===0)try{arrRender()}catch(e){}return r}}
+try{arrRender();kpiRender()}catch(e){}

@@ -38,6 +38,7 @@ test("los PDF y el Excel salen en el idioma elegido", async ({ page }) => {
   const errores = vigilar(page);
   await page.addInitScript(() => localStorage.setItem("ep_lang", "en"));
   await abrirEmpresa(page, { demo: true });
+  await page.evaluate(() => pdfLoad());
   const r = await page.evaluate(() => {
     const J = window.jspdf.jsPDF;
     return {

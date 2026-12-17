@@ -62,14 +62,16 @@ function anXLSX(y){const D=anData(y),H=r=>r,ty=Object.keys(D.bt).sort((a,b)=>D.b
  sh.push({n:"Factores CO2",w:[36,14,80],h:[0],rows:[["Residuo","kg CO2e por kg","Fuente"],...Object.keys(FAC0).map(k=>[FNAME(k),FAC[k],FNOTE[k]||""])]});
  dlBlob(xlsx(sh),`ecopunto-informe-anual-${y}.xlsx`);toast("✓ Excel descargado")}
 
-function anPDF(y){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){toast("No se pudo cargar el generador PDF");return}
+function anPDF(y){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>anPDF(y));return}
  const D=anData(y),d=new J({unit:"mm",format:"a4"}),W=210,M=16,CW=178,ON=orgName();let yy=0;
  const tx=(t,x,y,sz,b,c,al)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz);d.setTextColor(...(c||[20,30,24]));d.text(String(t),x,y,al?{align:al}:undefined)};
- const fl=c=>d.setFillColor(...c),chk=h=>{if(yy+h>276){d.addPage();yy=22}};
- const H=t=>{chk(24);yy+=6;tx(t,M,yy,14,1,[17,20,18]);fl([22,163,74]);d.rect(M,yy+2.2,16,1.3,"F");fl([226,230,226]);d.rect(M+16,yy+2.6,CW-16,.5,"F");yy+=10};
+ const fl=c=>d.setFillColor(...c),chk=h=>{if(yy+h>276){d.addPage();yy=22;return true}return false};
+ /* v22: título junto a lo que va debajo; tablas cortas enteras y cabecera repetida en las largas */
+ const H=(t,sig=24)=>{chk(16+sig);yy+=6;tx(t,M,yy,14,1,[17,20,18]);fl([22,163,74]);d.rect(M,yy+2.2,16,1.3,"F");fl([226,230,226]);d.rect(M+16,yy+2.6,CW-16,.5,"F");yy+=10};
  const P=t=>{d.setFont("helvetica","normal");d.setFontSize(10);const l=d.splitTextToSize(t,CW);chk(l.length*5+2);d.setTextColor(50,62,56);d.text(l,M,yy);yy+=l.length*4.8+2};
- const tbl=(cols,rows)=>{chk(16);fl([17,20,18]);d.roundedRect(M,yy-4.6,CW,7.4,1.5,1.5,"F");let x=M+2;cols.forEach(c=>{tx(c[0],c[2]?x+c[1]-4:x,yy,8.5,1,[255,255,255],c[2]?"right":0);x+=c[1]});yy+=6;
-  rows.forEach((r,i)=>{chk(7);if(i%2){fl([244,246,243]);d.rect(M,yy-4.4,CW,6.4,"F")}let x=M+2;r.forEach((v,j)=>{const c=cols[j];const s=d.splitTextToSize(String(v),c[1]-4)[0]||"";tx(s,c[2]?x+c[1]-4:x,yy,8.5,0,[30,40,34],c[2]?"right":0);x+=c[1]});yy+=6.4});yy+=3};
+ const tbl=(cols,rows)=>{chk(rows.length<=10?16+rows.length*6.4:16+3*6.4);
+  const head=()=>{fl([17,20,18]);d.roundedRect(M,yy-4.6,CW,7.4,1.5,1.5,"F");let x=M+2;cols.forEach(c=>{tx(c[0],c[2]?x+c[1]-4:x,yy,8.5,1,[255,255,255],c[2]?"right":0);x+=c[1]});yy+=6};head();
+  rows.forEach((r,i)=>{if(chk(7))head();if(i%2){fl([244,246,243]);d.rect(M,yy-4.4,CW,6.4,"F")}let x=M+2;r.forEach((v,j)=>{const c=cols[j];const s=d.splitTextToSize(String(v),c[1]-4)[0]||"";tx(s,c[2]?x+c[1]-4:x,yy,8.5,0,[30,40,34],c[2]?"right":0);x+=c[1]});yy+=6.4});yy+=3};
  /* Portada */
  fl([17,20,18]);d.rect(0,0,W,96,"F");fl([22,163,74]);d.rect(0,96,W,3,"F");
  tx("ECOPUNTO · INFORME ANUAL DE RESIDUOS",M,22,9,1,[134,239,172]);tx(String(y),M,52,46,1,[255,255,255]);

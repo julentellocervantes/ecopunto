@@ -44,6 +44,15 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v22 · Primeros pasos, informe PDF mejor maquetado y arranque más ligero
+
+- **Primeros pasos.** Una organización recién creada ya no ve indicadores a cero ni una «previsión 0 %» en rojo: el Inicio enseña una lista de puesta en marcha (primera recogida, objetivo del mes, contenedores con QR, compartir con el equipo y primer informe). Cada paso lleva a su sitio y se marca solo; la lista desaparece al completarla o con «Ocultar». No sale con datos de demostración.
+- **Indicadores honestos.** Sin registros no se muestra la tira de indicadores; con pocos días de mes la previsión dice «previsión en unos días» en vez de un porcentaje engañoso.
+- **Informe PDF.** Los títulos ya no se quedan solos al pie de una página, las tablas cortas no se parten, las largas repiten la cabecera en cada página, la evolución mensual empieza en el primer mes con datos y las referencias no ocupan una página casi vacía. Igual en el informe anual.
+- **Arranque más ligero.** El generador de PDF (356 KB) se carga cuando hace falta (o en un momento libre tras abrir), no al arrancar. Funciona igual sin conexión: el service worker lo sigue guardando.
+- Buscador «¿Dónde va?»: texto de ejemplo más corto, que ya no se corta.
+- Código: final de `js/34-enfoque.js` y de `css/vida.css`, `pdfLoad()` en `js/01-base.js`; pruebas en `tests/v22.spec.js` (incluida una que comprueba que cada fila de traducciones tiene sus cuatro idiomas).
+
 ## v21 · Enfoque: datos fiables y un Inicio que va al grano
 
 EcoPunto vende un informe en el que se pueda confiar (auditoría, ESG, CO2). Esta versión cuida eso:
