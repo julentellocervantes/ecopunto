@@ -81,3 +81,10 @@ if(typeof i18nPicker==="function"){const sel=i18nPicker(document.querySelector("
  start();mq.addEventListener("change",start);addEventListener("load",start)})();
 (function(){const t=document.querySelector(".cmp table"),bs=[...document.querySelectorAll(".cmp-tabs button")];if(!t)return;
  bs.forEach(b=>b.addEventListener("click",()=>{t.dataset.sel=b.dataset.col;bs.forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}))})();
+/* ---------- Sin zoom con gestos (pellizco y doble toque) ----------
+   La etiqueta viewport lo pide, pero Safari en iPhone la ignora: allí se frenan los gestos a mano.
+   La maqueta 3D sigue ampliándose con dos dedos porque usa sus propios eventos (pointer), no el zoom de la página. */
+(function(){const no=e=>e.preventDefault();
+ ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
+ document.addEventListener("touchmove",e=>{if(e.touches.length>1&&!e.target.closest(".m3-stage"))e.preventDefault()},{passive:false});
+ let last=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-last<320&&!e.target.closest("input,select,textarea,button,a,label,summary,.m3-stage"))e.preventDefault();last=n},{passive:false})})();

@@ -490,3 +490,6 @@ html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}
 main,.foot{overflow-x:clip}
 body{overscroll-behavior-x:none}
 @media (max-width:760px){.band{transform:rotate(-1.6deg)}}
+
+/* Sin zoom con gestos: el navegador solo desplaza (arriba-abajo y, en el carrusel, de lado) */
+html{touch-action:pan-x pan-y}
