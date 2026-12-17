@@ -44,6 +44,13 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v31 · ¿La misma recogida dos veces?
+
+- En equipos pasa a menudo: dos personas vacían el mismo contenedor, o alguien pulsa dos veces, y la recogida se anota repetida e infla el balance. Ahora, si ya hay una recogida igual (mismo tipo, kilos, grupo y zona) de hace menos de 10 minutos, la app pregunta antes de guardar: «Hace 3 min ya se anotó lo mismo… ¿Es otra recogida?», con dos botones, «No, es la misma» y «Guardar otra». En una organización compartida avisa de que quizá la anotó otra persona.
+- Solo con fecha «Hoy»: con fechas pasadas, dos recogidas iguales el mismo día son normales. Cambiar algo del formulario o pulsar Escape descarta la pregunta, y la tecla Intro en «Kilos» también pasa por la comprobación.
+- Traducido el texto de la página pública de impacto, que se había quedado en castellano.
+- Pruebas en `tests/v31.spec.js`.
+
 ## v30 · Repaso de idiomas
 
 Revisión automática de toda la app en inglés buscando texto que se quedaba en castellano:
