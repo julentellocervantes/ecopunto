@@ -7,13 +7,17 @@
 //
 // Secretos (Supabase → Edge Functions → Secrets):
 //   RESEND_API_KEY  clave de Resend (resend.com → API Keys)
-//   AVISO_EMAIL     correo que recibe las peticiones (el mismo con el que se creó la cuenta de Resend)
+//   AVISO_EMAIL     opcional: correo que recibe las peticiones (por defecto ecopunto.work@gmail.com,
+//                   el mismo con el que se creó la cuenta de Resend)
 //   AVISO_FROM      opcional: remitente con dominio propio verificado en Resend, p. ej. "EcoPunto <web@ecopunto.es>"
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const RESEND = Deno.env.get("RESEND_API_KEY");
-const TO = Deno.env.get("AVISO_EMAIL");
+// El destino no es secreto: si AVISO_EMAIL falta o no es una dirección válida (comillas, espacios, ejemplo), va al buzón de EcoPunto.
+const PORDEFECTO = "ecopunto.work@gmail.com";
+const limpio = (Deno.env.get("AVISO_EMAIL") || "").trim().replace(/^["'<]+|["'>]+$/g, "").trim();
+const TO = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(limpio) ? limpio : PORDEFECTO;
 const FROM = Deno.env.get("AVISO_FROM") || "EcoPunto web <onboarding@resend.dev>";
 
 type Peticion = { id: string; created_at: string; data: Record<string, string> };
@@ -52,7 +56,7 @@ function correo(p: Peticion) {
 }
 
 Deno.serve(async () => {
-  if (!RESEND || !TO) return Response.json({ ok: false, error: "Faltan RESEND_API_KEY o AVISO_EMAIL" }, { status: 503 });
+  if (!RESEND) return Response.json({ ok: false, error: "Falta RESEND_API_KEY" }, { status: 503 });
 
   // Reserva de una vez las pendientes de la última semana (como mucho 20), para que dos llamadas a la vez no repitan correos.
   const desde = new Date(Date.now() - 7 * 864e5).toISOString();
