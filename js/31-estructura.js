@@ -89,7 +89,6 @@ function prEdificio(){const p2=$("#p2");if(!p2||$("#prhero"))return;
  const h=p2.querySelector("h1");if(h)h.textContent="Edificio";const sb=p2.querySelector(".sub");if(sb)sb.textContent="El mapa de cada planta, los contenedores con su QR, los avisos y los aparatos con su borrado de datos.";
  const A=[];
  if(typeof mapOpen==="function")A.push(["map","Mapa del edificio","Plantas, zonas y contenedores. Dibújalo o sube un boceto.",()=>mapOpen(),"var(--azul)"]);
- if(typeof mapOpen==="function"&&typeof m3Lib==="function")A.push(["cubo","Maqueta 3D","El edificio en volumen: gira, acerca y toca un contenedor.",()=>{mapOpen();setTimeout(()=>{const b=document.querySelector('#mp3s [data-v="3"]');if(b&&b.getAttribute("aria-checked")!=="true")b.click()},400)},"var(--lila,#B48CFF)"]);
  if(typeof openCfg==="function")A.push(["bins","Contenedores y QR","Añade contenedores, imprime sus etiquetas QR.",()=>openCfg(),"var(--verde)"]);
  if(typeof openScan==="function")A.push(["qr","Escanear un QR","Apunta a la etiqueta del contenedor y anota en dos toques.",()=>openScan("all"),"var(--amar)"]);
  if(typeof avOpen==="function"&&$("#hav"))A.push(["bell","Avisos","Contenedores llenos, rotos o mal separados.",()=>avOpen(),"var(--rojo)"]);
@@ -98,13 +97,51 @@ function prEdificio(){const p2=$("#p2");if(!p2||$("#prhero"))return;
  d.onclick=e=>{const b=e.target.closest("[data-a]");if(b){vib(8);try{A[+b.dataset.a][3]()}catch(x){}}};
  const st=p2.querySelector(".subtabs");
  const t=document.createElement("h2");t.className="prsec";t.innerHTML=`<span>Equipos y RAEE</span><small>Diagnóstico e inventario con borrado de datos</small>`;
- if(st){st.before(d);st.before(t)}else p2.append(d);
+ const m3=document.createElement("section");m3.id="prm3";m3.className="prm3";m3.setAttribute("aria-label","Maqueta 3D del edificio");
+ m3.innerHTML=`<div class="prm3s"></div><div class="prm3h"><p class="prm3k"></p><h2 class="prm3t">Tu edificio en 3D</h2><div class="prm3f" role="group" aria-label="Plantas"></div></div><div class="prm3a"><button type="button" class="pmbtn prm3o">${ic("map")}<span>Abrir el mapa</span></button></div><p class="prm3n" hidden></p>`;
+ m3.querySelector(".prm3o").onclick=()=>{vib(8);prM3Stop();try{mapOpen(PM3.fi||0)}catch(e){}};
+ if(st){st.before(m3);st.before(d);st.before(t)}else{p2.append(m3);p2.append(d)}
  const bas=document.createElement("p");bas.className="prbasic";bas.innerHTML=`Los equipos y el inventario RAEE son del modo avanzado. <button type="button" class="lnk">Activar el modo avanzado</button>`;
  bas.querySelector("button").onclick=()=>{try{advSet(true)}catch(e){}};t.after(bas)}
 
+/* ---------- 6b. La maqueta 3D del edificio, viva, en Edificio ----------
+   Se gira arrastrando y se acerca con la rueda o pellizcando. Si aún no hay
+   mapa, enseña un edificio de ejemplo y anima a dibujar el propio. Se apaga
+   al salir de Edificio para no gastar batería. */
+const PM3={V:null,fi:0,all:true,ex:false,busy:false};
+const PM3EX=(function(){let n=0;const id=()=>"x"+(n++),r=(x,y,w,h,nm,z)=>({id:id(),x,y,w,h,n:nm,z,g:""}),b=(x,y,t,nm)=>({id:id(),x,y,t,n:nm,sala:""});
+ return{v:1,pl:[{id:id(),n:"Planta baja",W:48,H:30,rs:[r(0,0,12,12,"Despacho 1","Oficinas"),r(12,0,12,12,"Despacho 2","Oficinas"),r(24,0,12,12,"Despacho 3","Oficinas"),r(36,0,12,12,"Despacho 4","Oficinas"),r(0,12,48,6,"Pasillo",""),r(0,18,12,12,"Reuniones","Oficinas"),r(12,18,12,12,"Office y cocina","Zonas comunes"),r(24,18,12,12,"Aseos","Servicios"),r(36,18,12,12,"Almacén","Almacén")],
+  it:[b(5,6,"papel","C1"),b(17,5,"envases","C2"),b(29,6,"vidrio","C3"),b(20,15,"resto","C4"),b(15.5,24,"organico","C5"),b(19,22,"envases","C6"),b(41,24,"pilas","C7"),b(5,24,"papel","C8"),b(44,24,"electronica","C9")]},
+  {id:id(),n:"Planta 1",W:48,H:30,rs:[r(0,0,30,30,"Zona de trabajo","Oficinas"),r(30,0,18,10,"Reuniones","Oficinas"),r(30,10,18,8,"Office","Zonas comunes"),r(30,18,9,6,"Aseos","Servicios"),r(39,18,9,6,"Almacén","Almacén"),r(30,24,18,6,"Recepción","Zonas comunes")],
+  it:[b(8,8,"papel","P1"),b(22,9,"envases","P2"),b(15,22,"papel","P3"),b(36,14,"organico","P4"),b(42,14,"envases","P5"),b(43,21,"pilas","P6")]}]}})();
+const prDark=()=>/^(noche|planta|lima)$/.test(H.dataset.th||"");
+function prM3Stop(){if(PM3.V){try{PM3.V.dispose()}catch(e){}PM3.V=null}}
+function prM3Floors(){const f=$("#prm3 .prm3f");if(!f||!PM3.V)return;const pl=PM3.V.m?(PM3.ex?PM3EX:MAP).pl:[];
+ const L=pl.map((p,i)=>[i,p.n||("Planta "+(i+1))]);
+ f.innerHTML=(L.length>1?`<button type="button" data-f="all" aria-pressed="${PM3.all}">Todas</button>`:"")+L.map(([i,n])=>`<button type="button" data-f="${i}" aria-pressed="${!PM3.all&&PM3.fi===i}">${esc(n)}</button>`).join("");
+ f.onclick=e=>{const b=e.target.closest("[data-f]");if(!b||!PM3.V)return;vib(6);const v=b.dataset.f;if(v==="all"){PM3.all=true;PM3.V.all=true;PM3.V.floor(PM3.fi)}else{PM3.all=false;PM3.V.all=false;PM3.fi=+v;PM3.V.floor(PM3.fi)}PM3.V.frame();prM3Floors()}}
+async function prM3Start(){const box=$("#prm3");if(!box||PM3.V||PM3.busy)return;
+ const st=box.querySelector(".prm3s"),note=box.querySelector(".prm3n"),k=box.querySelector(".prm3k"),o=box.querySelector(".prm3o span");
+ try{if(typeof mapLoad==="function")mapLoad()}catch(e){}
+ const has=typeof m3Has==="function"&&m3Has();PM3.ex=!has;
+ k.textContent=has?"Maqueta 3D":"Ejemplo · así se verá el tuyo";o.textContent=has?"Abrir el mapa":"Dibujar mi edificio";
+ box.classList.toggle("ex",!has);
+ if(typeof m3Ok!=="function"||!m3Ok()){box.classList.add("no3d");note.hidden=false;note.textContent="Este dispositivo no puede mover la maqueta 3D. Abre el mapa para verlo en 2D.";return}
+ PM3.busy=true;box.classList.add("loading");
+ try{const L=await m3Lib();if(PM3.V||curTab!==2)return;
+  const keep=MAP;if(PM3.ex)MAP=PM3EX;
+  try{PM3.V=m3View(L,st,{interactive:true,auto:true,dark:prDark(),onPick:(bn,fi)=>{if(!bn)return;if(PM3.ex){toast("Ejemplo: "+(T[bn.t]?T[bn.t].n:bn.t)+". Dibuja tu edificio para ver los tuyos.");return}prM3Stop();try{mapOpen(fi||0)}catch(e){}}});
+   PM3.V.all=PM3.all;PM3.V.floor(PM3.fi,true);PM3.V.frame(true);const V0=PM3.V;setTimeout(()=>{if(PM3.V===V0&&!V0.dead)V0.goal.d*=.74},500);if(!calm)PM3.V.anim()}finally{MAP=keep}
+  prM3Floors()}catch(e){box.classList.add("no3d");note.hidden=false;note.textContent="No he podido cargar la maqueta 3D. Abre el mapa para verlo en 2D."}
+ finally{PM3.busy=false;box.classList.remove("loading")}}
+/* Si cambia el tema (claro/oscuro), la maqueta se vuelve a montar con sus colores */
+new MutationObserver(()=>{if(PM3.V&&curTab===2){prM3Stop();prM3Start()}}).observe(H,{attributes:true,attributeFilter:["data-th"]});
+
 /* ---------- 7. Hoy: marcador grande del mes ---------- */
 function prPulse(){const p1=$("#p1");if(!p1)return;let s=$("#prpulse");
- if(!s){s=document.createElement("div");s.id="prpulse";s.className="prpulse";const hh=p1.querySelector(".hhead");(hh||p1.firstChild)&&(hh?hh.after(s):p1.prepend(s))}
+ if(!s){s=document.createElement("div");s.id="prpulse";s.className="prpulse";const hh=p1.querySelector(".hhead");(hh||p1.firstChild)&&(hh?hh.after(s):p1.prepend(s));
+  /* el tablero de widgets se vuelve a repartir en el hueco que queda */
+  const re=()=>{try{typeof tbAll==="function"&&tbAll()}catch(e){}try{typeof wPack==="function"&&wPack()}catch(e){}};requestAnimationFrame(re);setTimeout(re,700)}
  const n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),D0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
  const cur=recs.filter(r=>r.ts>=M0),kg=cur.reduce((a,r)=>a+(+r.kg||0),0),c2=cur.reduce((a,r)=>{try{return a+co2(r)}catch(e){return a}},0),hoy=recs.filter(r=>r.ts>=D0).length;
  const g=typeof goal!=="undefined"&&goal>0?goal:60,pc=Math.min(999,Math.round(kg/g*100));
@@ -126,11 +163,22 @@ const g0=go;go=function(i,f){const r=g0(i,f);
  requestAnimationFrame(prInd);setTimeout(prInd,60);setTimeout(prInd,450);
  H.dataset.prt=i;
  if(i===4)prMando();if(i===0)prPulse();
+ if(i===2)setTimeout(prM3Start,120);else prM3Stop();
  return r};
 /* En modo sencillo la app principal saca al usuario de Equipos; aquí Edificio sigue abierto (el mapa y los contenedores son esenciales) */
 if(typeof advApply==="function"){const a0=advApply;advApply=function(){const c=curTab;const r=a0.apply(this,arguments);if(c===2&&curTab!==2)go(2);return r}}
 /* Cuando cambian los datos, se repinta el marcador */
 if(typeof home==="function"){const h0=home;home=function(){const r=h0.apply(this,arguments);try{if(curTab===0)prPulse()}catch(e){}return r}}
+
+/* ---------- 7b. Hoy más ligero (una vez por espacio) ----------
+   Lo importante primero: anotar, dónde va cada cosa, lo que necesita atención,
+   el mapa y la liga. Se esconden los widgets que repetían el marcador del mes
+   o eran de relleno; siguen en «Personalizar» para quien los quiera. */
+(function prHomeOnce(){try{if(typeof wState!=="function")return;const s=wState();if(s.q16)return;
+ const top=["quick","find","aten","mapa","liga","last","reco","reto","ahorro","auto","part","inv","mes","bins","team","inf","tip","app","meta","sedes"];
+ const ids=wIds();s.o=top.filter(k=>ids.includes(k)).concat(ids.filter(k=>!top.includes(k)));
+ s.h=[...new Set(s.h.concat(["meta","mes","app","tip","bins","inf","team","part"]))];s.q16=1;wSave();
+ if(typeof wLayout==="function")wLayout();if(typeof wPack==="function")setTimeout(wPack,60)}catch(e){}})();
 
 prEdificio();prPulse();
 {const h4=$("#h4p");if(h4)h4.textContent="Cifras"}H.dataset.prt=typeof curTab=="number"?curTab:0;
@@ -163,6 +211,12 @@ requestAnimationFrame(()=>requestAnimationFrame(prInd));setTimeout(prInd,600);
  const want=()=>H.dataset.th==="planta";
  const run=()=>{cancelAnimationFrame(raf);cv.hidden=!want();if(!want())return;size();if(reduce()){x.fillStyle="#07110D";x.fillRect(0,0,W,Hh);/* una pasada quieta */for(let k=0;k<60;k++)frame(performance.now()+k*40);cancelAnimationFrame(raf);return}raf=requestAnimationFrame(frame)};
  run();new MutationObserver(run).observe(H,{attributes:true,attributeFilter:["data-calm","data-th"]})})();
+
+/* ---------- 9b. Luz de agua: dos capas de cáusticas que se cruzan despacio ---------- */
+(function cau(){if($("#prcau"))return;const d=document.createElement("div");d.id="prcau";d.setAttribute("aria-hidden","true");d.innerHTML="<i></i><i></i>";
+ const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='720' height='720'><filter id='c' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.008 .011' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.6 0 0 0 -.3'/><feComponentTransfer><feFuncA type='table' tableValues='0 0 .05 .9 .05 0 0 .4 .9 .2 0'/></feComponentTransfer><feGaussianBlur stdDeviation='1.2'/></filter><rect width='100%' height='100%' filter='url(%23c)'/></svg>`;
+ d.style.setProperty("--cau",`url("data:image/svg+xml,${svg.replace(/</g,"%3C").replace(/>/g,"%3E").replace(/#/g,"%23").replace(/"/g,"'")}")`);
+ document.body.prepend(d)})();
 
 /* ---------- 10. Atajo de teclado «/» para buscar ---------- */
 addEventListener("keydown",e=>{if(e.key==="/"&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")&&!e.ctrlKey&&!e.metaKey){e.preventDefault();$("#prq")&&$("#prq").click()}});
