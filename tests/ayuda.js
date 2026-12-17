@@ -30,8 +30,9 @@ async function abrirEmpresa(page, { demo = false, extra = {} } = {}) {
 /** Abre Ajustes: en escritorio desde la cabecera; en el móvil desde el botón «Más» de la barra inferior. */
 async function abrirAjustes(page) {
   if (await page.locator("#st").isVisible()) { await page.click("#st"); return; }
-  await page.click("#tbmas");
-  await page.locator(".mvov .mvt", { hasText: /Ajustes|Settings|Ezarpenak/ }).click();
+  // En el móvil, Ajustes está en «Mando» (muelle de abajo)
+  await page.click('#prdock [data-t="4"]');
+  await page.locator("#pm .pmt", { hasText: /Ajustes|Settings|Ezarpenak|Configuració/ }).click();
 }
 
 async function sinErrores(errores) { expect(errores, "Errores de JavaScript: " + errores.join(" | ")).toEqual([]); }

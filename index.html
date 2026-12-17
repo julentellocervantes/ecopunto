@@ -35,13 +35,14 @@
 <link rel="stylesheet" href="css/automatico.css">
 <link rel="stylesheet" href="css/avanzado.css">
 <link rel="stylesheet" href="css/armonia.css">
+<link rel="stylesheet" href="css/estructura.css">
 <script>try{if(JSON.parse(localStorage.getItem("ep_adv")||"false")!==true)document.documentElement.classList.add("epbasic")}catch(e){}</script>
 <style>
 .gauge .wv{fill:var(--pc)}.gauge .sh{fill:url(#lqs);pointer-events:none}
 </style>
 </head>
 <body>
-<script>(function(){try{var c=JSON.parse(localStorage.getItem("ep_space")||"null"),k=(!c||c==="main")?"ep_th":c+":ep_th",t=JSON.parse(localStorage.getItem(k)||"null");if(t==="medianoche")t="noche";if(!t||!/^(clarita|noche|bosque|oceano|atardecer|lavanda|lima|contraste)$/.test(t))t="clarita";var h=document.documentElement;h.setAttribute("data-th",t);if(!/^(noche|lima)$/.test(t))h.setAttribute("data-theme","light")}catch(e){}})();</script>
+<script>(function(){try{var c=JSON.parse(localStorage.getItem("ep_space")||"null"),k=(!c||c==="main")?"ep_th":c+":ep_th",t=JSON.parse(localStorage.getItem(k)||"null");if(t==="medianoche")t="noche";if(!t||!/^(clarita|noche|planta|bosque|oceano|atardecer|lavanda|lima|contraste)$/.test(t))t="clarita";var h=document.documentElement;h.setAttribute("data-th",t);if(!/^(noche|planta|lima)$/.test(t))h.setAttribute("data-theme","light")}catch(e){}})();</script>
 <div class="intro" id="intro" role="button" tabindex="0"><div class="intro-c"><svg class="bm lgm" viewBox="0 0 48 48" aria-hidden="true"><rect class="lb" x="1.5" y="1.5" width="45" height="45" rx="13"/><g class="lr"><path class="la la0" d="M27.4 10.4A14 14 0 0 1 37.5 27.9"/><path class="lh la0" d="M33.8 26.8L36.3 31.9L41.1 28.9z"/><path class="la la1" d="M34.1 33.7A14 14 0 0 1 13.9 33.7"/><path class="lh la1" d="M16.7 31.1L11.0 30.7L11.2 36.4z"/><path class="la la2" d="M10.5 27.9A14 14 0 0 1 20.6 10.4"/><path class="lh la2" d="M21.5 14.1L24.7 9.4L19.7 6.7z"/></g><circle class="ld" cx="24" cy="24" r="5"/></svg><p class="intro-w"><span>Eco</span>Punto</p><p class="intro-o" id="introo"></p><p class="intro-t">Toca para entrar</p></div><p class="intro-f">Rostyslav Dariichuk y Julen Tello</p></div>
 <script>(function(){try{if(sessionStorage.getItem("ep_intro")||/[?&](t|o|org|cfg|scan|demo)=/.test(location.search))document.getElementById("intro").remove();else{var c=JSON.parse(localStorage.getItem("ep_space")||"null"),n="",k=(!c||c==="main")?"ep_cfg":c+":ep_cfg",f=JSON.parse(localStorage.getItem(k)||"null");if(f&&f.tp!=="per")n=f.nombre||"";document.getElementById("introo").textContent=n;document.documentElement.classList.add("introon")}}catch(e){}})();</script>
 
@@ -347,6 +348,7 @@
 <script src="js/28-organizacion.js"></script>
 <script src="js/29-automatico.js"></script>
 <script src="js/30-avanzado.js"></script>
+<script src="js/31-estructura.js"></script>
 <script src="js/22-idiomas.js"></script>
 </body>
 </html>
