@@ -238,3 +238,11 @@ html[data-pro] #rc button,html[data-pro] #rz button{min-height:48px;height:auto;
 .atj dt{margin:0;font:700 .9rem var(--sans);white-space:nowrap}
 .atj dd{margin:0;font:600 .95rem/1.35 var(--sans);color:var(--ink)}
 .atj kbd{display:inline-grid;place-items:center;min-width:1.9em;height:1.9em;padding:0 .45em;border-radius:7px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-bottom-width:3px;background:var(--paper);font:800 .85rem var(--mono,ui-monospace);color:var(--ink)}
+
+/* ---------- 14. v36 · Rutina diaria (js/41-rutina.js) ---------- */
+.cuw{margin:0 0 12px}
+.cuw[hidden]{display:none}
+.cub{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:40px;padding:6px 14px;border-radius:999px;border:1px dashed color-mix(in srgb,var(--ac) 60%,transparent);background:color-mix(in srgb,var(--ac) 8%,var(--paper));color:var(--ink);font:600 .9rem/1.3 var(--sans);cursor:pointer;text-align:left}
+.cub:hover{background:color-mix(in srgb,var(--ac) 16%,var(--paper))}
+.cub:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.rlf{font-weight:700;color:var(--ink)}

@@ -44,6 +44,12 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v36 · Rutina diaria
+
+- **«Últimos registros»** (Balance › Informe) dice de cuándo es cada uno: «hoy», «ayer», el día de la semana o la fecha.
+- **«Como la última»** en Anotar: un toque deja tipo, grupo, zona y destino (en electrónica) como en la última recogida, pone el cursor en los kilos y recuerda cuántos fueron («La última vez: 4,5 kg»). Se esconde cuando el formulario ya coincide.
+- Pruebas en `tests/v36.spec.js`.
+
 ## v35 · Los botones «×» vuelven a hacer lo suyo
 
 - **Fallo corregido:** cada vez que se repintaba Balance, su código conectaba *todos* los botones «×» de la página a «borrar registro», no solo los de su lista. Si eso ocurría con otra cosa abierta:
