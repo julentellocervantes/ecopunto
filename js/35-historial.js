@@ -91,3 +91,13 @@ async function hisGuarda(r,nv){
  const b=await sb.rpc("ep_delete",{p_id:r.id});
  if(b.error){toast("Se guardó la corrección, pero el registro original sigue ahí. Bórralo desde el historial.");await pull();return true}
  Object.assign(r,nv,{cid});await pull();panel();toast("✓ Registro corregido para todos");return true}
+
+/* v28 · Descargar en CSV exactamente lo filtrado (mismo formato que Balance › Datos) */
+function hisCsv(L){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ return["fecha,"+q(GL.toLowerCase())+",zona,tipo,kg,segunda_vida,metodo,co2e_evitado_kg"].concat(L.map(r=>[isoD(r.ts),q(r.clase),q(r.zona),q(T[r.tipo]?T[r.tipo].n:r.tipo),r.kg,r.tipo==="electronica"?(r.reuse?"si":"no"):"",r.est?"estimado":"pesado",Math.round(co2(r)*100)/100].join(","))).join("\n")}
+function hisCsvNombre(){const p=["EcoPunto",fslug(),"historial"];if(HIS.t&&T[HIS.t])p.push(norm(T[HIS.t].n).replace(/ /g,"_"));if(HIS.m)p.push(HIS.m);if(HIS.q.trim())p.push("busqueda");return p.join("_")+".csv"}
+{const hp=hisPinta;hisPinta=function(d){hp(d);let b=d.querySelector("#hiscsv");const n=hisFiltra().length;
+ if(!b){const w=document.createElement("div");w.className="hisbar";const s=d.querySelector("#hisn");s.before(w);w.appendChild(s);
+  b=document.createElement("button");b.type="button";b.id="hiscsv";b.className="btn ghost hiscsv";w.appendChild(b);
+  b.onclick=()=>{const L=hisFiltra();if(L.length)saveFile(hisCsvNombre(),hisCsv(L))}}
+ b.hidden=!n;b.textContent=n===recs.length?"Descargar CSV":`Descargar CSV (${n})`}}

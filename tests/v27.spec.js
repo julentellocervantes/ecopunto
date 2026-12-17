@@ -85,3 +85,25 @@ test("en una organización compartida la fecha elegida viaja al servidor", async
   expect(d).toBe(ayer);
   await sinErrores(err);
 });
+
+// ---------- v28: CSV del historial filtrado ----------
+test("v28 · el historial descarga en CSV solo lo filtrado", async ({ page }) => {
+  const err = vigilar(page);
+  await abrirEmpresa(page, { demo: true });
+  await page.evaluate(() => { tab(3); setView("inf"); });
+  await page.click("#hisv");
+  await expect(page.locator("#hiscsv")).toHaveText("Descargar CSV");
+  await page.selectOption("#hist", "vidrio");
+  const nv = await page.evaluate(() => recs.filter(r => r.tipo === "vidrio").length);
+  await expect(page.locator("#hiscsv")).toHaveText(`Descargar CSV (${nv})`);
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#hiscsv")]);
+  expect(dl.suggestedFilename()).toMatch(/_historial_vidrio\.csv$/);
+  const txt = require("fs").readFileSync(await dl.path(), "utf8").split("\n");
+  expect(txt[0]).toContain("fecha,");
+  expect(txt.length - 1).toBe(nv);
+  expect(txt.slice(1).every(l => l.includes('"Vidrio"'))).toBe(true);
+  // Sin resultados no hay botón
+  await page.fill("#hisq", "zzzz");
+  await expect(page.locator("#hiscsv")).toBeHidden();
+  await sinErrores(err);
+});

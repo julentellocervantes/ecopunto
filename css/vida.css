@@ -211,3 +211,7 @@ form.hised .err:empty{display:none}
 .rfnote{margin:8px 0 0;padding:8px 12px;border-radius:var(--r2,10px);font:700 .88rem/1.35 var(--sans);
  background:color-mix(in srgb,var(--amar) 22%,var(--paper));border:1px solid color-mix(in srgb,var(--amar) 60%,var(--ink) 10%);color:var(--ink)}
 .rfnote[hidden]{display:none}
+.hisbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 8px}
+.hisbar .hisn{margin:0}
+.hiscsv{width:auto;margin:0;min-height:38px;padding:0 14px;font-size:.88rem}
+.hiscsv[hidden]{display:none}

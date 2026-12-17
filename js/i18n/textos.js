@@ -1661,6 +1661,7 @@ window.I18N_TEXTOS=[
 ["Prueba con otro texto, tipo o mes.", "Try another text, type or month.", "Prova amb un altre text, tipus o mes.", "Saiatu beste testu, mota edo hilabete batekin."],
 ["Ver {0} más", "See {0} more", "Veure'n {0} més", "Ikusi beste {0}"],
 ["Para borrar un registro ya enviado, pide a un responsable que lo haga.", "To delete a record that has already been sent, ask a manager.", "Per esborrar un registre ja enviat, demana-ho a un responsable.", "Bidalitako erregistro bat ezabatzeko, eskatu arduradun bati."],
+["Descargar CSV ({0})", "Download CSV ({0})", "Baixa el CSV ({0})", "Deskargatu CSVa ({0})"],
 ["Ayer", "Yesterday", "Ahir", "Atzo"],
 ["Otro día", "Another day", "Un altre dia", "Beste egun bat"],
 ["Fecha de la recogida", "Collection date", "Data de la recollida", "Bilketaren data"],

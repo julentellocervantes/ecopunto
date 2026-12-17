@@ -44,6 +44,11 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v28 · CSV del historial filtrado
+
+- **«Descargar CSV» en el historial** exporta exactamente lo filtrado: por ejemplo, todo el vidrio de noviembre para el gestor de residuos, o lo de un departamento. El nombre del archivo dice qué lleva (`EcoPunto_Mi_empresa_historial_vidrio_2026-11.csv`). Usa el mismo formato que Balance › Datos, así que sirve para las mismas hojas de cálculo. Sin resultados, el botón se oculta.
+- Pruebas en `tests/v27.spec.js` (bloque v28).
+
 ## v27 · Fecha al anotar
 
 - **Hoy · Ayer · Otro día** en Anotar. Antes todo se guardaba con la hora del momento, así que quien anota el viernes lo de la semana (o lo de ayer, que se olvidó) repartía mal el balance mensual y la serie semanal.
