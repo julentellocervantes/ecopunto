@@ -138,12 +138,12 @@ function wInv(){const b=$("#w-inv");if(!b)return;const inn=INV.filter(i=>!i.sal)
  b.innerHTML=`<div class="winv"><span><b>${inn.length}</b>en inventario</span><span class="${pend?"warn":""}"><b>${pend}</b>pendientes de borrar datos</span><span><b>${out}</b>con salida</span></div><button type="button" class="wmini wpri" id="wiadd">${INV.length?"Gestionar equipos":"Registrar el primer equipo"}</button>`;
  $("#wiadd").onclick=()=>wGo(2)}
 /* Vista previa del informe con aspecto de documento */
-function pvr(){const pe=PER(),s=stats(pe.L),mm=monthly(6),mx=Math.max(1,...mm.map(x=>x.kg)),org=meta.centro||CFG.nombre||"Organización";
+function pvr(){const pe=PER(),s=stats(pe.L),mm=(()=>{let m=monthly(6);while(m.length>2&&!m[0].n)m=m.slice(1);return m})(),mx=Math.max(1,...mm.map(x=>x.kg)),org=meta.centro||CFG.nombre||"Organización";
  $("#pv").innerHTML=`<div class="rpp"><div class="rpp-h"><small>EcoPunto · Informe de gestión de residuos</small><b>${esc(org)}</b><span>${esc(pe.lb)}${s.demo?" · incluye datos de ejemplo":""}</span></div><i class="rpp-bar"></i>
  <div class="rpp-k">${[[fmt(s.tot),"kg totales"],[fmt(s.co2),"kg CO2e evitados"],[fmt(s.sl),"kg con 2.ª vida"],[Math.round(s.pc)+" %","electrónica reutilizada"]].map(k=>`<div><b>${k[0]}</b><small>${k[1]}</small></div>`).join("")}</div>
  <div class="rpp-c"><div><h4>Por tipo</h4><div class="wstk">${s.bt.map(([k,v])=>`<i style="--c:${(T[k]||T.resto).c};flex:${v}"></i>`).join("")}</div><ul class="wleg">${s.bt.slice(0,4).map(([k,v])=>`<li><i style="--c:${(T[k]||T.resto).c}"></i>${esc((T[k]||{n:k}).n.split(/ y | \(/)[0])}<b>${s.tot?Math.round(v/s.tot*100):0} %</b></li>`).join("")}</ul></div>
- <div><h4>Últimos 6 meses</h4><div class="rpp-m">${mm.map(x=>`<span><i style="--h:${Math.max(3,x.kg/mx*100)}%"></i><small>${x.k}</small></span>`).join("")}</div></div></div>
- <ol class="rpp-t">${["Resumen ejecutivo","Indicadores y objetivos","Impacto climático","Kilos por tipo y zona","Liga de "+GP.toLowerCase(),"Evolución mensual","Detalle de registros","Conclusiones"].map(t=>`<li>${esc(t)}</li>`).join("")}</ol></div>`}
+ <div><h4>Evolución mensual</h4><div class="rpp-m">${mm.map(x=>`<span><i style="--h:${Math.max(3,x.kg/mx*100)}%"></i><small>${x.k}</small></span>`).join("")}</div></div></div>
+ <ol class="rpp-t">${["Resumen ejecutivo","Indicadores y objetivos","Impacto climático","Kilos por tipo y zona","Liga de "+GP.toLowerCase(),"Evolución mensual","Conclusiones","Anexo: detalle de registros"].map(t=>`<li>${esc(t)}</li>`).join("")}</ol></div>`}
 (function(){const s=S.get("ep_home",null);if(s&&s.o&&!s.q9){s.q9=1;const o=s.o.filter(k=>!["app","mes","inf","inv"].includes(k)),i=Math.min(2,o.length);o.splice(i,0,"app","mes");s.o=o.concat(["inf","inv"]);S.set("ep_home",s);WST=null}})();
 /* =====================================================================
    v5.5 · Bienvenida, logo, modo pantalla renovado y widgets sin cortes

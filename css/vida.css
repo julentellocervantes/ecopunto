@@ -133,3 +133,32 @@ html:not([data-calm])[data-pro] .toast{transition:transform .45s var(--v-spring)
 @media (max-width:700px){.arr{padding:14px 14px 12px}.arrl{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.arrl button,.arrbar i,.arrgo{transition:none}}
 @media print{.arr{display:none}}
+
+/* ---------- 7. v23 · Cifras que no se parten ---------- */
+/* La cifra de cada barra (p. ej. «31,3 kg») nunca se corta en dos líneas: el nombre cede sitio */
+.bar>div:first-child{gap:10px}
+.bar>div:first-child>span:last-child{white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+.bar>div:first-child>span:first-child{min-width:0}
+/* Resumen de Balance: las cuatro cifras en una rejilla que se adapta a su anchura */
+html[data-pro] #p4 .dash>.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Equipos: «Sin daños», «No enciende»… no tocan el borde del botón */
+html[data-pro] :is(#ddano,#don) button{padding-left:6px!important;padding-right:6px!important;text-wrap:balance}
+/* ESG: la cifra de cada destino («34,9 kg») y del total por residuo no se parte */
+.v9dst>div>b,.v9tb td:last-child{white-space:nowrap}
+.v9dst>div>span{min-width:0}
+/* Primeros pasos en pantallas anchas: cinco columnas sin flecha, para que el texto respire */
+@media (min-width:1100px){.arrl .arrgo{display:none}.arrl button{padding:10px}.arrn{width:26px;height:26px}}
+/* Primeros pasos en el móvil: solo el siguiente paso, para que «Anotar recogida» quede a la vista */
+.arrmas{display:none}
+@media (max-width:700px){
+ .arr:not(.open) .arrl li:not(.next){display:none}
+ .arrmas{display:block;margin:10px auto 0;border:0;background:none;color:var(--ink);font:700 .88rem var(--sans);text-decoration:underline;text-underline-offset:3px;padding:8px 10px;cursor:pointer;border-radius:8px}
+ .arrmas:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+}
+/* Balance sin registros */
+.balvac{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 14px;padding:14px 16px;border-radius:14px;
+ background:color-mix(in srgb,var(--ac) 8%,var(--paper));border:1px solid color-mix(in srgb,var(--ac) 35%,transparent)}
+.balvac>div{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 280px}
+.balvac b{font:800 1rem/1.3 var(--sans);color:var(--ink)}
+.balvac span{font-size:.9rem;line-height:1.4;color:var(--dim)}
+.balvac .btn{flex:none;width:auto;margin:0}

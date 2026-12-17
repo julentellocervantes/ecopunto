@@ -73,7 +73,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&ENF.bar&&ENF.bar.classList.c
    primera recogida, objetivo del mes, contenedores con QR, compartir con el equipo y primer informe.
    Desaparece al completarla o con «Ocultar». No sale con los datos de demostración.
    ===================================================================== */
-const ARR={off:()=>!!S.get("ep_arr_off",false),rep:()=>!!S.get("ep_rep1",false)};
+const ARR={open:false,off:()=>!!S.get("ep_arr_off",false),rep:()=>!!S.get("ep_rep1",false)};
 function arrReal(){return recs.filter(r=>String(r.id)[0]!=="s")}
 function arrPasos(){const nube=typeof cloud==="function"&&cloud();return[
  {k:"rec",t:"Anota tu primera recogida",d:"Elige el tipo, escribe los kilos y guarda.",ok:arrReal().length>0,go:()=>{const w=$('#wg>.w[data-w="quick"]');if(w){w.scrollIntoView({block:"center",behavior:"smooth"});const i=w.querySelector(".qkg");if(i)setTimeout(()=>i.focus({preventScroll:true}),350)}else tab(1)}},
@@ -88,7 +88,10 @@ function arrRender(){let b=$("#arr");const h=$("#kpis")||$("#p1 .hhead");if(!h)r
  b.innerHTML=`<div class="arrh"><div><h2 id="arrt">Primeros pasos</h2><p>${hechos} de ${P.length} hechos · en unos minutos la app queda lista para tu organización.</p></div>
   <button type="button" class="arrx">Ocultar</button></div>
   <div class="arrbar" role="progressbar" aria-label="Primeros pasos" aria-valuemin="0" aria-valuemax="${P.length}" aria-valuenow="${hechos}"><i style="width:${hechos/P.length*100}%"></i></div>
-  <ol class="arrl">${P.map((p,i)=>`<li class="${p.ok?"ok":""}"><button type="button" data-a="${i}"${p.ok?' aria-disabled="true"':""}><span class="arrn" aria-hidden="true">${p.ok?"✓":i+1}</span><span class="arrtx"><b>${esc(p.t)}</b><small>${p.ok?"Hecho":esc(p.d)}</small></span>${p.ok?"":'<span class="arrgo" aria-hidden="true">→</span>'}</button></li>`).join("")}</ol>`;
+  <ol class="arrl" id="arrl">${P.map((p,i)=>`<li class="${p.ok?"ok":i===P.findIndex(q=>!q.ok)?"next":""}"><button type="button" data-a="${i}"${p.ok?' aria-disabled="true"':""}><span class="arrn" aria-hidden="true">${p.ok?"✓":i+1}</span><span class="arrtx"><b>${esc(p.t)}</b><small>${p.ok?"Hecho":esc(p.d)}</small></span>${p.ok?"":'<span class="arrgo" aria-hidden="true">→</span>'}</button></li>`).join("")}</ol>
+  <button type="button" class="arrmas" aria-controls="arrl" aria-expanded="${ARR.open?"true":"false"}">${ARR.open?"Ver solo el siguiente paso":"Ver los "+P.length+" pasos"}</button>`;
+ b.classList.toggle("open",!!ARR.open);
+ b.querySelector(".arrmas").onclick=()=>{ARR.open=!ARR.open;arrRender();const m=$("#arr .arrmas");if(m)m.focus()};
  b.querySelector(".arrx").onclick=()=>{S.set("ep_arr_off",true);b.remove();toast("Primeros pasos ocultos. Todo sigue en Ajustes y en cada sección.")};
  b.querySelectorAll("[data-a]").forEach(x=>x.onclick=()=>{const p=P[+x.dataset.a];if(p&&!p.ok)p.go()})}
 /* Con la lista a la vista, los indicadores a cero sobran: se esconden hasta la primera recogida */
@@ -99,3 +102,22 @@ document.addEventListener("click",e=>{if(e.target.closest("#dpdf")&&!ARR.rep()){
 /* Los demás pasos se revisan al volver al Inicio y al cerrar Ajustes */
 {const g2=go;go=function(i){const r=g2.apply(this,arguments);if(i===0)try{arrRender()}catch(e){}return r}}
 try{arrRender();kpiRender()}catch(e){}
+
+/* v23 · El asistente de organización (#onb) es un diálogo modal: Escape lo cierra (como su ×)
+   y el foco vuelve a donde estaba, p. ej. al paso de «Primeros pasos» que lo abrió. */
+{let obPrev=null;const o0=openOnb;openOnb=function(){obPrev=document.activeElement;return o0.apply(this,arguments)};
+ const back=()=>{let p=obPrev;obPrev=null;if(!p)return;
+  /* «Primeros pasos» se vuelve a pintar al cerrar: se busca el mismo paso en la lista nueva */
+  const k=p.dataset&&p.dataset.a;setTimeout(()=>{if(!p.isConnected&&k!=null)p=document.querySelector('#arr [data-a="'+k+'"]');if(p&&p.isConnected&&typeof p.focus==="function")p.focus({preventScroll:true})},30)};
+ document.addEventListener("keydown",e=>{const o=$("#onb");if(e.key!=="Escape"||!o||o.hidden)return;
+  if(document.querySelector(".sheet.on,#sheet.on,[role=dialog]:not([hidden]):not(#onb) [aria-modal]"))return;e.preventDefault();o.hidden=true;try{arrRender()}catch(x){}back()});
+ const x=$("#obx");if(x)x.addEventListener("click",back)}
+
+/* v23 · Balance sin registros: en vez de una pantalla de ceros, un aviso que explica qué saldrá aquí y lleva a anotar */
+function balVacio(){const p=$("#p4"),d=p&&p.querySelector(".dash");if(!d)return;let n=$("#balvac");
+ if(recs.length){if(n)n.remove();return}
+ if(!n){n=document.createElement("div");n.id="balvac";n.className="balvac";n.setAttribute("role","note");
+  n.innerHTML='<div><b>Aún no hay recogidas</b><span>Cuando anotes la primera, aquí verás los kilos por tipo y zona, el CO2 evitado, la liga y el informe para dirección.</span></div><button type="button" class="btn">Anotar la primera</button>';
+  n.querySelector("button").onclick=()=>tab(1);d.before(n)}}
+{const pv=panel;panel=function(){const r=pv.apply(this,arguments);try{balVacio()}catch(e){}return r}}
+try{balVacio()}catch(e){}

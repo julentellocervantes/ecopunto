@@ -61,29 +61,32 @@ $("#dpdf").onclick=()=>{const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(
  P(RR.length?`Entre el ${f1} y el ${f2} se han registrado ${RR.length} ${RR.length===1?"recogida":"recogidas"} con un total de ${nm(s.tot)} kg. El residuo más recogido es ${low1(T[top[0]].n)} (${nm(top[1])} kg, el ${Math.round(top[1]/s.tot*100)} % del total) y la zona con más actividad es «${zt[0]}». En electrónica, ${nm(s.sl)} de ${nm(s.ek)} kg (${Math.round(s.pc)} %) han tenido una segunda vida, frente a la meta propuesta de al menos el 40 %. En total se han evitado unos ${nm(s.co2)} kg de CO2 equivalente.`:"Todavía no hay recogidas registradas.");
  const ke=RR.filter(r=>r.est).reduce((a,r)=>a+r.kg,0);if(RR.length&&s.tot>0){chk(26);let x=M;s.bt.forEach(([k,v])=>{const ww=CW*v/s.tot;fl(h2(T[k].c));d.rect(x,y,Math.max(.4,ww),6,"F");x+=ww});y+=11;let lx2=M;s.bt.slice(0,6).forEach(([k,v])=>{const lb=(T[k].n.split(/ y | \(/)[0])+" "+Math.round(v/s.tot*100)+" %";fl(h2(T[k].c));d.roundedRect(lx2,y-2.8,3,3,.6,.6,"F");tx(lb,lx2+4.5,y,8,0,[60,68,62]);lx2+=d.getTextWidth(lb)+11});y+=7}
  if(ke>0)P("De ese total, "+nm(ke)+" kg ("+Math.round(ke/s.tot*100)+" %) se han estimado por volumen (bolsas o cubos) y el resto se ha pesado en báscula.");
- H("2. Indicadores frente a objetivos");
+ H("2. Indicadores frente a objetivos",14+5*6.4+3);
  const ncl=new Set(RR.map(r=>r.clase)).size,pm=s.mes/goal*100,iw=INV.filter(needW),ib=iw.filter(i=>i.bor).length;
  tbl([["Indicador",64],["Resultado",44],["Meta",40],["Estado",30]],[["Electrónica con segunda vida",Math.round(s.pc)+" %","min. 40 %",s.pc>=40?"Cumple":"En progreso"],["Objetivo mensual de kilos",nm(s.mes)+" / "+nm(goal)+" kg",nm(goal)+" kg",pm>=100?"Cumple":"En progreso"],[GP+" que registran",ncl+" de "+CLASES.length,"Todos",ncl>=CLASES.length?"Cumple":"En progreso"],["Contenedor gris (resto)",nm(s.resto)+" kg","-20 % vs. base","Falta auditoría"],["Equipos con datos borrados",iw.length?ib+" de "+iw.length:"Sin equipos","100 %",!iw.length?"-":ib>=iw.length?"Cumple":"En progreso"]]);
- H("3. Impacto climático");
+ H("3. Impacto climático",14+14+Math.min(10,s.cc.length)*6.4);/* v23: el texto y su tabla van juntos */
  P(`El reciclaje y la reutilización registrados han evitado unos ${nm(s.co2)} kg de CO2 equivalente. Es como no recorrer ${fq(s.co2/EQV[0][2])} km en coche, o lo que absorben ${nm(s.co2/EQV[1][2])} árboles durante un año.`);
  tbl([[GL,90,0,40],["Kilos",40,"r"],["kg CO2e evitados",48,"r"]],s.cc.map(([c,v])=>[c,nm((s.bc.find(x=>x[0]==c)||[0,0])[1])+" kg",nm(v)]));
  P("Factores usados (kg de CO2e evitados por kg): "+Object.keys(FAC0).map(k=>low1(FNAME(k))+" "+nm(FAC[k])).join("; ")+". Proceden de EPA WARM v16 salvo los estimados (envases, tóner, bombillas y electrónica reutilizada). Para la electrónica reutilizada se parte de que fabricar un portátil nuevo emite unos 200-300 kg de CO2e (fichas de huella de carbono de fabricantes como Dell o Apple), más de 100 kg por kilo de equipo, y se cuenta solo una quinta parte porque no todo equipo reutilizado evita una compra nueva. Son valores orientativos, no una huella de carbono certificada.");
- H("4. Kilos por tipo de residuo");bars(s.bt,k=>h2(T[k].c));
- H("5. Kilos por zona");bars(s.bz,()=>[22,163,74]);
- H("6. Liga de "+GP.toLowerCase());tbl([["Posición",24],[GL,90,0,40],["Kilos",30,"r"],["kg CO2e",30,"r"]],s.bc.map((c,i)=>[i+1,c[0],nm(c[1])+" kg",nm((s.cc.find(x=>x[0]==c[0])||[0,0])[1])]));
+ H("4. Kilos por tipo de residuo",Math.min(5,s.bt.length)*8);bars(s.bt,k=>h2(T[k].c));
+ H("5. Kilos por zona",Math.min(5,s.bz.length)*8);bars(s.bz,()=>[22,163,74]);
+ H("6. Liga de "+GP.toLowerCase(),14+Math.min(10,s.bc.length)*6.4);tbl([["Posición",24],[GL,90,0,40],["Kilos",30,"r"],["kg CO2e",30,"r"]],s.bc.map((c,i)=>[i+1,c[0],nm(c[1])+" kg",nm((s.cc.find(x=>x[0]==c[0])||[0,0])[1])]));
  {/* v22: la evolución empieza en el primer mes con registros (sin meses vacíos de antes de empezar) */
   let mm=monthly(6);while(mm.length>2&&!mm[0].n)mm=mm.slice(1);
   H("7. Evolución mes a mes (últimos "+mm.length+" meses)",52);{chk(52);const mx=Math.max(1,...mm.map(x=>x.kg)),bw=CW/mm.length,ch=34;fl([244,246,243]);d.roundedRect(M,y-2,CW,ch+12,2,2,"F");mm.forEach((x,i)=>{const hh=Math.max(.8,ch*x.kg/mx),bx=M+i*bw+bw*.25;fl(i===mm.length-1?[22,163,74]:[74,222,128]);d.roundedRect(bx,y+ch-hh,bw*.5,hh,1.2,1.2,"F");tx(nm(x.kg),bx+bw*.25,y+ch-hh-1.5,7.5,1,[17,20,18],"center");tx(x.k,bx+bw*.25,y+ch+5,8,0,[89,97,91],"center")});y+=ch+16}tbl([["Mes",40],["Recogidas",34,"r"],["Kilos",34,"r"],["kg CO2e",34,"r"],["Vs. mes anterior",36,"r"]],mm.map((x,i)=>[x.k,x.n,nm(x.kg)+" kg",nm(x.co2),i&&mm[i-1].kg?(x.kg>=mm[i-1].kg?"+":"")+Math.round((x.kg/mm[i-1].kg-1)*100)+" %":"-"]))}
-  H("8. Detalle de registros");tbl([["Fecha",24],[GL,24,0,14],["Zona",52,0,28],["Tipo",38,0,20],["Kg",20,"r"],["2.ª vida",20]],sorted.slice(0,80).map(r=>[fd(r.ts),r.clase,r.zona,T[r.tipo].n,nm(r.kg),r.tipo=="electronica"?(r.reuse?"Sí":"No"):"-"]));
- if(RR.length>80)P("Se muestran los 80 registros más recientes; el resto está disponible en el CSV.");
- H("9. Conclusiones");
+ H("8. Conclusiones",30);
  P("- La reutilización de equipos es lo que más CO2 ahorra por kilo: alargar la vida de un portátil evita mucho más que reciclarlo.");
  P("- "+(s.pc>=40?"Se supera la meta de segunda vida: conviene mantener la revisión de equipos antes de darlos de baja y el borrado seguro de datos.":"La segunda vida de la electrónica está por debajo de la meta del 40 %: conviene revisar y reparar los equipos antes de reciclarlos."));
  P("- "+(pm>=100?"Se alcanza el objetivo mensual de kilos registrados.":"Falta un "+Math.max(0,Math.round(100-pm))+" % para el objetivo mensual: recordar el registro en las reuniones y reforzar la liga."));
  P("- "+(ncl>=CLASES.length?"Todos los grupos ("+GP.toLowerCase()+") participan en el registro.":"Participan "+ncl+" de "+CLASES.length+" "+GP.toLowerCase()+": conviene implicar al resto."));
  if(s.demo)P("Nota: este informe incluye registros de demostración. Los resultados reales dependerán de los registros de la organización.");
- H("Referencias",38);/* v22: la lista entera en la misma página */
- ["Ley 7/2022, de 8 de abril, de residuos y suelos contaminados para una economía circular.","ITU y UNITAR (2024). The Global E-waste Monitor 2024.","Real Decreto 110/2015, sobre residuos de aparatos eléctricos y electrónicos.","NIST SP 800-88 Rev. 1, Guidelines for Media Sanitization.","U.S. EPA (2023). Waste Reduction Model (WARM) v16: Management Practices Chapters.","Directiva (UE) 2022/2464 sobre información corporativa en materia de sostenibilidad (CSRD) y norma ESRS E5, Uso de recursos y economía circular."].forEach(t=>P("- "+t));
+ const REFS=["Ley 7/2022, de 8 de abril, de residuos y suelos contaminados para una economía circular.","ITU y UNITAR (2024). The Global E-waste Monitor 2024.","Real Decreto 110/2015, sobre residuos de aparatos eléctricos y electrónicos.","NIST SP 800-88 Rev. 1, Guidelines for Media Sanitization.","U.S. EPA (2023). Waste Reduction Model (WARM) v16: Management Practices Chapters.","Directiva (UE) 2022/2464 sobre información corporativa en materia de sostenibilidad (CSRD) y norma ESRS E5, Uso de recursos y economía circular."];
+ /* v23: referencias en letra pequeña, como una bibliografía: caben al final sin abrir una página casi vacía */
+ {d.setFontSize(8);const rh=REFS.reduce((a,t)=>a+d.splitTextToSize("- "+t,CW).length*3.6+1,0);chk(16+rh)}y+=5;fl([226,230,226]);d.rect(M,y-4,CW,.4,"F");y+=2;tx("Referencias",M,y,10,1,[17,20,18]);y+=5;
+ REFS.forEach(t=>{d.setFont("helvetica","normal");d.setFontSize(8);const l=d.splitTextToSize("- "+t,CW);chk(l.length*3.6+1);d.setTextColor(90,104,97);d.text(l,M,y);y+=l.length*3.6+1});
+ /* v23: el detalle de registros pasa a un anexo: las conclusiones quedan junto al análisis y la tabla larga fluye al final */
+ if(RR.length){y+=4;H("Anexo. Detalle de registros",14+3*6.4);tbl([["Fecha",24],[GL,24,0,14],["Zona",52,0,28],["Tipo",38,0,20],["Kg",20,"r"],["2.ª vida",20]],sorted.slice(0,80).map(r=>[fd(r.ts),r.clase,r.zona,T[r.tipo].n,nm(r.kg),r.tipo=="electronica"?(r.reuse?"Sí":"No"):"-"]));
+ if(RR.length>80)P("Se muestran los 80 registros más recientes; el resto está disponible en el CSV.");}
  const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);fl([22,163,74]);d.rect(M,287,CW,.5,"F");tx(("EcoPunto · "+ORGN).slice(0,90),M,292,8,0,[100,120,112]);tx("Página "+i+" de "+N,W-M,292,8,0,[100,120,112],"right")}
  saveFile("Informe_EcoPunto_"+fslug()+"_"+isoD(now)+".pdf",d.output("arraybuffer"))};
 

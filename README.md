@@ -44,6 +44,20 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v23 · Informes de imprenta y pantallas sin texto cortado
+
+- **Informe PDF.** Cada título reserva el sitio de lo que lleva debajo (tabla, barras o gráfico), así que ninguno se queda solo al pie de página. Las conclusiones van justo tras el análisis; el detalle de registros pasa a un **anexo** al final y las referencias salen en letra pequeña, como una bibliografía. Con la demo, 4 páginas en vez de 5.
+- **Informe anual.** La columna «Fuente» de los factores de CO2 ya no se corta: el texto largo pasa a la línea siguiente. Los meses sin datos se ven como un hueco suave, no como barras grises llenas.
+- **Vista previa del informe** sin meses vacíos delante y con el índice nuevo.
+- **Balance → Resumen:** las cuatro cifras ocupan dos columnas del tablero y no se parten; la cifra de cada barra («31,3 kg») nunca se corta en dos líneas (también en ESG).
+- **Balance → Gestores:** el formulario de entregas ocupa dos columnas; antes el campo «Residuo» se salía de la tarjeta.
+- **Balance sin registros:** un aviso explica qué saldrá ahí y lleva a anotar la primera recogida, en vez de una pantalla de ceros.
+- **Primeros pasos en el móvil:** solo el siguiente paso, con «Ver los 5 pasos» para desplegar; «Anotar recogida» queda a la vista. En pantallas anchas, cinco columnas más limpias.
+- **Asistente «Compartir con tu equipo»:** se cierra con Escape y devuelve el foco a donde estaba.
+- Equipos: los botones «Sin daños», «No enciende»… ya no tocan el borde. Textos de ejemplo más cortos en «Datos del informe».
+- Revisión de accesibilidad automática (axe, WCAG 2.1 AA) en todas las secciones, con y sin datos: sin incidencias.
+- Pruebas en `tests/v23.spec.js`.
+
 ## v22 · Primeros pasos, informe PDF mejor maquetado y arranque más ligero
 
 - **Primeros pasos.** Una organización recién creada ya no ve indicadores a cero ni una «previsión 0 %» en rojo: el Inicio enseña una lista de puesta en marcha (primera recogida, objetivo del mes, contenedores con QR, compartir con el equipo y primer informe). Cada paso lleva a su sitio y se marca solo; la lista desaparece al completarla o con «Ocultar». No sale con datos de demostración.
