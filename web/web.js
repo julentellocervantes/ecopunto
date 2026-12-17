@@ -6,15 +6,6 @@
  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
  const tr=s=>typeof i18nStr==="function"?i18nStr(s):s;
 
- /* ---------- Portada: avisos que van apareciendo junto a las capturas ---------- */
- const pings=$$(".pings li");
- if(pings.length){let i=0;const tick=()=>{pings.forEach((p,k)=>{p.classList.toggle("on",k===i);p.classList.toggle("out",k===(i+pings.length-1)%pings.length)});i=(i+1)%pings.length};
-  if(!RM){tick();setInterval(()=>{if(!document.hidden)tick()},2600)}else pings[0].classList.add("on")}
- /* El portátil y el móvil se inclinan un poco siguiendo el ratón */
- const stage=$("#stage");
- if(stage&&!RM&&matchMedia("(hover:hover) and (pointer:fine)").matches){let raf=0;
-  addEventListener("pointermove",e=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;stage.style.setProperty("--rx",(-y*5).toFixed(2)+"deg");stage.style.setProperty("--ry",(x*7).toFixed(2)+"deg")})},{passive:true})}
-
  /* ---------- Vídeos: en bucle todo el rato. Si el navegador no deja reproducir solo (p. ej. ahorro de batería en iPhone), arrancan al primer toque ---------- */
  const vids=$$("video[data-auto]");
  const go=v=>{v.muted=true;v.loop=true;const p=v.play();p&&p.catch(()=>{})};
@@ -27,17 +18,6 @@
  const rv=$$("[data-r]");
  if(rv.length&&"IntersectionObserver" in window&&!RM){document.documentElement.classList.add("rv");
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -12% 0px"});rv.forEach(e=>io.observe(e))}
-
- /* ---------- Recorrido: la captura cambia con el paso que se lee ---------- */
- const steps=$$(".steps li"),shots=$$(".shot-l");
- if(steps.length&&"IntersectionObserver" in window){
-  let on=0;
-  const set=i=>{if(i===on)return;steps.forEach(s=>s.classList.toggle("on",+s.dataset.s===i));
-   shots.forEach(s=>{const k=+s.dataset.s;s.classList.remove("was");if(k===on)s.classList.add("was");s.classList.toggle("on",k===i)});on=i};
-  steps[0].classList.add("on");
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)set(+e.target.dataset.s)}),{rootMargin:"-45% 0px -45% 0px"});
-  steps.forEach(s=>io.observe(s));
- }
 
  /* ---------- Formulario de contacto ---------- */
  const f=$("#df");if(!f)return;
@@ -58,10 +38,46 @@ const PRECIOS={esencial:29,empresa:79,mesesGratisAlAno:2};
  const tr=s=>typeof i18nStr==="function"?i18nStr(s):s,eur=n=>n.toLocaleString(document.documentElement.lang||"es")+" €";
  const set=m=>{bs.forEach(b=>b.setAttribute("aria-checked",String(b.dataset.bill===m)));
   document.querySelectorAll("[data-pr]").forEach(e=>{const v=PRECIOS[e.dataset.pr];if(v==null)return;e.textContent=eur(m==="ano"?v*(12-PRECIOS.mesesGratisAlAno):v)});
-  document.querySelectorAll("[data-per]").forEach(e=>e.textContent=tr(m==="ano"?"al año":"al mes"))};
+  document.querySelectorAll("[data-per]").forEach(e=>e.textContent=tr(m==="ano"?"al año":"al mes"));
+  /* Con pago anual, cada plan dice cuánto se ahorra */
+  document.querySelectorAll("[data-save]").forEach(e=>{const v=PRECIOS[e.dataset.save];e.hidden=m!=="ano"||v==null;if(!e.hidden)e.textContent=tr("Ahorráis {0} € al año").replace("{0}",(v*PRECIOS.mesesGratisAlAno).toLocaleString(document.documentElement.lang||"es"))})};
  bs.forEach(b=>{b.onclick=()=>set(b.dataset.bill);b.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();const o=bs[(bs.indexOf(b)+1)%bs.length];o.focus();set(o.dataset.bill)}}});
  set("mes")})();
 /* Selector de idioma */
 if(typeof i18nPicker==="function"){const sel=i18nPicker(document.querySelector(".top nav"));
  /* En pantallas estrechas el selector muestra el código (ES, EN, CA, EU) para que no salga cortado */
  if(sel){const mq=matchMedia("(max-width:760px)"),full=[...sel.options].map(o=>o.textContent);const fit=()=>[...sel.options].forEach((o,i)=>o.textContent=mq.matches?o.value.toUpperCase():full[i]);fit();mq.addEventListener("change",fit)}}
+/* ---------- Galería: anillo 3D que gira solo, se arrastra y se mueve con flechas ---------- */
+(function(){const st=document.getElementById("ring");if(!st)return;
+ const ring=st.querySelector(".ring"),figs=[...ring.children],n=figs.length,step=360/n,RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ let a=0,v=0,goal=null,R=0,drag=null,hold=0,vis=false,raf=0,last=0;
+ const size=()=>{const w=ring.offsetWidth;R=Math.round(w/2/Math.tan(Math.PI/n)+w*.08);figs.forEach((f,i)=>f.style.transform=`rotateY(${i*step}deg) translateZ(${R}px)`)};
+ const paint=()=>{ring.style.transform=`translateZ(${-R}px) rotateY(${a}deg)`;
+  figs.forEach((f,i)=>{const c=Math.cos((i*step+a)*Math.PI/180);f.style.opacity=(c<0?0:.2+.8*Math.pow(c,2.2)).toFixed(3);f.style.visibility=c<0?"hidden":"visible";f.setAttribute("aria-hidden",String(c<.9))})};
+ const tick=now=>{raf=0;const dt=Math.min(.05,(now-(last||now))/1000);last=now;
+  if(!drag){if(goal!==null){a+=(goal-a)*(1-Math.exp(-dt*7));if(Math.abs(goal-a)<.05){a=goal;goal=null}}
+   else if(Math.abs(v)>.01){a+=v*dt;v*=Math.exp(-dt*3)}
+   else if(!RM&&now>hold)a-=6*dt}
+  paint();if(vis&&!document.hidden)raf=requestAnimationFrame(tick)};
+ const go=()=>{if(!raf){last=0;raf=requestAnimationFrame(tick)}};
+ const move=d=>{hold=performance.now()+5000;v=0;goal=(Math.round(((goal??a))/step)-d)*step;go()};
+ st.addEventListener("pointerdown",e=>{drag={x:e.clientX,a,t:performance.now(),lx:e.clientX};goal=null;v=0;st.setPointerCapture(e.pointerId)});
+ st.addEventListener("pointermove",e=>{if(!drag)return;const now=performance.now();a=drag.a+(e.clientX-drag.x)*.22;v=(e.clientX-drag.lx)*.22/Math.max(.008,(now-drag.t)/1000);drag.lx=e.clientX;drag.t=now;paint()});
+ const up=()=>{if(!drag)return;drag=null;hold=performance.now()+4000;v=Math.max(-260,Math.min(260,v));go()};
+ st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
+ st.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();move(e.key==="ArrowRight"?1:-1)}});
+ document.querySelectorAll(".ring-nav button").forEach(b=>b.onclick=()=>move(+b.dataset.d));
+ size();paint();addEventListener("resize",()=>{size();paint()});
+ if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis)go()}).observe(st);else{vis=true;go()}
+ document.addEventListener("visibilitychange",go)})();
+/* ---------- Móvil: precios en carrusel y tabla por plan ---------- */
+(function(){const row=document.querySelector(".plans"),dots=[...document.querySelectorAll(".plans-dots i")];if(!row)return;
+ const cards=[...row.children],mq=matchMedia("(max-width:760px)");
+ const cur=()=>{const c=row.scrollLeft+row.clientWidth/2;let b=0,d=1e9;cards.forEach((k,i)=>{const m=k.offsetLeft+k.offsetWidth/2,x=Math.abs(m-c);if(x<d){d=x;b=i}});return b};
+ const paint=()=>{const i=cur();dots.forEach((d,j)=>d.classList.toggle("on",j===i))};
+ row.addEventListener("scroll",()=>requestAnimationFrame(paint),{passive:true});
+ /* Al llegar al móvil, el carrusel se abre en el plan recomendado */
+ const start=()=>{if(!mq.matches)return;const r=row.querySelector(".rec");if(r)row.scrollLeft=r.offsetLeft-(row.clientWidth-r.offsetWidth)/2;paint()};
+ start();mq.addEventListener("change",start);addEventListener("load",start)})();
+(function(){const t=document.querySelector(".cmp table"),bs=[...document.querySelectorAll(".cmp-tabs button")];if(!t)return;
+ bs.forEach(b=>b.addEventListener("click",()=>{t.dataset.sel=b.dataset.col;bs.forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}))})();

@@ -15,7 +15,8 @@
 <meta name="theme-color" content="#F2C21F">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="web.css">
+<link rel="modulepreload" href="../vendor/three-ep.min.js">
+<link rel="stylesheet" href="web.css?v=17.1">
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -43,72 +44,98 @@
   <span>EcoPunto</span>
  </a>
  <nav aria-label="Secciones">
-  <a href="#recorrido">Cómo funciona</a><a href="#mapa">Mapa 3D</a><a href="#funciones">Qué hace</a><a href="#planes">Precios</a><a href="#preguntas">Preguntas</a><a href="#contacto" class="cta">Hablemos</a>
+  <a href="#paso1">Cómo funciona</a><a href="#mapa">Mapa 3D</a><a href="#funciones">Qué hace</a><a href="#planes">Precios</a><a href="#preguntas">Preguntas</a><a href="#contacto" class="cta">Hablemos</a>
  </nav>
 </header>
 
 <main id="main">
-<section class="hero" aria-labelledby="h1">
- <div class="hero-txt">
-  <p class="kick"><span class="live" aria-hidden="true"></span>Gestión de residuos para empresas, oficinas y centros</p>
-  <h1 id="h1">Que cada kilo cuente.</h1>
-  <p class="lead">EcoPunto es la app con la que tu empresa anota cada recogida en dos toques, sabe qué contenedor toca vaciar, compara sedes y departamentos y descarga el informe anual para la memoria de sostenibilidad.</p>
-  <div class="btns"><a class="btn pri" href="#contacto">Solicitar una presentación</a><a class="btn alt" href="#recorrido">Ver cómo funciona</a></div>
-  <ul class="ticks">
-   <li>Sin instalar nada: funciona en el navegador y sin conexión</li>
-   <li>Datos en la Unión Europea</li>
-   <li>Sin datos personales para anotar</li>
-  </ul>
+<section class="x3" id="recorrido" aria-labelledby="h1" data-k="0">
+ <div class="x3-stick" aria-hidden="true">
+  <div class="x3-gl"></div>
+  <img class="x3-poster" src="img/mapa3d.jpg" alt="" width="1600" height="1000">
+  <div class="x3-chips">
+   <p class="x3-chip" data-a="1" data-at="c1" style="--c:#1F5FAF"><b>Recogida anotada</b><span>Papel · 4,5 kg · Despacho 1</span></p>
+   <p class="x3-chip" data-a="2" data-at="c7" style="--c:#C23A2C"><b>Aviso desde el QR</b><span>Contenedor C7 lleno · Almacén</span></p>
+   <p class="x3-chip" data-a="3" data-at="bars" style="--c:#F2C21F"><b>CO2 evitado</b><span>350 kg este año</span></p>
+   <p class="x3-chip" data-a="4" data-at="ring" style="--c:#2B8150"><b>Meta del mes</b><span>65 %</span></p>
+  </div>
+  <div class="x3-rail"><i></i><i></i><i></i><i></i></div>
  </div>
- <div class="stage" id="stage">
-  <figure class="lap"><div class="lap-bar" aria-hidden="true"><i></i><i></i><i></i></div><video src="video/escritorio.mp4" poster="video/escritorio.jpg" muted loop playsinline preload="auto" data-auto autoplay aria-label="Vídeo: en el ordenador se anota una recogida de vidrio y se recorren el Balance, la vista ESG y la liga de departamentos"></video></figure>
-  <figure class="pho"><video src="video/movil.mp4" poster="video/movil.jpg" muted loop playsinline preload="auto" data-auto autoplay aria-label="Vídeo: en el móvil se elige envases, dos kilos y se guarda la recogida"></video></figure>
-  <ul class="pings" aria-hidden="true">
-   <li style="--c:#1F5FAF"><b>Recogida anotada</b><span>Papel · 4,5 kg · Despacho 1</span></li>
-   <li style="--c:#C23A2C"><b>Aviso desde el QR</b><span>Contenedor C7 lleno · Almacén</span></li>
-   <li style="--c:#2B8150"><b>Meta del mes</b><span>65 % · a este ritmo, se cumple</span></li>
-   <li style="--c:#F2C21F"><b>CO2 evitado</b><span>350 kg este año</span></li>
-  </ul>
+ <div class="x3-act x3-hero" data-k="0">
+  <div class="x3-txt">
+   <p class="kick"><span class="live" aria-hidden="true"></span>Gestión de residuos para empresas, oficinas y centros</p>
+   <h1 id="h1">Que cada kilo cuente.</h1>
+   <p class="lead">EcoPunto es la app con la que tu empresa anota cada recogida en dos toques, sabe qué contenedor toca vaciar, compara sedes y departamentos y descarga el informe anual para la memoria de sostenibilidad.</p>
+   <div class="btns"><a class="btn pri" href="#contacto">Solicitar una presentación</a><a class="btn alt" href="#paso1">Ver cómo funciona</a></div>
+   <ul class="ticks">
+    <li>Sin instalar nada: funciona en el navegador y sin conexión</li>
+    <li>Datos en la Unión Europea</li>
+    <li>Sin datos personales para anotar</li>
+   </ul>
+  </div>
+ </div>
+ <div class="x3-act" data-k="1" id="paso1">
+  <div class="x3-txt">
+   <h2 id="h-rec">Del contenedor al informe, sin hojas de cálculo</h2>
+   <h3>Se anota al vaciar</h3>
+   <p>Cada contenedor lleva su QR. Quien lo vacía lo escanea con el móvil, elige los kilos o los calcula por bolsas, y la recogida queda guardada con su zona y su departamento.</p>
+   <p class="note">Sin báscula también vale: el registro queda marcado como estimado.</p>
+   <video class="x3-media mov" src="video/movil.mp4" poster="video/movil.jpg" muted loop playsinline preload="none" data-auto aria-label="Vídeo: anotar una recogida en el móvil"></video>
+  </div>
+ </div>
+ <div class="x3-act" data-k="2">
+  <div class="x3-txt">
+   <h3>Se ve en el mapa</h3>
+   <p>Haz una foto al plano de la planta, aunque sea un boceto en papel, y EcoPunto encuentra las salas. Colocas los contenedores y ves en rojo los que toca vaciar.</p>
+   <img class="x3-media" src="img/plano.jpg" alt="Plano dibujado a mano convertido en ocho salas numeradas" width="1200" height="571" loading="lazy">
+  </div>
+ </div>
+ <div class="x3-act" data-k="3">
+  <div class="x3-txt">
+   <h3>Se mide solo</h3>
+   <p>Kilos por tipo, zona, sede y mes, la previsión de cierre y el CO2 evitado con factores de la EPA. A fin de año, el informe en PDF y Excel sale con un clic.</p>
+   <img class="x3-media" src="img/balance.jpg" alt="Balance de EcoPunto con la meta del mes y el CO2 evitado" width="1440" height="900" loading="lazy">
+  </div>
+ </div>
+ <div class="x3-act" data-k="4">
+  <div class="x3-txt">
+   <h3>Y se enseña</h3>
+   <p>En la tele de la oficina, el modo pantalla muestra la meta del mes, la liga de departamentos y el mapa en directo. Es lo que mantiene a todo el mundo anotando.</p>
+   <video class="x3-media" src="video/pantalla.mp4" poster="video/pantalla.jpg" muted loop playsinline preload="none" data-auto aria-label="Vídeo: modo pantalla en la tele de la oficina con la meta, la liga y la maqueta del edificio girando"></video>
+  </div>
  </div>
 </section>
 
 <div class="band" aria-hidden="true"><div class="band-in"><span>QR en cada contenedor</span><span>Mapa 3D del edificio</span><span>Informe anual en PDF y Excel</span><span>GRI 306</span><span>Varias sedes</span><span>Retos entre departamentos</span><span>Certificado de borrado</span><span>Modo pantalla</span><span>Sin conexión</span><span>4 idiomas</span><span>QR en cada contenedor</span><span>Mapa 3D del edificio</span><span>Informe anual en PDF y Excel</span><span>GRI 306</span><span>Varias sedes</span><span>Retos entre departamentos</span><span>Certificado de borrado</span><span>Modo pantalla</span><span>Sin conexión</span><span>4 idiomas</span></div></div>
 
-<section class="story" id="recorrido" aria-labelledby="h-rec">
- <div class="story-in">
-  <h2 id="h-rec" class="story-title" data-r>Del contenedor al informe, sin hojas de cálculo</h2>
-  <div class="story-grid">
-   <div class="frame" aria-hidden="true">
-    <div class="shot-l on" data-s="0" style="--c:#F2C21F"><video class="phone" src="video/movil.mp4" poster="video/movil.jpg" muted loop playsinline preload="metadata" data-auto autoplay></video></div>
-    <div class="shot-l" data-s="1" style="--c:#1F5FAF"><img src="img/plano.jpg" alt="" width="1200" height="571" loading="lazy"></div>
-    <div class="shot-l" data-s="2" style="--c:#2B8150"><img src="img/balance.jpg" alt="" width="1440" height="900" loading="lazy"></div>
-    <div class="shot-l" data-s="3" style="--c:#16181A"><video src="video/pantalla.mp4" poster="video/pantalla.jpg" muted loop playsinline preload="metadata" data-auto autoplay></video></div>
-   </div>
-   <ol class="steps">
-    <li data-s="0" style="--c:#F2C21F">
-     <video class="inline mov" src="video/movil.mp4" poster="video/movil.jpg" muted loop playsinline preload="metadata" data-auto autoplay aria-label="Vídeo: anotar una recogida en el móvil"></video>
-     <h3>Se anota al vaciar</h3>
-     <p>Cada contenedor lleva su QR. Quien lo vacía lo escanea con el móvil, elige los kilos o los calcula por bolsas, y la recogida queda guardada con su zona y su departamento.</p>
-     <p class="note">Sin báscula también vale: el registro queda marcado como estimado.</p>
-    </li>
-    <li data-s="1" style="--c:#1F5FAF">
-     <img class="inline" src="img/plano.jpg" alt="Plano dibujado a mano convertido en ocho salas numeradas" width="1200" height="571" loading="lazy">
-     <h3>Se ve en el mapa</h3>
-     <p>Haz una foto al plano de la planta, aunque sea un boceto en papel, y EcoPunto encuentra las salas. Colocas los contenedores y ves en rojo los que toca vaciar.</p>
-    </li>
-    <li data-s="2" style="--c:#2B8150">
-     <img class="inline" src="img/balance.jpg" alt="Balance de EcoPunto con la meta del mes y el CO2 evitado" width="1440" height="900" loading="lazy">
-     <h3>Se mide solo</h3>
-     <p>Kilos por tipo, zona, sede y mes, la previsión de cierre y el CO2 evitado con factores de la EPA. A fin de año, el informe en PDF y Excel sale con un clic.</p>
-    </li>
-    <li data-s="3" style="--c:#16181A">
-     <video class="inline" src="video/pantalla.mp4" poster="video/pantalla.jpg" muted loop playsinline preload="metadata" data-auto autoplay aria-label="Vídeo: modo pantalla en la tele de la oficina con la meta, la liga y la maqueta del edificio girando"></video>
-     <h3>Y se enseña</h3>
-     <p>En la tele de la oficina, el modo pantalla muestra la meta del mes, la liga de departamentos y el mapa en directo. Es lo que mantiene a todo el mundo anotando.</p>
-    </li>
-   </ol>
-  </div>
+<section class="pro" id="ventajas" aria-labelledby="h-pro">
+ <div class="pro-head" data-r>
+  <h2 id="h-pro">Hecho para que se use todos los días</h2>
+  <p>Medir residuos suele fallar en el mismo sitio: nadie lo anota y a fin de año faltan datos. EcoPunto reduce cada recogida a dos toques y convierte lo anotado en el informe que pide la dirección.</p>
  </div>
+ <div class="pro-grid">
+  <article class="pro-card d3" data-3d data-3d-in="0" style="--c:#F2C21F">
+   <div class="obj z2" aria-hidden="true"><div class="cube"><i><svg><use href="#i-qr"/></svg></i><i><svg><use href="#i-qr"/></svg></i><i><svg><use href="#i-qr"/></svg></i><i><svg><use href="#i-qr"/></svg></i><i><svg><use href="#i-qr"/></svg></i><i><svg><use href="#i-qr"/></svg></i></div></div>
+   <h3 class="z1">Dos toques por recogida</h3>
+   <p class="z1">Se escanea el QR del contenedor, se eligen los kilos y se guarda. Sin cuentas personales y también sin conexión, así que el equipo lo usa de verdad.</p>
+  </article>
+  <article class="pro-card d3" data-3d data-3d-in="1" style="--c:#2B8150">
+   <div class="obj z2" aria-hidden="true"><div class="stack"><i></i><i></i><i></i><i class="top"><b style="--h:.9;--c:#1F5FAF"></b><b style="--h:.7;--c:#7B4A26"></b><b style="--h:.55;--c:#F2C21F"></b><b style="--h:.35;--c:#2B8150"></b></i></div></div>
+   <h3 class="z1">Cifras que aguantan una auditoría</h3>
+   <p class="z1">Cada kilo queda con su fecha, su zona y su departamento. El informe sigue GRI 306, los códigos LER y los factores de CO2 de la EPA.</p>
+  </article>
+  <article class="pro-card d3" data-3d data-3d-in="2" style="--c:#1F5FAF">
+   <div class="obj z2" aria-hidden="true"><div class="floors"><i><b style="--x:20%;--y:30%;--c:#16A34A"></b><b style="--x:70%;--y:60%;--c:#16A34A"></b></i><i><b style="--x:30%;--y:65%;--c:#E5A00A"></b><b style="--x:75%;--y:25%;--c:#16A34A"></b></i><i><b style="--x:25%;--y:30%;--c:#16A34A"></b><b class="due" style="--x:72%;--y:62%;--c:#DC2626"></b></i></div></div>
+   <h3 class="z1">Todo el edificio en una pantalla</h3>
+   <p class="z1">El mapa 3D marca los contenedores que toca vaciar, los avisos llegan desde el propio QR y las sedes se comparan entre sí.</p>
+  </article>
+ </div>
+ <dl class="facts">
+  <div class="fact d3" data-3d="10" data-3d-in="0"><dt>2</dt><dd>toques para anotar una recogida</dd></div>
+  <div class="fact d3" data-3d="10" data-3d-in="1"><dt>1</dt><dd>clic para el informe anual en PDF y Excel</dd></div>
+  <div class="fact d3" data-3d="10" data-3d-in="2"><dt>0</dt><dd>datos personales para anotar una recogida</dd></div>
+  <div class="fact d3" data-3d="10" data-3d-in="3"><dt>6</dt><dd>semanas de piloto gratis, con todo incluido</dd></div>
+ </dl>
 </section>
 
 <section class="m3" id="mapa" aria-labelledby="h-m3">
@@ -128,35 +155,35 @@
   <div class="m3-legend" aria-hidden="true"><i data-s="due"></i>Toca vaciar<i data-s="soon"></i>Pronto<i data-s="ok"></i>Al día</div>
  </div>
  <ol class="m3-pts">
-  <li data-r><b>Del boceto a la maqueta</b><span>Haz una foto al plano, aunque esté dibujado a mano: EcoPunto encuentra las salas y levanta las paredes.</span></li>
-  <li data-r><b>Lo que toca vaciar, a la vista</b><span>El color sale de las recogidas anotadas y de cada cuánto se vacía cada tipo de contenedor.</span></li>
-  <li data-r><b>También en la tele</b><span>El modo pantalla gira la maqueta del edificio junto a la meta y la liga del mes.</span></li>
+  <li class="d3" data-3d-in="0"><b>Del boceto a la maqueta</b><span>Haz una foto al plano, aunque esté dibujado a mano: EcoPunto encuentra las salas y levanta las paredes.</span></li>
+  <li class="d3" data-3d-in="1"><b>Lo que toca vaciar, a la vista</b><span>El color sale de las recogidas anotadas y de cada cuánto se vacía cada tipo de contenedor.</span></li>
+  <li class="d3" data-3d-in="2"><b>También en la tele</b><span>El modo pantalla gira la maqueta del edificio junto a la meta y la liga del mes.</span></li>
  </ol>
 </section>
 
 <section class="roles" id="funciones" aria-labelledby="h-fun">
  <h2 id="h-fun">Una herramienta para cada persona del edificio</h2>
  <div class="role-grid">
-  <div class="role" data-r style="--c:#F2C21F;--t:#16181A">
-   <h3>Quien vacía el contenedor</h3>
-   <ul>
+  <div class="role d3" data-3d="7" data-3d-in="0" style="--c:#F2C21F;--t:#16181A">
+   <h3 class="z1">Quien vacía el contenedor</h3>
+   <ul class="z1">
     <li><svg><use href="#i-qr"/></svg><div><b>QR en cada contenedor</b><span>Escanear y anotar en dos toques, también sin conexión.</span></div></li>
     <li><svg><use href="#i-codigo"/></svg><div><b>¿Dónde va?</b><span>Busca un residuo, hazle una foto o escanea su código de barras.</span></div></li>
     <li><svg><use href="#i-aviso"/></svg><div><b>Avisos desde el QR</b><span>Contenedor lleno, roto o mal separado, avisado desde el propio contenedor.</span></div></li>
    </ul>
   </div>
-  <div class="role" data-r style="--c:#1F5FAF;--t:#fff">
-   <h3>Quien lo gestiona</h3>
-   <ul>
+  <div class="role d3" data-3d="7" data-3d-in="1" style="--c:#1F5FAF;--t:#fff">
+   <h3 class="z1">Quien lo gestiona</h3>
+   <ul class="z1">
     <li><svg><use href="#i-mapa"/></svg><div><b>Mapa del edificio</b><span>Plantas, salas y contenedores, dibujados a mano o desde una foto del plano.</span></div></li>
     <li><svg><use href="#i-albaran"/></svg><div><b>Gestores y albaranes</b><span>Foto del albarán y la entrega se rellena sola: fecha, kilos y código LER.</span></div></li>
     <li><svg><use href="#i-equipo"/></svg><div><b>Equipos y RAEE</b><span>Inventario con reparar, reutilizar o reciclar y certificado de borrado de datos.</span></div></li>
     <li><svg><use href="#i-sedes"/></svg><div><b>Varias sedes</b><span>Cada oficina con sus zonas y una comparación entre todas.</span></div></li>
    </ul>
   </div>
-  <div class="role" data-r style="--c:#2B8150;--t:#fff">
-   <h3>Quien decide</h3>
-   <ul>
+  <div class="role d3" data-3d="7" data-3d-in="2" style="--c:#2B8150;--t:#fff">
+   <h3 class="z1">Quien decide</h3>
+   <ul class="z1">
     <li><svg><use href="#i-informe"/></svg><div><b>Informe anual</b><span>PDF y Excel para la memoria de sostenibilidad, con vista ESG según GRI 306.</span></div></li>
     <li><svg><use href="#i-reto"/></svg><div><b>Retos entre departamentos</b><span>La empresa pone el reto y el premio; la clasificación se actualiza sola.</span></div></li>
     <li><svg><use href="#i-tv"/></svg><div><b>Página pública de impacto</b><span>Una página y un sello con vuestros kilos y CO2 para enseñarlos fuera.</span></div></li>
@@ -168,23 +195,19 @@
 <section class="gal" aria-labelledby="h-gal">
  <h2 id="h-gal" data-r>Así se ve por dentro</h2>
  <p class="gal-sub">Vídeos y capturas reales de EcoPunto, sin retoques.</p>
- <div class="gal-run" id="galrun">
-  <div class="gal-track">
-   <figure><video src="video/mapa.mp4" poster="video/mapa.jpg" muted loop playsinline preload="metadata" data-auto autoplay aria-label="Vídeo: el mapa del edificio en 3D en la app, girando y ampliando"></video><figcaption>Mapa del edificio en la app</figcaption></figure>
-   <figure><img src="img/balance.jpg" alt="Balance: meta del mes, previsión de cierre y CO2 evitado" width="1600" height="1000" loading="lazy"><figcaption>Balance y previsión del mes</figcaption></figure>
-   <figure><img src="img/esg.jpg" alt="Vista ESG con los indicadores GRI 306 y los códigos LER" width="1600" height="1000" loading="lazy"><figcaption>Indicadores ESG · GRI 306</figcaption></figure>
-   <figure class="tall"><img src="img/movil-equipos.jpg" alt="Diagnóstico de equipos en el móvil: reparar, reutilizar o reciclar" width="600" height="1298" loading="lazy"><figcaption>Equipos y RAEE</figcaption></figure>
-   <figure><video src="video/pantalla.mp4" poster="video/pantalla.jpg" muted loop playsinline preload="metadata" data-auto autoplay aria-label="Vídeo: modo pantalla con la meta, la liga de departamentos y la maqueta girando"></video><figcaption>Modo pantalla para la tele</figcaption></figure>
-   <figure><img src="img/plano.jpg" alt="Plano dibujado a mano convertido en salas numeradas" width="1200" height="571" loading="lazy"><figcaption>Plano detectado desde un boceto</figcaption></figure>
-
-   <figure aria-hidden="true"><video src="video/mapa.mp4" poster="video/mapa.jpg" muted loop playsinline preload="metadata" data-auto autoplay></video><figcaption>Mapa del edificio en la app</figcaption></figure>
-   <figure aria-hidden="true"><img src="img/balance.jpg" alt="" width="1600" height="1000" loading="lazy"><figcaption>Balance y previsión del mes</figcaption></figure>
-   <figure aria-hidden="true"><img src="img/esg.jpg" alt="" width="1600" height="1000" loading="lazy"><figcaption>Indicadores ESG · GRI 306</figcaption></figure>
-   <figure class="tall" aria-hidden="true"><img src="img/movil-equipos.jpg" alt="" width="600" height="1298" loading="lazy"><figcaption>Equipos y RAEE</figcaption></figure>
-   <figure aria-hidden="true"><video src="video/pantalla.mp4" poster="video/pantalla.jpg" muted loop playsinline preload="metadata" data-auto autoplay></video><figcaption>Modo pantalla para la tele</figcaption></figure>
-   <figure aria-hidden="true"><img src="img/plano.jpg" alt="" width="1200" height="571" loading="lazy"><figcaption>Plano detectado desde un boceto</figcaption></figure>
+  <div class="ring-stage" id="ring" tabindex="0" role="group" aria-label="Así se ve por dentro">
+  <div class="ring">
+   <figure><video src="video/mapa.mp4" poster="video/mapa.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: el mapa del edificio en 3D en la app, girando y ampliando"></video><figcaption>Mapa del edificio en la app</figcaption></figure>
+   <figure><img src="img/balance.jpg" alt="Balance: meta del mes, previsión de cierre y CO2 evitado" loading="lazy"><figcaption>Balance y previsión del mes</figcaption></figure>
+   <figure><video src="video/escritorio.mp4" poster="video/escritorio.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el ordenador se anota una recogida de vidrio y se recorren el Balance, la vista ESG y la liga de departamentos"></video><figcaption>En el ordenador</figcaption></figure>
+   <figure><img src="img/esg.jpg" alt="Vista ESG con los indicadores GRI 306 y los códigos LER" loading="lazy"><figcaption>Indicadores ESG · GRI 306</figcaption></figure>
+   <figure class="tall"><video src="video/movil.mp4" poster="video/movil.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el móvil se elige envases, dos kilos y se guarda la recogida"></video><figcaption>En el móvil</figcaption></figure>
+   <figure><video src="video/pantalla.mp4" poster="video/pantalla.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: modo pantalla con la meta, la liga de departamentos y la maqueta girando"></video><figcaption>Modo pantalla para la tele</figcaption></figure>
+   <figure class="tall"><img src="img/movil-equipos.jpg" alt="Diagnóstico de equipos en el móvil: reparar, reutilizar o reciclar" loading="lazy"><figcaption>Equipos y RAEE</figcaption></figure>
+   <figure><img src="img/plano.jpg" alt="Plano dibujado a mano convertido en salas numeradas" loading="lazy"><figcaption>Plano detectado desde un boceto</figcaption></figure>
   </div>
  </div>
+ <div class="ring-nav"><button type="button" data-d="-1" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-d="1" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 </section>
 
 <section class="sheet-sec" aria-labelledby="h-std">
@@ -192,13 +215,13 @@
   <h2 id="h-std">Listo para una auditoría</h2>
   <p>Las cifras de EcoPunto siguen referencias que un auditor reconoce. Cada etiqueta de esta hoja es una de ellas.</p>
  </div>
- <div class="sheet" data-r>
-  <div class="lbl" style="--c:#2B8150"><b>GRI 306</b><span>Residuos generados, desviados de vertedero y destinados a eliminación.</span></div>
-  <div class="lbl" style="--c:#F2C21F"><b>EPA WARM</b><span>Factores de CO2 evitado por tipo de residuo, editables por organización.</span></div>
-  <div class="lbl" style="--c:#7B4A26"><b>Códigos LER</b><span>Cada entrega al gestor autorizado con su código, kilos y documento.</span></div>
-  <div class="lbl" style="--c:#C23A2C"><b>NIST 800-88</b><span>Certificado PDF del borrado de datos antes de que un equipo salga.</span></div>
-  <div class="lbl" style="--c:#1F5FAF"><b>RGPD</b><span>Datos en la Unión Europea y nada personal para anotar una recogida.</span></div>
-  <div class="lbl" style="--c:#5E6366"><b>4 idiomas</b><span>Castellano, inglés, catalán y euskera, con lector de pantalla y teclado.</span></div>
+ <div class="sheet d3" data-3d="6" data-3d-in="0">
+  <div class="lbl z1" style="--c:#2B8150"><b>GRI 306</b><span>Residuos generados, desviados de vertedero y destinados a eliminación.</span></div>
+  <div class="lbl z1" style="--c:#F2C21F"><b>EPA WARM</b><span>Factores de CO2 evitado por tipo de residuo, editables por organización.</span></div>
+  <div class="lbl z1" style="--c:#7B4A26"><b>Códigos LER</b><span>Cada entrega al gestor autorizado con su código, kilos y documento.</span></div>
+  <div class="lbl z1" style="--c:#C23A2C"><b>NIST 800-88</b><span>Certificado PDF del borrado de datos antes de que un equipo salga.</span></div>
+  <div class="lbl z1" style="--c:#1F5FAF"><b>RGPD</b><span>Datos en la Unión Europea y nada personal para anotar una recogida.</span></div>
+  <div class="lbl z1" style="--c:#5E6366"><b>4 idiomas</b><span>Castellano, inglés, catalán y euskera, con lector de pantalla y teclado.</span></div>
  </div>
 </section>
 
@@ -212,43 +235,77 @@
   </div>
  </div>
  <div class="plans">
-  <article data-r class="plan hi">
-   <p class="ptag">Para empezar</p>
-   <h3>Piloto gratuito</h3><p class="price">0 €<small>6 semanas</small></p>
+  <article class="plan hi d3" data-3d="7" data-3d-in="0">
+   <div class="plan-top z1"><p class="ptag">Para empezar</p><h3>Piloto gratuito</h3><p class="price">0 €<small>6 semanas</small></p></div>
+   <p class="win z1">Probadlo con vuestro edificio y vuestro equipo antes de pagar nada.</p>
    <ul><li>Todas las funciones, sin límites</li><li>Os ayudamos a montarlo: mapa, contenedores y etiquetas QR</li><li>Encuesta al equipo antes y después</li><li>Informe final con vuestros resultados</li><li>Sin tarjeta y sin compromiso</li></ul>
-   <a class="btn pri" href="#contacto">Quiero el piloto</a>
+   <a class="btn pri z1" href="#contacto">Quiero el piloto</a>
   </article>
-  <article data-r class="plan">
-   <p class="ptag">Una oficina o un centro</p>
-   <h3>Esencial</h3><p class="price"><span data-pr="esencial">29 €</span><small data-per>al mes</small></p>
+  <article class="plan d3" data-3d="7" data-3d-in="1">
+   <div class="plan-top z1"><p class="ptag">Una oficina o un centro</p><h3>Esencial</h3><p class="price"><span data-pr="esencial">29 €</span><small data-per>al mes</small></p><p class="save" data-save="esencial"></p></div>
+   <p class="win z1">Dejáis la hoja de cálculo: cada recogida queda anotada y el informe sale en PDF.</p>
    <ul><li>Una sede y hasta 100 personas</li><li>Anotar recogidas, contenedores con QR y mapa</li><li>Balance, meta del mes e informe en PDF</li><li>Funciona sin conexión y en 4 idiomas</li><li>Soporte por email</li></ul>
-   <a class="btn alt" href="#contacto">Pedir presupuesto</a>
+   <a class="btn alt z1" href="#contacto">Pedir presupuesto</a>
   </article>
-  <article data-r class="plan rec">
-   <p class="ptag">Recomendado</p>
-   <h3>Empresa</h3><p class="price"><span data-pr="empresa">79 €</span><small data-per>al mes</small></p>
-   <ul><li>Hasta 5 sedes y personas sin límite</li><li>Todo lo del plan Esencial</li><li>Equipos y RAEE con certificado de borrado</li><li>Indicadores ESG (GRI 306), informe anual y Excel</li><li>Piloto automático, liga y retos por departamento</li><li>Panel de administración e historial de cambios</li></ul>
-   <a class="btn pri" href="#contacto">Pedir presupuesto</a>
+  <article class="plan rec d3" data-3d="7" data-3d-in="2">
+   <div class="plan-top z1"><p class="ptag">Recomendado</p><h3>Empresa</h3><p class="price"><span data-pr="empresa">79 €</span><small data-per>al mes</small></p><p class="save" data-save="empresa"></p></div>
+   <p class="win z1">El informe ESG del año sale solo, con todas las sedes y departamentos comparados.</p>
+   <p class="plus">Todo lo del plan Esencial, y además:</p>
+   <ul class="add"><li>Hasta 5 sedes y personas sin límite</li><li>Indicadores ESG (GRI 306), informe anual y Excel</li><li>Equipos y RAEE con certificado de borrado</li><li>Piloto automático, liga y retos por departamento</li><li>Panel de administración e historial de cambios</li></ul>
+   <a class="btn pri z1" href="#contacto">Pedir presupuesto</a>
   </article>
-  <article data-r class="plan">
-   <p class="ptag">Grupos y redes de centros</p>
-   <h3>Corporativo</h3><p class="price price-s">A medida</p>
-   <ul><li>Más de 5 sedes</li><li>Formación para el equipo de cada sede</li><li>Contrato de encargo de tratamiento (RGPD)</li><li>Ayuda con la puesta en marcha</li><li>Factura anual</li></ul>
-   <a class="btn alt" href="#contacto">Hablemos</a>
+  <article class="plan d3" data-3d="7" data-3d-in="3">
+   <div class="plan-top z1"><p class="ptag">Grupos y redes de centros</p><h3>Corporativo</h3><p class="price price-s">A medida</p></div>
+   <p class="win z1">Toda la red de centros con una herramienta, un contrato y formación en cada sede.</p>
+   <p class="plus">Todo lo del plan Empresa, y además:</p>
+   <ul class="add"><li>Más de 5 sedes</li><li>Formación para el equipo de cada sede</li><li>Contrato de encargo de tratamiento (RGPD)</li><li>Ayuda con la puesta en marcha</li><li>Factura anual</li></ul>
+   <a class="btn alt z1" href="#contacto">Hablemos</a>
   </article>
  </div>
+ <div class="cmp d3" data-3d-in="0">
+  <h3 id="h-cmp">Qué incluye cada plan</h3>
+  <div class="cmp-tabs" role="group" aria-label="Qué incluye cada plan"><button type="button" data-col="2" aria-pressed="false">Piloto gratuito</button><button type="button" data-col="3" aria-pressed="false">Esencial</button><button type="button" data-col="4" aria-pressed="true">Empresa</button><button type="button" data-col="5" aria-pressed="false">Corporativo</button></div>
+  <div class="cmp-scroll" tabindex="0" role="region" aria-labelledby="h-cmp">
+   <table data-sel="4">
+    <thead><tr><th scope="col"><span class="vh">Función</span></th><th scope="col">Piloto gratuito</th><th scope="col">Esencial</th><th scope="col" class="rec">Empresa</th><th scope="col">Corporativo</th></tr></thead>
+    <tbody>
+     <tr class="grp"><th colspan="5" scope="colgroup">Tamaño</th></tr>
+     <tr><th scope="row">Sedes</th><td>Sin límite</td><td>1</td><td class="rec">Hasta 5</td><td>Más de 5</td></tr>
+     <tr><th scope="row">Personas</th><td>Sin límite</td><td>Hasta 100</td><td class="rec">Sin límite</td><td>Sin límite</td></tr>
+     <tr><th scope="row">Duración</th><td>6 semanas</td><td>Mensual o anual</td><td class="rec">Mensual o anual</td><td>Factura anual</td></tr>
+     <tr class="grp"><th colspan="5" scope="colgroup">Anotar y ver</th></tr>
+     <tr><th scope="row">Anotar recogidas y contenedores con QR</th><td><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="y" role="img" aria-label="Incluido"></i></td><td class="rec"><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="y" role="img" aria-label="Incluido"></i></td></tr>
+     <tr><th scope="row">Mapa 3D del edificio</th><td><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="y" role="img" aria-label="Incluido"></i></td><td class="rec"><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="y" role="img" aria-label="Incluido"></i></td></tr>
+     <tr><th scope="row">Funciona sin conexión y en 4 idiomas</th><td><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="y" role="img" aria-label="Incluido"></i></td><td class="rec"><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="y" role="img" aria-label="Incluido"></i></td></tr>
+     <tr class="grp"><th colspan="5" scope="colgroup">Medir e informar</th></tr>
+     <tr><th scope="row">Balance, meta del mes e informe en PDF</th><td><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="y" role="img" aria-label="Incluido"></i></td><td class="rec"><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="y" role="img" aria-label="Incluido"></i></td></tr>
+     <tr><th scope="row">Indicadores ESG (GRI 306), informe anual y Excel</th><td><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="n" role="img" aria-label="No incluido"></i></td><td class="rec"><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="y" role="img" aria-label="Incluido"></i></td></tr>
+     <tr><th scope="row">Equipos y RAEE con certificado de borrado</th><td><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="n" role="img" aria-label="No incluido"></i></td><td class="rec"><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="y" role="img" aria-label="Incluido"></i></td></tr>
+     <tr class="grp"><th colspan="5" scope="colgroup">Equipo y gestión</th></tr>
+     <tr><th scope="row">Piloto automático, liga y retos por departamento</th><td><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="n" role="img" aria-label="No incluido"></i></td><td class="rec"><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="y" role="img" aria-label="Incluido"></i></td></tr>
+     <tr><th scope="row">Panel de administración e historial de cambios</th><td><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="n" role="img" aria-label="No incluido"></i></td><td class="rec"><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="y" role="img" aria-label="Incluido"></i></td></tr>
+     <tr class="grp"><th colspan="5" scope="colgroup">Acompañamiento</th></tr>
+     <tr><th scope="row">Soporte por email</th><td><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="y" role="img" aria-label="Incluido"></i></td><td class="rec"><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="y" role="img" aria-label="Incluido"></i></td></tr>
+     <tr><th scope="row">Ayuda con la puesta en marcha</th><td><i class="y" role="img" aria-label="Incluido"></i></td><td><i class="n" role="img" aria-label="No incluido"></i></td><td class="rec"><i class="n" role="img" aria-label="No incluido"></i></td><td><i class="y" role="img" aria-label="Incluido"></i></td></tr>
+     <tr><th scope="row">Formación para el equipo de cada sede</th><td><i class="n" role="img" aria-label="No incluido"></i></td><td><i class="n" role="img" aria-label="No incluido"></i></td><td class="rec"><i class="n" role="img" aria-label="No incluido"></i></td><td><i class="y" role="img" aria-label="Incluido"></i></td></tr>
+     <tr><th scope="row">Contrato de encargo de tratamiento (RGPD)</th><td><i class="n" role="img" aria-label="No incluido"></i></td><td><i class="n" role="img" aria-label="No incluido"></i></td><td class="rec"><i class="n" role="img" aria-label="No incluido"></i></td><td><i class="y" role="img" aria-label="Incluido"></i></td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+ <div class="plans-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
  <p class="plans-note" data-r>Precios orientativos, sin IVA, por organización. Os enviamos un presupuesto cerrado después de la primera llamada.</p>
 </section>
 
 <section class="faq" id="preguntas" aria-labelledby="h-faq">
  <h2 id="h-faq" data-r>Lo que suelen preguntarnos</h2>
  <div class="faq-list">
-  <details data-r><summary>¿Hay que instalar algo?</summary><p>No. EcoPunto se abre en el navegador del móvil o del ordenador y se puede añadir a la pantalla de inicio. Funciona sin conexión y se sincroniza al volver la red.</p></details>
-  <details data-r><summary>¿Y si no tenemos báscula?</summary><p>Se calcula por bolsas o cubos según el tamaño del contenedor. El registro queda marcado como estimado, así el informe distingue lo pesado de lo calculado.</p></details>
-  <details data-r><summary>¿Dónde se guardan los datos?</summary><p>En servidores de la Unión Europea. Para anotar una recogida no hace falta el nombre ni el correo de quien vacía el contenedor.</p></details>
-  <details data-r><summary>¿Cómo se pone en marcha?</summary><p>Se escriben el nombre, los departamentos y las zonas, se dibuja el mapa o se sube una foto del plano, y se imprimen las etiquetas QR en hojas A4 para pegarlas en cada contenedor.</p></details>
-  <details data-r><summary>¿Sirve para varias oficinas?</summary><p>Sí. Cada sede tiene sus zonas y su mapa, y el Balance las compara por kilos y por persona.</p></details>
-  <details data-r><summary>¿Qué pasa con los ordenadores viejos?</summary><p>Quedan en el inventario con su diagnóstico: reparar, reutilizar o reciclar. Ninguno sale sin el borrado de datos registrado, y el certificado se descarga en PDF.</p></details>
+  <details class="d3" data-3d="5" data-3d-in="0"><summary>¿Hay que instalar algo?</summary><p>No. EcoPunto se abre en el navegador del móvil o del ordenador y se puede añadir a la pantalla de inicio. Funciona sin conexión y se sincroniza al volver la red.</p></details>
+  <details class="d3" data-3d="5" data-3d-in="0"><summary>¿Y si no tenemos báscula?</summary><p>Se calcula por bolsas o cubos según el tamaño del contenedor. El registro queda marcado como estimado, así el informe distingue lo pesado de lo calculado.</p></details>
+  <details class="d3" data-3d="5" data-3d-in="0"><summary>¿Dónde se guardan los datos?</summary><p>En servidores de la Unión Europea. Para anotar una recogida no hace falta el nombre ni el correo de quien vacía el contenedor.</p></details>
+  <details class="d3" data-3d="5" data-3d-in="0"><summary>¿Cómo se pone en marcha?</summary><p>Se escriben el nombre, los departamentos y las zonas, se dibuja el mapa o se sube una foto del plano, y se imprimen las etiquetas QR en hojas A4 para pegarlas en cada contenedor.</p></details>
+  <details class="d3" data-3d="5" data-3d-in="0"><summary>¿Sirve para varias oficinas?</summary><p>Sí. Cada sede tiene sus zonas y su mapa, y el Balance las compara por kilos y por persona.</p></details>
+  <details class="d3" data-3d="5" data-3d-in="0"><summary>¿Qué pasa con los ordenadores viejos?</summary><p>Quedan en el inventario con su diagnóstico: reparar, reutilizar o reciclar. Ninguno sale sin el borrado de datos registrado, y el certificado se descarga en PDF.</p></details>
  </div>
 </section>
 
@@ -262,7 +319,7 @@
    <li><b>Piloto gratuito</b><span>Unas semanas con todo el equipo y el primer informe al terminar.</span></li>
   </ol>
  </div>
- <form id="df" novalidate>
+ <form id="df" class="d3" data-3d-in="0" novalidate>
   <div class="f"><label for="dn">Nombre</label><input id="dn" name="name" autocomplete="name" required maxlength="80"></div>
   <div class="f"><label for="do">Empresa o centro</label><input id="do" name="org" autocomplete="organization" required maxlength="120"></div>
   <div class="f"><label for="de">Email de trabajo</label><input id="de" name="email" type="email" autocomplete="email" required maxlength="120"></div>
@@ -289,8 +346,10 @@
 </footer>
 <script src="../js/00-errores.js"></script>
 <script src="../js/22-idiomas.js"></script>
-<script src="web.js"></script>
+<script src="web.js?v=17.1"></script>
+<script src="profundidad.js?v=17.1"></script>
 <script src="../js/25a-maqueta3d.js"></script>
-<script src="maqueta.js"></script>
+<script src="maqueta.js?v=17.1"></script>
+<script src="escena.js?v=17.1"></script>
 </body>
 </html>
