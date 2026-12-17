@@ -6,7 +6,11 @@ test("por defecto se ve lo esencial y el modo avanzado lo enseña todo", async (
   const err = vigilar(page);
   await abrirEmpresa(page, { demo: true, extra: { ep_adv: false } });
   await expect(page.locator("html")).toHaveClass(/epbasic/);
-  for (const b of await page.locator('.nv [data-t="2"]').all()) await expect(b).toBeHidden();
+  // Edificio sigue en el muelle (mapa y contenedores son esenciales), pero los equipos se esconden
+  await page.evaluate(() => tab(2));
+  await expect(page.locator("#prhero")).toBeVisible();
+  await expect(page.locator("#p2 .subtabs")).toBeHidden();
+  await expect(page.locator("#p2 .prbasic")).toBeVisible();
   await page.evaluate(() => tab(3));
   await expect(page.locator('#p4 .subtabs [data-v="inf"]')).toBeVisible();
   await expect(page.locator('#p4 .subtabs [data-v="ges"]')).toBeHidden();
@@ -15,6 +19,7 @@ test("por defecto se ve lo esencial y el modo avanzado lo enseña todo", async (
   await expect(page.locator("html")).not.toHaveClass(/epbasic/);
   expect(await page.evaluate(() => localStorage.getItem("ep_adv"))).toBe("true");
   await page.keyboard.press("Escape");
+  await page.evaluate(() => tab(3));
   await expect(page.locator('#p4 .subtabs [data-v="ges"]')).toBeVisible();
   await sinErrores(err);
 });
