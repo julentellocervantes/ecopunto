@@ -44,6 +44,14 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v29 · Que no se pierdan los datos del dispositivo
+
+Sin organización compartida, todo vive en el navegador: borrar los datos de navegación (o que Safari limpie una web tras días sin abrirla) lo borra todo. La copia de seguridad ya existía, pero nadie la recordaba.
+- **Aviso en la campana:** «Copia de seguridad», con botón «Descargar», si hay registros y la última copia tiene más de 30 días, o si nunca se ha hecho y el primer registro tiene más de 14. Al hacerla, el aviso desaparece. No sale en organizaciones compartidas, porque sus datos ya están en la nube.
+- **«Copia de seguridad e importar»** muestra la fecha de la última copia.
+- **Almacenamiento persistente:** tras las primeras recogidas, la app pide una vez al navegador que no borre sus datos por falta de espacio.
+- Pruebas en `tests/v29.spec.js`.
+
 ## v28 · CSV del historial filtrado
 
 - **«Descargar CSV» en el historial** exporta exactamente lo filtrado: por ejemplo, todo el vidrio de noviembre para el gestor de residuos, o lo de un departamento. El nombre del archivo dice qué lleva (`EcoPunto_Mi_empresa_historial_vidrio_2026-11.csv`). Usa el mismo formato que Balance › Datos, así que sirve para las mismas hojas de cálculo. Sin resultados, el botón se oculta.

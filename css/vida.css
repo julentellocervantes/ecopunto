@@ -215,3 +215,7 @@ form.hised .err:empty{display:none}
 .hisbar .hisn{margin:0}
 .hiscsv{width:auto;margin:0;min-height:38px;padding:0 14px;font-size:.88rem}
 .hiscsv[hidden]{display:none}
+
+/* ---------- 10. v29 · Última copia de seguridad (js/37-copia.js) ---------- */
+.bkult{margin:6px 0 12px;padding:8px 12px;border-radius:var(--r2,10px);font:700 .88rem/1.35 var(--sans);background:color-mix(in srgb,var(--ac) 10%,var(--paper));border:1px solid color-mix(in srgb,var(--ac) 35%,transparent)}
+.bkult.warn{background:color-mix(in srgb,var(--amar) 22%,var(--paper));border-color:color-mix(in srgb,var(--amar) 60%,var(--ink) 10%)}
