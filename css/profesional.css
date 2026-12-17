@@ -1,0 +1,81 @@
+/* ---------- v17 · Estilo profesional (html[data-pro]) ----------
+   La misma identidad que la web (stencil y colores de contenedor) en versión de oficina:
+   · Sombras suaves en vez de sombras duras de cómic; bordes finos de un solo grosor.
+   · Fondo liso y sin animación; iconos quietos.
+   · Nada se tuerce ni salta al pasar el ratón.
+   Lo activa js/32-profesional.js. Los selectores repiten [data-pro][data-th] para ganar a los temas. */
+
+html[data-pro][data-pro][data-th][data-th]{
+ --lift:0 1px 2px rgba(16,24,20,.06),0 10px 28px -14px rgba(16,24,20,.22);
+ --lift-s:0 1px 2px rgba(16,24,20,.08);
+ --line:color-mix(in srgb,var(--ink) 14%,transparent);
+ --pline:color-mix(in srgb,var(--ink) 14%,transparent);
+ --prad:14px}
+html[data-pro][data-pro][data-th="noche"][data-th],html[data-pro][data-pro][data-th="lima"][data-th]{
+ --lift:0 1px 0 rgba(255,255,255,.04) inset,0 12px 30px -14px rgba(0,0,0,.7);--lift-s:none}
+html[data-pro][data-pro][data-th][data-th] body{background-image:none!important}
+html[data-pro] #rain,html[data-pro] .omq{display:none!important}
+
+/* Tarjetas: borde fino y sombra suave */
+html[data-pro] :is(#wg>.w,.box,.stat,aside.side,.scard,.sheet .sec.scard,.cols>.box,.dash>.box,.rcol>.box,.in>.box,.meta,.tour .tcard,.act,.wsm,.mpwrap,.mpec,.mpdi,.orav,.orls .spr,.fab,.qlc,.v9pi,.spm,.wdh,.fitc){
+ border:1px solid var(--pline)!important;box-shadow:var(--lift)!important;border-radius:var(--prad)!important}
+html[data-pro] #wg>.w:hover{box-shadow:0 1px 2px rgba(16,24,20,.06),0 16px 34px -14px rgba(16,24,20,.28)!important}
+html[data-pro] .box.res.warn{border-left:4px solid var(--warn)!important}
+
+/* Controles: sin sombra dura, borde fino, sin saltos */
+html[data-pro] :is(.btn,.chip,.tools button,.kb,.wmini,.qa,.qqr,.wedit,.wpg,.demob,.subtabs,.spc,.sst,.qt button,.qps button,.bt,.rec,.qrec,.srow,.thc,.okb,.toast,.sidenav button,.wai,.tbh>i,.wstk,.wrep,.cl,.mpgo,.wlg>li,.steps>li,.tag,.spi,.wi,.wctl button,.qkin){
+ box-shadow:none!important;border-width:1px!important}
+html[data-pro] :is(.btn.ghost,.chip,.tools button,.kb,.wmini,.qqr,.wedit,.wpg,.subtabs,.spc,.sst,.qps button,.bt,.rec,.qrec,.srow,.thc,.okb,.wai,.wstk,.wrep,.cl,.wctl button,.qkin,.qa.phbtn){
+ border-color:var(--pline)!important}
+html[data-pro] :is(input,select,textarea):not([type=checkbox]):not([type=radio]){border-width:1px!important;border-color:color-mix(in srgb,var(--ink) 22%,transparent)!important;box-shadow:none!important}
+html[data-pro] :is(input,select,textarea):focus{border-color:var(--ac)!important;box-shadow:0 0 0 3px var(--ring)!important}
+html[data-pro] :is(.btn,.wmini,.tools button,.srow,.qa,.kb,.chip,.qqr,.wedit,.thc,.sidenav button,.qt button,.qps button,.bt):is(:hover,:active){transform:none!important}
+html[data-pro] .btn{border-radius:10px!important}
+html[data-pro] .qform .qsv,html[data-pro] .qact .qsv{border-radius:10px!important}
+html[data-pro] .btn:not(.ghost):hover{filter:brightness(1.15)}
+html[data-pro] :is(.btn.ghost,.wmini,.tools button,.chip,.qqr,.wedit,.srow):hover{background:color-mix(in srgb,var(--ink) 5%,var(--paper))!important}
+html[data-pro] .sidenav button.on{background:color-mix(in srgb,var(--ac) 10%,var(--paper))!important;border-color:color-mix(in srgb,var(--ac) 40%,transparent)!important}
+html[data-pro] .demob{background:color-mix(in srgb,var(--amar) 22%,var(--paper))!important;border-color:color-mix(in srgb,var(--amar) 70%,var(--ink))!important}
+html[data-pro] .brand .tg{transform:none;box-shadow:none;border-width:1px}
+
+/* Titulares más contenidos */
+html[data-pro] .hhead h1,html[data-pro] .pane>h1{font-size:clamp(1.7rem,1.1rem + 1.6vw,2.5rem)!important;letter-spacing:.01em;line-height:1}
+html[data-pro] .pane>h1::after{display:none}
+html[data-pro] #hg{text-transform:none;letter-spacing:0;font-weight:600}
+
+/* Iconos quietos: sin baile de plancha, sin rayitas, sin sombra de serigrafía */
+html[data-pro] .ic .pl,html[data-pro] .ic .a,html[data-pro] .ic .em{animation:none!important}
+html[data-pro] .ic .pl{transform:translate(1.2px,1.2px)}
+html[data-pro] .ic .em{display:none}
+html[data-pro] :is(.tools button svg,.sci svg,.sri svg,.sfld .lb svg,.xic,.mpk svg,.mpbtn svg,.mpfa svg,.mptl svg,.mpln svg,.mpec svg,.mp3k button svg,.mpw0 .btn svg,.mpsec .btn svg,.mpdi .btn svg,.wedit svg,.spc .spi svg,.spr .av svg){filter:none!important;animation:none!important}
+
+/* ---------- Franja «Indicadores clave» bajo el titular ---------- */
+.kpis{display:none}
+html[data-pro] .kpis:not(:empty){display:block;flex:none;margin:2px 0 14px}
+.kpcap{margin:0 0 6px;font-size:.8rem;color:var(--dim)}
+.kpg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.kpt{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:1px;padding:10px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--pline,var(--hair));box-shadow:var(--lift-s);cursor:pointer;min-width:0}
+.kpt:hover{border-color:color-mix(in srgb,var(--ac) 45%,transparent)}
+.kpt:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.kpt small{font:700 .72rem/1.2 var(--sans);color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+.kpt b{font:800 clamp(1.3rem,.8rem + 1vw,1.85rem)/1.1 var(--disp);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpd{font:700 .76rem/1.2 var(--sans);font-style:normal;white-space:nowrap}
+.kpd.up{color:var(--ac)}.kpd.dn{color:var(--bad)}.kpd.eq{color:var(--dim)}
+@media (max-width:1100px){.kpg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Móvil: una fila que se desliza, para que «Anotar» siga a mano */
+@media (max-width:700px){
+ html[data-pro] .kpis:not(:empty){margin:0 0 12px}
+ .kpg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;padding:2px 2px 6px;scrollbar-width:none}
+ .kpg::-webkit-scrollbar{display:none}
+ .kpt{flex:0 0 42%;scroll-snap-align:start;padding:9px 11px}}
+
+/* Avisos rectos, y la barra inferior del móvil con borde fino */
+html[data-pro] .toast{transform:translate(-50%,24px)!important;border-radius:10px!important;box-shadow:0 10px 30px -10px rgba(0,0,0,.35)!important}
+html[data-pro] .toast.on{transform:translate(-50%,0)!important}
+html[data-pro] .tabbar button{box-shadow:none!important}
+html[data-pro] .tabbar .ind{box-shadow:none!important;border-width:1px!important;border-color:var(--pline)!important}
+
+
+html[data-pro] .hhead h1{color:var(--ink)!important;-webkit-text-fill-color:currentColor!important;background:none!important;animation:none!important}
+/* Las listas de los diálogos aparecen ya puestas, sin fundido escalonado */
+html[data-pro] :is(.aurl li,.aulog li){animation:none!important}
