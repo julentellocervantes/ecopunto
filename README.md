@@ -44,6 +44,12 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v18 · Un solo estilo, fondo con el nombre de la organización
+
+- Se retira el estilo «divertido»: la app usa siempre el estilo profesional (ya no hay selector en Ajustes).
+- Fondo en movimiento con el nombre de la organización: filas de letra grande y muy tenue que se desplazan despacio por detrás de las tarjetas. Se para con «Movimiento reducido» del sistema o con el modo calma.
+- Rediseño: títulos de tarjeta en letra de texto (sin mayúsculas de cómic), esquinas más suaves, barras finas de color liso, botones con borde fino y etiquetas de campo discretas.
+
 ## v17.1 · Estilo profesional más estable y legible
 
 - El estilo profesional sale de serie en todos los espacios, también en centros educativos (el divertido se elige en Ajustes → Apariencia).

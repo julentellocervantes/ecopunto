@@ -3,22 +3,19 @@
    Para empresas y oficinas la app se pone «de trabajo»: misma identidad que la web
    (letra stencil y colores de los contenedores), pero sin sombras de cómic, sin fondo
    animado y con un panel de indicadores arriba del Inicio.
-   · Por defecto: profesional en todos los espacios (también centros educativos); el divertido se elige en Ajustes.
-   · Ajustes → Apariencia → Estilo lo cambia (se guarda por dispositivo en "ep_estilo").
+   · v18: es el único estilo (el «divertido» se retiró).
    · El atributo html[data-pro] se pone antes de pintar (script del <head> de index.html).
    · Estilos en css/profesional.css.
    ===================================================================== */
 const PRO_LU=["Un centro más limpio, entre todos","Una oficina más limpia, entre todos","Menos residuos, entre todos"];
-function proPref(){try{const v=JSON.parse(localStorage.getItem("ep_estilo")||"null");return v==="pro"||v==="fun"?v:null}catch(e){return null}}
-function proOn(){return proPref()!=="fun"}
+/* v18: el estilo divertido se ha retirado; la app siempre usa el profesional */
+function proOn(){return true}
 function proApply(){const on=proOn(),h=document.documentElement;h.toggleAttribute("data-pro",on);
  try{if(typeof BG!=="undefined"&&BG.run)BG.run(!on&&!calm)}catch(e){}
  if(typeof applyLabels==="function")applyLabels();
  if(typeof home==="function"&&$("#wg .wh"))try{home()}catch(e){}
  try{kpiRender()}catch(e){}proSeg();if(typeof tbAll==="function")setTimeout(tbAll,40)}
-function proSet(v){try{localStorage.setItem("ep_estilo",JSON.stringify(v))}catch(e){}proApply();
- if(typeof toast==="function")toast(v==="pro"?"Estilo profesional":"Estilo divertido")}
-function proSeg(){if($("#spro")&&typeof seg==="function")seg("#spro",[["pro","Profesional"],["fun","Divertido"]],proOn()?"pro":"fun",v=>proSet(v))}
+function proSeg(){}
 
 /* ---------- Textos: titular y saludo de oficina ---------- */
 {const al0=applyLabels;applyLabels=function(){al0.apply(this,arguments);const h0=$("#h0");
@@ -53,15 +50,23 @@ function kpiRender(){const b=$("#kpis");if(!b)return;if(!proOn()){b.innerHTML=""
 (function(){const h=$("#p1 .hhead");if(!h||$("#kpis"))return;const s=document.createElement("section");s.className="kpis";s.id="kpis";s.setAttribute("aria-label","Indicadores clave");h.after(s)})();
 {const wr0=wRender;wRender=function(){wr0.apply(this,arguments);try{kpiRender()}catch(e){}}}
 
-/* ---------- Ajustes → Apariencia: Estilo ---------- */
-(function proInit(){
- const mkF=()=>{if($("#sprof"))return;const f=document.createElement("div");f.className="field sfld";f.id="sprof";
-  f.innerHTML=`<span class="lb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></svg>Estilo</span><div class="seg" id="spro"></div><p class="foot" style="margin:8px 0 0">«Profesional»: tarjetas limpias, sin fondo animado y con indicadores clave en el Inicio. «Divertido»: el aspecto de cómic, pensado para centros educativos.</p>`;
-  const host=$("#sap");if(host)host.insertBefore(f,host.querySelector(".field")||null);else{const a=$("#sadvf");if(a)a.before(f)}proSeg()};
- mkF();if(typeof setUp==="function"){const o=setUp;setUp=function(){const r=o.apply(this,arguments);if(!$("#sprof"))mkF();else{const sap=$("#sap"),f=$("#sprof");if(sap&&f.parentNode!==sap)sap.insertBefore(f,sap.querySelector(".field"))}return r}}
- addEventListener("storage",e=>{if(e.key==="ep_estilo")proApply()});
+/* ---------- Arranque (v18: sin selector de estilo) ---------- */
+(function proInit(){try{localStorage.removeItem("ep_estilo")}catch(e){}
  proApply();try{if($("#wg .wh"))wRender()}catch(e){}
 })();
 
 /* v17.1 · Los diálogos aparecen ya legibles en el estilo profesional (sin fundido a medias) */
 if(typeof auOpen==="function"){const ao0=auOpen;auOpen=function(){const r=ao0.apply(this,arguments);if(proOn())document.querySelectorAll(".mpdi").forEach(d=>d.getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch(e){}}));return r}}
+
+/* ---------- v18 · Fondo en movimiento con el nombre de la organización ----------
+   Filas de texto enorme y muy tenue que se desplazan despacio (solo transform: no repinta ni parpadea).
+   El texto va en ::before (content:attr) para que los lectores de pantalla y axe no lo lean.
+   Se para con «Movimiento reducido» del sistema o con el modo calma de la app. */
+function proOrgName(){return String((typeof CFG!=="undefined"&&CFG.nombre)||(typeof meta!=="undefined"&&meta.centro)||"EcoPunto").replace(/\s*\(demo\)\s*$/i,"").trim()||"EcoPunto"}
+function orgBg(){let b=document.getElementById("orgbg");
+ if(!b){b=document.createElement("div");b.id="orgbg";b.setAttribute("aria-hidden","true");const r=document.getElementById("rain");if(r)r.after(b);else document.body.prepend(b)}
+ const n=proOrgName().toUpperCase();if(b.dataset.n===n)return;b.dataset.n=n;
+ const t=Array(Math.max(6,Math.ceil(60/Math.max(4,n.length)))).fill(n).join("   ·   ")+"   ·   ";
+ b.innerHTML=Array.from({length:7},(_,i)=>`<div class="obr${i%2?" rv":""}" style="--d:${70+i*9}s" data-t="${t.replace(/"/g,"&quot;")}"></div>`).join("")}
+{const al1=applyLabels;applyLabels=function(){const r=al1.apply(this,arguments);try{orgBg()}catch(e){}return r}}
+try{orgBg()}catch(e){}
