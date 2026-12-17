@@ -44,7 +44,8 @@ html[data-pro] .pane>h1::after{display:none}
 html[data-pro] #hg{text-transform:none;letter-spacing:0;font-weight:600}
 
 /* Iconos quietos: sin baile de plancha, sin rayitas, sin sombra de serigrafía */
-html[data-pro] .ic .pl,html[data-pro] .ic .a,html[data-pro] .ic .em{animation:none!important}
+html[data-pro] .ic .pl,html[data-pro] .ic .em{animation:none!important}
+/* v20: la parte que se mueve de cada icono (.a) está quieta y solo se anima al pasar el ratón: ver css/vida.css */
 html[data-pro] .ic .pl{transform:translate(1.2px,1.2px)}
 html[data-pro] .ic .em{display:none}
 html[data-pro] :is(.tools button svg,.sci svg,.sri svg,.sfld .lb svg,.xic,.mpk svg,.mpbtn svg,.mpfa svg,.mptl svg,.mpln svg,.mpec svg,.mp3k button svg,.mpw0 .btn svg,.mpsec .btn svg,.mpdi .btn svg,.wedit svg,.spc .spi svg,.spr .av svg){filter:none!important;animation:none!important}

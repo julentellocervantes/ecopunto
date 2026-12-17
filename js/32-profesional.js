@@ -46,7 +46,18 @@ function kpiRender(){const b=$("#kpis");if(!b)return;if(!proOn()){b.innerHTML=""
   ["Objetivo del mes",pct+" %",`<em class="kpd ${fpct>=100?"up":"dn"}">previsión ${fpct} %</em>`,`${fmt(k.kg)} de ${fmt(k.goal)} kg`],
   ["Participación",typeof CLASES!=="undefined"&&CLASES.length?`${Math.min(k.grp,CLASES.length)} <span class="kpof">/ ${CLASES.length}</span>`:String(k.grp),"",`${(typeof GP==="string"?GP:"grupos").toLowerCase()} han anotado este mes`]];
  b.innerHTML=`<h2 class="vh">Indicadores clave</h2><p class="kpcap">Del 1 al ${n.getDate()} de ${n.toLocaleDateString("es-ES",{month:"long"})}, comparado con los mismos días del mes anterior.</p><div class="kpg">${T.map(t=>`<button type="button" class="kpt" title="${esc(t[3])}"><small>${esc(t[0])}</small><b>${t[1]}</b>${t[2]}</button>`).join("")}</div>`;
- b.querySelectorAll(".kpt").forEach(x=>x.onclick=()=>tab(3))}
+ b.querySelectorAll(".kpt").forEach(x=>x.onclick=()=>tab(3));kpiCount(b)}
+/* v20 · Al abrir la app las cifras de los indicadores suben desde cero (menos de un segundo).
+   Solo en los primeros segundos (luego se repintan sin animar), y nunca con movimiento reducido o modo calma.
+   Al terminar se deja el texto exacto que calculó la app. */
+function kpiCount(b){const now=performance.now();if(!kpiCount.t)kpiCount.t=now;if(now-kpiCount.t>2500)return;
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.hasAttribute("data-calm"))return;
+ b.querySelectorAll(".kpt b").forEach(el=>{const tn=el.firstChild;if(!tn||tn.nodeType!==3)return;
+  const m=tn.nodeValue.match(/^(\d{1,3}(?:\.\d{3})*(?:,\d+)?)(.*)$/s);if(!m)return;
+  const raw=m[1],dec=(raw.split(",")[1]||"").length,v=parseFloat(raw.replace(/\./g,"").replace(",","."));if(!(v>0))return;
+  const t0=performance.now(),D=900,f=t=>{if(!tn.isConnected)return;const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);
+   tn.nodeValue=(k<1?(v*e).toLocaleString("es-ES",{minimumFractionDigits:dec,maximumFractionDigits:dec}):raw)+m[2];if(k<1)requestAnimationFrame(f)};
+  requestAnimationFrame(f)})}
 (function(){const h=$("#p1 .hhead");if(!h||$("#kpis"))return;const s=document.createElement("section");s.className="kpis";s.id="kpis";s.setAttribute("aria-label","Indicadores clave");h.after(s)})();
 {const wr0=wRender;wRender=function(){wr0.apply(this,arguments);try{kpiRender()}catch(e){}}}
 

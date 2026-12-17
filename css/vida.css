@@ -1,0 +1,81 @@
+/* =====================================================================
+   v20 · Vida: movimiento suave y algo de personalidad
+   · Nada se mueve solo en bucle (eso parpadeaba en v17): todo responde a algo,
+     sea abrir una sección, pasar el ratón o elegir una opción, y se anima una sola vez.
+   · Se usan transform y opacity, que no repintan la página.
+   · Con «Movimiento reducido» del sistema o con el modo calma de la app no hay animaciones,
+     pero se mantienen los colores y los relieves.
+   ===================================================================== */
+:root{
+ --v-out:cubic-bezier(.22,1,.36,1);       /* frena suave al llegar */
+ --v-spring:cubic-bezier(.34,1.56,.64,1); /* se pasa un poco y vuelve */
+ --v-lift:0 1px 2px rgba(16,24,20,.06),0 18px 36px -18px rgba(16,24,20,.32)}
+
+/* ---------- 1. Iconos de cabecera: baldosa con relieve y color de la tarjeta ---------- */
+html[data-pro] .wh .wi{
+ background:linear-gradient(150deg,color-mix(in srgb,var(--wc) 78%,#fff) 0%,var(--wc) 55%,color-mix(in srgb,var(--wc) 82%,#000) 100%)!important;
+ border:0!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.14),0 6px 14px -7px color-mix(in srgb,var(--wc) 80%,transparent)!important;
+ border-radius:11px!important}
+html[data-pro] .wh .wi .ic{filter:drop-shadow(0 1px 0 rgba(0,0,0,.22))}
+/* Recuadros pequeños de icono (acciones, equipos, categorías): fondo tintado y relieve suave */
+html[data-pro] :is(.wapp .wai,#cats .bti,.wtc){border:0!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent),0 4px 10px -6px rgba(16,24,20,.3)!important}
+html[data-pro] .wapp .wai{background:linear-gradient(150deg,var(--paper),color-mix(in srgb,var(--ac) 12%,var(--paper)))!important}
+
+/* ---------- 2. Indicadores clave: franja de color propia y cifra con más presencia ---------- */
+html[data-pro] .kpt{position:relative;overflow:hidden}
+html[data-pro] .kpt::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--kc,var(--ac));opacity:.9}
+html[data-pro] .kpt:nth-child(1){--kc:var(--verde)}
+html[data-pro] .kpt:nth-child(2){--kc:var(--azul)}
+html[data-pro] .kpt:nth-child(3){--kc:color-mix(in srgb,var(--verde) 60%,var(--azul))}
+html[data-pro] .kpt:nth-child(4){--kc:var(--amar)}
+html[data-pro] .kpt:nth-child(5){--kc:var(--naran)}
+html[data-pro] .kpt:nth-child(6){--kc:var(--marron)}
+html[data-pro] .kpt::after{content:"";position:absolute;right:-28px;top:-28px;width:84px;height:84px;border-radius:50%;
+ background:radial-gradient(circle,color-mix(in srgb,var(--kc,var(--ac)) 16%,transparent),transparent 70%);pointer-events:none}
+
+/* ---------- 3. Botones de tipo de residuo: el elegido lleva un brillo de su color ---------- */
+html[data-pro] .qt button.on{box-shadow:0 8px 18px -10px color-mix(in srgb,var(--c,var(--ac)) 90%,transparent)!important}
+
+/* ---------- 4. Movimiento (solo si el sistema y la app lo permiten) ----------
+   La entrada de las tarjetas y el llenado de las barras al abrir una sección los hace js/33-vida.js. */
+@media (prefers-reduced-motion:no-preference){
+
+ /* Tarjetas: se elevan un poco al pasar el ratón (no mientras se arrastran ni al personalizar) */
+html:not([data-calm])[data-pro] :is(#wg>.w,.tb>.tbw>.box,.kpt,.stat){transition:transform .35s var(--v-out),box-shadow .35s var(--v-out),border-color .25s}
+html:not([data-calm])[data-pro] :is(#wg:not(.edit)>.w:not(.lift),.tb>.tbw:not(.tblift)>.box,.kpt,.stat):hover{transform:translateY(-3px);box-shadow:var(--v-lift)!important}
+
+ /* Icono de cabecera: se inclina con un rebote al pasar por la tarjeta */
+html:not([data-calm])[data-pro] .wh .wi{transition:transform .45s var(--v-spring)}
+html:not([data-calm])[data-pro] :is(#wg>.w,.tbw):hover .wh .wi{transform:rotate(-6deg) scale(1.08)}
+
+ /* Iconos: quietos en reposo, su parte móvil se anima al pasar el ratón o enfocar */
+html:not([data-calm])[data-pro] .ic .a{animation-play-state:paused!important}
+html:not([data-calm])[data-pro] :is(button,a,label,.chip,.rec,.kpt,.wapp button,.wat button,#wg>.w .wh,.tbw .wh):is(:hover,:focus-visible) .ic .a{animation-play-state:running!important}
+
+ /* Botones: se hunden un poco al pulsar y vuelven con rebote */
+html:not([data-calm])[data-pro] :is(.btn,.qt button,.wapp button,.chip,.kb,.seg button,.subtabs button,.wmini,.qa,.qqr,.sidenav button,.tabbar button){transition:scale .35s var(--v-spring),background-color .2s,border-color .2s,color .2s,box-shadow .25s}
+html:not([data-calm])[data-pro] :is(.btn,.qt button,.wapp button,.chip,.kb,.seg button,.subtabs button,.wmini,.qa,.qqr,.sidenav button,.tabbar button):active{scale:.96;transition-duration:.08s}
+
+ /* Tipo de residuo: al pasar se levanta; al elegirlo, el icono da un saltito */
+html:not([data-calm])[data-pro] .qt button:not(.on):hover{translate:0 -2px}
+html:not([data-calm])[data-pro] .qt button{transition:translate .3s var(--v-out),scale .35s var(--v-spring),background-color .2s,border-color .2s,box-shadow .25s}
+html:not([data-calm])[data-pro] .qt button.on .ic{animation:vPop .5s var(--v-spring)}
+
+ /* Accesos y avisos: la flecha o el icono avanzan un poco */
+html:not([data-calm])[data-pro] .wapp button{transition:transform .3s var(--v-out),box-shadow .3s,border-color .2s,scale .35s var(--v-spring)}
+html:not([data-calm])[data-pro] .wapp button:hover{transform:translateY(-2px);box-shadow:0 10px 20px -14px rgba(16,24,20,.45)!important;border-color:color-mix(in srgb,var(--ac) 45%,transparent)!important}
+html:not([data-calm])[data-pro] .wapp button:hover .wai{transform:scale(1.08) rotate(-4deg)}
+html:not([data-calm])[data-pro] .wapp .wai{transition:transform .4s var(--v-spring)}
+html:not([data-calm])[data-pro] .wlk{transition:color .2s,translate .3s var(--v-out)}
+html:not([data-calm])[data-pro] .wlk:hover{translate:3px 0}
+
+ /* Barra lateral: el contenedor de cada sección da un saltito al pasar */
+html:not([data-calm])[data-pro] .sidenav button .bin,html:not([data-calm])[data-pro] .nv button .bin{transition:transform .4s var(--v-spring)}
+html:not([data-calm])[data-pro] :is(.sidenav,.nv) button:hover .bin{transform:translateY(-2px) rotate(-4deg)}
+
+ /* Avisos (toast) entran deslizando con rebote */
+html:not([data-calm])[data-pro] .toast{transition:transform .45s var(--v-spring),opacity .25s!important}
+}
+@keyframes vPop{0%{transform:scale(.7) rotate(-8deg)}60%{transform:scale(1.12) rotate(3deg)}100%{transform:none}}
+@media print{html[data-pro] .kpt::before,html[data-pro] .kpt::after{display:none}}
