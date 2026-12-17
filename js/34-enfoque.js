@@ -121,3 +121,6 @@ function balVacio(){const p=$("#p4"),d=p&&p.querySelector(".dash");if(!d)return;
   n.querySelector("button").onclick=()=>tab(1);d.before(n)}}
 {const pv=panel;panel=function(){const r=pv.apply(this,arguments);try{balVacio()}catch(e){}return r}}
 try{balVacio()}catch(e){}
+
+/* v24 · Versión de la app al pie de Ajustes: es lo primero que se pregunta cuando algo falla */
+{const v=$("#stver");if(v&&window.EP_VER)v.textContent="EcoPunto "+window.EP_VER.replace(/\.0$/,"")}

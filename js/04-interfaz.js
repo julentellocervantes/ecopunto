@@ -4,7 +4,12 @@ function seed(){const n=Date.now();let sd=7;const R=()=>(sd=(sd*9301+49297)%2332
  for(let i=0;i<42;i++){const t=ty[i%ty.length];out.push({id:"s"+i,ts:n-Math.floor(i*2.1*864e5+R()*6e7),clase:CLASES[Math.floor(R()*CLASES.length)],zona:ZONAS[Math.floor(R()*ZONAS.length)],tipo:t,kg:Math.max(.2,Math.round((KG[t]||2)*(.5+R())*10)/10),reuse:t==="electronica"&&R()<.6})}
  return out}
 let recs=S.get("ep_recs",null);if(recs==="demo"){recs=seed();S.set("ep_recs",recs)}else if(!Array.isArray(recs))recs=[];
-recs=recs.filter(r=>r&&T[r.tipo]&&r.kg>0);
+/* v24: los registros guardados se revisan al cargar: kilos con coma o en texto se convierten, y se descartan
+   los que no tienen tipo conocido, fecha válida o unos kilos razonables (más de 0 y hasta 10 000, como al anotar) */
+function recsOk(L){return(Array.isArray(L)?L:[]).filter(r=>{if(!r||typeof r!=="object"||!T[r.tipo])return false;
+ if(typeof r.kg==="string")r.kg=parseFloat(r.kg.replace(",","."));if(typeof r.ts==="string")r.ts=/^\d+$/.test(r.ts)?+r.ts:Date.parse(r.ts);
+ return typeof r.kg==="number"&&r.kg>0&&r.kg<=10000&&Number.isFinite(r.ts)&&r.ts>0})}
+recs=recsOk(recs);
 let goal=Number(S.get("ep_goal",(60)));if(!(goal>0))goal=(60);
 const root=document.documentElement;let calm=false;
 

@@ -44,6 +44,16 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v24 · Datos a salvo y errores que se explican
+
+- **Sin pérdidas silenciosas.** Si el navegador se queda sin espacio, la app avisa de que el último cambio no se ha guardado y propone la copia de seguridad o la nube. Antes fallaba sin decir nada.
+- **Datos guardados revisados al cargar.** Kilos escritos con coma o como texto se convierten; se descartan los registros sin tipo conocido, sin fecha válida o con kilos fuera de lo razonable (más de 0 y hasta 10 000 kg, el mismo límite que al anotar). También al salir de una organización compartida.
+- **Versión real en los avisos de error.** Los avisos automáticos de errores decían siempre «13.0.0»; ahora llevan la versión publicada (una prueba vigila que coincida con `sw.js`). La versión también sale al pie de Ajustes, para soporte.
+- **Página pública de impacto.** Enlace mal copiado, página desactivada o sin conexión: cada caso tiene su título, una explicación y una salida («Reintentar», «Conocer EcoPunto»). Corregida la concordancia «la ha desactivado». La gráfica empieza en el primer mes con datos.
+- **Modo pantalla:** la evolución mensual empieza en el primer mes con datos.
+- Rendimiento comprobado con 10 000 recogidas: cada sección se pinta en menos de 0,15 s.
+- Pruebas en `tests/v24.spec.js`.
+
 ## v23 · Informes de imprenta y pantallas sin texto cortado
 
 - **Informe PDF.** Cada título reserva el sitio de lo que lleva debajo (tabla, barras o gráfico), así que ninguno se queda solo al pie de página. Las conclusiones van justo tras el análisis; el detalle de registros pasa a un **anexo** al final y las referencias salen en letra pequeña, como una bibliografía. Con la demo, 4 páginas en vez de 5.

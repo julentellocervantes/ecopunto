@@ -19,7 +19,7 @@ function applyOrg(o){ORG=o;CLASES=o.groups.slice();ZONAS=o.zones.slice();GL=o.gr
  if(!$("#ql").hidden){const g=$("#qg"),v=g.value;g.innerHTML=`<option value="">Elige…</option>`+CLASES.map(c=>`<option${c===v?" selected":""}>${esc(c)}</option>`).join("");$("#qgl").textContent=GL}
  if(!S.get("ep_cfg",null)&&tp!==CFG.tp){const c=defCfg(tp);c.nombre=o.name;S.set("ep_cfg",c);try{sessionStorage.setItem("ep_skip","1")}catch(e){}location.reload()}}
 function leaveOrg(){ORG=null;INVOLD=false;S.set("ep_org","");INV=S.get("ep_inv",[]);if(!Array.isArray(INV))INV=[];INVNO="";CLASES=CLASES0.slice();ZONAS=ZONAS0.slice();GL=CFG.gL;GP=cap(CFG.gP);invForm();
- {const r=S.get("ep_recs",[]),g=Number(S.get("ep_goal",60)),m=S.get("ep_meta",{centro:"",autores:""});recs=Array.isArray(r)?r:[];goal=g>0?g:60;meta.centro=m.centro||"";meta.autores=m.autores||""}buildRegSegs();refreshViews();orgUI()}
+ {const r=S.get("ep_recs",[]),g=Number(S.get("ep_goal",60)),m=S.get("ep_meta",{centro:"",autores:""});recs=recsOk(r);goal=g>0?g:60;meta.centro=m.centro||"";meta.autores=m.autores||""}buildRegSegs();refreshViews();orgUI()}
 const toRec=r=>({id:"q"+r.cid,cid:r.cid,ts:r.ts,clase:r.clase,zona:r.zona,tipo:r.tipo,kg:r.kg,reuse:r.reuse,est:!!r.est,pend:1});
 async function connect(code,quiet){code=String(code||"").trim().toUpperCase();if(!code)return;
  if(!sb){if(!quiet)toast("Falta la conexión con el servidor (Ajustes → Conexión)");return}

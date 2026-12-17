@@ -28,7 +28,10 @@ const SP=(function(){const g=k=>{try{const v=localStorage.getItem(k);return v?JS
   newId(){return L.some(x=>x.id==="main")?"o"+Date.now().toString(36):"main"},
   del(id){const p=px(id);SPK.forEach(k=>{try{localStorage.removeItem(p+k)}catch(e){}});L=L.filter(x=>x.id!==id);if(!L.length)L=[{id:"main",k:"org",n:"Mi organización"}];s("ep_spaces",L);if(cur===id){cur=L[0].id;s("ep_space",cur)}return cur}}})();
 document.documentElement.dataset.sp=SP.id==="demo"?"demo":"org";
-const S={get(k,d){try{const v=localStorage.getItem(SP.key(k));return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(SP.key(k),JSON.stringify(v))}catch(e){}}};
+const S={get(k,d){try{const v=localStorage.getItem(SP.key(k));return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(SP.key(k),JSON.stringify(v));return true}catch(e){
+ /* v24: si el navegador se queda sin espacio, avisar en vez de perder el cambio sin decir nada */
+ if(!S.warned&&e&&(e.name==="QuotaExceededError"||e.code===22||e.code===1014)){S.warned=true;setTimeout(()=>{if(typeof toast==="function")toast("No queda espacio en este dispositivo y el último cambio no se ha guardado. Descarga una copia de seguridad en Ajustes o comparte la organización para guardar en la nube.");const t=document.getElementById("toast");if(t){clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),10000)}},0)}
+ return false}}};
 const tc=c=>{const v=[1,3,5].map(i=>{const x=parseInt(c.substr(i,2),16)/255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]>.3?"#07131E":"#fff"};
 const fmt=n=>(Math.round(n*10)/10).toLocaleString("es-ES"),fq=n=>n>=10?Math.round(n).toLocaleString("es-ES",{useGrouping:true}):fmt(n);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));

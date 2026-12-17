@@ -7,9 +7,9 @@
    En localhost no se envía nada: se guarda en window.EP_ERRS para las pruebas.
    ===================================================================== */
 (function(){
- var VER="13.0.0",URL0="https://dzznmsfskcuzsteofvnj.supabase.co",KEY0="sb_publishable_qRfbWDM6DjIav2M1Aa8QBQ_JHZQbzZK";
+ var VER="24.0.0",URL0="https://dzznmsfskcuzsteofvnj.supabase.co",KEY0="sb_publishable_qRfbWDM6DjIav2M1Aa8QBQ_JHZQbzZK";
  var sent={},count=0,MAX=10,LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
- window.EP_ERRS=[];
+ window.EP_ERRS=[];window.EP_VER=VER;
  function ls(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
  function orgCode(){try{if(typeof ORG!=="undefined"&&ORG&&ORG.code)return ORG.code}catch(e){}
   var sp=ls("ep_space"),k=(!sp||sp==="main")?"ep_org":sp+":ep_org";return ls(k)||""}
