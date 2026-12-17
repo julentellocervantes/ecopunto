@@ -2,7 +2,7 @@
    La página siempre se pide primero a la red: quien abre el enlace ve la última versión publicada.
    Sin conexión, se usa la copia guardada. El código de css/ y js/ también se pide primero a la red.
    Sube VERSION cuando cambies archivos de vendor/, fonts/ o icons/, o añadas archivos nuevos a css/ o js/. */
-const VERSION = "ecopunto-v17.0.0";
+const VERSION = "ecopunto-v17.1.0";
 const CORE = [
   "./", "index.html", "admin.html", "manifest.webmanifest",
   "css/admin.css", "css/ajustes-temas.css", "css/mapa.css", "css/empresa.css", "css/v9.css", "css/tablero.css", "css/pulido.css", "css/movil.css", "css/base.css", "css/organizacion.css", "css/secciones.css", "css/vivo.css", "css/widgets.css", "js/01-base.js", "js/02-iconos.js", "js/03-buscar.js", "js/04-interfaz.js", "js/05-clasificar.js", "js/06-equipos.js", "js/07-balance.js", "js/08-animacion.js", "js/09-nube.js", "js/10-widgets.js", "js/11-mejoras.js", "js/12-ajustes.js", "js/13-anotar-qr.js", "js/14-configuracion.js", "js/15-arranque.js", "js/16-mapa.js", "js/17-plano.js", "js/18-empresa.js", "js/19-albaran.js", "js/20-informe-anual.js", "js/21-tutorial.js", "js/22-idiomas.js", "js/23-v9.js", "js/24-tablero.js", "js/25a-maqueta3d.js", "js/25-mapa3d.js", "js/26-pulido.js", "js/27-movil.js", "js/28-organizacion.js", "js/29-automatico.js", "css/automatico.css", "js/00-errores.js", "js/30-avanzado.js", "css/avanzado.css", "css/armonia.css", "css/profesional.css", "js/32-profesional.js", "impacto.html", "js/i18n/textos.js", "js/admin.js",
