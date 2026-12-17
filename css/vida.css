@@ -201,3 +201,13 @@ form.hised .err:empty{display:none}
 @media (max-width:640px){.hebt .btn{flex:1}}
 .hisbt>button.hised,.hisbt>button.hisx{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;margin:0;display:grid;place-items:center;border-radius:var(--r2,10px);box-sizing:border-box}
 @media (max-width:640px){.hist small{white-space:normal}.hisr{gap:8px}}
+
+/* ---------- 9. v27 · Fecha al anotar (js/36-anotar-fecha.js) ---------- */
+.rfrow{display:grid;gap:8px}
+#rdt.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#rdt.seg button{width:100%;margin:0}
+.rfrow input[type=date]{width:100%;max-width:20rem}
+.rfrow input[hidden]{display:none}
+.rfnote{margin:8px 0 0;padding:8px 12px;border-radius:var(--r2,10px);font:700 .88rem/1.35 var(--sans);
+ background:color-mix(in srgb,var(--amar) 22%,var(--paper));border:1px solid color-mix(in srgb,var(--amar) 60%,var(--ink) 10%);color:var(--ink)}
+.rfnote[hidden]{display:none}

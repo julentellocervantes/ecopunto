@@ -23,9 +23,9 @@ let reuse=true;seg("#rseg",[[true,"Reutilizado o reparado"],[false,"Reciclado"]]
 function add(){const raw=$("#rk").value.trim().replace(",","."),kg=parseFloat(raw),er=$("#rerr"),k=$("#rk");
  if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>10000){er.textContent="Escribe los kilos con un número mayor que 0, por ejemplo 2,5.";k.classList.add("bad");k.setAttribute("aria-invalid","true");k.focus();return}
  er.textContent="";k.classList.remove("bad");k.removeAttribute("aria-invalid");
- const t=R.t,it={id:"r"+Date.now(),ts:Date.now(),clase:R.c,zona:R.z,tipo:t,kg,reuse:t==="electronica"&&reuse,est:estOn,...(estOn?{m:{f:E.f,n:E.n,l:E.l}}:{})};k.value="";estOn=false;fx($("#radd"));
+ const t=R.t,it={id:"r"+Date.now(),ts:typeof anotarTs==="function"?anotarTs():Date.now(),clase:R.c,zona:R.z,tipo:t,kg,reuse:t==="electronica"&&reuse,est:estOn,...(estOn?{m:{f:E.f,n:E.n,l:E.l}}:{})};k.value="";estOn=false;fx($("#radd"));
  if(cloud()){cloudAdd(it);return}
- recs.unshift(it);saveLocal();rsum();const c=co2(it);toast("✓ Guardado: "+fmt(kg)+" kg de "+T[t].n.toLowerCase()+(c>0?" · "+fmt(c)+" kg CO2 evitados":""))}
+ recs.unshift(it);if(it.ts<Date.now()-6e4)recs.sort((a,b)=>b.ts-a.ts);saveLocal();rsum();const c=co2(it);toast("✓ Guardado: "+fmt(kg)+" kg de "+T[t].n.toLowerCase()+(it.ts<Date.now()-6e4?" ("+fd(it.ts)+")":"")+(c>0?" · "+fmt(c)+" kg CO2 evitados":""))}
 $("#radd").onclick=add;$("#rk").addEventListener("keydown",e=>{if(e.key==="Enter")add()});
 
 /* ---------- 2b. Inventario de equipos (RAEE) y certificado de borrado ---------- */

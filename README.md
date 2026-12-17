@@ -44,6 +44,16 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v27 · Fecha al anotar
+
+- **Hoy · Ayer · Otro día** en Anotar. Antes todo se guardaba con la hora del momento, así que quien anota el viernes lo de la semana (o lo de ayer, que se olvidó) repartía mal el balance mensual y la serie semanal.
+  - «Hoy» es lo de siempre.
+  - «Ayer» y «Otro día» guardan ese día a la hora actual. El calendario no deja elegir días futuros ni de hace más de 2 años.
+  - Mientras no sea hoy, un aviso amarillo dice con qué fecha se guardará («Se guardará con fecha miércoles, 16 de diciembre»), y la confirmación lleva la fecha.
+  - La elección se mantiene para anotar varias seguidas y vuelve sola a «Hoy» al salir de Anotar o tras 15 minutos sin anotar.
+  - En organizaciones compartidas la fecha viaja al servidor; no hace falta cambiar la base de datos.
+- Pruebas en `tests/v27.spec.js`.
+
 ## v26 · Corregir registros
 
 - **«Corregir» en cada fila del historial** (✎ junto a ×). Antes, un 5 kg que era 0,5 o un departamento equivocado solo se arreglaba borrando y volviendo a anotar, y la fecha original se perdía. Ahora se abre el registro con sus datos: tipo, kilos (admite coma), fecha (no futura), departamento, zona, segunda vida y peso estimado.
