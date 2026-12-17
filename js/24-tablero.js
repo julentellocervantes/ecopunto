@@ -78,7 +78,7 @@ function tbLayout(id,flow){const d=tbDef(id),g=d&&d.el();if(!g||!g.getClientRect
  /* un widget más alto que la página: sus listas pasan a ir por páginas */
  if(typeof fitList==="function")L.filter(it=>it.tall).forEach(it=>FITL.forEach(s=>it.e.querySelectorAll(s).forEach(fitList)));
  /* y si aun así no cabe, la página se puede bajar (nunca se corta el texto) */
- let sc=false;L.filter(it=>it.tall).forEach(it=>{const b=it.e.classList.contains("tbflex")?it.e.querySelector(":scope>.box")||it.e:it.e;if(it.e.scrollHeight>it.e.clientHeight+2||b.scrollHeight>b.clientHeight+2)sc=true});if(paged){const gb=g.getBoundingClientRect().bottom;if(L.some(it=>it.p===M.p&&it.e.offsetHeight&&it.e.getBoundingClientRect().bottom>gb+4))sc=true}
+ let sc=false;L.filter(it=>it.tall).forEach(it=>{const b=it.e.classList.contains("tbflex")?it.e.querySelector(":scope>.box")||it.e:it.e;if(it.e.scrollHeight>it.e.clientHeight+2||b.scrollHeight>b.clientHeight+2)sc=true});
  /* si aun así no cabe, esa sección se coloca seguida y se baja con normalidad (nunca se corta el texto) */
  if(sc&&!flow){tbLayout(id,true);return}
  g.classList.toggle("tbscroll",!!flow&&big);

@@ -181,3 +181,5 @@ function kioRender(){if(!KIO)return;const s=stats(),n=new Date(),M0=new Date(n.g
  KIO.querySelector(".kx").onclick=kioClose}
 (function(){const st=$("#st");if(!st||$("#hkio"))return;const b=document.createElement("button");b.type="button";b.id="hkio";b.className="org-only";b.title="Modo pantalla para la tele";
  b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M10 8.5v4l3.5-2z" fill="currentColor" stroke="none"/></svg>Modo pantalla`;b.onclick=()=>{vib(8);kioOpen()};st.before(b)})();
+/* vuelta a la versión anterior al rediseño: los widgets que aquel cambio guardó vuelven a la portada */
+(function(){try{const s=S.get("ep_home",null);if(s&&s.q16){if(Array.isArray(s.h))s.h=s.h.filter(k=>!["meta","mes","app","tip","bins","inf","team","part"].includes(k));delete s.q16;S.set("ep_home",s);if(typeof WST!=="undefined")WST=null}}catch(e){}})();
