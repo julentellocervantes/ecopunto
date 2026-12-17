@@ -131,7 +131,9 @@ html[data-pro] .tag{font-size:12px!important}
 html[data-pro] .mb small{font-size:11.5px!important}
 
 /* Anotar, Equipos y Balance: cada tarjeta ocupa su ancho y la altura que pida su contenido (sin solaparse) */
-html[data-pro] .tb:not(#wg){grid-template-rows:none!important;grid-auto-rows:auto!important;grid-auto-flow:row dense!important;align-items:start!important}
-html[data-pro] .tb:not(#wg)>.tbw{grid-column:span var(--tw,1)!important;grid-row:auto!important}
 html[data-pro] #p4 .dash>.stats{--tw:2!important}
 html[data-pro] #rt button,html[data-pro] #rt button *{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}
+/* Las filas del tablero crecen si una tarjeta pide más alto (nada se monta encima de la de abajo); el orden y el arrastre no cambian */
+html[data-pro] .tb:not(#wg){grid-auto-rows:minmax(8px,auto)!important}
+html[data-pro] .mpdi *{animation:none!important}
+html[data-pro] .aurl label.ck small{font-size:13px!important;line-height:1.35}
