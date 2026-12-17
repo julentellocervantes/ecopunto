@@ -36,7 +36,7 @@
 <link rel="stylesheet" href="css/avanzado.css">
 <link rel="stylesheet" href="css/armonia.css">
 <link rel="stylesheet" href="css/profesional.css">
-<script>try{var _c=JSON.parse(localStorage.getItem("ep_space")||"null"),_k=(!_c||_c==="main")?"ep_cfg":_c+":ep_cfg",_f=JSON.parse(localStorage.getItem(_k)||"null"),_e=JSON.parse(localStorage.getItem("ep_estilo")||"null");if(_e==="pro"||(_e!=="fun"&&!(_f&&_f.tp==="edu")))document.documentElement.setAttribute("data-pro","")}catch(e){}</script>
+<script>try{if(JSON.parse(localStorage.getItem("ep_estilo")||"null")!=="fun")document.documentElement.setAttribute("data-pro","")}catch(e){document.documentElement.setAttribute("data-pro","")}</script>
 <script>try{if(JSON.parse(localStorage.getItem("ep_adv")||"false")!==true)document.documentElement.classList.add("epbasic")}catch(e){}</script>
 <style>
 .gauge .wv{fill:var(--pc)}.gauge .sh{fill:url(#lqs);pointer-events:none}

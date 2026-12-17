@@ -3,14 +3,14 @@
    Para empresas y oficinas la app se pone «de trabajo»: misma identidad que la web
    (letra stencil y colores de los contenedores), pero sin sombras de cómic, sin fondo
    animado y con un panel de indicadores arriba del Inicio.
-   · Por defecto: profesional en empresa/oficina y «otro», divertido en centros educativos.
+   · Por defecto: profesional en todos los espacios (también centros educativos); el divertido se elige en Ajustes.
    · Ajustes → Apariencia → Estilo lo cambia (se guarda por dispositivo en "ep_estilo").
    · El atributo html[data-pro] se pone antes de pintar (script del <head> de index.html).
    · Estilos en css/profesional.css.
    ===================================================================== */
 const PRO_LU=["Un centro más limpio, entre todos","Una oficina más limpia, entre todos","Menos residuos, entre todos"];
 function proPref(){try{const v=JSON.parse(localStorage.getItem("ep_estilo")||"null");return v==="pro"||v==="fun"?v:null}catch(e){return null}}
-function proOn(){const p=proPref();return p?p==="pro":CFG.tp!=="edu"}
+function proOn(){return proPref()!=="fun"}
 function proApply(){const on=proOn(),h=document.documentElement;h.toggleAttribute("data-pro",on);
  try{if(typeof BG!=="undefined"&&BG.run)BG.run(!on&&!calm)}catch(e){}
  if(typeof applyLabels==="function")applyLabels();
