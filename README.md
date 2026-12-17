@@ -44,6 +44,13 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v17 · Estilo profesional
+- **Estilo profesional por defecto en empresas y oficinas** (y en «Otro»); los centros educativos siguen con el estilo divertido. Se cambia en Ajustes → Apariencia → **Estilo** (se guarda por dispositivo en `ep_estilo`).
+- Misma identidad que la web (stencil y colores de contenedor), pero en versión de oficina: tarjetas con borde fino y sombra suave en vez de sombras de cómic, fondo liso sin animación ni nombre de la empresa desfilando, iconos quietos, avisos rectos y nada que salte al pasar el ratón.
+- Titular «Panel de residuos» (si la frase de portada no se ha personalizado) y, encima, la organización y la fecha en vez del saludo.
+- **Widget «Indicadores clave»**, justo después de «Anotar recogida» en estilo profesional: kilos del mes, tasa de separación, CO2 evitado, kilos por persona (o ahorro estimado), objetivo con previsión y participación. Cada cifra se compara con los mismos días del mes anterior. En móvil sale compacto para que Anotar siga a mano.
+- Código: `js/32-profesional.js`, `css/profesional.css` y un script de una línea en el `<head>` de `index.html` que pone `html[data-pro]` antes de pintar.
+
 ## v13 · Lista para vender
 - **Modo sencillo por defecto:** la app enseña anotar, contenedores, balance e informe. Ajustes → Apariencia → **Modo avanzado** (o Inicio → Personalizar) muestra equipos/RAEE, liga, retos, sedes, gestores, ESG, piloto automático y modo pantalla. Se guarda por dispositivo (`ep_adv`). Código: `js/30-avanzado.js`, `css/avanzado.css`.
 - **Aviso de errores gratis:** `js/00-errores.js` manda los fallos de JavaScript (sin datos personales) a Supabase; los responsables los ven en `admin.html` → Errores de la app. SQL: `supabase/v13_errores.sql`.
