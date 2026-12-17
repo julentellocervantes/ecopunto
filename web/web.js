@@ -70,3 +70,14 @@ if(typeof i18nPicker==="function"){const sel=i18nPicker(document.querySelector("
  size();paint();addEventListener("resize",()=>{size();paint()});
  if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis)go()}).observe(st);else{vis=true;go()}
  document.addEventListener("visibilitychange",go)})();
+/* ---------- Móvil: precios en carrusel y tabla por plan ---------- */
+(function(){const row=document.querySelector(".plans"),dots=[...document.querySelectorAll(".plans-dots i")];if(!row)return;
+ const cards=[...row.children],mq=matchMedia("(max-width:760px)");
+ const cur=()=>{const c=row.scrollLeft+row.clientWidth/2;let b=0,d=1e9;cards.forEach((k,i)=>{const m=k.offsetLeft+k.offsetWidth/2,x=Math.abs(m-c);if(x<d){d=x;b=i}});return b};
+ const paint=()=>{const i=cur();dots.forEach((d,j)=>d.classList.toggle("on",j===i))};
+ row.addEventListener("scroll",()=>requestAnimationFrame(paint),{passive:true});
+ /* Al llegar al móvil, el carrusel se abre en el plan recomendado */
+ const start=()=>{if(!mq.matches)return;const r=row.querySelector(".rec");if(r)row.scrollLeft=r.offsetLeft-(row.clientWidth-r.offsetWidth)/2;paint()};
+ start();mq.addEventListener("change",start);addEventListener("load",start)})();
+(function(){const t=document.querySelector(".cmp table"),bs=[...document.querySelectorAll(".cmp-tabs button")];if(!t)return;
+ bs.forEach(b=>b.addEventListener("click",()=>{t.dataset.sel=b.dataset.col;bs.forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}))})();

@@ -417,3 +417,68 @@ video{background:#E9EDE7}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:640px){.cmp{padding:18px 12px}.cmp th,.cmp td{padding:10px 8px}}
 @media (prefers-reduced-motion:reduce){.cube,.stack{animation:none}.cube{transform:rotateX(-22deg) rotateY(-35deg)}}
+
+/* ---------- Reescalado: tamaños que fluyen con la pantalla ----------
+   Un solo juego de medidas para todo: el texto, los márgenes de sección y los huecos entre tarjetas
+   crecen de forma continua desde el móvil (360 px) hasta el escritorio ancho (1440 px). */
+:root{--gap:clamp(14px,1rem + 1.2vw,32px);--sec:clamp(56px,2.5rem + 6vw,140px);--card-pad:clamp(18px,.9rem + 1vw,30px)}
+.pro,.roles,.sheet-sec,.plans-sec,.faq,.demo,.m3{padding-top:var(--sec);padding-bottom:var(--sec)}
+.plans,.pro-grid,.role-grid,.faq-list,.facts{gap:var(--gap)}
+.plan,.cmp,#df{padding:var(--card-pad)}
+.plan h3{font-size:clamp(1.5rem,1.2rem + 1vw,1.9rem)}
+.price{font-size:clamp(2.4rem,1.8rem + 2vw,3.6rem)}
+.cmp-tabs{display:none}
+.plans-dots{display:none}
+
+/* Tableta: dos planes por fila y la tabla con la columna de funciones algo más estrecha */
+@media (max-width:1180px) and (min-width:761px){.cmp tbody th[scope="row"]{width:32%}}
+
+/* Móvil */
+@media (max-width:760px){
+ /* Precios: carrusel deslizable con el siguiente plan asomando; se abre en el recomendado */
+ .plans{display:flex;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  margin:clamp(22px,5vw,34px) calc(-1 * var(--pad)) 0;padding:18px var(--pad) 30px;scroll-padding:0 var(--pad);perspective:none}
+ .plans::-webkit-scrollbar{display:none}
+ .plan{flex:0 0 min(84%,340px);scroll-snap-align:center}
+ .plan.rec{transform:none}
+ .plans-dots{display:flex;justify-content:center;gap:8px;margin-top:2px}
+ .plans-dots i{width:8px;height:8px;border-radius:99px;background:#C3C8C2;transition:width .3s,background-color .3s}
+ .plans-dots i.on{width:26px;background:var(--ink)}
+ .plans-hd{display:block}
+ .bill{margin-top:18px}
+ .win{font-size:1rem}
+ /* Tabla: un plan cada vez, elegido arriba */
+ .cmp{padding:20px 16px 12px}
+ .cmp-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 14px;padding:5px;border:3px solid var(--ink);border-radius:16px;background:var(--paper)}
+ .cmp-tabs button{appearance:none;border:0;border-radius:11px;background:transparent;color:var(--ink);font:800 .95rem/1.15 Atkinson,sans-serif;min-height:44px;padding:8px 6px;cursor:pointer}
+ .cmp-tabs button[aria-pressed="true"]{background:var(--ink);color:#fff}
+ .cmp-scroll{overflow:visible}
+ .cmp table{min-width:0;table-layout:fixed}
+ .cmp thead{display:none}
+ .cmp tbody th[scope="row"]{position:static;width:auto;font-size:.95rem;padding:11px 6px 11px 0}
+ .cmp tr.grp th{position:static;padding:18px 0 8px}
+ .cmp td{width:34%;padding:11px 0 11px 6px;font-size:.92rem;font-weight:700}
+ .cmp td.rec{background:none}
+ .cmp table[data-sel="2"] td:not(:nth-child(2)),.cmp table[data-sel="3"] td:not(:nth-child(3)),
+ .cmp table[data-sel="4"] td:not(:nth-child(4)),.cmp table[data-sel="5"] td:not(:nth-child(5)){display:none}
+ /* El resto: tarjetas y textos más compactos */
+ .pro-card h3{margin-top:20px}
+ .obj{height:170px}
+ .fact{padding:18px 20px}
+ .fact dt{font-size:3.6rem}
+ .role h3{padding:22px 20px 18px}
+ .role ul{padding:4px 20px 10px}
+ .lbl{padding:16px 14px 14px 20px}
+ .faq summary{padding:16px;font-size:1.04rem}
+ .m3-pts{gap:22px}
+}
+@media (max-width:380px){.cmp-tabs button{font-size:.88rem}.plan{flex-basis:88%}}
+@media (max-width:760px){
+ .cmp table,.cmp tbody{display:block;width:100%}
+ .cmp tr{display:flex;align-items:center;gap:10px;border-bottom:2px solid #E3E7E1}
+ .cmp tr.grp{border-bottom:2px solid var(--ink)}
+ .cmp th,.cmp td{border-bottom:0}
+ .cmp tbody th[scope="row"]{flex:1 1 auto;min-width:0}
+ .cmp td{flex:0 0 auto;width:auto;max-width:42%;text-align:right;padding-right:2px}
+ .cmp tr.grp th{flex:1}
+}

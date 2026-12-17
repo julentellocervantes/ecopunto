@@ -11,7 +11,9 @@
  /* Llegada en 3D ligada al scroll */
  const ins=[...document.querySelectorAll("[data-3d-in]")],on=new Set();let raf=0;
  const upd=()=>{raf=0;const H=innerHeight;on.forEach(el=>{const r=el.getBoundingClientRect(),d=(+el.dataset["3dIn"]||0)*.07;
-  const q=cl((H-r.top)/(H*.5)-d);el.style.setProperty("--in",(1-ease(q)).toFixed(3))})};
+  const q=cl((H-r.top)/(H*.5)-d);el.style.setProperty("--in",((1-ease(q))*K).toFixed(3))})};
+ /* En pantallas estrechas la llegada es más suave: menos giro y menos recorrido */
+ let K=1;const fitK=()=>{K=innerWidth<760?.5:1};fitK();addEventListener("resize",fitK);
  const kick=()=>{if(!raf)raf=requestAnimationFrame(upd)};
  if(ins.length&&"IntersectionObserver" in window){
   document.documentElement.classList.add("d3on");

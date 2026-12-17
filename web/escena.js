@@ -27,7 +27,7 @@ function ui(){const k=Math.round(P);if(k!==K){K=k;sec.dataset.k=k}
  stick.style.setProperty("--x3bg",mixHex(BG[i],BG[i+1],t));stick.style.setProperty("--x3fg",t<.5?FG[i]:FG[i+1]);
  stick.style.setProperty("--ro",ss(.35,.8,P).toFixed(3));rail.forEach((r,j)=>r.style.setProperty("--f",cl(P-j).toFixed(3)))}
 
-function loop(now){raf=0;const dt=Math.min(.05,(now-last)/1000);last=now;
+function loop(now){raf=0;const dt=cl((now-last)/1000,0,.05);last=now;readScroll();
  P=RM?p:P+(p-P)*(1-Math.exp(-dt*6));if(Math.abs(p-P)<2e-4)P=p;
  MX+=(mx-MX)*(1-Math.exp(-dt*4));MY+=(my-MY)*(1-Math.exp(-dt*4));
  ui();if(scene)scene.draw(now/1000,dt,P);
@@ -36,6 +36,8 @@ const kick=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}
 addEventListener("scroll",()=>{readScroll();kick()},{passive:true});
 addEventListener("resize",()=>{readScroll();scene&&scene.resize();kick()});
 document.addEventListener("visibilitychange",kick);
+/* Si el navegador recupera la posición al recargar o volver atrás, la escena salta directamente a ese paso */
+["load","pageshow"].forEach(t=>addEventListener(t,()=>{readScroll();P=p;kick()}));
 if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis)kick()}).observe(sec);
 if(!RM&&matchMedia("(hover:hover) and (pointer:fine)").matches)addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;if(vis)kick()},{passive:true});
 readScroll();P=p;kick();

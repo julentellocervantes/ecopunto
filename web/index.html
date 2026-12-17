@@ -16,7 +16,7 @@
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="../vendor/three-ep.min.js">
-<link rel="stylesheet" href="web.css">
+<link rel="stylesheet" href="web.css?v=17.1">
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -264,8 +264,9 @@
  </div>
  <div class="cmp d3" data-3d-in="0">
   <h3 id="h-cmp">Qué incluye cada plan</h3>
+  <div class="cmp-tabs" role="group" aria-label="Qué incluye cada plan"><button type="button" data-col="2" aria-pressed="false">Piloto gratuito</button><button type="button" data-col="3" aria-pressed="false">Esencial</button><button type="button" data-col="4" aria-pressed="true">Empresa</button><button type="button" data-col="5" aria-pressed="false">Corporativo</button></div>
   <div class="cmp-scroll" tabindex="0" role="region" aria-labelledby="h-cmp">
-   <table>
+   <table data-sel="4">
     <thead><tr><th scope="col"><span class="vh">Función</span></th><th scope="col">Piloto gratuito</th><th scope="col">Esencial</th><th scope="col" class="rec">Empresa</th><th scope="col">Corporativo</th></tr></thead>
     <tbody>
      <tr class="grp"><th colspan="5" scope="colgroup">Tamaño</th></tr>
@@ -292,6 +293,7 @@
    </table>
   </div>
  </div>
+ <div class="plans-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
  <p class="plans-note" data-r>Precios orientativos, sin IVA, por organización. Os enviamos un presupuesto cerrado después de la primera llamada.</p>
 </section>
 
@@ -344,10 +346,10 @@
 </footer>
 <script src="../js/00-errores.js"></script>
 <script src="../js/22-idiomas.js"></script>
-<script src="web.js"></script>
-<script src="profundidad.js"></script>
+<script src="web.js?v=17.1"></script>
+<script src="profundidad.js?v=17.1"></script>
 <script src="../js/25a-maqueta3d.js"></script>
-<script src="maqueta.js"></script>
-<script src="escena.js"></script>
+<script src="maqueta.js?v=17.1"></script>
+<script src="escena.js?v=17.1"></script>
 </body>
 </html>
