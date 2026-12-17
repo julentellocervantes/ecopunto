@@ -44,6 +44,14 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v19 · Acabado más sobrio y un arreglo de seguridad
+
+- Seguridad: el logo de una configuración importada (enlace, QR o nube) se comprueba entero; antes solo se miraba el principio y se podía colar código en la página.
+- El fondo con el nombre de la organización es mucho más tenue (y más aún en el móvil): ya no se cruza con los títulos.
+- El punto para mover cada tarjeta es gris y solo toma color al pasar el ratón o al arrastrar.
+- Las cifras que se escriben (kilos, objetivo) van en letra de texto: en la stencil el «0» parecía «()».
+- Indicadores: «Participación» dice de cuántos grupos (p. ej. «3 / 3») y las subidas grandes se redondean («×70» en vez de «×70,3»).
+
 ## v18 · Un solo estilo, fondo con el nombre de la organización
 
 - Se retira el estilo «divertido»: la app usa siempre el estilo profesional (ya no hay selector en Ajustes).

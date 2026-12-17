@@ -66,7 +66,7 @@ function fixCfg(c){const d=defCfg(c&&PRE[c.tp]?c.tp:"edu");if(!c||typeof c!=="ob
  if(c.cal&&typeof c.cal==="object")Object.keys(c.cal).forEach(k=>{const n=+c.cal[k];if(T[k]&&n>0&&n<20)o.cal[k]=n});
  o.bins=(Array.isArray(c.bins)?c.bins:[]).filter(b=>b&&T[b.t]).slice(0,60).map(b=>({n:String(b.n||T[b.t].n).slice(0,40),z:String(b.z||"").slice(0,60),t:b.t,l:Math.min(1000,Math.max(1,+b.l||30)),k:Math.min(1000,Math.max(0,+b.k||0))}));
  if(c.fac&&typeof c.fac==="object")Object.keys(c.fac).forEach(k=>{const n=+c.fac[k];if(n>=0&&n<1000)o.fac[k]=n});
- o.logo=typeof c.logo==="string"&&/^data:image\/(png|jpeg);base64,/.test(c.logo)&&c.logo.length<200000?c.logo:"";o.logoR=+c.logoR>0&&+c.logoR<20?+c.logoR:1;o.pin=typeof c.pin==="string"&&/^[0-9a-z]{1,16}$/.test(c.pin)?c.pin:"";
+ o.logo=typeof c.logo==="string"&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(c.logo)&&c.logo.length<200000?c.logo:"";o.logoR=+c.logoR>0&&+c.logoR<20?+c.logoR:1;o.pin=typeof c.pin==="string"&&/^[0-9a-z]{1,16}$/.test(c.pin)?c.pin:"";
  return o}
 const CFG=fixCfg(S.get("ep_cfg",null));
 /* Textos de centro educativo -> empresa u oficina */

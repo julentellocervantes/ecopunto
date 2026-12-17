@@ -59,6 +59,7 @@ html[data-pro] .kpis:not(:empty){display:block;flex:none;margin:2px 0 14px}
 .kpt:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
 .kpt small{font:700 .72rem/1.2 var(--sans);color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
 .kpt b{font:800 clamp(1.3rem,.8rem + 1vw,1.85rem)/1.1 var(--disp);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpt b .kpof{font-size:.6em;color:var(--dim);font-weight:700}
 .kpd{font:700 .76rem/1.2 var(--sans);font-style:normal;white-space:nowrap}
 .kpd.up{color:var(--ac)}.kpd.dn{color:var(--bad)}.kpd.eq{color:var(--dim)}
 @media (max-width:1100px){.kpg{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -97,6 +98,9 @@ html[data-pro] :is(.aurl li,.aulog li){animation:none!important}
 html[data-pro] :is(.tbh i,.bar .t>.f,.gauge .wv,.gauge .bub,.lgm .lr,.lgm .ld,.w[data-w="mapa"] .wi){animation:none!important}
 html[data-pro] .res::before{animation:none!important}
 html[data-pro] .tbh i{box-shadow:none!important;border-width:1px!important;width:10px;height:10px}
+/* v19 · El punto para mover la tarjeta es discreto: gris hasta que pasas el ratón o lo enfocas */
+html[data-pro] .tbh i{background:color-mix(in srgb,var(--ink) 14%,var(--paper))!important;border-color:color-mix(in srgb,var(--ink) 28%,transparent)!important;transition:background .2s,border-color .2s}
+html[data-pro] .tbw:is(:hover,:focus-within) .tbh i,html[data-pro] .tbw.tblift .tbh i{background:var(--lc)!important;border-color:var(--ink)!important}
 html[data-pro] .gauge .bub{display:none}
 
 /* Tarjetas lisas: sin pestaña de color ni mancha en la esquina */
@@ -138,6 +142,9 @@ html[data-pro] .tb:not(#wg){grid-auto-rows:minmax(8px,auto)!important}
 html[data-pro] .mpdi *{animation:none!important}
 html[data-pro] .aurl label.ck small{font-size:13px!important;line-height:1.35}
 
+/* v19 · Las cifras que se escriben van en letra de texto: en la stencil el «0» parecía «()» */
+html[data-pro] .qkin input,html[data-pro] input[type=number]{font-family:var(--sans)!important;font-weight:700;font-variant-numeric:tabular-nums}
+
 /* ---------- v18 · Fondo en movimiento con el nombre de la organización ---------- */
 #orgbg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict;
  display:flex;flex-direction:column;justify-content:space-around;
@@ -145,9 +152,11 @@ html[data-pro] .aurl label.ck small{font-size:13px!important;line-height:1.35}
 #orgbg .obr{white-space:nowrap;line-height:1;transform:rotate(-6deg)}
 #orgbg .obr::before{content:attr(data-t) attr(data-t);display:inline-block;white-space:pre;
  font:900 clamp(56px,9vw,150px)/1 var(--disp);letter-spacing:.02em;
- color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--ink) 13%,transparent);
+ color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--ink) 6%,transparent);
  animation:obMove var(--d,80s) linear infinite;will-change:transform}
-#orgbg .obr:nth-child(3n+2)::before{color:color-mix(in srgb,var(--ink) 5%,transparent);-webkit-text-stroke:0}
+#orgbg .obr:nth-child(3n+2)::before{color:color-mix(in srgb,var(--ink) 2.5%,transparent);-webkit-text-stroke:0}
+/* v19 · En el móvil el fondo queda aún más discreto: la pantalla es pequeña y el texto pasa por detrás de los títulos */
+@media (max-width:700px){#orgbg{opacity:.6}}
 #orgbg .obr.rv::before{animation-direction:reverse}
 @keyframes obMove{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 @media (prefers-reduced-motion:reduce){#orgbg .obr::before{animation:none}}
