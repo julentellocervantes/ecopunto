@@ -79,3 +79,61 @@ html[data-pro] .tabbar .ind{box-shadow:none!important;border-width:1px!important
 html[data-pro] .hhead h1{color:var(--ink)!important;-webkit-text-fill-color:currentColor!important;background:none!important;animation:none!important}
 /* Las listas de los diálogos aparecen ya puestas, sin fundido escalonado */
 html[data-pro] :is(.aurl li,.aulog li){animation:none!important}
+
+/* ---------- v17.1 · Sin tablero encogido en el ordenador ----------
+   En estilo profesional las secciones se desplazan como una página normal: el texto no se encoge con zoom,
+   nada queda recortado y los widgets no se recolocan solos (boardOn() es falso con html[data-pro]). */
+@media (min-width:900px) and (min-height:600px){
+ html[data-pro] main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable}
+ html[data-pro] .pane.on{flex:none;min-height:auto}
+ html[data-pro] #p2 [data-ev="dia"]:not([hidden]),html[data-pro] #p2 [data-ev="inv"]:not([hidden]){flex:none;min-height:auto}
+ html[data-pro] :is(#p3 .cols>.box,#p3 .cols>.rcol,#p2 [data-ev="dia"]>.cols>*,#p2 [data-ev="inv"]>.cols>*,#p2 [data-ev="inv"]>.box,#p4 .dash>*,.tb>.tbw,.tb>.tbwrap.tbflex>.box){overflow:visible!important}
+ html[data-pro] .tb>.tbw{height:auto!important}
+ html[data-pro] .pane>.sub{display:block}
+}
+
+/* Nada parpadea ni late: fuera los bucles decorativos (luces de los widgets, banda de la recomendación,
+   rayas de las barras, olas y burbujas del cubo, giro del logo, icono del mapa) */
+html[data-pro] :is(.tbh i,.bar .t>.f,.gauge .wv,.gauge .bub,.lgm .lr,.lgm .ld,.w[data-w="mapa"] .wi){animation:none!important}
+html[data-pro] .res::before{animation:none!important}
+html[data-pro] .tbh i{box-shadow:none!important;border-width:1px!important;width:10px;height:10px}
+html[data-pro] .gauge .bub{display:none}
+
+/* Tarjetas lisas: sin pestaña de color ni mancha en la esquina */
+html[data-pro] :is(.box,.stat,#wg>.w){background-image:none!important}
+/* Ficha de recomendación (Equipos, ¿Dónde va?): franja de color arriba y etiqueta dentro, sin montarse en el borde */
+html[data-pro] .res{border-top:6px solid var(--c,var(--pc))!important;padding-top:16px!important;animation:none!important}
+html[data-pro] .res::before{display:none!important}
+html[data-pro] .res .res{border-top-width:1px!important;padding-top:12px!important}
+html[data-pro] .res>.tag,html[data-pro] .res .res>.tag{position:static!important;display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;border:0!important;border-radius:999px!important;background:color-mix(in srgb,var(--c,var(--ink)) 16%,var(--paper))!important;color:var(--ink)!important;font-size:.72rem;letter-spacing:.04em;padding:5px 10px}
+html[data-pro] .res h2{margin:2px 0 12px;font-size:1.7rem}
+/* Pasos numerados más discretos */
+html[data-pro] .steps li{border-top:1px solid var(--pline)!important;align-items:flex-start}
+html[data-pro] .steps li:first-child{border-top:0!important}
+html[data-pro] .steps li::before{width:26px;height:26px;border:0!important;border-radius:50%;background:color-mix(in srgb,var(--c,var(--pc)) 18%,var(--paper))!important;color:var(--ink)!important;font:800 .85rem/26px var(--sans)!important}
+
+/* Equipos: rejilla propia y estable (formulario | resultado; la lista de equipos a todo lo ancho) */
+html[data-pro] #p2 .cols.tb{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;grid-template-rows:none!important;grid-auto-rows:auto!important;gap:16px!important;align-items:start}
+html[data-pro] #p2 .cols.tb>.tbw{grid-column:auto!important;grid-row:auto!important;position:relative!important;top:auto!important}
+html[data-pro] #p2 .cols.tb>.tbw:has(#ilist){grid-column:1 / -1!important}
+html[data-pro] #p2 .cols.tb>.tbw.tbflex{display:flex!important;flex-direction:column;gap:12px}
+@media (max-width:760px){html[data-pro] #p2 .cols.tb{grid-template-columns:minmax(0,1fr)!important}}
+/* Cifras pequeñas legibles: nada por debajo de 13 px */
+html[data-pro] .stat small,html[data-pro] .stat span:not(.ic):not(.ic *){font-size:max(.82rem,13px)!important;line-height:1.3}
+html[data-pro] #ist{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-pro] .seg button{white-space:nowrap}
+html[data-pro] .tb:not(#wg) .tbflex>*{flex:none!important}
+
+/* Letra mínima legible (13 px) en las etiquetas pequeñas de tarjetas, widgets y botones */
+html[data-pro] :is(#w-app button small,.qform .qt button small,.qt button small,.qkw label>span,.qgl,label>span.qgl,.qrh,.qri small,.wdv,.eqs small,.now small,.wrc small,.wrc em,.wrep-h small,.wrep-k span,.winv span,.wmiss span,.wsub,.hi small,small>i,#p4 th,.rtw,.sbar+small,.side-foot small,.lb,.field>label,.field>span.lb){font-size:max(13px,.8125rem)!important;line-height:1.35}
+html[data-pro] :is(.kpt small,.kpd){font-size:12.5px!important}
+html[data-pro] .tag{font-size:12px!important}
+html[data-pro] .mb small{font-size:11.5px!important}
+
+/* Anotar, Equipos y Balance: cada tarjeta ocupa su ancho y la altura que pida su contenido (sin solaparse) */
+html[data-pro] #p4 .dash>.stats{--tw:2!important}
+html[data-pro] #rt button,html[data-pro] #rt button *{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}
+/* Las filas del tablero crecen si una tarjeta pide más alto (nada se monta encima de la de abajo); el orden y el arrastre no cambian */
+html[data-pro] .tb:not(#wg){grid-auto-rows:minmax(8px,auto)!important}
+html[data-pro] .mpdi *{animation:none!important}
+html[data-pro] .aurl label.ck small{font-size:13px!important;line-height:1.35}

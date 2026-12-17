@@ -142,7 +142,8 @@ $("#spdel").onclick=async e=>{const b=e.currentTarget;if(!b.dataset.sure){if(!(a
    ===================================================================== */
 var BP=0,BPN=1,WDRAG=null,BWH=0;
 const WSZ={find:[2,2],quick:[1,2],bins:[2,1]};
-const boardOn=()=>matchMedia("(min-width:900px) and (min-height:600px)").matches;
+/* Tablero por páginas sin desplazamiento: solo en el estilo divertido. En el profesional las secciones se desplazan con normalidad (nada se encoge ni se recorta). */
+const boardOn=()=>!document.documentElement.hasAttribute("data-pro")&&matchMedia("(min-width:900px) and (min-height:600px)").matches;
 function wPack(){const g=$("#wg");if(!g)return;let pg=$("#wpg");
  if(!pg){pg=document.createElement("div");pg.className="wpg";pg.id="wpg";pg.hidden=true;pg.innerHTML=`<button type="button" data-pd="-1" aria-label="Página anterior">‹</button><span class="dots"></span><button type="button" data-pd="1" aria-label="Página siguiente">›</button>`;$("#wedit").before(pg);
   pg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.pd)wPage(BP+ +b.dataset.pd);else if(b.dataset.pi)wPage(+b.dataset.pi)})}

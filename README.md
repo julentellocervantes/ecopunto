@@ -44,6 +44,13 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v17.1 · Estilo profesional más estable y legible
+
+- En el estilo profesional las secciones se desplazan como una página normal: ya no se encogen con zoom ni se recortan para caber en pantalla.
+- Fuera los bucles que parpadeaban: luces de estado de los widgets, banda de la recomendación, rayas de las barras, olas y burbujas del cubo, giro del logo.
+- Equipos rediseñado: «Pasos a seguir» siempre visible, etiquetas dentro de la ficha, inventario a dos columnas con la lista a todo lo ancho.
+- Letra mínima de 13 px en las etiquetas pequeñas.
+
 ## v17 · Estilo profesional
 - **Estilo profesional por defecto en empresas y oficinas** (y en «Otro»); los centros educativos siguen con el estilo divertido. Se cambia en Ajustes → Apariencia → **Estilo** (se guarda por dispositivo en `ep_estilo`).
 - Misma identidad que la web (stencil y colores de contenedor), pero en versión de oficina: tarjetas con borde fino y sombra suave en vez de sombras de cómic, fondo liso sin animación ni nombre de la empresa desfilando, iconos quietos, avisos rectos y nada que salte al pasar el ratón.

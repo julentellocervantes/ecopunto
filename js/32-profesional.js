@@ -62,3 +62,6 @@ function kpiRender(){const b=$("#kpis");if(!b)return;if(!proOn()){b.innerHTML=""
  addEventListener("storage",e=>{if(e.key==="ep_estilo")proApply()});
  proApply();try{if($("#wg .wh"))wRender()}catch(e){}
 })();
+
+/* v17.1 · Los diálogos aparecen ya legibles en el estilo profesional (sin fundido a medias) */
+if(typeof auOpen==="function"){const ao0=auOpen;auOpen=function(){const r=ao0.apply(this,arguments);if(proOn())document.querySelectorAll(".mpdi").forEach(d=>d.getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch(e){}}));return r}}
