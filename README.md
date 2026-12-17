@@ -44,6 +44,13 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v33 · Atajos de teclado
+
+- En el ordenador: **N** anota, **/** busca dónde va un residuo, **1–4** cambian de sección, **H** abre el historial y **?** muestra la lista. **Ctrl+K** sigue abriendo el buscador de acciones, que ahora incluye «Atajos de teclado» (solo con ratón y teclado).
+- No actúan mientras se escribe en un campo, con una ventana abierta ni con Ctrl, Alt o Cmd pulsados.
+- Corregido el comentario del aviso de duplicados: el problema de la tecla Intro era que activaba «Guardar otra» al recibir el foco.
+- Pruebas en `tests/v33.spec.js`.
+
 ## v32 · Nombres largos y uso sin conexión vigilado
 
 - **Nombres largos en Anotar:** un departamento o una zona con nombre largo («Departamento de Administración y Finanzas Corporativas») se cortaba en su botón. Ahora el texto se parte en varias líneas y se lee entero.

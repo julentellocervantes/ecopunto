@@ -21,7 +21,8 @@ function dupCierra(){const d=$("#rdup");if(d)d.hidden=true}
   $("#rdupt").textContent=`${min<1?"Hace un momento":"Hace "+min+" min"} ya se anotó lo mismo: ${fmt(r.kg)} kg de ${T[r.tipo].n.toLowerCase()} · ${r.clase} · ${r.zona}${quien}. ¿Es otra recogida?`;
   box.hidden=false;try{box.scrollIntoView({block:"nearest",behavior:calm?"auto":"smooth"})}catch(e){}$("#rdupsi").focus({preventScroll:true})};
  $("#radd").onclick=add;
- // El Enter de «Kilos» (06-equipos.js) llama a su propia copia de add(): se adelanta este
+ // Intro en «Kilos»: la pregunta pasa el foco a «Guardar otra» y, sin preventDefault, el mismo Intro
+ // la activaría y guardaría el duplicado. Se atiende aquí una sola vez (06-equipos.js también escucha Intro).
  $("#rk").addEventListener("keydown",e=>{if(e.key==="Enter"){e.stopImmediatePropagation();e.preventDefault();add()}},{capture:true});
  $("#rdupsi").onclick=()=>{ok=true;add()};
  $("#rdupno").onclick=()=>{dupCierra();$("#rk").value="";toast("No se ha guardado nada");$("#rk").focus({preventScroll:true})};

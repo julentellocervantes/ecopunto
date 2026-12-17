@@ -231,3 +231,10 @@ form.hised .err:empty{display:none}
 /* ---------- 12. v32 · Nombres largos de grupos y zonas en Anotar ---------- */
 html[data-pro] #rc button,html[data-pro] #rz button,html[data-pro] #hec,html[data-pro] #hez{white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.25}
 html[data-pro] #rc button,html[data-pro] #rz button{min-height:48px;height:auto;padding-top:8px;padding-bottom:8px}
+
+/* ---------- 13. v33 · Atajos de teclado (js/39-atajos.js) ---------- */
+.atj{display:grid;gap:2px;margin:4px 0 8px}
+.atj>div{display:grid;grid-template-columns:8.5rem 1fr;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--pline,var(--hair))}
+.atj dt{margin:0;font:700 .9rem var(--sans);white-space:nowrap}
+.atj dd{margin:0;font:600 .95rem/1.35 var(--sans);color:var(--ink)}
+.atj kbd{display:inline-grid;place-items:center;min-width:1.9em;height:1.9em;padding:0 .45em;border-radius:7px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-bottom-width:3px;background:var(--paper);font:800 .85rem var(--mono,ui-monospace);color:var(--ink)}
