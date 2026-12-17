@@ -298,7 +298,7 @@ video{background:#E9EDE7}
  .x3-txt{width:100%;margin:0}
  .x3-act{align-items:flex-end;padding:92px 14px 20px}
  .x3-hero{align-items:flex-start}
- .x3-act:not(.x3-hero) .x3-txt{background:color-mix(in srgb,var(--panel) 84%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:22px;padding:22px 20px 14px}
+ .x3-act:not(.x3-hero) .x3-txt{background:var(--panel);border-radius:22px;padding:22px 20px 14px}
  .x3-act[data-k="1"]{--panel:var(--amarillo)}.x3-act[data-k="2"]{--panel:var(--azul)}.x3-act[data-k="3"]{--panel:var(--verde)}.x3-act[data-k="4"]{--panel:var(--ink)}
  .x3-act h3{font-size:clamp(2.4rem,11vw,3.2rem);margin-bottom:14px}
  .x3-act h2{margin-bottom:12px;font-size:1.15rem}
@@ -318,7 +318,7 @@ video{background:#E9EDE7}
    --sx/--sy: la sombra dura se desplaza al revés que la inclinación, como si la tarjeta tuviera grosor. */
 .d3{--rx:0deg;--ry:0deg;--in:0;--sx:8px;--sy:8px;position:relative;transform-style:preserve-3d;
  transform:perspective(1200px) translate3d(0,calc(var(--in) * 90px),calc(var(--in) * -160px)) rotateX(calc(var(--in) * 34deg + var(--rx))) rotateY(var(--ry));
- opacity:calc(1 - var(--in) * .7);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s,opacity .3s}
+ transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
 .d3on .d3[data-3d-in]{transition:transform .18s linear,box-shadow .3s,opacity .18s linear}
 .d3.tilt{transition:transform .12s linear,box-shadow .12s}
 .d3 .z1{transform:translateZ(28px)}
@@ -493,3 +493,14 @@ body{overscroll-behavior-x:none}
 
 /* Sin zoom con gestos: el navegador solo desplaza (arriba-abajo y, en el carrusel, de lado) */
 html{touch-action:pan-x pan-y}
+
+/* Texto de los pasos sobre su propio color: es el mismo que pinta el fondo 3D en ese paso, así que
+   no se nota, pero mantiene el contraste mientras el fondo cambia y lo pueden medir los lectores de contraste. */
+.x3-act[data-k="1"]{--panel:var(--amarillo)}.x3-act[data-k="2"]{--panel:var(--azul)}.x3-act[data-k="3"]{--panel:var(--verde)}.x3-act[data-k="4"]{--panel:var(--ink)}
+@media (min-width:900px){
+ .x3-act:not(.x3-hero) .x3-txt{background:var(--panel);border-radius:24px;padding:26px 30px 18px;margin-left:max(-30px,calc((100% - var(--max)) / 2 - 30px))}
+}
+/* Galería en anillo: las capturas del fondo se atenúan, pero el pie solo se ve en la de delante y siempre con contraste pleno */
+.ring figure>:not(figcaption){opacity:var(--o,1)}
+.ring figcaption{opacity:0;transition:opacity .3s}
+.ring figure.front figcaption{opacity:1}

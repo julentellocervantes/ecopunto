@@ -53,7 +53,7 @@ if(typeof i18nPicker==="function"){const sel=i18nPicker(document.querySelector("
  let a=0,v=0,goal=null,R=0,drag=null,hold=0,vis=false,raf=0,last=0;
  const size=()=>{const w=ring.offsetWidth;R=Math.round(w/2/Math.tan(Math.PI/n)+w*.08);figs.forEach((f,i)=>f.style.transform=`rotateY(${i*step}deg) translateZ(${R}px)`)};
  const paint=()=>{ring.style.transform=`translateZ(${-R}px) rotateY(${a}deg)`;
-  figs.forEach((f,i)=>{const c=Math.cos((i*step+a)*Math.PI/180);f.style.opacity=(c<0?0:.2+.8*Math.pow(c,2.2)).toFixed(3);f.style.visibility=c<0?"hidden":"visible";f.setAttribute("aria-hidden",String(c<.9))})};
+  figs.forEach((f,i)=>{const c=Math.cos((i*step+a)*Math.PI/180);f.style.setProperty("--o",(c<0?0:.2+.8*Math.pow(c,2.2)).toFixed(3));f.classList.toggle("front",c>=.9);f.style.visibility=c<0?"hidden":"visible";f.setAttribute("aria-hidden",String(c<.9))})};
  const tick=now=>{raf=0;const dt=Math.min(.05,(now-(last||now))/1000);last=now;
   if(!drag){if(goal!==null){a+=(goal-a)*(1-Math.exp(-dt*7));if(Math.abs(goal-a)<.05){a=goal;goal=null}}
    else if(Math.abs(v)>.01){a+=v*dt;v*=Math.exp(-dt*3)}
