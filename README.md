@@ -44,6 +44,15 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v30 · Repaso de idiomas
+
+Revisión automática de toda la app en inglés buscando texto que se quedaba en castellano:
+- **Fecha de Inicio** («Jueves, 17 de diciembre»): se escribía antes de cargar el idioma. Ahora Inicio se repinta en cuanto el idioma está listo.
+- **Etiqueta para lectores de pantalla al mover tarjetas** («Mover X. Arrastra la luz…»), en todas las tarjetas del tablero: reescrita para que se pueda traducir.
+- Traducidos: comparativa del mes en los KPI, «Quedan N días», participación, ganadores de la liga, nota de los factores CO2, estimación de ahorro en Gestión, tabla GRI, textos de Ajustes (PIN, contenedores, factores por defecto, ejemplo de nombre) e importación CSV.
+- Historial, corrección de registros, fecha al anotar y copia de seguridad, traducidos a inglés, catalán y euskera.
+- Prueba de regresión en inglés en `tests/v29.spec.js`.
+
 ## v29 · Que no se pierdan los datos del dispositivo
 
 Sin organización compartida, todo vive en el navegador: borrar los datos de navegación (o que Safari limpie una web tras días sin abrirla) lo borra todo. La copia de seguridad ya existía, pero nadie la recordaba.

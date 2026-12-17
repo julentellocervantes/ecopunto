@@ -59,3 +59,23 @@ test("tras las primeras recogidas se pide almacenamiento persistente una sola ve
   await expect.poll(() => page.evaluate(() => window.__persist)).toBe(1);
   expect(await page.evaluate(() => S.get("ep_persist", 0))).toBe(1);
 });
+
+// ---------- v30: textos que se quedaban en castellano con la app en inglés ----------
+test("v30 · en inglés: fecha de Inicio, etiquetas de mover, historial y corrección traducidos", async ({ page }) => {
+  const err = vigilar(page);
+  await page.addInitScript(() => { try { localStorage.setItem("ep_lang", "en"); } catch (e) {} });
+  await abrirEmpresa(page, { demo: true });
+  await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("en");
+  const hg = await page.locator("#hg").textContent();
+  expect(hg).toMatch(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday/);
+  const al = await page.locator(".tbh[aria-label]").first().getAttribute("aria-label");
+  expect(al).toMatch(/^Drag the light or use the arrow keys to move: /);
+  await page.evaluate(() => { tab(3); setView("inf"); });
+  await page.click("#hisv");
+  await expect(page.locator("#hisq")).toHaveAttribute("placeholder", "Type, department or area");
+  await expect(page.locator("#hiscsv")).toHaveText("Download CSV");
+  await expect.poll(() => page.locator("#hisl button.hised").first().getAttribute("aria-label")).toMatch(/^Correct record: /);
+  await page.locator("#hisl button.hised").first().click();
+  await expect(page.locator("#heok")).toHaveText("Save correction");
+  await sinErrores(err);
+});

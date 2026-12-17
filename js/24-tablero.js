@@ -34,7 +34,7 @@ function tbPrep(){
   (d.its?d.its(g):[...g.children]).forEach((e,i)=>{if(e.classList.contains("tbslot")||e.classList.contains("tbtgt"))return;tbKey(e,i);e.classList.add("tbw");
    if(!e.classList.contains("box")&&!e.classList.contains("w")&&!e.classList.contains("stats")){e.classList.add("tbwrap");if(d.id!=="bal"&&tbShown(e))e.classList.add("tbflex")}
    if(!e.querySelector(":scope>.tbh")){const b=document.createElement("button");b.type="button";b.className="tbh";b.innerHTML='<i aria-hidden="true"></i>';e.appendChild(b)}
-   const b=e.querySelector(":scope>.tbh");b.setAttribute("aria-label","Mover "+tbTitle(e)+". Arrastra la luz o usa las flechas");b.title="Arrastra para mover"})})}
+   const b=e.querySelector(":scope>.tbh");b.setAttribute("aria-label","Arrastra la luz o usa las flechas para mover: "+tbTitle(e));b.title="Arrastra para mover"})})}
 function tbItems(d,g){return (d.its?d.its(g):[...g.children]).filter(e=>e.classList.contains("tbw")&&!e.classList.contains("tbslot"))}
 function tbCols(g,paged,mw){const w=g.clientWidth||g.getBoundingClientRect().width;if(!paged&&w<560)return 1;return Math.max(paged?2:1,Math.min(5,Math.floor((w+TBG)/((mw||220)+TBG))))}
 /* Coloca widgets en una cuadrícula: primero el que se acaba de mover, luego los que tienen sitio guardado y por último el resto en el primer hueco */

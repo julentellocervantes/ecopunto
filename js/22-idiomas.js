@@ -50,7 +50,7 @@ function i18nKey(c){const v=[],mm=[],ww=[],ss=[];let k=c;const re=i18nNamesRe();
 /* "Orgánico 10,3 kg, Vidrio 5 kg" → cada parte por separado */
 function i18nList(s){const one=x=>{const t=i18nLook(x);if(t!==null)return t;const m=x.match(/^(.*?)( [\d.,]+ kg)$/);if(m){const u=i18nLook(m[1]);if(u!==null)return u+m[2]}return x};return s.split(", ").map(one).join(", ")}
 function i18nStr(s){if(!I18N.ready||typeof s!=="string")return s;const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);const t=i18nLook(m[2].replace(/\s+/g," "));return t===null?s:m[1]+t+m[3]}
-const I18N_PRE=["Ahora estás en «","✓ Creada «","✓ Conectado a ","✓ Guardado: ","Responsable quitado: ","No se pudo guardar un registro: ","Inventario: ","Mapa: ","Tema: ","Subiendo ","Borrar registro: ","Máximo ","Ejemplo: ","Espacio de ","Reparto por tipo: "];
+const I18N_PRE=["Ahora estás en «","✓ Creada «","✓ Conectado a ","✓ Guardado: ","Responsable quitado: ","No se pudo guardar un registro: ","Inventario: ","Mapa: ","Tema: ","Subiendo ","Borrar registro: ","Arrastra la luz o usa las flechas para mover: ","Recogemos ","Corregir registro: ","No se pudo corregir: ","Máximo ","Ejemplo: ","Espacio de ","Reparto por tipo: "];
 const I18N_SKIP="script,style,textarea,code,pre,[data-noi18n],.albtx,.wm,.intro-w,.tg,.spn,.brand .olg";
 const I18N_ATTR=["placeholder","aria-label","title","alt","aria-description"];
 const I18N_OUT=new WeakMap();
@@ -64,7 +64,7 @@ function i18nTree(root){if(!root)return;if(root.nodeType===3){i18nText(root);ret
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>n.nodeType===1&&n.matches(I18N_SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;
  while((n=w.nextNode())){if(n.nodeType===3)i18nText(n);else if(n.attributes.length)i18nAttrs(n)}}
 function i18nStart(){if(I18N.ready)return;const R=window.I18N_TEXTOS||[],col={en:1,ca:2,eu:3}[LANG];if(!col)return;
- R.forEach(r=>{if(r[col])I18N.D.set(r[0],r[col])});I18NN=i18nNames(LANG);I18N.ready=true;document.documentElement.lang=LANG;
+ R.forEach(r=>{if(r[col])I18N.D.set(r[0],r[col])});I18NN=i18nNames(LANG);I18N.ready=true;document.documentElement.lang=LANG;try{if(LANG!=="es"&&typeof home==="function")home()}catch(e){}
  i18nTree(document.body);document.title=i18nStr(document.title);
  new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")i18nText(m.target);else if(m.type==="attributes"){if(m.target.nodeType===1)i18nAttrs(m.target)}else m.addedNodes.forEach(i18nTree)}})
   .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:I18N_ATTR});
