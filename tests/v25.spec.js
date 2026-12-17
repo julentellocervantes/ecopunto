@@ -100,3 +100,111 @@ test("con PIN, borrar desde el historial pide el PIN y vuelve al historial", asy
   await expect.poll(() => page.evaluate(() => recs.length)).toBe(antes - 1);
   await sinErrores(err);
 });
+
+// ---------- v26: corregir un registro ----------
+async function corregir(page, i) {
+  await abrirHistorial(page);
+  const id = await page.locator("#hisl button.hised").nth(i).getAttribute("data-id");
+  await page.locator("#hisl button.hised").nth(i).click();
+  await expect(page.getByRole("dialog", { name: "Corregir registro" })).toBeVisible();
+  await expect(page.locator("#hek")).toBeFocused();
+  return id;
+}
+
+test("v26 · corregir un registro guarda los cambios y conserva su fecha", async ({ page }) => {
+  const err = vigilar(page);
+  await abrirEmpresa(page, { demo: true });
+  const n = await page.evaluate(() => recs.length);
+  const id = await corregir(page, 4);
+  const antes = await page.evaluate((id) => recs.find(r => String(r.id) === id), id);
+  // Kilos no válidos: avisa y no guarda
+  await page.fill("#hek", "0");
+  await page.click("#heok");
+  await expect(page.locator("#heerr")).toContainText("mayor que 0");
+  await expect(page.locator("#hek")).toHaveAttribute("aria-invalid", "true");
+  // Corrección válida (con coma decimal)
+  await page.fill("#hek", "0,5");
+  await page.selectOption("#het", "vidrio");
+  await page.click("#heok");
+  await expect(page.getByRole("dialog", { name: "Historial de registros" })).toBeVisible();
+  const r = await page.evaluate((id) => recs.find(r => String(r.id) === id), id);
+  expect(r.kg).toBe(0.5);
+  expect(r.tipo).toBe("vidrio");
+  expect(r.ts).toBe(antes.ts);
+  expect(await page.evaluate(() => recs.length)).toBe(n);
+  // Persistido
+  expect(await page.evaluate((id) => JSON.parse(localStorage.getItem("ep_recs")).find(r => String(r.id) === id).kg, id)).toBe(0.5);
+  await sinErrores(err);
+});
+
+test("v26 · cambiar la fecha reordena el historial; Cancelar no cambia nada", async ({ page }) => {
+  const err = vigilar(page);
+  await abrirEmpresa(page, { demo: true });
+  const id = await corregir(page, 0);
+  const antes = await page.evaluate((id) => JSON.stringify(recs.find(r => String(r.id) === id)), id);
+  await page.fill("#hek", "99");
+  await page.click("#hecan");
+  expect(await page.evaluate((id) => JSON.stringify(recs.find(r => String(r.id) === id)), id)).toBe(antes);
+  await page.locator("#hisl button.hised").first().click();
+  const vieja = await page.evaluate(() => { const d = new Date(); d.setMonth(d.getMonth() - 2); return isoD(d); });
+  await page.fill("#hed", vieja);
+  await page.click("#heok");
+  const r = await page.evaluate((id) => { const r = recs.find(r => String(r.id) === id); return { d: isoD(r.ts), i: recs.indexOf(r) }; }, id);
+  expect(r.d).toBe(vieja);
+  expect(r.i).toBeGreaterThan(0);
+  await sinErrores(err);
+});
+
+test("v26 · en una organización compartida, corregir guarda uno nuevo y quita el original", async ({ page }) => {
+  const err = vigilar(page);
+  await abrirEmpresa(page, { demo: true });
+  const llamadas = await page.evaluate(async () => {
+    const L = [];
+    const base = recs.slice(0, 3).map((r, i) => ({ id: "u" + i, client_id: "k" + i, ts: new Date(r.ts).toISOString(), grp: CLASES[0], zona: ZONAS[0], tipo: r.tipo, kg: r.kg, reuse: false, est: false }));
+    let filas = base.slice();
+    sb = { rpc: async (f, a) => { L.push([f, a]);
+      if (f === "ep_records") return { data: filas, error: null };
+      if (f === "ep_add") { filas = [{ id: "nuevo", client_id: a.p_client_id, ts: a.p_ts, grp: a.p_grp, zona: a.p_zona, tipo: a.p_tipo, kg: a.p_kg, reuse: a.p_reuse, est: a.p_est }].concat(filas); return { data: "nuevo", error: null }; }
+      if (f === "ep_delete") { filas = filas.filter(x => x.id !== a.p_id); return { data: null, error: null }; }
+      return { data: null, error: null }; }, auth: { getSession: async () => ({ data: { session: null } }) } };
+    ORG = { code: "TEST", is_admin: true, groups: CLASES.slice(), zones: ZONAS.slice(), group_label: GL };
+    await pull();
+    window.__L = L;
+    return recs.map(r => r.id);
+  });
+  expect(llamadas).toEqual(["u0", "u1", "u2"]);
+  await abrirHistorial(page);
+  await page.locator('#hisl button.hised[data-id="u1"]').click();
+  await page.fill("#hek", "7,25");
+  await page.click("#heok");
+  await expect.poll(() => page.evaluate(() => recs.map(r => r.id).sort().join())).toBe("nuevo,u0,u2");
+  const L = await page.evaluate(() => window.__L.map(x => x[0]).filter(f => f === "ep_add" || f === "ep_delete"));
+  expect(L).toEqual(["ep_add", "ep_delete"]);
+  const add = await page.evaluate(() => window.__L.find(x => x[0] === "ep_add")[1]);
+  expect(add.p_kg).toBe(7.25);
+  expect(add.p_code).toBe("TEST");
+  await sinErrores(err);
+});
+
+test("v26 · si el servidor rechaza la corrección, el original no se borra", async ({ page }) => {
+  const err = vigilar(page);
+  await abrirEmpresa(page, { demo: true });
+  await page.evaluate(async () => {
+    const filas = [{ id: "u0", client_id: "k0", ts: new Date().toISOString(), grp: CLASES[0], zona: ZONAS[0], tipo: "papel", kg: 2, reuse: false, est: false }];
+    window.__L = [];
+    sb = { rpc: async (f, a) => { window.__L.push(f);
+      if (f === "ep_records") return { data: filas, error: null };
+      if (f === "ep_add") return { data: null, error: { message: "Zona no válida: X" } };
+      return { data: null, error: null }; }, auth: { getSession: async () => ({ data: { session: null } }) } };
+    ORG = { code: "TEST", is_admin: true, groups: CLASES.slice(), zones: ZONAS.slice(), group_label: GL };
+    await pull();
+  });
+  await abrirHistorial(page);
+  await page.locator('#hisl button.hised[data-id="u0"]').click();
+  await page.fill("#hek", "3");
+  await page.click("#heok");
+  await expect(page.locator("#toast")).toContainText("No se pudo corregir");
+  expect(await page.evaluate(() => window.__L.includes("ep_delete"))).toBe(false);
+  await expect(page.getByRole("dialog", { name: "Corregir registro" })).toBeVisible();
+  await sinErrores(err);
+});

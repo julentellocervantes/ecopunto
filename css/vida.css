@@ -182,3 +182,22 @@ html[data-pro] :is(#ddano,#don) button{padding-left:6px!important;padding-right:
 #hism{width:100%;margin-top:10px}
 #hism[hidden]{display:none!important}
 @media (max-width:640px){.hisf{grid-template-columns:1fr 1fr}.hisf .field:first-child{grid-column:1/-1}.hisl{max-height:none}}
+.hisr{grid-template-columns:32px minmax(0,1fr) auto auto}
+.hisbt{display:flex;gap:6px}
+.hisbt button.hised{width:36px;height:36px;margin:0;border:1px solid var(--pline,var(--hair));border-radius:var(--r2,10px);background:var(--paper);color:var(--ink);font-size:1rem;cursor:pointer}
+.hisbt button.hised:hover{border-color:var(--ac);color:var(--ac)}
+.hisbt button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+form.hised{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+form.hised .field{margin:0}
+form.hised .field:nth-child(3){grid-column:1/-1}
+.hechk,form.hised .err,form.hised .foot,.hebt{grid-column:1/-1}
+.hechk{display:flex;align-items:center;gap:10px;font:600 .92rem var(--sans);min-height:40px;cursor:pointer}
+.hechk input{width:20px;height:20px;accent-color:var(--ac)}
+.hechk[hidden]{display:none}
+form.hised .err{margin:0;min-height:0;color:var(--red,#b42318);font-weight:700}
+form.hised .err:empty{display:none}
+.hebt{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
+.hebt .btn{margin:0;width:auto;flex:0 1 auto}
+@media (max-width:640px){.hebt .btn{flex:1}}
+.hisbt>button.hised,.hisbt>button.hisx{width:40px;height:40px;min-width:40px;min-height:40px;padding:0;margin:0;display:grid;place-items:center;border-radius:var(--r2,10px);box-sizing:border-box}
+@media (max-width:640px){.hist small{white-space:normal}.hisr{gap:8px}}

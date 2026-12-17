@@ -44,6 +44,15 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v26 · Corregir registros
+
+- **«Corregir» en cada fila del historial** (✎ junto a ×). Antes, un 5 kg que era 0,5 o un departamento equivocado solo se arreglaba borrando y volviendo a anotar, y la fecha original se perdía. Ahora se abre el registro con sus datos: tipo, kilos (admite coma), fecha (no futura), departamento, zona, segunda vida y peso estimado.
+  - **En este dispositivo:** se cambia en el sitio, con PIN si lo hay. Si cambias la fecha, el registro pasa a su sitio en el historial.
+  - **En una organización compartida** (solo responsables, con conexión): se guarda el registro corregido con su fecha y luego se quita el original, con las mismas funciones del servidor que anotar y borrar. No hace falta cambiar la base de datos y el cambio queda en la actividad. Si el servidor rechaza la corrección, el original no se toca.
+  - Los registros aún pendientes de enviar se corrigen en la cola.
+- Diálogos revisados con axe en tema claro y oscuro: 0 problemas.
+- Pruebas en `tests/v25.spec.js` (bloque v26), incluida una organización simulada.
+
 ## v25 · Historial completo de registros
 
 - **Historial de registros.** En Balance › Informe solo se veían las 6 últimas recogidas, así que un error de la semana pasada no se podía encontrar para borrarlo. Ahora «Ver todo el historial» abre una ventana con:
