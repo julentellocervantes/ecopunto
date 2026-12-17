@@ -44,6 +44,17 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v25 · Historial completo de registros
+
+- **Historial de registros.** En Balance › Informe solo se veían las 6 últimas recogidas, así que un error de la semana pasada no se podía encontrar para borrarlo. Ahora «Ver todo el historial» abre una ventana con:
+  - buscador por tipo, departamento o zona, y filtros por tipo y por mes;
+  - el total del filtro («12 registros · 48,5 kg»);
+  - la lista por fechas, de 50 en 50;
+  - borrado con los permisos de siempre: PIN en local, responsable en una organización compartida (a quien no lo es se le explica que lo pida). Tras borrar, el historial vuelve con los mismos filtros.
+- También desde el buscador de acciones (Ctrl+K): «Historial de registros».
+- Traducciones: quitadas dos filas duplicadas y una prueba que impide que vuelva a pasar.
+- Código en `js/35-historial.js`; pruebas en `tests/v25.spec.js`.
+
 ## v24 · Datos a salvo y errores que se explican
 
 - **Sin pérdidas silenciosas.** Si el navegador se queda sin espacio, la app avisa de que el último cambio no se ha guardado y propone la copia de seguridad o la nube. Antes fallaba sin decir nada.

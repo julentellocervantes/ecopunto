@@ -58,4 +58,7 @@ test("cada fila de traducciones tiene sus cuatro idiomas", async () => {
   const R = ctx.window.I18N_TEXTOS || [];
   expect(R.length).toBeGreaterThan(1500);
   expect(R.filter(r => !Array.isArray(r) || r.length !== 4 || r.some(x => typeof x !== "string")).length).toBe(0);
+  // Cada texto aparece una sola vez (si no, gana la última fila sin avisar)
+  const vistos = new Set(), dup = R.map(r => r[0]).filter(k => vistos.has(k) || !vistos.add(k));
+  expect(dup).toEqual([]);
 });
