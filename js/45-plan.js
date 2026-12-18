@@ -27,8 +27,8 @@ const PLAN_COL={piloto:1,esencial:2,empresa:3,corporativo:4};
 const PLAN_WEB="web/index.html";
 
 function planGet(){let p=S.get("ep_plan",null);
- if(!p||!PLANES[p.id]){/* con los datos de ejemplo se enseña el plan Empresa, sin guardarlo */if(recs.some(r=>r.demo))return{id:"empresa",ini:isoD(new Date())};
-  const R=recs.filter(r=>!r.demo),t0=R.length?Math.min(...R.map(r=>+r.ts||Date.now())):Date.now();p={id:"piloto",ini:isoD(new Date(Math.min(t0,Date.now())))};S.set("ep_plan",p)}
+ if(!p||!PLANES[p.id]){/* con los datos de ejemplo se enseña el plan Empresa, sin guardarlo */if(recs.some(r=>String(r.id)[0]==="s"))return{id:"empresa",ini:isoD(new Date())};
+  const R=recs.filter(r=>String(r.id)[0]!=="s"),t0=R.length?Math.min(...R.map(r=>+r.ts||Date.now())):Date.now();p={id:"piloto",ini:isoD(new Date(Math.min(t0,Date.now())))};S.set("ep_plan",p)}
  return p}
 function planSet(id){if(!PLANES[id])return;const p=planGet();if(p.id===id)return;const n={id,ini:id==="piloto"?p.ini:isoD(new Date()),prev:p.id};S.set("ep_plan",n);
  /* si la cuota de «Coste y retorno» seguía la del plan, se mueve con él */
