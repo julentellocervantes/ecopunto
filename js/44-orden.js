@@ -1,0 +1,72 @@
+/* =====================================================================
+   v38.1 · Cada widget en su sitio
+   1. Colocación sin huecos: si nadie ha movido a mano los widgets de una pestaña, se prueba
+      a reordenarlos (sin alejar mucho cada uno de su sitio lógico) y se elige la colocación
+      con menos huecos. Después, cada widget se alarga hasta el que tiene debajo, así no
+      quedan huecos sueltos ni widgets colgando al final.
+   2. Sin recogidas, cada pestaña solo enseña lo que sirve para empezar: nada de tarjetas a cero.
+   3. Las cifras de la empresa viven en «Para dirección» (antes, repetidas en Gestores).
+   4. Resumen deja claro qué cifras son del mes y cuáles de todo el historial.
+   ===================================================================== */
+
+/* ---------- 1. Colocación sin huecos ---------- */
+function ordScore(L,r,C,RW,orig){let area=0,bot=0;const pb={};
+ L.forEach(it=>{const q=r.res.get(it.k);if(!q)return;area+=it.w*it.h;const b=q[2]+it.h;pb[q[0]]=Math.max(pb[q[0]]||0,b);bot=Math.max(bot,b)});
+ const tot=Object.keys(pb).reduce((s,p)=>s+pb[p]*C,0),holes=tot-area;
+ /* cada puesto que se aleja de su orden lógico cuesta un poco: lo importante sigue arriba */
+ const mv=L.reduce((s,it,i)=>s+Math.abs(i-orig.get(it.k)),0);
+ return (RW?r.n*1e5:0)+holes+mv*3}
+{const tp0=tbPlace;tbPlace=function(L,C,RW,P,pri){
+ const mine=L.some(it=>P&&P[it.k]);
+ if(pri||mine||C<2||L.length<3||L.length>14)return ordFill(L,tp0(L,C,RW,P,pri),C,RW);
+ const orig=new Map(L.map((it,i)=>[it.k,i]));let best=L.slice(),bR=tp0(best,C,RW,{},null),bS=ordScore(best,bR,C,RW,orig);
+ /* búsqueda local: intercambios de dos en dos mientras mejore */
+ for(let pass=0;pass<4;pass++){let imp=false;
+  for(let i=0;i<best.length;i++)for(let j=i+1;j<best.length&&j<=i+4;j++){const t=best.slice();[t[i],t[j]]=[t[j],t[i]];const r=tp0(t,C,RW,{},null),s=ordScore(t,r,C,RW,orig);if(s<bS-.5){best=t;bR=r;bS=s;imp=true}}
+  if(!imp)break}
+ L.splice(0,L.length,...best);return ordFill(L,bR,C,RW)}}
+/* Cada widget se alarga hasta el siguiente que tiene debajo (o hasta el fondo): ningún hueco suelto */
+function ordFill(L,r,C,RW){try{const occ={};const key=(p,x,y)=>p+":"+x+":"+y;
+ L.forEach(it=>{const q=r.res.get(it.k);if(!q)return;for(let a=0;a<it.h;a++)for(let b=0;b<it.w;b++)occ[key(q[0],q[1]+b,q[2]+a)]=1});
+ const bot={};L.forEach(it=>{const q=r.res.get(it.k);if(q)bot[q[0]]=Math.max(bot[q[0]]||0,q[2]+it.h)});
+ L.forEach(it=>{const q=r.res.get(it.k);if(!q||it.tall)return;const e=it.e;if(!e||!(e.classList.contains("box")||e.classList.contains("w")||e.classList.contains("tbflex")))return;
+  const lim=bot[q[0]];let y=q[2]+it.h;
+  while(y<lim){let free=true;for(let b=0;b<it.w;b++)if(occ[key(q[0],q[1]+b,y)]){free=false;break}if(!free)break;y++}
+  const add=y-(q[2]+it.h);if(add>0){for(let a=q[2]+it.h;a<y;a++)for(let b=0;b<it.w;b++)occ[key(q[0],q[1]+b,a)]=1;it.h+=add}})}catch(e){}return r}
+
+/* ---------- 2. Sin recogidas, solo lo que sirve para empezar ---------- */
+/* Balance: cajas que sin datos solo enseñarían ceros o «Sin datos todavía» */
+const ORD_VACIO=["#s1","#co2b","#bt","#bz","#bm","#lg","#bc2","#v9dip","#dirsum","#dirtr","#diracc","#dirgr","#dircum","#dircal","#v9esg","#pv"];
+function ordMarca(){ORD_VACIO.forEach(s=>{const el=$(s);if(!el)return;const b=el.closest("#p4 .dash>*");if(b)b.dataset.vacio="1"});
+ const p=$("#p4");if(p)p.classList.toggle("vacio",!recs.length)}
+/* Inicio: widgets que sin datos salen a cero; vuelven solos con la primera recogida */
+const ORD_WV=["dir","valor","tend","cal","cumple","liga","part","last","inf","mes","ahorro"];
+function ordInicio(){const g=$("#wg");if(!g)return;const v=!recs.length;g.classList.toggle("vacio",v);
+ ORD_WV.forEach(k=>{const w=$(`#wg>.w[data-w="${k}"]`);if(w)w.toggleAttribute("data-vacio",true)})}
+function ordTodo(){try{ordMarca();ordInicio()}catch(e){}}
+{const p0=panel;panel=function(){const r=p0.apply(this,arguments);ordTodo();return r}}
+{const h0=home;home=function(){const r=h0.apply(this,arguments);ordTodo();return r}}
+{const r0=rsum;rsum=function(){const r=r0.apply(this,arguments);ordTodo();return r}}
+ordTodo();
+
+/* ---------- 3. Cifras de la empresa, en un solo sitio: «Para dirección» ---------- */
+{const bz=$("#bizk"),box=bz&&bz.closest(".box");if(box){box.dataset.s="dir-old";box.hidden=true}
+ const ges=$("#gform");if(ges&&!$("#gcifras")){const p=document.createElement("p");p.id="gcifras";p.className="hint";
+  p.innerHTML='Las personas de la organización y los € por kilo se ponen en <button type="button" class="lnk" id="gcifrasb">Para dirección › Coste y retorno</button>.';
+  const sum=$("#gsum");const arch=sum&&sum.closest(".box");if(arch)arch.appendChild(p);
+  p.querySelector("button").onclick=()=>{setView("dir");setTimeout(()=>{const c=$("#dircost");if(c){const d=c.querySelector(".dircfg");if(d)d.open=true;c.scrollIntoView({block:"center"})}},300)}}}
+/* Los € por kilo se añaden al formulario de «Coste y retorno» */
+{const dv=dirCostView;dirCostView=function(d){dv.apply(this,arguments);const f=$("#dircost .dircfg");if(!f||f.querySelector("#dirtasa"))return;
+ const w=document.createElement("div");w.className="f2";
+ w.innerHTML=`<div class="field"><label for="dirtasa">€ por kg que no va al resto</label><input id="dirtasa" type="text" inputmode="decimal" value="${String(BIZ.tasa).replace(".",",")}" autocomplete="off"></div>
+ <div class="field"><label for="dirreu">€ por kg de equipo reutilizado</label><input id="dirreu" type="text" inputmode="decimal" value="${String(BIZ.reu).replace(".",",")}" autocomplete="off"></div>`;
+ const h=f.querySelector(".hint");f.insertBefore(w,h);if(h)h.textContent="Estimación: lo reciclado no paga la tasa de vertedero del resto (≈ 0,10 €/kg) y reutilizar un equipo evita comprar otro (≈ 60 €/kg). Cambiadlo con vuestras cifras.";
+ [["dirtasa","tasa"],["dirreu","reu"]].forEach(([id,k])=>{const i=$("#"+id);i.onchange=()=>{const x=i.value.trim().replace(",","."),v=/^\d+(\.\d+)?$/.test(x)?parseFloat(x):NaN;
+  if(!(v>=0&&v<1e5)){i.setAttribute("aria-invalid","true");toast("Revisa ese número");return}i.removeAttribute("aria-invalid");BIZ[k]=v;S.set("ep_biz",BIZ);
+  const o=$(k==="tasa"?"#btasa":"#breu");if(o)o.value=v;try{bizRender()}catch(e){}dirView();try{wRender();home()}catch(e){}}})}}
+
+/* ---------- 4. Resumen: qué es del mes y qué de todo el historial ---------- */
+{const st=$("#p4 .stats");if(st&&!st.querySelector(".ordcap")){const c=document.createElement("p");c.className="ordcap";c.textContent="Todo el historial";st.prepend(c)}
+ const co=$("#co2b"),h=co&&co.closest(".box")&&co.closest(".box").querySelector("h3");if(h&&!h.querySelector(".ordcap2")){const s=document.createElement("small");s.className="ordcap2";s.textContent="todo el historial";h.append(" ",s)}}
+/* Los widgets de cada pestaña a la vista vuelven a colocarse */
+try{tbSoon(50)}catch(e){}
