@@ -23,7 +23,7 @@
  const f=$("#df");if(!f)return;
  f.addEventListener("submit",async e=>{e.preventDefault();const err=$("#derr"),ok=$("#dokm"),b=$("#dsend");err.textContent="";
   if($("#dw").value)return;
-  const d={name:$("#dn").value.trim(),org:$("#do").value.trim(),email:$("#de").value.trim(),size:$("#dp").value,sites:$("#ds").value,msg:$("#dm").value.trim()};
+  const pl=$("#dpl"),plt=pl&&pl.value?pl.options[pl.selectedIndex].text:"",d={name:$("#dn").value.trim(),org:$("#do").value.trim(),email:$("#de").value.trim(),size:$("#dp").value,sites:$("#ds").value,msg:((plt?"[Plan: "+plt+"] ":"")+$("#dm").value.trim()).trim()};
   const bad=!d.name?"#dn":!d.org?"#do":!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)?"#de":!$("#dok").checked?"#dok":"";
   if(bad){err.textContent=bad==="#de"?"Escribe un email válido.":bad==="#dok"?"Marca la casilla de privacidad para enviarla.":"Rellena tu nombre y el de la empresa.";$(bad).focus();return}
   b.disabled=true;b.textContent="Enviando…";
@@ -88,3 +88,24 @@ if(typeof i18nPicker==="function"){const sel=i18nPicker(document.querySelector("
  ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,no,{passive:false}));
  document.addEventListener("touchmove",e=>{if(e.touches.length>1&&!e.target.closest(".m3-stage"))e.preventDefault()},{passive:false});
  let last=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-last<320&&!e.target.closest("input,select,textarea,button,a,label,summary,.m3-stage"))e.preventDefault();last=n},{passive:false})})();
+
+/* ---------- v40 · Los botones de cada plan lo dejan elegido en el formulario ---------- */
+(function(){const sel=document.getElementById("dpl");if(!sel)return;
+ document.addEventListener("click",e=>{const a=e.target.closest("[data-plan]");if(!a)return;const v=a.dataset.plan;if([...sel.options].some(o=>o.value===v))sel.value=v});
+ const h=new URLSearchParams(location.search).get("plan");if(h&&[...sel.options].some(o=>o.value===h))sel.value=h})();
+/* ---------- v40 · ¿Qué plan os encaja? ---------- */
+(function(){const P=document.getElementById("cp"),Sd=document.getElementById("cs");if(!P||!Sd)return;
+ /* los textos se escriben en castellano y el traductor de la web los pasa al idioma elegido */
+ const eur=n=>n.toLocaleString("es-ES",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+" €";
+ const N={esencial:"Esencial",empresa:"Empresa",corporativo:"Corporativo"};
+ const calc=()=>{const p=Math.max(1,Math.round(+P.value||1)),s=Math.max(1,Math.round(+Sd.value||1));
+  const k=s>5?"corporativo":(s>1||p>100)?"empresa":"esencial",m=PRECIOS[k];
+  document.getElementById("cpl").textContent=N[k];
+  const go=document.getElementById("cgo");go.dataset.plan=k;
+  if(m==null){document.getElementById("cpr").textContent="A medida";document.getElementById("cpp").textContent="Con más de 5 sedes os preparamos un presupuesto cerrado.";document.getElementById("can").textContent="";go.textContent="Pedir presupuesto";return}
+  const an=m*(12-PRECIOS.mesesGratisAlAno);
+  document.getElementById("cpr").textContent=eur(m)+" al mes";
+  document.getElementById("cpp").textContent=eur(Math.max(.01,Math.round(m/p*100)/100))+" por persona al mes";
+  document.getElementById("can").textContent="O "+eur(an)+" al año, con dos meses gratis";
+  go.textContent="Empezar con el piloto gratis"};
+ P.addEventListener("input",calc);Sd.addEventListener("input",calc);calc();})();

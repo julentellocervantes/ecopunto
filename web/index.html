@@ -15,10 +15,10 @@
 <meta name="theme-color" content="#F2C21F">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="canonical" href="https://julentellocervantes.github.io/ecopunto/web/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"EcoPunto","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android, iOS","description":"Gestión de residuos para empresas, oficinas y centros educativos: recogidas con QR, trazabilidad de equipos, CO2 evitado e informe anual.","url":"https://julentellocervantes.github.io/ecopunto/","inLanguage":["es","en","ca","eu"],"author":[{"@type":"Person","name":"Rostyslav Dariichuk"},{"@type":"Person","name":"Julen Tello"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"EcoPunto","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android, iOS","description":"Gestión de residuos para empresas, oficinas y centros educativos: recogidas con QR, trazabilidad de equipos, CO2 evitado e informe anual.","url":"https://julentellocervantes.github.io/ecopunto/","offers":{"@type":"AggregateOffer","priceCurrency":"EUR","lowPrice":"0","highPrice":"79","offerCount":"4"},"inLanguage":["es","en","ca","eu"],"author":[{"@type":"Person","name":"Rostyslav Dariichuk"},{"@type":"Person","name":"Julen Tello"}]}</script>
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="../vendor/three-ep.min.js">
-<link rel="stylesheet" href="web.css?v=17.4">
+<link rel="stylesheet" href="web.css?v=40">
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -68,7 +68,7 @@
    <p class="kick"><span class="live" aria-hidden="true"></span>Gestión de residuos para empresas, oficinas y centros</p>
    <h1 id="h1">Que cada kilo cuente.</h1>
    <p class="lead">EcoPunto es la app con la que tu empresa anota cada recogida en dos toques, sabe qué contenedor toca vaciar, compara sedes y departamentos y descarga el informe anual para la memoria de sostenibilidad.</p>
-   <div class="btns"><a class="btn pri" href="#contacto">Solicitar una presentación</a><a class="btn alt" href="#paso1">Ver cómo funciona</a></div>
+   <div class="btns"><a class="btn pri" href="#contacto" data-plan="piloto">Solicitar una presentación</a><a class="btn alt" href="#paso1">Ver cómo funciona</a></div>
    <ul class="ticks">
     <li>Sin instalar nada: funciona en el navegador y sin conexión</li>
     <li>Datos en la Unión Europea</li>
@@ -227,6 +227,17 @@
  </div>
 </section>
 
+<section class="ley" id="ley" aria-labelledby="h-ley">
+ <div class="ley-hd" data-r><h2 id="h-ley">Lo que la ley ya os pide</h2>
+  <p>La Ley 7/2022 de residuos obliga a las empresas a separar en origen y a poder demostrar qué han entregado y a quién. EcoPunto deja cada obligación anotada sin trabajo extra.</p></div>
+ <div class="ley-grid">
+  <article data-r><p class="ley-k">Separar en origen</p><h3>Cada fracción, su contenedor</h3><p>Papel, envases, vidrio, biorresiduos, textil, aceites y residuos peligrosos por separado. EcoPunto pone un QR en cada contenedor y avisa de la fracción que lleva tiempo sin recogerse.</p></article>
+  <article data-r><p class="ley-k">Archivo cronológico</p><h3>Cada entrega, con su documento</h3><p>Fecha, kilos, código LER, gestor autorizado y documento de identificación. Una foto del albarán basta y el archivo se descarga en CSV para la inspección.</p></article>
+  <article data-r><p class="ley-k">Equipos y RAEE</p><h3>Nada sale sin borrado</h3><p>Ordenadores y móviles con su destino (reparar, reutilizar o reciclar) y un certificado de borrado de datos en PDF antes de que salgan del edificio.</p></article>
+  <article data-r><p class="ley-k">Información no financiera</p><h3>El dato del informe, listo</h3><p>Residuos generados, desviados de vertedero y destinados a eliminación según GRI 306, para la memoria de sostenibilidad o el informe ESG.</p></article>
+ </div>
+ <p class="ley-note" data-r>Información orientativa. No sustituye el asesoramiento de vuestro gestor de residuos ni de la administración.</p>
+</section>
 <section id="planes" class="plans-sec" aria-labelledby="h-pla">
  <div class="plans-hd">
   <div><h2 id="h-pla" data-r>Planes y precios</h2>
@@ -241,27 +252,27 @@
    <div class="plan-top z1"><p class="ptag">Para empezar</p><h3>Piloto gratuito</h3><p class="price">0 €<small>6 semanas</small></p></div>
    <p class="win z1">Probadlo con vuestro edificio y vuestro equipo antes de pagar nada.</p>
    <ul><li>Todas las funciones, sin límites</li><li>Os ayudamos a montarlo: mapa, contenedores y etiquetas QR</li><li>Encuesta al equipo antes y después</li><li>Informe final con vuestros resultados</li><li>Sin tarjeta y sin compromiso</li></ul>
-   <a class="btn pri z1" href="#contacto">Quiero el piloto</a>
+   <a class="btn pri z1" href="#contacto" data-plan="piloto">Quiero el piloto</a>
   </article>
   <article class="plan d3" data-3d="7" data-3d-in="1">
    <div class="plan-top z1"><p class="ptag">Una oficina o un centro</p><h3>Esencial</h3><p class="price"><span data-pr="esencial">29 €</span><small data-per>al mes</small></p><p class="save" data-save="esencial"></p></div>
    <p class="win z1">Dejáis la hoja de cálculo: cada recogida queda anotada y el informe sale en PDF.</p>
    <ul><li>Una sede y hasta 100 personas</li><li>Anotar recogidas, contenedores con QR y mapa</li><li>Balance, meta del mes e informe en PDF</li><li>Funciona sin conexión y en 4 idiomas</li><li>Soporte por email</li></ul>
-   <a class="btn alt z1" href="#contacto">Pedir presupuesto</a>
+   <a class="btn alt z1" href="#contacto" data-plan="esencial">Pedir presupuesto</a>
   </article>
   <article class="plan rec d3" data-3d="7" data-3d-in="2">
    <div class="plan-top z1"><p class="ptag">Recomendado</p><h3>Empresa</h3><p class="price"><span data-pr="empresa">79 €</span><small data-per>al mes</small></p><p class="save" data-save="empresa"></p></div>
    <p class="win z1">El informe ESG del año sale solo, con todas las sedes y departamentos comparados.</p>
    <p class="plus">Todo lo del plan Esencial, y además:</p>
    <ul class="add"><li>Hasta 5 sedes y personas sin límite</li><li>Indicadores ESG (GRI 306), informe anual y Excel</li><li>Equipos y RAEE con certificado de borrado</li><li>Piloto automático, liga y retos por departamento</li><li>Panel de administración e historial de cambios</li><li>Resumen para dirección con coste, retorno y tendencia</li><li>Control de cumplimiento (Ley 7/2022) y calidad de los datos</li></ul>
-   <a class="btn pri z1" href="#contacto">Pedir presupuesto</a>
+   <a class="btn pri z1" href="#contacto" data-plan="empresa">Pedir presupuesto</a>
   </article>
   <article class="plan d3" data-3d="7" data-3d-in="3">
    <div class="plan-top z1"><p class="ptag">Grupos y redes de centros</p><h3>Corporativo</h3><p class="price price-s">A medida</p></div>
    <p class="win z1">Toda la red de centros con una herramienta, un contrato y formación en cada sede.</p>
    <p class="plus">Todo lo del plan Empresa, y además:</p>
    <ul class="add"><li>Más de 5 sedes</li><li>Formación para el equipo de cada sede</li><li>Contrato de encargo de tratamiento (RGPD)</li><li>Ayuda con la puesta en marcha</li><li>Factura anual</li></ul>
-   <a class="btn alt z1" href="#contacto">Hablemos</a>
+   <a class="btn alt z1" href="#contacto" data-plan="corporativo">Hablemos</a>
   </article>
  </div>
  <div class="cmp d3" data-3d-in="0">
@@ -299,6 +310,18 @@
  </div>
  <div class="plans-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
  <p class="plans-note" data-r>Precios orientativos, sin IVA, por organización. Os enviamos un presupuesto cerrado después de la primera llamada.</p>
+ <div class="calc" id="calcula" data-r>
+  <div class="calc-in"><h3>¿Qué plan os encaja?</h3><p>Decidnos cuántos sois y os decimos el plan y lo que cuesta por persona.</p>
+   <div class="calc-f"><label for="cp">Personas</label><input id="cp" type="number" inputmode="numeric" min="1" max="100000" value="60"></div>
+   <div class="calc-f"><label for="cs">Sedes</label><input id="cs" type="number" inputmode="numeric" min="1" max="500" value="1"></div></div>
+  <div class="calc-out" aria-live="polite"><p class="calc-k">Plan recomendado</p><p class="calc-plan" id="cpl">Esencial</p>
+   <p class="calc-pr" id="cpr">29 € al mes</p><p class="calc-pp" id="cpp"></p><p class="calc-an" id="can"></p>
+   <a class="btn pri" href="#contacto" id="cgo" data-plan="esencial">Empezar con el piloto gratis</a></div>
+ </div>
+ <div class="casa" id="casa" data-r>
+  <article><p class="ptag">Particulares y familias</p><h3>Para casa, gratis</h3><p>La misma app para separar bien en casa: busca dónde va cada cosa (también con una foto o el código de barras), anota lo que reciclas y mira tu CO2 evitado. Sin cuenta y con los datos solo en tu móvil.</p><a class="btn alt" href="../index.html">Abrir la app</a></article>
+  <article><p class="ptag">Comunidades de vecinos, comercios y asociaciones</p><h3>Un edificio, un plan</h3><p>Contenedores con QR en el cuarto de basuras, avisos cuando están llenos y un informe para la junta o el ayuntamiento. Encaja en el plan Esencial.</p><a class="btn alt" href="#contacto" data-plan="comunidad">Pedir presupuesto</a></article>
+ </div>
 </section>
 
 <section class="faq" id="preguntas" aria-labelledby="h-faq">
@@ -310,6 +333,10 @@
   <details class="d3" data-3d="5" data-3d-in="0"><summary>¿Cómo se pone en marcha?</summary><p>Se escriben el nombre, los departamentos y las zonas, se dibuja el mapa o se sube una foto del plano, y se imprimen las etiquetas QR en hojas A4 para pegarlas en cada contenedor.</p></details>
   <details class="d3" data-3d="5" data-3d-in="0"><summary>¿Sirve para varias oficinas?</summary><p>Sí. Cada sede tiene sus zonas y su mapa, y el Balance las compara por kilos y por persona.</p></details>
   <details class="d3" data-3d="5" data-3d-in="0"><summary>¿Qué pasa con los ordenadores viejos?</summary><p>Quedan en el inventario con su diagnóstico: reparar, reutilizar o reciclar. Ninguno sale sin el borrado de datos registrado, y el certificado se descarga en PDF.</p></details>
+  <details class="d3" data-3d="5" data-3d-in="0"><summary>¿Qué pasa cuando acaba el piloto?</summary><p>Os enviamos el informe final con vuestros resultados y, si queréis seguir, elegís plan. Si no, os lleváis vuestros datos en PDF y CSV y no pagáis nada.</p></details>
+  <details class="d3" data-3d="5" data-3d-in="0"><summary>¿Hay permanencia? ¿Cómo se paga?</summary><p>No hay permanencia. Se paga cada mes o una vez al año (con dos meses gratis), con factura a nombre de la empresa. Podéis cambiar de plan cuando queráis.</p></details>
+  <details class="d3" data-3d="5" data-3d-in="0"><summary>¿Nos ayuda a cumplir la Ley 7/2022?</summary><p>Os ayuda a demostrarlo: cada fracción separada queda anotada, cada entrega al gestor con su código LER y su documento, y el control de cumplimiento avisa de lo que falta. La responsabilidad legal sigue siendo vuestra y de vuestro gestor.</p></details>
+  <details class="d3" data-3d="5" data-3d-in="0"><summary>¿Lo puedo usar en casa?</summary><p>Sí, y es gratis. Abre la app, elige «Otro» al empezar y úsala para saber dónde va cada cosa y llevar la cuenta de lo que reciclas. Los datos se quedan en tu móvil.</p></details>
  </div>
 </section>
 
@@ -331,6 +358,7 @@
    <div class="f"><label for="dp">Personas</label><select id="dp" name="size"><option>1-25</option><option>26-100</option><option>101-500</option><option>Más de 500</option></select></div>
    <div class="f"><label for="ds">Sedes</label><select id="ds" name="sites"><option>1</option><option>2-5</option><option>Más de 5</option></select></div>
   </div>
+  <div class="f"><label for="dpl">Plan que os interesa</label><select id="dpl" name="plan"><option value="">Aún no lo sé</option><option value="piloto">Piloto gratuito</option><option value="esencial">Esencial</option><option value="empresa">Empresa</option><option value="corporativo">Corporativo</option><option value="comunidad">Comunidad de vecinos o comercio</option></select></div>
   <div class="f"><label for="dm">¿Qué os gustaría conseguir? (opcional)</label><textarea id="dm" name="msg" rows="3" maxlength="1000"></textarea></div>
   <label class="chk"><input type="checkbox" id="dok" required> <span>He leído la <a href="../legal/privacidad.html">política de privacidad</a> y acepto que me contactéis sobre EcoPunto.</span></label>
   <input type="text" name="web" id="dw" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
@@ -350,7 +378,7 @@
 </footer>
 <script src="../js/00-errores.js"></script>
 <script src="../js/22-idiomas.js"></script>
-<script src="web.js?v=17.4"></script>
+<script src="web.js?v=40"></script>
 <script src="profundidad.js?v=17.4"></script>
 <script src="../js/25a-maqueta3d.js"></script>
 <script src="maqueta.js?v=17.4"></script>

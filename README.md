@@ -44,6 +44,18 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v40 · Contratar con confianza (app y web)
+1. Web: sección «Lo que la ley ya os pide» (Ley 7/2022): separar en origen, archivo cronológico, RAEE e información no financiera, y cómo lo cubre EcoPunto.
+2. Web: calculadora «¿Qué plan os encaja?»: con personas y sedes recomienda plan, precio al mes, por persona y al año.
+3. Web: «Para casa, gratis» para particulares y «Un edificio, un plan» para comunidades de vecinos, comercios y asociaciones.
+4. Web: cada botón de plan deja ese plan elegido en el formulario y la solicitud llega con «[Plan: …]».
+5. Web: cuatro preguntas nuevas (fin del piloto, permanencia y pago, Ley 7/2022, uso en casa) y precios en los datos estructurados.
+6. App: plan Hogar gratuito para quien usa la app en casa («Otro»).
+7. App: cada vista que no entra en vuestro plan lo dice («Incluido en el plan Empresa · Ver tu plan»), sin bloquear nada.
+8. App: Avisos recuerda el fin del piloto la última semana, con botón para ver el plan.
+9. App: el texto de ESG ya manda a «Para dirección» para indicar cuántas personas sois.
+10. Pruebas en `tests/v40.spec.js`.
+
 ## v39 · Tu plan de EcoPunto
 1. El lateral y Ajustes muestran el plan de la organización (los de la web: Piloto gratuito, Esencial, Empresa, Corporativo) y, en el piloto, los días que quedan.
 2. «Tu plan» enseña precio, desde cuándo, qué incluye y qué no, el uso frente a los límites (sedes y personas) y el plan que encaja según el uso.
