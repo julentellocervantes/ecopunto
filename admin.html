@@ -59,7 +59,7 @@
       <section class="card" id="sperm">
         <h2>Permisos</h2>
         <label>Quién puede anotar recogidas
-          <select id="pan"><option value="todos">Cualquiera con el código de la organización</option><option value="responsables">Solo responsables</option></select>
+          <select id="pan"><option value="todos">Cualquiera con el código de la organización</option><option value="cuenta">Solo quien entra con su cuenta (correo)</option><option value="responsables">Solo responsables</option></select>
         </label>
         <label>Quién ve y gestiona el inventario de equipos
           <select id="pinv"><option value="todos">Cualquiera con el código de la organización</option><option value="responsables">Solo responsables</option></select>
@@ -74,6 +74,12 @@
           <div class="code"><span id="ocode">—</span><button type="button" class="lnk" id="ocopy">Copiar enlace</button></div>
           <button class="btn ghost sm danger" id="orot" type="button">Cambiar el código de acceso</button>
         </div>
+      </section>
+
+      <section class="card wide" id="seq" hidden>
+        <h2>Equipo y papeles</h2>
+        <p class="hint">Cada persona que entra en la app con su correo aparece aquí. <b>Empleado</b>: anota recogidas. <b>Dirección</b>: solo consulta el balance y los informes. <b>Responsable</b>: además configura la organización y ve este panel.</p>
+        <div class="tblw"><table class="eqt"><thead><tr><th scope="col">Persona</th><th scope="col">Papel</th><th scope="col">Desde</th><th scope="col">Último acceso</th><th scope="col">Recogidas</th><th scope="col"><span class="vh">Acciones</span></th></tr></thead><tbody id="eqtb"></tbody></table></div>
       </section>
 
       <section class="card wide" id="sinc">

@@ -44,6 +44,15 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v43 · Para empresas: gestor, sedes, CSRD, equipo y pagos
+1. **Importar del gestor** (Balance › Gestores): el Excel, CSV o PDF del gestor autorizado se convierte en entregas. Detecta fecha, código LER, residuo, kilos o toneladas, documento y gestor; vista previa editable y aviso de las que ya estaban. Se lee en el dispositivo. Código: `js/49-gestores.js`.
+2. **Cuadre con el gestor**: kilos anotados en la app frente a kilos certificados, por residuo y año, con CSV.
+3. **Sedes**: ranking por separación, kilos por persona, constancia o kilos, con el puesto del periodo anterior; alertas por sede (días sin registrar, separación bajo el objetivo, caída de kilos) también en Avisos; CSV y texto para el comité. Código: `js/50-sedes.js`.
+4. **Informe CSRD (ESRS E5-5)** en Balance › ESG: PDF y Excel con residuos generados, desviados de la eliminación (peligrosos y no peligrosos, por reutilización, reciclaje y otras valorizaciones), eliminación, no reciclados, año anterior, sedes, calidad del dato y metodología. Código: `js/51-csrd.js`.
+5. **Equipo y papeles**: quien entra con su correo queda en el equipo como empleado; los responsables le cambian el papel (empleado, dirección de solo consulta, responsable) o lo sacan, en Ajustes y en `admin.html`. Nuevo permiso «solo quien entra con su cuenta» para anotar. Código: `js/52-equipo.js`; SQL: `supabase/v43_empresas.sql`.
+6. **Pagos con tarjeta (Stripe)**: botones de pago en la web y en «Tu plan», función `supabase/functions/stripe-webhook` que guarda el plan pagado, y la app lo adopta al conectarse (renovación, impago y cancelación). Se activa al pegar los enlaces de Stripe: [docs/pagos-stripe.md](docs/pagos-stripe.md). Código: `js/53-pagos.js`.
+7. Pruebas en `tests/v43.spec.js`.
+
 ## v42 · Pulido y errores
 1. Arreglado: en el móvil, el medidor de la meta de Balance › Resumen se salía de la pantalla (fallo de v38.1).
 2. Arreglado: la tabla ESG se cortaba en el móvil; ahora es más compacta y sin la columna «Peligroso» (el asterisco del LER ya lo indica).
