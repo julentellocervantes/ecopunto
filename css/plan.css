@@ -1,0 +1,40 @@
+/* =====================================================================
+   v39 · Tu plan de EcoPunto (js/45-plan.js)
+   ===================================================================== */
+.plchip{all:unset;box-sizing:border-box;display:grid;gap:4px;width:100%;padding:10px 12px;margin:0 0 10px;cursor:pointer;border:1px solid var(--hair);border-radius:var(--r2);background:var(--paper);color:var(--ink);text-align:left}
+.plchip small{font:800 .7rem/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
+.plchip b{font:800 1rem/1.15 var(--sans)}
+.plchip .plsub{font:600 .8rem/1.3 var(--sans);color:var(--dim)}
+.plchip:hover{border-color:var(--ink)}
+.plchip:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.plchip.pronto{border-color:#D9711C;background:color-mix(in srgb,#D9711C 8%,var(--paper))}
+.plchip.pronto .plsub{color:#A4530F}
+.plchip.fin{border-color:#C0392B;background:color-mix(in srgb,#C0392B 7%,var(--paper))}
+.plchip.fin .plsub{color:#A93226;font-weight:800}
+.plaj{margin:0 0 12px}
+#pldlg .mpdi{max-width:560px}
+.plcab{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;padding:14px 16px;border:1px solid var(--hair);border-radius:var(--r2);background:color-mix(in srgb,var(--verde) 7%,var(--paper));margin:4px 0 10px}
+.pltag{margin:0;font:800 .72rem/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
+.plnom{margin:2px 0 0;font:800 1.5rem/1.1 var(--sans)}
+.plpre{margin:2px 0 0;font:700 1rem/1.2 var(--mono)}
+.plestw{min-width:180px;flex:1;max-width:260px}
+.plest{margin:0 0 6px;font:600 .85rem/1.35 var(--sans);color:var(--dim)}
+.plest.fin{color:#A93226;font-weight:800}
+.pluso{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.pluso>div{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--hair);border-radius:var(--r2)}
+.pluso small{font:800 .7rem/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
+.plav{margin:8px 0;padding:10px 12px;border-radius:var(--r2);border:1px solid #D9711C;background:color-mix(in srgb,#D9711C 9%,var(--paper));font:600 .9rem/1.4 var(--sans)}
+.plsg{margin:8px 0;font:500 .92rem/1.45 var(--sans)}
+.plinc,.plno{list-style:none;margin:6px 0 12px;padding:0;display:grid;gap:6px}
+.plinc li,.plno li{position:relative;padding-left:24px;font:500 .9rem/1.4 var(--sans)}
+.plinc li::before{content:"";position:absolute;left:2px;top:.3em;width:12px;height:7px;border-left:3px solid var(--verde);border-bottom:3px solid var(--verde);transform:rotate(-45deg)}
+.plno li{color:var(--dim)}
+.plno li::before{content:"";position:absolute;left:3px;top:.65em;width:12px;height:2px;background:var(--dim)}
+.plbtns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.plbtns .btn{flex:1 1 200px;margin:0;text-align:center;text-decoration:none}
+.plcfg{margin:6px 0 10px}
+.plcfg summary{cursor:pointer;font:700 .9rem/1.4 var(--sans)}
+.plcfg .field{margin-top:10px}
+:is(.plchip,.plestw,.pluso) .sbar{display:block;height:8px;border:1px solid var(--hair);border-radius:99px;overflow:hidden;background:var(--field)}
+:is(.plchip,.plestw,.pluso) .sbar i{display:block;height:100%;width:calc(var(--p) * 100%);background:var(--verde)}
+.plchip.pronto .sbar i{background:#D9711C}.plchip.fin .sbar i{background:#C0392B}

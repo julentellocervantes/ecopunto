@@ -44,6 +44,13 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v39 · Tu plan de EcoPunto
+1. El lateral y Ajustes muestran el plan de la organización (los de la web: Piloto gratuito, Esencial, Empresa, Corporativo) y, en el piloto, los días que quedan.
+2. «Tu plan» enseña precio, desde cuándo, qué incluye y qué no, el uso frente a los límites (sedes y personas) y el plan que encaja según el uso.
+3. Avisa cuando el piloto termina o se pasa de los límites del plan, sin cortar ninguna función.
+4. La cuota de «Coste y retorno» sale del plan si nadie la ha cambiado. Con datos de ejemplo se enseña el plan Empresa.
+5. «Tu plan» está en el buscador (Ctrl+K) y en el menú «Más» del móvil. Pruebas en `tests/v39.spec.js`.
+
 ## v38 · Lo que hace que una empresa pague cada mes (50 mejoras)
 
 **Vista «Para dirección» en Balance**

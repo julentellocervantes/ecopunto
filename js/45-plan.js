@@ -1,0 +1,97 @@
+/* =====================================================================
+   v39 · Tu plan de EcoPunto
+   Los planes son los de la web (/web/#planes): Piloto gratuito (6 semanas),
+   Esencial (29 €/mes), Empresa (79 €/mes) y Corporativo (a medida).
+   - En el lateral y en Ajustes se ve qué plan tiene la organización y, en el
+     piloto, cuántos días le quedan.
+   - «Tu plan» enseña el precio, qué incluye, qué no y el uso frente a los
+     límites (sedes y personas del plan Esencial).
+   - La cuota de «Coste y retorno» sale del plan si nadie la ha cambiado.
+   Se guarda por organización (ep_plan). No bloquea ninguna función: avisa.
+   ===================================================================== */
+SPK.add("ep_plan");
+const PLAN_PIL_DIAS=42;
+const PLANES={
+ piloto:{n:"Piloto gratuito",p:0,tag:"Para empezar",win:"Probadlo con vuestro edificio y vuestro equipo antes de pagar nada.",sedes:0,pers:0},
+ esencial:{n:"Esencial",p:29,tag:"Una oficina o un centro",win:"Dejáis la hoja de cálculo: cada recogida queda anotada y el informe sale en PDF.",sedes:1,pers:100},
+ empresa:{n:"Empresa",p:79,tag:"Hasta 5 sedes",win:"El informe ESG del año sale solo, con todas las sedes y departamentos comparados.",sedes:5,pers:0},
+ corporativo:{n:"Corporativo",p:null,tag:"Grupos y redes de centros",win:"Toda la red de centros con una herramienta, un contrato y formación en cada sede.",sedes:0,pers:0}};
+/* Qué incluye cada plan (la misma tabla que la web) */
+const PLAN_INC=[
+ ["Anotar recogidas y contenedores con QR",1,1,1,1],["Mapa 3D del edificio",1,1,1,1],["Funciona sin conexión y en 4 idiomas",1,1,1,1],
+ ["Balance, meta del mes e informe en PDF",1,1,1,1],["Indicadores ESG (GRI 306), informe anual y Excel",1,0,1,1],["Equipos y RAEE con certificado de borrado",1,0,1,1],
+ ["Piloto automático, liga y retos por departamento",1,0,1,1],["Panel de administración e historial de cambios",1,0,1,1],
+ ["Resumen para dirección con coste, retorno y tendencia",1,0,1,1],["Control de cumplimiento (Ley 7/2022) y calidad de los datos",1,0,1,1],
+ ["Soporte por email",1,1,1,1],["Ayuda con la puesta en marcha",1,0,0,1],["Formación para el equipo de cada sede",0,0,0,1],["Contrato de encargo de tratamiento (RGPD)",0,0,0,1]];
+const PLAN_COL={piloto:1,esencial:2,empresa:3,corporativo:4};
+const PLAN_WEB="web/index.html";
+
+function planGet(){let p=S.get("ep_plan",null);
+ if(!p||!PLANES[p.id]){/* con los datos de ejemplo se enseña el plan Empresa, sin guardarlo */if(recs.some(r=>String(r.id)[0]==="s"))return{id:"empresa",ini:isoD(new Date())};
+  const R=recs.filter(r=>String(r.id)[0]!=="s"),t0=R.length?Math.min(...R.map(r=>+r.ts||Date.now())):Date.now();p={id:"piloto",ini:isoD(new Date(Math.min(t0,Date.now())))};S.set("ep_plan",p)}
+ return p}
+function planSet(id){if(!PLANES[id])return;const p=planGet();if(p.id===id)return;const n={id,ini:id==="piloto"?p.ini:isoD(new Date()),prev:p.id};S.set("ep_plan",n);
+ /* si la cuota de «Coste y retorno» seguía la del plan, se mueve con él */
+ if(BIZ.cuota!==undefined&&+BIZ.cuota===PLANES[p.id].p){delete BIZ.cuota;S.set("ep_biz",BIZ)}
+ planTodo();toast("Plan cambiado: "+PLANES[id].n)}
+function planPuede(){return !(typeof cloud==="function"&&cloud())||!!(typeof ORG!=="undefined"&&ORG&&ORG.is_admin)}
+/* Días del piloto: cuántos van, cuántos quedan y cuándo termina */
+function planPiloto(p){p=p||planGet();const a=new Date(p.ini+"T00:00:00"),hoy=new Date();hoy.setHours(0,0,0,0);
+ const fin=new Date(a);fin.setDate(fin.getDate()+PLAN_PIL_DIAS);const van=Math.max(0,Math.round((hoy-a)/864e5)),quedan=Math.max(0,Math.round((fin-hoy)/864e5));
+ return{fin,van:Math.min(van,PLAN_PIL_DIAS),quedan,acabado:quedan<=0}}
+function planFecha(d){return d.toLocaleDateString("es-ES",{day:"numeric",month:"long"})}
+function planPrecio(pl){return pl.p===null?"A medida":pl.p===0?"0 €":pl.p+" €/mes"}
+/* Uso frente a los límites del plan */
+function planUso(){let sedes=1;try{xsLoad();sedes=Math.max(1,XS.sedes.length)}catch(e){}return{sedes,pers:+BIZ.pers||0}}
+function planAvisos(id){const pl=PLANES[id],u=planUso(),A=[];
+ if(pl.sedes&&u.sedes>pl.sedes)A.push(`Tenéis ${u.sedes} sedes y vuestro plan incluye ${pl.sedes}.`);
+ if(pl.pers&&u.pers>pl.pers)A.push(`Sois ${u.pers} personas y vuestro plan llega hasta ${pl.pers}.`);
+ if(id==="piloto"&&planPiloto().acabado)A.push("El piloto gratuito ha terminado: elegid el plan que encaje para seguir con todo.");
+ return A}
+/* Plan recomendado según el uso: el más barato que cubre sedes y personas */
+function planSugerido(){const u=planUso();if(u.sedes>5)return"corporativo";if(u.sedes>1||u.pers>100)return"empresa";return"esencial"}
+
+/* ---------- Chip del lateral y de Ajustes ---------- */
+function planChip(){const p=planGet(),pl=PLANES[p.id];let sub=planPrecio(pl),pr=null,cls="";
+ if(p.id==="piloto"){const t=planPiloto(p);pr=t.van/PLAN_PIL_DIAS;sub=t.acabado?"Terminado":t.quedan===1?"Queda 1 día":`Quedan ${t.quedan} días`;cls=t.acabado?" fin":t.quedan<=7?" pronto":""}
+ if(planAvisos(p.id).length&&p.id!=="piloto")cls=" pronto";
+ return`<small>Tu plan</small><b>${esc(pl.n)}</b><span class="plsub">${esc(sub)}</span>${pr!==null?`<span class="sbar"><i style="--p:${pr}"></i></span>`:""}`+`<span class="plcls" hidden>${cls}</span>`}
+function planPinta(el){if(!el)return;const h=planChip(),c=(h.match(/<span class="plcls" hidden>([^<]*)<\/span>/)||[])[1]||"";
+ el.innerHTML=h.replace(/<span class="plcls" hidden>[^<]*<\/span>/,"");el.className=el.dataset.base+c}
+function planLateral(){const f=$(".side-foot");if(!f)return;let b=$("#plside");
+ if(!b){b=document.createElement("button");b.type="button";b.id="plside";b.dataset.base="plchip";b.onclick=()=>planAbre();f.insertBefore(b,f.firstChild)}planPinta(b)}
+function planAjustes(){const s=$("#scfg");if(!s)return;let b=$("#plaj");
+ if(!b){b=document.createElement("button");b.type="button";b.id="plaj";b.dataset.base="plchip plaj";b.onclick=()=>planAbre();s.before(b)}planPinta(b)}
+function planTodo(){try{planLateral();planAjustes();if($("#pldlg"))planAbre(true)}catch(e){}}
+
+/* ---------- Diálogo «Tu plan» ---------- */
+function planAbre(re){const p=planGet(),pl=PLANES[p.id],col=PLAN_COL[p.id],av=planAvisos(p.id),u=planUso(),sg=planSugerido();
+ const inc=PLAN_INC.filter(r=>r[col]),no=PLAN_INC.filter(r=>!r[col]);
+ let est="";
+ if(p.id==="piloto"){const t=planPiloto(p);est=t.acabado?`<p class="plest fin">Terminó el ${esc(planFecha(t.fin))}.</p>`:`<p class="plest"><span>Día ${Math.min(PLAN_PIL_DIAS,t.van+1)} de ${PLAN_PIL_DIAS}</span> · <span>termina el ${esc(planFecha(t.fin))}</span></p><span class="sbar plbar"><i style="--p:${Math.min(1,(t.van+1)/PLAN_PIL_DIAS)}"></i></span>`}
+ else est=`<p class="plest">Desde el ${esc(planFecha(new Date(p.ini+"T00:00:00")))}</p>`;
+ const lim=(pl.sedes||pl.pers)?`<div class="pluso">${pl.sedes?`<div><small>Sedes</small><b>${u.sedes} de ${pl.sedes}</b><span class="sbar"><i style="--p:${Math.min(1,u.sedes/pl.sedes)}"></i></span></div>`:""}${pl.pers?`<div><small>Personas</small><b>${u.pers?u.pers+" de "+pl.pers:"Sin indicar"}</b><span class="sbar"><i style="--p:${Math.min(1,u.pers/pl.pers)}"></i></span></div>`:""}</div>`:"";
+ const opts=Object.keys(PLANES).map(k=>`<option value="${k}"${k===p.id?" selected":""}>${esc(PLANES[k].n)} · ${esc(planPrecio(PLANES[k]))}</option>`).join("");
+ const html=`<div class="plcab"><div><p class="pltag">${esc(pl.tag)}</p><p class="plnom">${esc(pl.n)}</p><p class="plpre">${esc(planPrecio(pl))}</p></div>${est?`<div class="plestw">${est}</div>`:""}</div>
+ <p class="wsub">${esc(pl.win)}</p>${lim}
+ ${av.map(a=>`<p class="plav">${esc(a)}</p>`).join("")}
+ ${p.id==="piloto"||av.length?`<p class="plsg"><span>Por lo que usáis, os encaja el plan</span> <b>${esc(PLANES[sg].n)}</b> · <span>${esc(planPrecio(PLANES[sg]))}</span></p>`:""}
+ <h4 class="v9h">Incluido en vuestro plan</h4><ul class="plinc">${inc.map(r=>`<li>${esc(r[0])}</li>`).join("")}</ul>
+ ${no.length?`<h4 class="v9h">No incluido</h4><ul class="plno">${no.map(r=>`<li>${esc(r[0])}</li>`).join("")}</ul>`:""}
+ <div class="plbtns"><a class="btn" href="${PLAN_WEB}#planes" target="_blank" rel="noopener">Comparar planes</a><a class="btn ghost" href="${PLAN_WEB}#contacto" target="_blank" rel="noopener">${p.id==="piloto"?"Contratar un plan":"Cambiar de plan o pedir factura"}</a></div>
+ ${planPuede()?`<details class="plcfg"><summary>¿Ya tenéis otro plan contratado?</summary><div class="field"><label for="plsel">Plan de la organización</label><select id="plsel">${opts}</select></div><p class="hint">Solo cambia lo que se muestra aquí y la cuota de «Coste y retorno».</p></details>`:""}
+ <p class="foot">Precios sin IVA, por organización. EcoPunto no corta ninguna función: si algo no entra en vuestro plan, os lo decimos aquí.</p>`;
+ if(re){const d=$("#pldlg");if(!d)return;const o=d.querySelector(".plcfg"),ab=o&&o.open;d.querySelector(".plcuerpo").innerHTML=html;const n=d.querySelector(".plcfg");if(n&&ab)n.open=true;planSel();return}
+ xDlg("Tu plan",`<div class="plcuerpo">${html}</div>`,{wide:false});const d=$(".xdlg:last-of-type");if(d)d.id="pldlg";planSel()}
+function planSel(){const s=$("#plsel");if(s)s.onchange=()=>planSet(s.value)}
+
+/* ---------- La cuota de «Coste y retorno» sale del plan ---------- */
+{const db=dirBiz;dirBiz=function(){const b=db.apply(this,arguments);if(BIZ.cuota===undefined){const pl=PLANES[planGet().id];b.cuota=pl.p===null?DIR_BIZ0.cuota:pl.p}return b}}
+
+/* ---------- Buscador (Ctrl+K) y menú «Más» del móvil ---------- */
+{const a0=v9Acts;v9Acts=function(){const A=a0.apply(this,arguments);A.push(["Tu plan","plan precio suscripcion cuota piloto factura esencial empresa corporativo",()=>planAbre()]);return A}}
+if(typeof mvLinks==="function"){const ml=mvLinks;mvLinks=function(){return ml.apply(this,arguments).map(a=>a[1]==="Tu plan"?["award",a[1],a[2]]:a)}}
+
+{const o0=openSheet;openSheet=function(){const r=o0.apply(this,arguments);planAjustes();return r}}
+{const h0=home;home=function(){const r=h0.apply(this,arguments);try{planLateral()}catch(e){}return r}}
+planTodo();
