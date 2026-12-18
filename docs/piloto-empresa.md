@@ -1,6 +1,6 @@
 # Piloto de EcoPunto con una empresa
 
-Guía para probar EcoPunto durante 4 a 6 semanas en una oficina real y salir con datos que sirvan para venderlo.
+Guía para probar EcoPunto durante un mes en una oficina real y salir con datos que sirvan para venderlo.
 
 Plantillas listas para usar (acuerdo, encuesta antes y después, informe final, caso de éxito y pruebas en móviles reales): [kit-piloto/](kit-piloto/README.md).
 
@@ -31,11 +31,9 @@ La Ley 7/2022 de residuos obliga a separar y a llevar control de lo que se entre
 |---|---|---|
 | 1 | Presentar la app en 10 minutos, pegar los QR, enlace para unirse | Personas que se unen, primeros registros |
 | 2 y 3 | Uso normal. Recordatorio desde el widget de participación | Registros por semana, departamentos sin registros |
-| 3 | IT da de alta los equipos retirados y registra borrados | Equipos, certificados emitidos |
 | 4 | Informe del mes en PDF y exportación para auditoría | Tiempo que lleva sacar el informe |
-| 5 y 6 (opcional) | Uso sin acompañamiento | Si el uso se mantiene |
 
-Revisar cada semana el panel de administración: registros, último registro, historial de cambios.
+Revisar cada semana el Balance y la participación por departamento. El panel de administración, ESG, equipos y RAEE y el control de cumplimiento se activan al contratar.
 
 ## Al terminar
 
@@ -46,7 +44,7 @@ Revisar cada semana el panel de administración: registros, último registro, hi
 ## Indicadores de éxito
 
 - Al menos el 60 % de los departamentos anota algo cada semana.
-- Al menos 4 semanas seguidas con registros.
+- Al menos 3 semanas seguidas con registros.
 - El informe mensual sale en menos de 5 minutos.
 - La empresa quiere seguir usándolo o lo recomienda.
 

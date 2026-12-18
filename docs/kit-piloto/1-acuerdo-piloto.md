@@ -6,7 +6,7 @@
 - **[Nombre de la empresa]**, con CIF [ ], en adelante «la Empresa», representada por [nombre y cargo].
 - **Rostyslav Dariichuk y Julen Tello**, creadores de EcoPunto, en adelante «EcoPunto», con email de contacto [email].
 
-**Fecha de inicio:** [dd/mm/aaaa] · **Fecha de fin:** [dd/mm/aaaa] (entre 4 y 6 semanas)
+**Fecha de inicio:** [dd/mm/aaaa] · **Fecha de fin:** [dd/mm/aaaa] (un mes)
 
 ## 1. Qué se prueba
 La Empresa usará EcoPunto (https://julentellocervantes.github.io/ecopunto/) en [sede o edificio] para anotar las recogidas de residuos, ver el balance y sacar el informe del mes. Funciones incluidas: todas, sin límites.
