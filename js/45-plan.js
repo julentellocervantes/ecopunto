@@ -1,6 +1,6 @@
 /* =====================================================================
    v39 · Tu plan de EcoPunto
-   Los planes son los de la web (/web/#planes): Piloto gratuito (6 semanas),
+   Los planes son los de la web (/web/#planes): Piloto gratuito (1 mes),
    Esencial (29 €/mes), Empresa (79 €/mes) y Corporativo (a medida).
    - En el lateral y en Ajustes se ve qué plan tiene la organización y, en el
      piloto, cuántos días le quedan.
@@ -10,27 +10,34 @@
    Se guarda por organización (ep_plan). No bloquea ninguna función: avisa.
    ===================================================================== */
 SPK.add("ep_plan");
-const PLAN_PIL_DIAS=42;
+const PLAN_PIL_DIAS=30;
 const PLANES={
- piloto:{n:"Piloto gratuito",p:0,tag:"Para empezar",win:"Probadlo con vuestro edificio y vuestro equipo antes de pagar nada.",sedes:0,pers:0},
+ piloto:{n:"Piloto gratuito",p:0,tag:"Para empezar",win:"Probadlo con vuestro edificio y vuestro equipo antes de pagar nada.",sedes:1,pers:100},
  esencial:{n:"Esencial",p:29,tag:"Una oficina o un centro",win:"Dejáis la hoja de cálculo: cada recogida queda anotada y el informe sale en PDF.",sedes:1,pers:100},
  empresa:{n:"Empresa",p:79,tag:"Hasta 5 sedes",win:"El informe ESG del año sale solo, con todas las sedes y departamentos comparados.",sedes:5,pers:0},
- corporativo:{n:"Corporativo",p:null,tag:"Grupos y redes de centros",win:"Toda la red de centros con una herramienta, un contrato y formación en cada sede.",sedes:0,pers:0},
- hogar:{n:"Hogar",p:0,tag:"Para casa",win:"Gratis para particulares: anotad lo que separáis en casa y sabed dónde va cada cosa.",sedes:0,pers:0}};
+ corporativo:{n:"Corporativo",p:null,tag:"Grupos y redes de centros",win:"Toda la red de centros con una herramienta, un contrato y formación en cada sede.",sedes:0,pers:0}};
 /* Qué incluye cada plan (la misma tabla que la web) */
 const PLAN_INC=[
- ["Anotar recogidas y contenedores con QR",1,1,1,1,1],["Mapa 3D del edificio",1,1,1,1,1],["Funciona sin conexión y en 4 idiomas",1,1,1,1,1],
- ["Balance, meta del mes e informe en PDF",1,1,1,1,1],["Indicadores ESG (GRI 306), informe anual y Excel",1,0,1,1,0],["Equipos y RAEE con certificado de borrado",1,0,1,1,0],
- ["Piloto automático, liga y retos por departamento",1,0,1,1,0],["Panel de administración e historial de cambios",1,0,1,1,0],
- ["Resumen para dirección con coste, retorno y tendencia",1,0,1,1,0],["Control de cumplimiento (Ley 7/2022) y calidad de los datos",1,0,1,1,0],
- ["Soporte por email",1,1,1,1,0],["Ayuda con la puesta en marcha",1,0,0,1,0],["Formación para el equipo de cada sede",0,0,0,1,0],["Contrato de encargo de tratamiento (RGPD)",0,0,0,1,0]];
-const PLAN_COL={piloto:1,esencial:2,empresa:3,corporativo:4,hogar:5};
+ ["Anotar recogidas y contenedores con QR",1,1,1,1],
+ ["Mapa 3D del edificio",1,1,1,1],
+ ["Funciona sin conexión y en 4 idiomas",1,1,1,1],
+ ["Balance, meta del mes e informe en PDF",1,1,1,1],
+ ["Indicadores ESG (GRI 306), informe anual y Excel",0,0,1,1],
+ ["Equipos y RAEE con certificado de borrado",0,0,1,1],
+ ["Piloto automático, liga y retos por departamento",1,0,1,1],
+ ["Panel de administración e historial de cambios",0,0,1,1],
+ ["Resumen para dirección con coste, retorno y tendencia",1,0,1,1],
+ ["Control de cumplimiento (Ley 7/2022) y calidad de los datos",0,0,1,1],
+ ["Soporte por email",1,1,1,1],
+ ["Ayuda con la puesta en marcha",1,0,0,1],
+ ["Formación para el equipo de cada sede",0,0,0,1],
+ ["Contrato de encargo de tratamiento (RGPD)",0,0,0,1]
+];
+const PLAN_COL={piloto:1,esencial:2,empresa:3,corporativo:4};
 const PLAN_WEB="web/index.html";
 
 function planGet(){let p=S.get("ep_plan",null);
  if(!p||!PLANES[p.id]){/* con los datos de ejemplo se enseña el plan Empresa, sin guardarlo */if(recs.some(r=>String(r.id)[0]==="s"))return{id:"empresa",ini:isoD(new Date())};
-  /* «Otro» (casa, asociación pequeña…): el plan gratuito Hogar */
-  if(CFG.tp==="otr"){p={id:"hogar",ini:isoD(new Date())};S.set("ep_plan",p);return p}
   const R=recs.filter(r=>String(r.id)[0]!=="s"),t0=R.length?Math.min(...R.map(r=>+r.ts||Date.now())):Date.now();p={id:"piloto",ini:isoD(new Date(Math.min(t0,Date.now())))};S.set("ep_plan",p)}
  return p}
 function planSet(id){if(!PLANES[id])return;const p=planGet();if(p.id===id)return;const n={id,ini:id==="piloto"?p.ini:isoD(new Date()),prev:p.id};S.set("ep_plan",n);
@@ -43,7 +50,7 @@ function planPiloto(p){p=p||planGet();const a=new Date(p.ini+"T00:00:00"),hoy=ne
  const fin=new Date(a);fin.setDate(fin.getDate()+PLAN_PIL_DIAS);const van=Math.max(0,Math.round((hoy-a)/864e5)),quedan=Math.max(0,Math.round((fin-hoy)/864e5));
  return{fin,van:Math.min(van,PLAN_PIL_DIAS),quedan,acabado:quedan<=0}}
 function planFecha(d){return d.toLocaleDateString("es-ES",{day:"numeric",month:"long"})}
-function planPrecio(pl){return pl.p===null?"A medida":pl===PLANES.hogar?"Gratis":pl.p===0?"0 €":pl.p+" €/mes"}
+function planPrecio(pl){return pl.p===null?"A medida":pl.p===0?"0 €":pl.p+" €/mes"}
 /* Uso frente a los límites del plan */
 function planUso(){let sedes=1;try{xsLoad();sedes=Math.max(1,XS.sedes.length)}catch(e){}return{sedes,pers:+BIZ.pers||0}}
 function planAvisos(id){const pl=PLANES[id],u=planUso(),A=[];
@@ -81,9 +88,9 @@ function planAbre(re){const p=planGet(),pl=PLANES[p.id],col=PLAN_COL[p.id],av=pl
  ${p.id==="piloto"||av.length?`<p class="plsg"><span>Por lo que usáis, os encaja el plan</span> <b>${esc(PLANES[sg].n)}</b> · <span>${esc(planPrecio(PLANES[sg]))}</span></p>`:""}
  <h4 class="v9h">Incluido en vuestro plan</h4><ul class="plinc">${inc.map(r=>`<li>${esc(r[0])}</li>`).join("")}</ul>
  ${no.length?`<h4 class="v9h">No incluido</h4><ul class="plno">${no.map(r=>`<li>${esc(r[0])}</li>`).join("")}</ul>`:""}
- <div class="plbtns"><a class="btn" href="${PLAN_WEB}#planes" target="_blank" rel="noopener">Comparar planes</a><a class="btn ghost" href="${PLAN_WEB}#contacto" target="_blank" rel="noopener">${p.id==="piloto"?"Contratar un plan":p.id==="hogar"?"Planes para negocios y comunidades":"Cambiar de plan o pedir factura"}</a></div>
+ <div class="plbtns"><a class="btn" href="${PLAN_WEB}#planes" target="_blank" rel="noopener">Comparar planes</a><a class="btn ghost" href="${PLAN_WEB}#contacto" target="_blank" rel="noopener">${p.id==="piloto"?"Contratar un plan":"Cambiar de plan o pedir factura"}</a></div>
  ${planPuede()?`<details class="plcfg"><summary>¿Ya tenéis otro plan contratado?</summary><div class="field"><label for="plsel">Plan de la organización</label><select id="plsel">${opts}</select></div><p class="hint">Solo cambia lo que se muestra aquí y la cuota de «Coste y retorno».</p></details>`:""}
- <p class="foot">Precios sin IVA, por organización. EcoPunto no corta ninguna función: si algo no entra en vuestro plan, os lo decimos aquí.</p>`;
+ <p class="foot">Precios sin IVA, por organización. El piloto trae lo principal y el resto se activa al contratar. En los planes de pago no se corta nada: si algo no entra, os lo decimos aquí.</p>`;
  if(re){const d=$("#pldlg");if(!d)return;const o=d.querySelector(".plcfg"),ab=o&&o.open;d.querySelector(".plcuerpo").innerHTML=html;const n=d.querySelector(".plcfg");if(n&&ab)n.open=true;planSel();return}
  xDlg("Tu plan",`<div class="plcuerpo">${html}</div>`,{wide:false});const d=$(".xdlg:last-of-type");if(d)d.id="pldlg";planSel()}
 function planSel(){const s=$("#plsel");if(s)s.onchange=()=>planSet(s.value)}

@@ -1,17 +1,6 @@
-// v40: contratar con confianza (plan Hogar, «Incluido en el plan…», aviso de fin de piloto, web)
+// v40: contratar con confianza («Incluido en el plan…», aviso de fin de piloto, web)
 const { test, expect } = require("@playwright/test");
 const { vigilar, abrirEmpresa, sinErrores } = require("./ayuda");
-
-test("quien usa la app en casa («Otro») tiene el plan Hogar, gratis y sin avisos de piloto", async ({ page }) => {
-  const err = vigilar(page);
-  await abrirEmpresa(page, { extra: { ep_cfg: { v: 1, tp: "otr", nombre: "Casa", zonas: ["Cocina"], grupos: ["Familia"] } } });
-  expect(await page.evaluate(() => planGet().id)).toBe("hogar");
-  await page.evaluate(() => planAbre());
-  await expect(page.locator("#pldlg .plpre")).toHaveText("Gratis");
-  await expect(page.locator("#pldlg .plav")).toHaveCount(0);
-  expect(await page.evaluate(() => avList().some(x => x.a && x.a.plan))).toBe(false);
-  await sinErrores(err);
-});
 
 test("cada vista dice en qué plan está si el vuestro no la incluye", async ({ page }) => {
   const err = vigilar(page);
@@ -32,7 +21,7 @@ test("cada vista dice en qué plan está si el vuestro no la incluye", async ({ 
 
 test("el piloto avisa en Avisos la última semana y el botón abre el plan", async ({ page }) => {
   const err = vigilar(page);
-  const ini = new Date(Date.now() - 38 * 864e5).toISOString().slice(0, 10);
+  const ini = new Date(Date.now() - 26 * 864e5).toISOString().slice(0, 10);
   await abrirEmpresa(page, { extra: { ep_plan: { id: "piloto", ini } } });
   const av = await page.evaluate(() => avList().find(x => x.a && x.a.plan));
   expect(av.d).toMatch(/Termina en \d días/);
@@ -66,6 +55,6 @@ test("web: la calculadora recomienda plan y el formulario lo recoge", async ({ p
   await expect(page.locator("#dokm")).toBeVisible();
   expect(enviado.p_data.msg).toContain("[Plan: Corporativo]");
   await expect(page.locator("#ley h2")).toBeVisible();
-  await expect(page.locator("#casa a[href='../index.html']")).toBeVisible();
+  await expect(page.locator("#casa")).toContainText("Un edificio, un plan");
   await sinErrores(err);
 });

@@ -8,11 +8,11 @@ test("una organización nueva empieza en el piloto gratuito y ve los días que l
   expect(await page.evaluate(() => planGet().id)).toBe("piloto");
   await abrirAjustes(page);
   await expect(page.locator("#plaj")).toContainText("Piloto gratuito");
-  await expect(page.locator("#plaj")).toContainText("Quedan 42 días");
+  await expect(page.locator("#plaj")).toContainText("Quedan 30 días");
   await page.click("#plaj");
-  await expect(page.locator("#pldlg")).toContainText("Día 1 de 42");
-  await expect(page.locator("#pldlg .plinc li")).toHaveCount(12);
-  await expect(page.locator("#pldlg .plno li")).toHaveCount(2);
+  await expect(page.locator("#pldlg")).toContainText("Día 1 de 30");
+  await expect(page.locator("#pldlg .plinc li")).toHaveCount(8);
+  await expect(page.locator("#pldlg .plno li")).toHaveCount(6);
   await expect(page.locator('#pldlg a[href$="#planes"]')).toBeVisible();
   await sinErrores(err);
 });

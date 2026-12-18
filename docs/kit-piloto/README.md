@@ -1,6 +1,6 @@
 # Kit de piloto de EcoPunto
 
-Todo lo necesario para hacer un piloto gratuito de 4 a 6 semanas con una empresa y salir con un caso de éxito.
+Todo lo necesario para hacer un piloto gratuito de un mes con una empresa y salir con un caso de éxito.
 La guía paso a paso está en [../piloto-empresa.md](../piloto-empresa.md).
 
 | Documento | Cuándo se usa |

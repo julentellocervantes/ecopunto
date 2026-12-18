@@ -43,3 +43,8 @@
 .plnota b{color:var(--ink)}
 .plnota .lnk{all:unset;cursor:pointer;margin-left:6px;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .plnota .lnk:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+/* v41 · Lo que no entra en el piloto */
+#p4.plbloq .dash,#p4.plbloq [data-s="esg"]{display:none!important}
+#p4.plpil .dash>[data-plbloq]{display:none!important}
+#p2.plbloq>*:not(h1):not(#plne){display:none!important}
+#p4.plbloq #plnb,#p2.plbloq #plne{padding:22px 20px;font-size:1rem;border-style:solid}
