@@ -1,0 +1,15 @@
+/* =====================================================================
+   v37 · 50 mejoras: estilos (js/42-mejoras37.js)
+   ===================================================================== */
+/* «Como la última» y los avisos de Anotar ocupan todo el ancho del formulario: en escritorio
+   el atajo dejaba un hueco grande en la columna de la izquierda. */
+#p3 .cols>.box>#cuw,#p3 .cols>.box>#rdup{grid-column:1/-1}
+.cub b{white-space:nowrap}
+/* El aviso (toast) se cierra al tocarlo */
+#toast.on{cursor:pointer}
+/* Error del objetivo mensual */
+#goalerr:empty{display:none}
+#goalerr{margin:6px 0 0}
+#goal[aria-invalid="true"]{border-color:var(--rojo,#C23A2C)}
+/* Aviso cuando JavaScript está desactivado */
+.nojs{margin:24px auto;max-width:560px;padding:20px 22px;border-radius:16px;background:#fff;color:#1F1A14;border:2px solid #1F1A14;font:600 1.05rem/1.5 system-ui,sans-serif}

@@ -45,7 +45,7 @@ function gesInit(){if(!$("#gform")||$("#gform").dataset.ok)return;$("#gform").da
   $("#gk").value="";$("#gn").value="";$("#go").value="";fx($("#gadd"));toast("✓ Entrega registrada");gesRender()};
  $("#gg").value=S.get("ep_gg","");
  $("#gcsv").onclick=()=>{const rows=[["Fecha","Residuo","Kg","Gestor","Documento","Observaciones"]].concat(GES.map(x=>[x.f,T[x.t]?T[x.t].n:x.t,String(x.kg).replace(".",","),x.g,x.n,x.o]));
-  const csv="﻿"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="entregas-gestor.csv";a.click()};
+  const csv="﻿"+rows.map(r=>r.map(csvQ).join(";")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="entregas-gestor.csv";a.click()};
  ["bpers","btasa","breu"].forEach(id=>{const el=$("#"+id),k={bpers:"pers",btasa:"tasa",breu:"reu"}[id];el.value=BIZ[k]||"";el.onchange=()=>{const v=parseFloat(el.value.replace(",","."));BIZ[k]=v>=0?v:BIZ0[k];S.set("ep_biz",BIZ);home();bizRender()}})}
 function gesRender(){gesInit();const l=$("#gl");if(!l)return;const tot={};GES.forEach(x=>tot[x.t]=(tot[x.t]||0)+x.kg);
  l.innerHTML=GES.map(x=>`<div class="rec"><span aria-hidden="true">${T[x.t]?T[x.t].e:"🗑️"}</span><span>${esc(T[x.t]?T[x.t].n:x.t)} · ${fmt(x.kg)} kg<small>${new Date(x.f).toLocaleDateString("es-ES")} · ${esc(x.g)}${x.n?" · doc. "+esc(x.n):""}</small></span><button type="button" class="x" data-gid="${esc(x.id)}" aria-label="Borrar entrega">×</button></div>`).join("")||'<p class="empty">Aún no hay entregas. Registra aquí cada retirada de un gestor autorizado (RAEE, tóner, pilas, químicos…) con su documento.</p>';
@@ -91,7 +91,7 @@ function qSync(b){b.querySelectorAll(".qt button").forEach(x=>{const on=x.datase
 function qAgo(ts){const m=Math.round((Date.now()-ts)/6e4);return m<1?"ahora":m<60?"hace "+m+" min":m<1440?"hace "+Math.round(m/60)+" h":new Date(ts).toLocaleDateString("es",{day:"numeric",month:"short"})}
 function qSave2(b){const i=b.querySelector(".qkg"),raw=i.value.trim().replace(",","."),kg=parseFloat(raw);
  if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>10000){i.classList.add("bad");i.closest(".qkr").animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:260,iterations:2});toast("Escribe los kilos, por ejemplo 2,5");i.focus();return}
- i.classList.remove("bad");i.value="";const t=WQK.t,it={id:"r"+Date.now(),ts:Date.now(),clase:R.c,zona:R.z,tipo:t,kg,reuse:t==="electronica",est:false},sv=b.querySelector(".qsv");fx(sv);
+ i.classList.remove("bad");i.value="";const t=WQK.t,it={id:rid(),ts:Date.now(),clase:R.c,zona:R.z,tipo:t,kg,reuse:t==="electronica",est:false},sv=b.querySelector(".qsv");fx(sv);
  sv.classList.add("ok");sv.querySelector("span").textContent="✓ Guardado";setTimeout(()=>{sv.classList.remove("ok");sv.querySelector("span").textContent="Guardar registro"},1400);
  const tile=b.querySelector(`.qt [data-k="${t}"]`);if(tile&&!calm)tile.animate([{transform:"translateY(-3px) scale(1)"},{transform:"translateY(-18px) scale(1.18) rotate(-8deg)"},{transform:"translateY(-3px) scale(1)"}],{duration:520,easing:"cubic-bezier(.3,1.5,.5,1)"});
  if(cloud()){cloudAdd(it)}else{recs.unshift(it);saveLocal();rsum();home();const c=co2(it);toast("✓ "+fmt(kg)+" kg de "+T[t].n.toLowerCase()+(c>0?" · "+fmt(c)+" kg CO2 evitados":""))}

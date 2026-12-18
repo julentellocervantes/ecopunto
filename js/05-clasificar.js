@@ -192,7 +192,7 @@ function admRender(){const ks=Object.keys(UNK).sort((a,b)=>UNK[b].n-UNK[a].n||UN
 $("#ncat").innerHTML=catOpts("resto");
 $("#nadd").onclick=()=>{const k=$("#nkw").value.trim(),id=$("#ncat").value;if(!k){$("#nkw").focus();return}if(addKw(k,id)){delete UNK[norm(k)];S.set("ep_unk",UNK);$("#nkw").value="";admRender();toast("✓ Añadida al catálogo")}};
 $("#nkw").addEventListener("keydown",e=>{if(e.key==="Enter")$("#nadd").click()});
-$("#xunk").onclick=()=>saveFile("busquedas_sin_reconocer.csv",["busqueda,veces,origen,ultima_vez"].concat(Object.keys(UNK).map(k=>['"'+k.replace(/"/g,'""')+'"',UNK[k].n,UNK[k].src||"",isoD(UNK[k].last)].join(","))).join("\n"));
+$("#xunk").onclick=()=>saveFile("busquedas_sin_reconocer.csv",["busqueda,veces,origen,ultima_vez"].concat(Object.keys(UNK).map(k=>[csvQ(k),UNK[k].n,UNK[k].src||"",isoD(UNK[k].last)].join(","))).join("\n"));
 $("#xcat").onclick=()=>saveFile("catalogo_ecopunto.json",JSON.stringify({app:"EcoPunto",version:1,palabras:CUS},null,1));
 $("#icat").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;f.text().then(t=>{const d=JSON.parse(t),L=Array.isArray(d)?d:d&&d.palabras;if(!Array.isArray(L))throw 0;let n=0;L.forEach(x=>{if(Array.isArray(x)&&typeof x[0]==="string"&&addKw(x[0],x[1]))n++});admRender();toast("✓ "+n+" palabras importadas")}).catch(()=>toast("Ese archivo no es un catálogo válido"))});
 admRender();

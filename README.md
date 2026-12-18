@@ -44,6 +44,72 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v37 · 50 mejoras
+
+**Anotar recogidas**
+1. El campo de kilos no deja escribir letras sueltas: solo cifras, coma, punto y unidades.
+2. Entiende «2,5 kg», «2.5kg» o «3 kilos», y al salir del campo lo deja como «2,5».
+3. Entiende gramos: «500 g» se guarda como 0,5 kg.
+4. Se recuerda el último tipo de residuo elegido, como ya pasaba con el grupo y la zona.
+5. Al tocar el campo de kilos se selecciona el número, para escribir encima sin borrarlo; en todos los campos de kilos (QR, widgets rápidos, gestores) sale el teclado numérico con la tecla «Hecho».
+6. Un doble toque en «Guardar» ya no muestra el error de «escribe los kilos» justo después de guardar.
+7. Si cierras la pestaña con kilos escritos sin guardar, el navegador pregunta antes.
+8. «Como la última» ocupa todo el ancho del formulario en escritorio: antes dejaba un hueco grande en la columna izquierda.
+9. Cada registro tiene un identificador único aunque se guarden dos en el mismo milisegundo.
+
+**Inicio y Balance**
+10. La previsión del mes es la misma en Inicio y en Balance (antes una decía 114 % y la otra 116 %).
+11. La previsión de Inicio espera a tener datos de al menos tres días, igual que la de Balance, en lugar de decidirlo por el día del mes.
+12. El objetivo mensual acepta decimales con coma («62,5»).
+13. Si el objetivo no es un número válido, se dice en lugar de ignorarlo en silencio.
+14. El objetivo se muestra con coma decimal, como el resto de cifras.
+
+**Avisos**
+15. Los avisos duran según lo largos que son (entre 2,2 y 8 segundos), para que dé tiempo a leerlos.
+16. Un aviso se cierra al tocarlo.
+17. Un aviso no desaparece mientras el ratón está encima.
+
+**Datos**
+18. Pestañas sincronizadas: lo que se anota en una pestaña aparece en las demás sin recargar.
+19. También el objetivo mensual se sincroniza entre pestañas.
+20. Si la app se queda abierta de un día para otro, al volver a ella se actualizan «hoy», la fecha y el mes.
+21. Aviso cuando el espacio del dispositivo está casi lleno, con la recomendación de descargar una copia.
+22. Los CSV llevan la marca UTF-8: Excel muestra bien «cartón» y «electrónica».
+23. Los CSV están protegidos contra la inyección de fórmulas: un nombre que empiece por «=», «+» o «@» no se ejecuta en Excel. También en el panel de administración.
+
+**Buscador «¿Dónde va?»**
+24. Nuevo destino: medicamentos → Punto SIGRE de la farmacia.
+25. Nuevo destino: ropa, calzado y textil → contenedor de ropa o entidad social.
+26. Nuevo destino: muebles y voluminosos (sillas de oficina, archivadores, mamparas…).
+27. Nuevo destino: escombros y restos de obra → punto limpio.
+28. Vapeadores, cigarrillos electrónicos, patinetes y pequeños electrodomésticos → RAEE.
+29. Mascarillas, guantes, toallitas, tickets y papel térmico → resto.
+30. Tapas de yogur, pajitas, porexpán, aerosoles vacíos y más → envases.
+31. Sobres con ventana, papel de regalo, tubos y cajas de cartón → papel.
+32. Corcho, bolsitas de té, cáscaras de huevo, plantas → orgánico.
+33. Pilas de botón y de reloj, baterías de patinete → pilas.
+34. Pegamentos, siliconas, insecticidas, aceite de motor y termómetros de mercurio → químicos; tiras LED y focos → bombillas; cintas y cabezales de impresora → tóner.
+35. Los destinos nuevos se traducen a inglés, catalán y euskera, y se encuentran buscando en esos idiomas («pills», «roba», «aulkia»…).
+
+**Teclado**
+36. Atajo «S»: escanear el QR de un contenedor.
+37. Atajo «A»: abrir Ajustes.
+38. Los dos aparecen en la ayuda de atajos («?»).
+
+**App instalable, buscadores y accesibilidad**
+39. El título de la pestaña del navegador dice la sección («Anotar · EcoPunto»).
+40. Se quita la descripción duplicada de la página (había dos y los buscadores usaban una al azar).
+41. Enlace canónico en la app y en /web/.
+42. Mensaje claro si el navegador tiene JavaScript desactivado.
+43. El manifiesto usa los colores del diseño actual (antes el cartón kraft de versiones antiguas) en la pantalla de arranque.
+44. Atajos de la app instalada: «Anotar una recogida» y «Ver el balance», además de «Escanear».
+45. Manifiesto con identificador y categorías, como piden las tiendas de PWA.
+46. /web/ deja hacer zoom con los dedos (antes estaba bloqueado, un fallo de accesibilidad WCAG 1.4.4).
+47. /web/ tiene datos estructurados (schema.org) para que Google muestre EcoPunto como aplicación.
+48. Las imágenes de /web/ se decodifican sin bloquear el desplazamiento.
+49. La página de impacto que se comparte tiene vista previa (título, descripción e imagen) en WhatsApp, LinkedIn o correo.
+50. Las pruebas automáticas comprueban también la sintaxis de las traducciones, y hay pruebas nuevas en `tests/v37.spec.js`.
+
 ## v36 · Rutina diaria
 
 - **«Últimos registros»** (Balance › Informe) dice de cuándo es cada uno: «hoy», «ayer», el día de la semana o la fecha.

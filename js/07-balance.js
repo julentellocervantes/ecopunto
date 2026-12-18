@@ -3,7 +3,7 @@ function barsEl(el,e,cf,lf,u){const m=e[0]&&e[0][1]>0?e[0][1]:1;el.innerHTML=e.l
  requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll(".t>.f").forEach(f=>f.style.width=f.dataset.w+"%")))}
 function panel(){const s=stats(),pr=Math.min(1,s.mes/goal),pg=$("#pg");
  count($("#s1"),s.tot,1);count($("#s2"),s.sl,1);count($("#s3"),Math.round(s.pc),0," %");$("#s4").textContent=recs.length;count($("#rpct"),Math.round(pr*100),0," %");
- $("#rtxt").textContent=fmt(s.mes)+" de "+fmt(goal)+" kg este mes";$("#goal").value=goal;
+ $("#rtxt").textContent=fmt(s.mes)+" de "+fmt(goal)+" kg este mes";$("#goal").value=String(goal).replace(".",",");
  pg.style.setProperty("--lvl",0);requestAnimationFrame(()=>requestAnimationFrame(()=>pg.style.setProperty("--lvl",pr)));
  barsEl($("#bt"),s.bt.slice(0,5),k=>T[k].c,k=>T[k].e+" "+T[k].n);barsEl($("#bz"),s.bz.slice(0,5),k=>["#1F5FAF","#2B8150","#D9711C","#7B4A26","#C23A2C"][s.bz.findIndex(x=>x[0]===k)%5],k=>k);
  const cm=Object.fromEntries(s.cc);
@@ -13,7 +13,9 @@ function panel(){const s=stats(),pr=Math.min(1,s.mes/goal),pg=$("#pg");
  $("#rl").innerHTML=recs.slice(0,6).map(r=>`<div class="rec"><span aria-hidden="true">${T[r.tipo].e}</span><span>${esc(T[r.tipo].n)}<small>${esc(r.clase)} · ${esc(r.zona)}${r.tipo==="electronica"?" · "+(r.reuse?"segunda vida":"reciclado"):""}</small></span><b style="font-family:var(--mono)">${r.est?"≈ ":""}${fmt(r.kg)} kg</b><button type="button" class="x" data-id="${esc(r.id)}" aria-label="Borrar registro: ${esc(T[r.tipo].n)}, ${fmt(r.kg)} kg, ${esc(r.clase)}">×</button></div>`).join("")||'<p class="empty">Aún no hay registros. Usa la pestaña Anotar.</p>';
  $$("#rl .x").forEach(b=>{b.hidden=cloud()&&!ORG.is_admin;b.onclick=()=>delRec(b.dataset.id)});
  $("#dm").hidden=!s.demo||cloud();$("#goal").readOnly=cloud()&&!ORG.is_admin;badges(s);$(".ringwrap").classList.toggle("goal",pr>=1)}
-$("#goal").onchange=e=>{const v=parseFloat(e.target.value);if(v>0&&v<100000){goal=v;if(cloud()){if(ORG.is_admin)saveOrg(Object.assign({},ORG,{goal:v}))}else S.set("ep_goal",v)}panel()};
+$("#goal").onchange=e=>{const x=String(e.target.value).trim().replace(/\s*kg$/i,"").replace(",","."),v=/^\d+(\.\d+)?$/.test(x)?parseFloat(x):NaN,ge=$("#goalerr");
+ if(ge)ge.textContent=v>0&&v<100000?"":"Escribe un número de kilos entre 1 y 99.999, por ejemplo 60 o 62,5.";e.target.toggleAttribute("aria-invalid",!(v>0&&v<100000));
+ if(v>0&&v<100000){goal=v;if(cloud()){if(ORG.is_admin)saveOrg(Object.assign({},ORG,{goal:v}))}else S.set("ep_goal",v)}panel()};
 function setView(v){$("#p4").dataset.v=v;if(v==="ges")setTimeout(gesRender,0);$$("#p4 .subtabs button").forEach(b=>{const o=b.dataset.v===v;b.classList.toggle("on",o);b.setAttribute("aria-pressed",String(o))});$("#main").scrollTop=0;if(v==="inf")rep();else panel()}
 $$("#p4 .subtabs button").forEach(b=>b.onclick=()=>setView(b.dataset.v));$("#tor").onclick=()=>setView("inf");
 $("#dm").onclick=()=>{if(cloud())return;recs=recs.filter(r=>String(r.id)[0]!=="s");saveLocal();panel();toast("Datos de demostración quitados")};
@@ -34,7 +36,7 @@ function rep(){$("#mc").value=meta.centro;$("#ma").value=meta.autores;$("#mc").r
 $("#mper").onchange=()=>pvr();$("#mc").oninput=e=>{if(cloud())return;meta.centro=e.target.value;S.set("ep_meta",meta);pvr()};$("#ma").oninput=e=>{if(cloud())return;meta.autores=e.target.value;S.set("ep_meta",meta)};
 async function saveFile(name,data){try{const d=window.claude&&await claude.use("downloads");if(d){await d.save({filename:name,data});toast("✓ Archivo guardado");return}}catch(e){if(e&&e.code=="declined")return}
  try{const b=data instanceof Blob?data:new Blob([data]),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();toast("✓ Descargando")}catch(e){toast("No se pudo guardar")}}
-function csvText(){const recs=PER().L,q=v=>'"'+String(v).replace(/"/g,'""')+'"';return["fecha,"+q(GL.toLowerCase())+",zona,tipo,kg,segunda_vida,metodo,co2e_evitado_kg"].concat(recs.map(r=>[isoD(r.ts),q(r.clase),q(r.zona),T[r.tipo].n,r.kg,r.tipo=="electronica"?(r.reuse?"si":"no"):"",r.est?"estimado":"pesado",Math.round(co2(r)*100)/100].join(","))).join("\n")}
+function csvText(){const recs=PER().L,q=csvQ;return["fecha,"+q(GL.toLowerCase())+",zona,tipo,kg,segunda_vida,metodo,co2e_evitado_kg"].concat(recs.map(r=>[isoD(r.ts),q(r.clase),q(r.zona),T[r.tipo].n,r.kg,r.tipo=="electronica"?(r.reuse?"si":"no"):"",r.est?"estimado":"pesado",Math.round(co2(r)*100)/100].join(","))).join("\n")}
 const fslug=()=>(meta.centro||CFG.nombre||"EcoPunto").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w]+/g,"_").replace(/^_|_$/g,"").slice(0,40)||"EcoPunto";
 $("#dcsv").onclick=()=>saveFile("EcoPunto_"+fslug()+"_datos.csv",csvText());
 $("#dpdf").onclick=()=>{const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>$("#dpdf").onclick());return}

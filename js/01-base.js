@@ -34,6 +34,11 @@ const S={get(k,d){try{const v=localStorage.getItem(SP.key(k));return v?JSON.pars
  return false}}};
 const tc=c=>{const v=[1,3,5].map(i=>{const x=parseInt(c.substr(i,2),16)/255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]>.3?"#07131E":"#fff"};
 const fmt=n=>(Math.round(n*10)/10).toLocaleString("es-ES"),fq=n=>n>=10?Math.round(n).toLocaleString("es-ES",{useGrouping:true}):fmt(n);
+/* v37 · Celda de CSV entre comillas. Si empieza por = + @ o «-» seguido de letra, Excel la ejecutaría como
+   fórmula (inyección de fórmulas): se antepone un apóstrofo para que se lea como texto. */
+const csvQ=v=>{let s=String(v==null?"":v);if(/^[=+@\t\r]|^-[^\d.,]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+/* v37 · Identificador de registro único aunque se guarden dos en el mismo milisegundo */
+const rid=(()=>{let n=0;return()=>"r"+Date.now()+(n=(n+1)%1296).toString(36).padStart(2,"0")+Math.random().toString(36).slice(2,4)})();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* ---------- Datos ---------- */
 const T={
@@ -96,7 +101,23 @@ const EJ=["lata de refresco","cápsula de café","pila","portátil viejo","bombi
 /* Destinos que se muestran al clasificar pero NO se registran en kg (no están en T) */
 const X={
 cristal_plano:{n:"Cristal plano, espejo o vajilla",e:"🪞",c:"#8C8F8A",cont:"Punto limpio",f:"Según necesidad",r:"Mantenimiento o limpieza",d:"Punto limpio (si son trozos pequeños, bien envueltos al contenedor gris)",t:"No es vidrio de envase: funde a otra temperatura y estropea el reciclado del contenedor verde. Envuelve los trozos para que nadie se corte.",k:["cristal de ventana","ventana","espejo","cristal roto","vaso de cristal","copa","copa de cristal","plato","taza","ceramica","porcelana","vajilla","pyrex","cristal de gafas"]},
-aceite:{n:"Aceite de cocina usado",e:"🍾",c:"#D9711C",cont:"Contenedor naranja de aceite o punto limpio",f:"Según necesidad",r:"Cocina o limpieza",d:"Contenedor naranja de aceite (en la calle) o punto limpio",t:"Déjalo enfriar y guárdalo en una botella de plástico bien cerrada. Nunca por el fregadero: un litro contamina miles de litros de agua.",k:["aceite","aceite usado","aceite de cocina","aceite de freir","aceite frito","aceite de oliva usado","aceite de girasol usado"]}};
+aceite:{n:"Aceite de cocina usado",e:"🍾",c:"#D9711C",cont:"Contenedor naranja de aceite o punto limpio",f:"Según necesidad",r:"Cocina o limpieza",d:"Contenedor naranja de aceite (en la calle) o punto limpio",t:"Déjalo enfriar y guárdalo en una botella de plástico bien cerrada. Nunca por el fregadero: un litro contamina miles de litros de agua.",k:["aceite","aceite usado","aceite de cocina","aceite de freir","aceite frito","aceite de oliva usado","aceite de girasol usado"]},
+/* v37 · Más destinos que se preguntan a menudo en oficinas y centros */
+medicamentos:{n:"Medicamentos",e:"💊",c:"#2E7D6B",cont:"Punto SIGRE de la farmacia",f:"Según necesidad",r:"Cada persona",d:"Punto SIGRE de cualquier farmacia",t:"Con su caja y su prospecto. Los blísteres vacíos y las cajas de medicamentos también van al SIGRE, no al azul ni al amarillo.",k:["medicamento","medicamentos","medicina","pastillas","jarabe","blister","blister de pastillas","caja de medicamentos","ibuprofeno","paracetamol","antibiotico","crema medicinal","pomada"]},
+textil:{n:"Ropa, calzado y textil",e:"👕",c:"#8A4F9E",cont:"Contenedor de ropa (calle) o entidad social",f:"Según necesidad",r:"Cada persona",d:"Contenedor de ropa o entidad social; si está muy estropeado, punto limpio",t:"Limpio y en una bolsa cerrada. Lo que está en buen estado se puede donar; los uniformes con logotipo, mejor al punto limpio.",k:["ropa","camiseta","pantalon","zapatos","zapatillas","calzado","chaqueta","abrigo","textil","trapos","sabanas","toalla","uniforme","mochila","bolso","cortina"]},
+voluminosos:{n:"Muebles y voluminosos",e:"🪑",c:"#6B5B45",cont:"Recogida de voluminosos o punto limpio",f:"Según necesidad",r:"Mantenimiento",d:"Servicio municipal de recogida de voluminosos o punto limpio",t:"Pide cita al ayuntamiento o llévalo al punto limpio. Antes, mira si otro departamento o una entidad social puede aprovecharlo.",k:["silla","silla de oficina","mesa","escritorio","armario","estanteria","sofa","colchon","archivador","cajonera","mueble","perchero","pizarra","corcho de pared","mampara","biombo"]},
+escombros:{n:"Escombros y restos de obra",e:"🧱",c:"#9A6B4F",cont:"Punto limpio",f:"Según necesidad",r:"Mantenimiento",d:"Punto limpio (pequeñas cantidades) o gestor de residuos de construcción",t:"Nunca al contenedor gris ni al de envases. Si son muchos, la empresa de obras debe gestionarlos.",k:["escombro","escombros","ladrillo","azulejo","baldosa","yeso","cemento","restos de obra","placa de pladur","pladur","teja","marmol"]}};
+/* v37 · Objetos frecuentes que el buscador no reconocía */
+[["resto",["mascarilla","guantes de latex","guantes de nitrilo","bastoncillo","toallita","toallita humeda","compresa","maquinilla de afeitar","cepillo de dientes","esponja","estropajo","vaso de papel de cafe","taza de cafe para llevar","envoltorio de chicle","etiqueta adhesiva","papel de cocina usado","papel encerado","ticket","ticket de compra","recibo","papel termico"]],
+ ["envases",["tapa de yogur","bolsa de basura","bolsa de pan de plastico","cubiertos de plastico","pajita","sobre de ketchup","bote de desodorante","aerosol vacio","spray vacio","tarrina","bandeja de corcho blanco","porexpan","poliespan","papel film","blister de plastico","bolsa de congelados"]],
+ ["papel",["sobre con ventana","papel de regalo","cono de papel","rollo de papel higienico","tubo de carton","caja de pizza limpia","caja de zapatos","papel de periodico","bloc de notas","calendario de papel"]],
+ ["organico",["corcho","tapon de corcho","bolsita de te","infusion","cascara de huevo","huesos","espinas","flores","plantas","hojas secas","serrin","palillo","servilleta con comida","mondas"]],
+ ["electronica",["vapeador","cigarrillo electronico","vaper","patinete electrico","bicicleta electrica","lampara de escritorio","secador de pelo","plancha","tostadora","batidora","termometro digital","bascula","teclado roto","mando a distancia","disco duro roto","tarjeta de red","modem","decodificador","dispensador de agua","nevera","frigorifico"]],
+ ["pilas",["pila de reloj","pila de boton","bateria de movil","bateria de patinete","bateria de litio","pilas aa","pilas aaa"]],
+ ["toner",["cartucho de toner","toner vacio","cinta de impresora","cabezal de impresion"]],
+ ["bombillas",["bajo consumo","bombilla de bajo consumo","tira led","foco"]],
+ ["quimicos",["tinta china","pegamento","silicona","barniz","insecticida","matamoscas","ambientador","quitamanchas","liquido de frenos","anticongelante","aceite de motor","termometro de mercurio"]]
+].forEach(([k,a])=>{const L=X[k]?X[k].k:T[k].k;a.forEach(w=>{if(!L.includes(w))L.push(w)})});
 const CAT=Object.assign({},T,X);
 /* Palabras ambiguas: preguntamos en vez de adivinar */
 const AMB={

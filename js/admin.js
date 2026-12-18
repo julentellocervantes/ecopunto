@@ -73,7 +73,7 @@ function audRender(){const f=$("#af").value,L=AUD.filter(a=>!f||a.action===f),n=
  $("#apg").innerHTML=n>1?`<button type="button" class="btn ghost sm" id="app"${AP?"":" disabled"}>‹ Anteriores</button><span>${AP+1} / ${n}</span><button type="button" class="btn ghost sm" id="apn"${AP<n-1?"":" disabled"}>Siguientes ›</button>`:"";
  const a=$("#app"),b=$("#apn");if(a)a.onclick=()=>{AP--;audRender()};if(b)b.onclick=()=>{AP++;audRender()}}
 
-const cq=s=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
+const cq=v=>{let s=String(v==null?"":v);if(/^[=+@\t\r]|^-[^\d.,]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};/* v37: sin inyección de fórmulas */
 const csv=(head,rows)=>"﻿"+[head.join(",")].concat(rows.map(r=>r.map(cq).join(","))).join("\n");
 function save(name,text,type){const b=new Blob([text],{type:type||"text/csv;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 const isoD=(d=new Date())=>{d=new Date(d);return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)},stamp=()=>isoD(),slug=()=>((OV&&OV.org.name)||"org").normalize("NFD").replace(/[^\w]+/g,"_").replace(/^_|_$/g,"");

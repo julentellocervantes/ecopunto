@@ -55,7 +55,7 @@ $("#qlx").onclick=closeQL;
 $("#qok").onclick=()=>{const k=qkg(),g=$("#qg").value,er=$("#qerr");
  if(!(k>0)||k>10000){er.textContent=QK?"Escribe los kilos con un número mayor que 0, por ejemplo 2,5.":"Toca primero cómo estaba de lleno.";return}
  if(!g){er.textContent="Elige "+GL.toLowerCase()+".";$("#qg").focus();return}
- er.textContent="";S.set("ep_rc",g);const t=QB.t,rec={id:"r"+Date.now(),ts:Date.now(),clase:g,zona:QB.z||ZONAS[0],tipo:t,kg:k,reuse:t==="electronica"&&qre,est:!QK,via:"qr"};
+ er.textContent="";S.set("ep_rc",g);const t=QB.t,rec={id:rid(),ts:Date.now(),clase:g,zona:QB.z||ZONAS[0],tipo:t,kg:k,reuse:t==="electronica"&&qre,est:!QK,via:"qr"};
  if(!QK)rec.m={f:QF,n:QN,l:QB.l};addRec(rec);fx($("#qok"));closeQL();toast("✓ Guardado: "+(rec.est?"≈ ":"")+fmt(k)+" kg de "+T[t].n.toLowerCase());
  if(curTab===0)home();if(curTab===1)rsum();if(curTab===3)panel()};
 

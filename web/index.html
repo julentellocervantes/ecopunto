@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EcoPunto · Gestión de residuos para empresas, oficinas y centros</title>
 <meta name="description" content="EcoPunto mide los residuos de tu organización, la trazabilidad de los equipos y el CO2 evitado, y lo deja listo para el informe de sostenibilidad.">
 <meta property="og:title" content="EcoPunto · Gestión de residuos para empresas">
@@ -14,6 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F2C21F">
 <link rel="icon" href="../icons/icon-192.png">
+<link rel="canonical" href="https://julentellocervantes.github.io/ecopunto/web/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"EcoPunto","applicationCategory":"BusinessApplication","operatingSystem":"Web, Android, iOS","description":"Gestión de residuos para empresas, oficinas y centros educativos: recogidas con QR, trazabilidad de equipos, CO2 evitado e informe anual.","url":"https://julentellocervantes.github.io/ecopunto/","inLanguage":["es","en","ca","eu"],"author":[{"@type":"Person","name":"Rostyslav Dariichuk"},{"@type":"Person","name":"Julen Tello"}]}</script>
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="../vendor/three-ep.min.js">
 <link rel="stylesheet" href="web.css?v=17.4">
@@ -87,14 +89,14 @@
   <div class="x3-txt">
    <h3>Se ve en el mapa</h3>
    <p>Haz una foto al plano de la planta, aunque sea un boceto en papel, y EcoPunto encuentra las salas. Colocas los contenedores y ves en rojo los que toca vaciar.</p>
-   <img class="x3-media" src="img/plano.jpg" alt="Plano dibujado a mano convertido en ocho salas numeradas" width="1200" height="571" loading="lazy">
+   <img class="x3-media" src="img/plano.jpg" alt="Plano dibujado a mano convertido en ocho salas numeradas" width="1200" height="571" loading="lazy" decoding="async">
   </div>
  </div>
  <div class="x3-act" data-k="3">
   <div class="x3-txt">
    <h3>Se mide solo</h3>
    <p>Kilos por tipo, zona, sede y mes, la previsión de cierre y el CO2 evitado con factores de la EPA. A fin de año, el informe en PDF y Excel sale con un clic.</p>
-   <img class="x3-media" src="img/balance.jpg" alt="Balance de EcoPunto con la meta del mes y el CO2 evitado" width="1440" height="900" loading="lazy">
+   <img class="x3-media" src="img/balance.jpg" alt="Balance de EcoPunto con la meta del mes y el CO2 evitado" width="1440" height="900" loading="lazy" decoding="async">
   </div>
  </div>
  <div class="x3-act" data-k="4">
@@ -144,7 +146,7 @@
   <p>Cada planta, cada sala y cada contenedor en una maqueta que se gira con el dedo. Pruébala: es la misma que lleva la app, con un edificio de ejemplo.</p>
  </div>
  <div class="m3-live" id="m3live">
-  <img class="m3-poster" src="img/mapa3d.jpg" alt="Mapa 3D de una planta de oficinas con sus salas y los contenedores de colores" width="1600" height="1000" loading="lazy">
+  <img class="m3-poster" src="img/mapa3d.jpg" alt="Mapa 3D de una planta de oficinas con sus salas y los contenedores de colores" width="1600" height="1000" loading="lazy" decoding="async">
   <div class="m3-stage" role="img" aria-label="Maqueta 3D interactiva de un edificio de oficinas de ejemplo, con dos plantas y sus contenedores"></div>
   <div class="m3-ui">
    <div class="m3-floors" role="group" aria-label="Plantas"><button type="button" data-f="0" aria-pressed="true">Planta baja</button><button type="button" data-f="1" aria-pressed="false">Planta 1</button><button type="button" data-f="all" aria-pressed="false">Todas</button></div>
@@ -198,13 +200,13 @@
   <div class="ring-stage" id="ring" tabindex="0" role="group" aria-label="Así se ve por dentro">
   <div class="ring">
    <figure><video src="video/mapa.mp4" poster="video/mapa.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: el mapa del edificio en 3D en la app, girando y ampliando"></video><figcaption>Mapa del edificio en la app</figcaption></figure>
-   <figure><img src="img/balance.jpg" alt="Balance: meta del mes, previsión de cierre y CO2 evitado" loading="lazy"><figcaption>Balance y previsión del mes</figcaption></figure>
+   <figure><img src="img/balance.jpg" alt="Balance: meta del mes, previsión de cierre y CO2 evitado" loading="lazy" decoding="async"><figcaption>Balance y previsión del mes</figcaption></figure>
    <figure><video src="video/escritorio.mp4" poster="video/escritorio.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el ordenador se anota una recogida de vidrio y se recorren el Balance, la vista ESG y la liga de departamentos"></video><figcaption>En el ordenador</figcaption></figure>
-   <figure><img src="img/esg.jpg" alt="Vista ESG con los indicadores GRI 306 y los códigos LER" loading="lazy"><figcaption>Indicadores ESG · GRI 306</figcaption></figure>
+   <figure><img src="img/esg.jpg" alt="Vista ESG con los indicadores GRI 306 y los códigos LER" loading="lazy" decoding="async"><figcaption>Indicadores ESG · GRI 306</figcaption></figure>
    <figure class="tall"><video src="video/movil.mp4" poster="video/movil.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el móvil se elige envases, dos kilos y se guarda la recogida"></video><figcaption>En el móvil</figcaption></figure>
    <figure><video src="video/pantalla.mp4" poster="video/pantalla.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: modo pantalla con la meta, la liga de departamentos y la maqueta girando"></video><figcaption>Modo pantalla para la tele</figcaption></figure>
-   <figure class="tall"><img src="img/movil-equipos.jpg" alt="Diagnóstico de equipos en el móvil: reparar, reutilizar o reciclar" loading="lazy"><figcaption>Equipos y RAEE</figcaption></figure>
-   <figure><img src="img/plano.jpg" alt="Plano dibujado a mano convertido en salas numeradas" loading="lazy"><figcaption>Plano detectado desde un boceto</figcaption></figure>
+   <figure class="tall"><img src="img/movil-equipos.jpg" alt="Diagnóstico de equipos en el móvil: reparar, reutilizar o reciclar" loading="lazy" decoding="async"><figcaption>Equipos y RAEE</figcaption></figure>
+   <figure><img src="img/plano.jpg" alt="Plano dibujado a mano convertido en salas numeradas" loading="lazy" decoding="async"><figcaption>Plano detectado desde un boceto</figcaption></figure>
   </div>
  </div>
  <div class="ring-nav"><button type="button" data-d="-1" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-d="1" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
