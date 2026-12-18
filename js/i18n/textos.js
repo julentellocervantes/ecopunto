@@ -1783,6 +1783,12 @@ window.I18N_TEXTOS=[
 ["Escombros y restos de obra", "Rubble and building waste", "Runa i restes d'obra", "Obra-hondakinak"],
 ["Punto limpio (pequeñas cantidades) o gestor de residuos de construcción", "Recycling centre (small amounts) or construction waste contractor", "Deixalleria (quantitats petites) o gestor de residus de construcció", "Garbigunea (kopuru txikiak) edo eraikuntza-hondakinen kudeatzailea"],
 ["Nunca al contenedor gris ni al de envases. Si son muchos, la empresa de obras debe gestionarlos.", "Never in the grey or packaging bin. If there is a lot, the building contractor must handle it.", "Mai al contenidor gris ni al d'envasos. Si n'hi ha molts, l'empresa d'obres els ha de gestionar.", "Inoiz ez edukiontzi grisera edo ontzienera. Asko badira, obra-enpresak kudeatu behar ditu."],
+/* v38.1 */
+["Revisa ese número", "Check that number", "Revisa aquest número", "Berrikusi zenbaki hori"],
+["todo el historial", "all-time", "tot l'historial", "historia osoa"],
+["Las personas de la organización y los € por kilo se ponen en", "People in the organisation and € per kilo are set in", "Les persones de l'organització i els € per quilo es posen a", "Erakundeko pertsonak eta kiloko €ak hemen jartzen dira:"],
+["Para dirección › Coste y retorno", "For management › Cost and return", "Per a direcció › Cost i retorn", "Zuzendaritzarako › Kostua eta itzulera"],
+["Estimación: lo reciclado no paga la tasa de vertedero del resto (≈ 0,10 €/kg) y reutilizar un equipo evita comprar otro (≈ 60 €/kg). Cambiadlo con vuestras cifras.", "Estimate: what is recycled doesn't pay the landfill fee for general waste (≈ €0.10/kg) and reusing a device avoids buying another (≈ €60/kg). Change these to your own figures.", "Estimació: el que es recicla no paga la taxa d'abocador del rebuig (≈ 0,10 €/kg) i reutilitzar un equip evita comprar-ne un altre (≈ 60 €/kg). Canvieu-ho amb les vostres xifres.", "Estimazioa: birziklatutakoak ez du errefusaren zabortegi-tasa ordaintzen (≈ 0,10 €/kg) eta ekipo bat berrerabiltzeak beste bat erostea saihesten du (≈ 60 €/kg). Aldatu zuen zifrekin."],
 /* v38 */
 ["Resumen para dirección con coste, retorno y tendencia", "Management summary with cost, return and trend", "Resum per a direcció amb cost, retorn i tendència", "Zuzendaritzarako laburpena: kostua, itzulera eta joera"],
 ["Control de cumplimiento (Ley 7/2022) y calidad de los datos", "Compliance check (Waste Law 7/2022) and data quality", "Control de compliment (Llei 7/2022) i qualitat de les dades", "Betetze-kontrola (7/2022 Legea) eta datuen kalitatea"],

@@ -1,0 +1,17 @@
+/* =====================================================================
+   v38.1 · Cada widget en su sitio (js/44-orden.js)
+   ===================================================================== */
+/* Sin recogidas, fuera las tarjetas que solo enseñarían ceros */
+#p4.vacio .dash>[data-vacio]{display:none!important}
+#wg.vacio>.w[data-vacio]{display:none!important}
+/* Resumen: qué cifras son de todo el historial */
+#p4 .stats>.ordcap{grid-column:1/-1;margin:0 0 -2px;font:800 .72rem/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
+.ordcap2{font:600 .78rem/1 var(--sans);color:var(--dim);text-transform:none;letter-spacing:0}
+/* Enlace dentro de un texto */
+.lnk{all:unset;cursor:pointer;font-weight:800;text-decoration:underline;text-underline-offset:2px;color:var(--ink)}
+.lnk:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+/* Al alargarse para tapar huecos, el contenido se reparte en vez de quedarse arriba */
+#p4 .dash>.ringwrap{justify-content:center!important}
+#p4 .dash>.stats:has(.ordcap){grid-template-rows:auto;grid-auto-rows:1fr;align-content:stretch}
+#gcifras .lnk,.hint .lnk{display:inline!important;width:auto!important;min-height:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;font-size:inherit!important}
+#p4 .dash>.ringwrap>div[style*="flex:1"]{flex:0 0 auto!important}

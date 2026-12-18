@@ -114,6 +114,14 @@ Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), q
 49. Accesibilidad: tabla de departamentos con cabeceras, gráficos descritos para lectores de pantalla y foco visible en los botones nuevos.
 50. Pruebas nuevas en `tests/v38.spec.js`: periodos, exportaciones, coste, vistas preparadas, enlaces, atajo y cierre de mes.
 
+### v38.1 · Cada widget en su sitio
+1. Balance y el resto de tableros se colocan sin huecos: si nadie ha movido los widgets a mano, se prueba a reordenarlos (sin alejarlos de su sitio lógico) y se elige la colocación con menos huecos.
+2. Cada widget se alarga hasta el que tiene debajo: ya no quedan cajas colgando al final ni espacios en blanco entre columnas.
+3. Sin recogidas, Balance solo enseña el objetivo del mes y cómo empezar; las tarjetas que saldrían a cero vuelven solas con la primera recogida. Lo mismo en Inicio.
+4. Las cifras de la empresa (personas, factura, cuota y € por kilo) viven solo en «Para dirección › Coste y retorno»; Gestores enlaza ahí.
+5. Resumen indica qué cifras son de todo el historial y cuáles del mes.
+6. Pruebas nuevas en `tests/orden.spec.js`.
+
 ## v37 · 50 mejoras
 
 **Anotar recogidas**
