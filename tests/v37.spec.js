@@ -21,8 +21,7 @@ test("se recuerda el último tipo elegido y un doble toque en Guardar no da erro
   await page.evaluate(() => tab(1));
   await page.locator("#rt button", { hasText: "Vidrio" }).click();
   await page.fill("#rk", "2");
-  await page.click("#radd");
-  await page.click("#radd");
+  await page.dblclick("#radd");
   await expect(page.locator("#rerr")).toHaveText("");
   expect(await page.evaluate(() => recs.length)).toBe(1);
   await page.reload();

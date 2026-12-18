@@ -1,0 +1,86 @@
+// v38: Dirección, widgets nuevos, vistas preparadas, menús y cierre de mes
+const { test, expect } = require("@playwright/test");
+const { vigilar, abrirEmpresa, sinErrores } = require("./ayuda");
+
+test("Balance › Dirección: indicadores, periodo, tendencia, acciones y exportaciones", async ({ page }) => {
+  const err = vigilar(page);
+  await abrirEmpresa(page, { demo: true });
+  await page.evaluate(() => { tab(3); setView("dir"); });
+  await expect(page.locator("#dirsum .dirkt")).toHaveCount(6);
+  await expect(page.locator("#dirsum .dirkt").first()).toContainText("kg");
+  await expect(page.locator("#dirfr")).toContainText("Pruebas S. L.");
+  await expect(page.locator("#dirtr .dirm")).toHaveCount(12);
+  await expect(page.locator("#dircum .dircu li").first()).toBeVisible();
+  await expect(page.locator("#dircal .dircal>b")).toHaveText(/^[ABCD]$/);
+  await page.selectOption("#dirper", "12m");
+  await expect(page.locator(".dircmp")).toContainText("12 meses anteriores");
+  expect(await page.evaluate(() => S.get("ep_dirp", ""))).toBe("12m");
+  const [pdf] = await Promise.all([page.waitForEvent("download"), page.click("#dirpdf")]);
+  expect(pdf.suggestedFilename()).toMatch(/direccion.*\.pdf$/);
+  const [csv] = await Promise.all([page.waitForEvent("download"), page.click("#dircsv")]);
+  const txt = require("fs").readFileSync(await csv.path(), "utf8");
+  expect(txt.split("\n")).toHaveLength(13);
+  await sinErrores(err);
+});
+
+test("las ventanas de periodo comparan con el periodo anterior equivalente", async ({ page }) => {
+  await abrirEmpresa(page);
+  const r = await page.evaluate(() => {
+    const n = new Date(2026, 11, 18, 12), w = dirWin("mes", n), p = dirWin("pmes", n), y = dirWin("ytd", n);
+    const d = x => isoD(x);
+    return [d(w.a), d(w.pa), d(w.pb), d(p.a), d(p.b), d(p.pa), d(y.a), d(y.pa), d(y.pb)];
+  });
+  expect(r).toEqual(["2026-12-01", "2026-11-01", "2026-11-18", "2026-11-01", "2026-12-01", "2026-10-01", "2026-01-01", "2025-01-01", "2025-12-18"]);
+});
+
+test("coste y retorno se calculan con las cifras de la empresa", async ({ page }) => {
+  const now = Date.now();
+  const R = [{ id: "a", ts: now - 36e5, clase: "IT", zona: "Planta baja", tipo: "papel", kg: 100, reuse: false, est: false }];
+  await abrirEmpresa(page, { extra: { ep_recs: R } });
+  await page.evaluate(() => { tab(3); setView("dir"); });
+  await page.fill("#dirpers", "50");
+  await page.locator("#dirpers").dispatchEvent("change");
+  await expect.poll(() => page.evaluate(() => BIZ.pers)).toBe(50);
+  await expect(page.locator("#dirsum")).toContainText("Kilos por persona");
+  await page.fill("#dircuota", "10");
+  await page.locator("#dircuota").dispatchEvent("change");
+  await expect(page.locator("#dircost")).toContainText("Retorno de EcoPunto");
+});
+
+test("vistas preparadas y catálogo de widgets en Personalizar", async ({ page }) => {
+  const err = vigilar(page);
+  await abrirEmpresa(page, { demo: true });
+  await page.evaluate(() => wEditMode(true));
+  await expect(page.locator("#wpre [data-wp]")).toHaveCount(4);
+  await expect(page.locator("#wtrc .wcat small").first()).not.toBeEmpty();
+  await page.click('#wpre [data-wp="dir"]');
+  await expect(page.locator('#wg>.w[data-w="dir"]')).toBeVisible();
+  await expect(page.locator('#wg>.w[data-w="quick"]')).toBeHidden();
+  await expect(page.locator("#w-valor .wval li")).toHaveCount(4);
+  await page.click('#wpre [data-wp="op"]');
+  await expect(page.locator('#wg>.w[data-w="quick"]')).toBeVisible();
+  await expect(page.locator('#wg>.w[data-w="dir"]')).toBeHidden();
+  await sinErrores(err);
+});
+
+test("enlace directo a una vista de Balance y atajo D", async ({ page }) => {
+  await abrirEmpresa(page, { demo: true });
+  await page.goto("/index.html#resultados/esg");
+  await page.waitForFunction(() => typeof recs !== "undefined");
+  await expect(page.locator("#p4")).toHaveAttribute("data-v", "esg");
+  await page.evaluate(() => { tab(0); document.activeElement && document.activeElement.blur(); });
+  await page.keyboard.press("d");
+  await expect(page.locator("#p4")).toHaveAttribute("data-v", "dir");
+  await expect(page).toHaveURL(/#resultados\/dir$/);
+});
+
+test("cierre de mes los primeros días con datos del mes anterior", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 3, 10));
+  const R = [{ id: "a", ts: new Date(2026, 10, 20).getTime(), clase: "IT", zona: "Planta baja", tipo: "papel", kg: 12, reuse: false, est: false }];
+  await abrirEmpresa(page, { extra: { ep_recs: R } });
+  await expect(page.locator("#cierre")).toContainText("Cierre de noviembre");
+  await expect(page.locator("#cierre")).toContainText("12 kg");
+  await page.click("#cierrex");
+  await expect(page.locator("#cierre")).toHaveCount(0);
+  expect(await page.evaluate(() => S.get("ep_cierre", ""))).toBe("2026-11");
+});

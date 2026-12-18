@@ -44,6 +44,76 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v38 · Lo que hace que una empresa pague cada mes (50 mejoras)
+
+**Vista «Para dirección» en Balance**
+1. Nueva vista «Para dirección», la primera de Balance: lo que pregunta un comité, en una pantalla.
+2. Selector de periodo: este mes, mes anterior, este trimestre, este año y últimos 12 meses. Se recuerda.
+3. Cada cifra se compara con el periodo anterior equivalente (los mismos días), y se dice con cuál.
+4. Seis indicadores: residuos gestionados, tasa de separación, CO2 evitado, ahorro estimado, kilos por persona (o residuos peligrosos si no se sabe cuántas personas sois) y segunda vida.
+5. Comparación con el mismo periodo del año anterior cuando hay datos.
+6. Proyección del cierre del año en kilos y CO2.
+7. Una frase de resumen lista para el comité.
+8. «Copiar resumen» con la frase y las acciones, para pegar en un correo o en Teams.
+9. PDF de una página para dirección: indicadores, tendencia, departamentos, acciones y calidad de los datos.
+10. CSV de 12 meses: kilos, separado, resto, tasa, CO2, ahorro y recogidas por mes.
+11. CSV por departamento y mes, listo para una tabla dinámica.
+12. Tendencia de 12 meses con barras de separado y resto y la tasa de cada mes.
+13. Tabla de departamentos: kilos, separación y variación frente al periodo anterior.
+14. «Qué hacer ahora»: hasta 4 acciones por prioridad (departamentos que no anotan, separación bajo el objetivo, contenedores con retraso, peligrosos cerca del límite, objetivo en riesgo, kilos estimados, cifras que faltan), cada una con su botón.
+15. Objetivo de tasa de separación (80 % por defecto), además del de kilos.
+
+**Coste y retorno**
+16. Coste por kilo gestionado, a partir de la factura mensual de gestores.
+17. Retorno de EcoPunto: cuántas veces cubre el ahorro estimado la cuota mensual.
+18. Las cifras de la empresa (personas, objetivo de separación, factura y cuota) se cambian en la misma vista, y el formulario no se cierra al guardar.
+
+**Cumplimiento y calidad**
+19. Fracciones que pide separar la Ley 7/2022, con las que tienen recogidas en los últimos 90 días.
+20. Aviso de residuos peligrosos acumulados sin entrega a gestor, con el límite de 6 meses de almacenamiento.
+21. En enero y febrero, recordatorio de la memoria resumen anual (antes del 1 de marzo).
+22. Nota de calidad de los datos (A-D) según los kilos pesados, los días con datos y los departamentos que anotan.
+
+**Widgets nuevos en Inicio**
+23. «Resumen para dirección»: los cuatro números del mes frente al anterior.
+24. «Lo que EcoPunto os ha dado»: recogidas, CO2, ahorro y tiempo de hojas de cálculo ahorrado.
+25. «Tendencia»: los últimos 6 meses.
+26. «Cumplimiento».
+27. «Calidad de los datos».
+28. A quien ya usaba la app, los widgets nuevos no le desordenan el Inicio: le esperan en Personalizar.
+29. Cada widget nuevo lleva a su parte de «Para dirección».
+
+**Personalizar**
+30. Vistas preparadas: Operación diaria, Para dirección, Sostenibilidad y Todo.
+31. Una vista preparada recoloca el tablero desde cero, sin huecos de posiciones antiguas.
+32. La vista elegida queda marcada.
+33. Catálogo de widgets ocultos con lo que hace cada uno.
+34. La «luz» para arrastrar solo aparece al pasar el ratón, con el foco o al personalizar: el panel se ve más limpio.
+
+**Menús**
+35. Barra lateral: las vistas de Balance (Para dirección, Resumen, Informe, ESG y Gestores) a un clic.
+36. La barra lateral marca la vista abierta.
+37. Balance recuerda la última vista entre visitas.
+38. Enlace directo a cada vista (`#resultados/esg`), que funciona al recargar y con Atrás.
+39. Atajo D: «Para dirección», también en la ayuda de atajos.
+40. Ctrl+K: resumen para dirección, cumplimiento, coste y retorno, y vista de Inicio para dirección.
+41. Las mismas acciones en el menú «Más» del móvil, con su icono.
+
+**Cierre de mes**
+42. Los 7 primeros días de cada mes, en Inicio aparece la tarjeta «Cierre de noviembre» con kilos, % del objetivo, separación, CO2 y ahorro.
+43. Un botón descarga el informe del mes anterior.
+44. Otro lo abre en «Para dirección». Al cerrarla, no vuelve hasta el mes siguiente.
+
+**Web y planes**
+45. /web/: el plan Empresa incluye el resumen para dirección con coste, retorno y tendencia.
+46. /web/: también el control de cumplimiento y la calidad de los datos, en la tarjeta y en la tabla comparativa.
+
+**Calidad**
+47. Todo lo nuevo está traducido a inglés, catalán y euskera.
+48. La prueba del doble toque (v37) dependía de la velocidad del equipo. Ahora es fiable.
+49. Accesibilidad: tabla de departamentos con cabeceras, gráficos descritos para lectores de pantalla y foco visible en los botones nuevos.
+50. Pruebas nuevas en `tests/v38.spec.js`: periodos, exportaciones, coste, vistas preparadas, enlaces, atajo y cierre de mes.
+
 ## v37 · 50 mejoras
 
 **Anotar recogidas**
