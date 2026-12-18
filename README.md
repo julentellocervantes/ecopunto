@@ -44,6 +44,15 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v42 · Pulido y errores
+1. Arreglado: en el móvil, el medidor de la meta de Balance › Resumen se salía de la pantalla (fallo de v38.1).
+2. Arreglado: la tabla ESG se cortaba en el móvil; ahora es más compacta y sin la columna «Peligroso» (el asterisco del LER ya lo indica).
+3. La frase de «Para dirección» se arma por partes y se traduce entera (también en el PDF).
+4. Fechas que empiezan en mayúscula («Viernes, 18 de diciembre») también se traducen.
+5. Textos que faltaban por traducir en la app y en la web (cumplimiento, calidad, ahorro, maqueta 3D).
+6. Lo que no entra en el piloto se explica con una tarjeta clara, con «Ver tu plan» y «Contratar».
+7. Pruebas en `tests/v42.spec.js`.
+
 ## v41 · Piloto de un mes, con lo principal
 1. El piloto gratuito dura un mes (30 días) en la app, la web y el kit de piloto.
 2. El piloto trae lo principal: una sede y hasta 100 personas, anotar, mapa, balance, liga y retos y resumen para dirección.

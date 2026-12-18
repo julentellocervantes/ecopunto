@@ -11,7 +11,12 @@
 .lnk{all:unset;cursor:pointer;font-weight:800;text-decoration:underline;text-underline-offset:2px;color:var(--ink)}
 .lnk:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
 /* Al alargarse para tapar huecos, el contenido se reparte en vez de quedarse arriba */
-#p4 .dash>.ringwrap{justify-content:center!important}
+@media (min-width:900px){#p4 .dash>.ringwrap{justify-content:center!important}
 #p4 .dash>.stats:has(.ordcap){grid-template-rows:auto;grid-auto-rows:1fr;align-content:stretch}
 #gcifras .lnk,.hint .lnk{display:inline!important;width:auto!important;min-height:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;font-size:inherit!important}
-#p4 .dash>.ringwrap>div[style*="flex:1"]{flex:0 0 auto!important}
+#p4 .dash>.ringwrap>div[style*="flex:1"]{flex:0 0 auto!important}}
+/* v42 · ESG en el móvil: la columna no puede ser más ancha que la pantalla */
+.v9eg{grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.v9eg{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+/* v42 · Tabla ESG en el móvil: sin la columna «Peligroso» (el asterisco del LER ya lo indica) y más compacta */
+@media (max-width:600px){.v9tb th:nth-child(3),.v9tb td:nth-child(3){display:none}.v9tb th,.v9tb td{padding:6px 4px}.v9tb{font-size:.8rem}.v9tb td:nth-child(2){white-space:nowrap}}

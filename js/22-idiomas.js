@@ -16,6 +16,8 @@ function i18nNames(l){const loc={en:"en-GB",ca:"ca-ES",eu:"eu-ES"}[l]||"es-ES",f
  return{mc:MESC.map((_,i)=>f({month:"short"},new Date(2026,i,15)).replace(".","")),ml:MESL.map((_,i)=>f({month:"long"},new Date(2026,i,15))),dw:DIAS.map((_,i)=>f({weekday:"long"},new Date(2026,1,1+i)))}}
 let I18NN=null;
 /* Busca la traducción de un texto. Devuelve null si no la hay. */
+/* «Viernes» → «Friday»: si el original va en mayúscula, la traducción también */
+function i18nCap(o,t){return o&&t&&o.charAt(0)!==o.charAt(0).toLowerCase()?t.charAt(0).toUpperCase()+t.slice(1):t}
 function i18nLook(c){if(!c)return null;const D=I18N.D;if(D.has(c))return D.get(c);if(I18N.C.has(c))return I18N.C.get(c);let r=null;
  /* símbolos delante (✓, ▲…) o puntuación detrás (: . …) */
  let m=c.match(/^([✓▲▼⚠•→←+–—✦]+\s*|\d+\.\s+)(\S[\s\S]*)$/u);if(m){const t=i18nLook(m[2]);if(t!==null)r=m[1]+t}
@@ -24,8 +26,8 @@ function i18nLook(c){if(!c)return null;const D=I18N.D;if(D.has(c))return D.get(c
  if(r===null&&c.length>2&&c===c.toUpperCase()&&/[A-ZÁÉÍÓÚÑ]{3}/.test(c)){const lo=c.toLowerCase(),t=i18nLook(lo.charAt(0).toUpperCase()+lo.slice(1))||i18nLook(lo);if(t!==null)r=t.toUpperCase()}
  /* números, meses, días y nombres propios de la organización como huecos */
  if(r===null){const K=i18nKey(c);if(K.k!==c){let t=D.get(K.k);if(t===undefined&&/^\{[mM]\}$/.test(K.k))t=K.k;
-  if(t!==undefined){let i=0,j=0,h=0;r=t.replace(/\{(\d+)\}/g,(_,n)=>K.v[+n]!==undefined?K.v[+n]:"").replace(/\{[mM]\}/g,()=>{const x=K.mm[i++]||"",a=MESL.indexOf(x),b=MESC.indexOf(x);return a>=0?I18NN.ml[a]:b>=0?I18NN.mc[b]:x})
-   .replace(/\{w\}/g,()=>{const x=K.ww[j++]||"";return I18NN.dw[DIAS.indexOf(x)]||x}).replace(/\{s\}/g,()=>i18nName(K.ss[h++]||""))}}}
+  if(t!==undefined){let i=0,j=0,h=0;r=t.replace(/\{(\d+)\}/g,(_,n)=>K.v[+n]!==undefined?K.v[+n]:"").replace(/\{[mM]\}/g,()=>{const x0=K.mm[i++]||"",x=x0.toLowerCase(),a=MESL.indexOf(x),b=MESC.indexOf(x),t=a>=0?I18NN.ml[a]:b>=0?I18NN.mc[b]:x0;return i18nCap(x0,t)})
+   .replace(/\{w\}/g,()=>{const x0=K.ww[j++]||"",t=I18NN.dw[DIAS.indexOf(x0.toLowerCase())]||x0;return i18nCap(x0,t)}).replace(/\{s\}/g,()=>i18nName(K.ss[h++]||""))}}}
  /* partes separadas por « · » o « — » */
  if(r===null&&/ · | — /.test(c)){let ch=false;const o=c.split(/( · | — )/).map(p=>{if(p===" · "||p===" — ")return p;const t=i18nLook(p);if(t!==null){ch=true;return t}return p});if(ch)r=o.join("")}
  /* avisos que empiezan con un texto fijo y siguen con un dato */
@@ -43,9 +45,9 @@ function i18nName(x){const t=i18nLook(x);if(t!==null)return t;const c=x.charAt(0
 function i18nKey(c){const v=[],mm=[],ww=[],ss=[];let k=c;const re=i18nNamesRe();
  if(re)k=k.replace(re,x=>{ss.push(x);return"\u0001"});
  k=k.replace(/\d+(?:[.,]\d+)*/g,x=>{v.push(x);return"{"+(v.length-1)+"}"})
-  .replace(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/g,x=>{mm.push(x);return"{M}"})
+  .replace(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/gi,x=>{mm.push(x);return"{M}"})
   .replace(/\b(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\b/g,x=>{mm.push(x);return"{m}"})
-  .replace(/\b(lunes|martes|miércoles|jueves|viernes|sábado|domingo)\b/g,x=>{ww.push(x);return"{w}"}).replace(/\u0001/g,"{s}");
+  .replace(/(?<![\p{L}])(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(?![\p{L}])/giu,x=>{ww.push(x);return"{w}"}).replace(/\u0001/g,"{s}");
  return{k,v,mm,ww,ss}}
 /* "Orgánico 10,3 kg, Vidrio 5 kg" → cada parte por separado */
 function i18nList(s){const one=x=>{const t=i18nLook(x);if(t!==null)return t;const m=x.match(/^(.*?)( [\d.,]+ kg)$/);if(m){const u=i18nLook(m[1]);if(u!==null)return u+m[2]}return x};return s.split(", ").map(one).join(", ")}
