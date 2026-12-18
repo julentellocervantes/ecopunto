@@ -29,9 +29,9 @@ function kpiCalc(){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),M0=new Da
  cur=recs.filter(r=>r.ts>=M0),prv=recs.filter(r=>r.ts>=P0&&r.ts<P1),
  kg=L=>L.reduce((a,r)=>a+r.kg,0),sep=L=>{const t=kg(L);return t?(t-kg(L.filter(r=>r.tipo==="resto")))/t*100:null},
  c=stats(cur),p=stats(prv),b=bizCalc(cur),dim=new Date(y,m+1,0).getDate(),day=n.getDate(),
- fc=day?kg(cur)/day*dim:0;
+ fc=day?kg(cur)/day*dim:0,fcv=typeof v9Fcast==="function"?v9Fcast():null;
  return{kg:kg(cur),kgP:kg(prv),sep:sep(cur),sepP:sep(prv),co2:c.co2,co2P:p.co2,eur:b.eur,eurP:bizCalc(prv).eur,
-  pers:BIZ.pers>0?BIZ.pers:0,fc,goal,n:cur.length,grp:new Set(cur.map(r=>r.clase).filter(Boolean)).size}}
+  pers:BIZ.pers>0?BIZ.pers:0,fc:fcv?fcv.proj:fc,fce:fcv?fcv.early:day<3,goal,n:cur.length,grp:new Set(cur.map(r=>r.clase).filter(Boolean)).size}}
 function kpiDelta(a,b,pts){if(b===null||b===undefined||a===null)return"";if(pts){const d=a-b;if(Math.abs(d)<.5)return`<em class="kpd eq">= igual</em>`;
   return`<em class="kpd ${d>0?"up":"dn"}">${d>0?"▲":"▼"} ${fmt(Math.abs(d))} pts</em>`}
  if(!b)return"";const d=(a-b)/b*100;if(d>300){const x=a/b;return`<em class="kpd up">▲ ×${x>=10?Math.round(x):fmt(x)}</em>`}if(Math.abs(d)<1)return`<em class="kpd eq">= igual</em>`;
@@ -43,7 +43,7 @@ function kpiRender(){const b=$("#kpis");if(!b)return;if(!proOn()){b.innerHTML=""
   ["Tasa de separación",k.sep===null?"—":Math.round(k.sep)+" %",kpiDelta(k.sep,k.sepP,true),"kilos que no van a resto"],
   ["CO2 evitado",fmt(k.co2)+" kg",kpiDelta(k.co2,k.co2P),"según los factores de Ajustes"],
   k.pers?["Kilos por persona",fmt(k.kg/k.pers)+" kg",kpiDelta(k.kg/k.pers,k.kgP/k.pers),`${k.pers} personas`]:["Ahorro estimado",eur(k.eur),kpiDelta(k.eur,k.eurP),"frente a tirarlo todo a resto"],
-  ["Objetivo del mes",pct+" %",k.kg>0&&n.getDate()>=3?`<em class="kpd ${fpct>=100?"up":"dn"}">previsión ${fpct} %</em>`:`<em class="kpd eq">${k.kg>0?"previsión en unos días":"aún sin registros"}</em>`,`${fmt(k.kg)} de ${fmt(k.goal)} kg`],
+  ["Objetivo del mes",pct+" %",k.kg>0&&!k.fce?`<em class="kpd ${fpct>=100?"up":"dn"}">previsión ${fpct} %</em>`:`<em class="kpd eq">${k.kg>0?"previsión en unos días":"aún sin registros"}</em>`,`${fmt(k.kg)} de ${fmt(k.goal)} kg`],
   ["Participación",typeof CLASES!=="undefined"&&CLASES.length?`${Math.min(k.grp,CLASES.length)} <span class="kpof">/ ${CLASES.length}</span>`:String(k.grp),"",`${(typeof GP==="string"?GP:"grupos").toLowerCase()} han anotado este mes`]];
  b.innerHTML=`<h2 class="vh">Indicadores clave</h2><p class="kpcap">Del 1 al ${n.getDate()} de ${n.toLocaleDateString("es-ES",{month:"long"})}, comparado con los mismos días del mes anterior.</p><div class="kpg">${T.map(t=>`<button type="button" class="kpt" title="${esc(t[3])}"><small>${esc(t[0])}</small><b>${t[1]}</b>${t[2]}</button>`).join("")}</div>`;
  b.querySelectorAll(".kpt").forEach(x=>x.onclick=()=>tab(3));kpiCount(b)}

@@ -492,7 +492,7 @@ body{overscroll-behavior-x:none}
 @media (max-width:760px){.band{transform:rotate(-1.6deg)}}
 
 /* Sin zoom con gestos: el navegador solo desplaza (arriba-abajo y, en el carrusel, de lado) */
-html{touch-action:pan-x pan-y}
+html{touch-action:manipulation}
 
 /* Texto de los pasos sobre su propio color: es el mismo que pinta el fondo 3D en ese paso, así que
    no se nota, pero mantiene el contraste mientras el fondo cambia y lo pueden medir los lectores de contraste. */

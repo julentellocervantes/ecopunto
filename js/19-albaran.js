@@ -75,5 +75,5 @@ function albInit(){const f=$("#gform");if(!f||$("#albph"))return;const h=f.query
  /* Guardar también el LER */
  const add0=$("#gadd").onclick;$("#gadd").onclick=function(){const n0=GES.length,ler=$("#gler").value.trim();add0.apply(this,arguments);if(GES.length>n0){if(ler){GES[0].l=ler.slice(0,12);S.set("ep_ges",GES)}$("#gler").value="";$$("#gform .auto").forEach(i=>i.classList.remove("auto"));st.innerHTML=""}};
  $("#gcsv").onclick=()=>{const rows=[["Fecha","Residuo","Código LER","Kg","Gestor","Documento","Observaciones"]].concat(GES.map(x=>[x.f,T[x.t]?T[x.t].n:x.t,x.l||"",String(x.kg).replace(".",","),x.g,x.n,x.o]));
-  const csv="﻿"+rows.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(";")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="entregas-gestor.csv";a.click()}}
+  const csv="﻿"+rows.map(r=>r.map(csvQ).join(";")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="entregas-gestor.csv";a.click()}}
 {const gi0=gesInit;gesInit=function(){gi0.apply(this,arguments);try{albInit()}catch(e){}}}

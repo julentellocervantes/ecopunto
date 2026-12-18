@@ -14,7 +14,11 @@ let goal=Number(S.get("ep_goal",(60)));if(!(goal>0))goal=(60);
 const root=document.documentElement;let calm=false;
 
 /* ---------- Utilidades de interfaz ---------- */
-function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)}
+/* v37: el aviso dura según lo largo que sea (unos 60 ms por letra, entre 2,2 y 8 s), se cierra al tocarlo
+   y no se va mientras el ratón está encima. */
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.ms=Math.min(8000,Math.max(2200,String(m).length*60));toast.h=setTimeout(()=>t.classList.remove("on"),toast.ms)}
+{const t=$("#toast");if(t){t.addEventListener("click",()=>{clearTimeout(toast.h);t.classList.remove("on")});
+ t.addEventListener("mouseenter",()=>clearTimeout(toast.h));t.addEventListener("mouseleave",()=>{if(t.classList.contains("on"))toast.h=setTimeout(()=>t.classList.remove("on"),1500)})}}
 function count(el,to,dec,suf){suf=suf||"";if(calm){el.textContent=fmt(to)+suf;return}const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/800),e=1-Math.pow(1-p,3);el.textContent=fmt(to*e)+suf;if(p<1)requestAnimationFrame(f)})(t0)}
 function type(el,txt){clearInterval(el.h);if(calm){el.textContent=txt;return}el.textContent="";let i=0;el.h=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(el.h)},14)}
 function seg(id,opts,val,cb){const w=$(id),lb=w.parentNode.querySelector(".lb");w.setAttribute("role","radiogroup");if(lb){lb.id=lb.id||id.slice(1)+"L";w.setAttribute("aria-labelledby",lb.id)}w.innerHTML="";

@@ -23,7 +23,7 @@ let reuse=true;seg("#rseg",[[true,"Reutilizado o reparado"],[false,"Reciclado"]]
 function add(){const raw=$("#rk").value.trim().replace(",","."),kg=parseFloat(raw),er=$("#rerr"),k=$("#rk");
  if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>10000){er.textContent="Escribe los kilos con un número mayor que 0, por ejemplo 2,5.";k.classList.add("bad");k.setAttribute("aria-invalid","true");k.focus();return}
  er.textContent="";k.classList.remove("bad");k.removeAttribute("aria-invalid");
- const t=R.t,it={id:"r"+Date.now(),ts:typeof anotarTs==="function"?anotarTs():Date.now(),clase:R.c,zona:R.z,tipo:t,kg,reuse:t==="electronica"&&reuse,est:estOn,...(estOn?{m:{f:E.f,n:E.n,l:E.l}}:{})};k.value="";estOn=false;fx($("#radd"));
+ const t=R.t,it={id:rid(),ts:typeof anotarTs==="function"?anotarTs():Date.now(),clase:R.c,zona:R.z,tipo:t,kg,reuse:t==="electronica"&&reuse,est:estOn,...(estOn?{m:{f:E.f,n:E.n,l:E.l}}:{})};k.value="";estOn=false;fx($("#radd"));
  if(cloud()){cloudAdd(it);return}
  recs.unshift(it);if(it.ts<Date.now()-6e4)recs.sort((a,b)=>b.ts-a.ts);saveLocal();rsum();const c=co2(it);toast("✓ Guardado: "+fmt(kg)+" kg de "+T[t].n.toLowerCase()+(it.ts<Date.now()-6e4?" ("+fd(it.ts)+")":"")+(c>0?" · "+fmt(c)+" kg CO2 evitados":""))}
 $("#radd").onclick=add;$("#rk").addEventListener("keydown",e=>{if(e.key==="Enter")add()});
@@ -67,10 +67,10 @@ $("#ilist").onclick=e=>{const b=e.target.closest("[data-act]");if(!b)return;cons
  if(a==="bor"){const er=document.getElementById("be-"+k);if(!v("br")){er.textContent="Escribe quién ha hecho el borrado.";document.getElementById("br-"+k).focus();return}if(!v("bk")){er.textContent="Marca la casilla cuando hayas comprobado el borrado.";return}
   it.bor={met:v("bm"),herr:v("bh").slice(0,120),resp:v("br").slice(0,80),ver:v("bv").slice(0,80),fecha:v("bf")||today()};invSave(it);invRender(k);fx(b);toast("✓ Borrado registrado: ya puedes descargar el certificado")}
  else if(a==="sal"){const dest=v("sd"),s=SALS.find(x=>x[0]===dest)||SALS[0];it.sal={dest,fecha:v("sf")||today(),ent:v("se").slice(0,80)};
-  if(it.kg&&v("sk")){addRec({id:"r"+Date.now(),ts:Date.now(),clase:it.grupo,zona:it.zona,tipo:"electronica",kg:it.kg,reuse:!!s[2],inv:it.cod})}invSave(it);invRender(k);toast("✓ Salida registrada")}
+  if(it.kg&&v("sk")){addRec({id:rid(),ts:Date.now(),clase:it.grupo,zona:it.zona,tipo:"electronica",kg:it.kg,reuse:!!s[2],inv:it.cod})}invSave(it);invRender(k);toast("✓ Salida registrada")}
  else if(a==="cert")cert(it);
  else if(a==="del"){if(invCloud()&&!ORG.is_admin){toast("Solo un responsable puede eliminar equipos del inventario compartido");return}if(b.dataset.sure){INV=INV.filter(i=>i!==it);invRemove(it);invRender();toast("Equipo eliminado del inventario")}else{b.dataset.sure=1;b.textContent="Pulsa otra vez para eliminarlo"}}};
-const cq=s=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
+const cq=csvQ;
 $("#icsv").onclick=()=>saveFile("EcoPunto_inventario.csv",["codigo,tipo,marca_modelo,n_serie,"+GL.toLowerCase()+",zona,fecha_entrada,peso_kg,recomendacion,borrado_metodo,borrado_herramienta,borrado_fecha,borrado_responsable,verificado_por,salida_destino,salida_receptor,salida_fecha"].concat(INV.map(i=>[i.cod,devOf(i.tipo)[1].replace(/^\S+\s/,""),i.mod,i.ser,i.grupo,i.zona,isoD(i.ts),i.kg||"",i.dec,i.bor?lab(METS,i.bor.met):"",i.bor?i.bor.herr:"",i.bor?i.bor.fecha:"",i.bor?i.bor.resp:"",i.bor?i.bor.ver:"",i.sal?lab(SALS,i.sal.dest):"",i.sal?i.sal.ent:"",i.sal?i.sal.fecha:""].map(cq).join(","))).join("\n"));
 function cert(it){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>cert(it));return}
  const d=new J({unit:"mm",format:"a4"}),W=210,M=18,dv=devOf(it.tipo),b=it.bor,org=meta.centro||ORGF,cl=s=>String(s==null?"-":s).replace(/[^\x00-\xFF]/g,"").trim()||"-";

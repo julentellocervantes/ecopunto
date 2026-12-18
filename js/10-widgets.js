@@ -50,7 +50,7 @@ function wQuick(){const b=$("#w-quick");if(!b)return;if(!WQK||!TON.includes(WQK.
  const cg=$("#qfor [data-g2]");if(cg)cg.onclick=()=>tab(1)}
 function qSave(){const i=$("#qkg"),raw=i.value.trim().replace(",","."),kg=parseFloat(raw);
  if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>10000){i.classList.add("bad");toast("Escribe los kilos, por ejemplo 2,5");i.focus();return}
- i.classList.remove("bad");i.value="";const t=WQK.t,it={id:"r"+Date.now(),ts:Date.now(),clase:R.c,zona:R.z,tipo:t,kg,reuse:t==="electronica",est:false};fx($("#qsv"));
+ i.classList.remove("bad");i.value="";const t=WQK.t,it={id:rid(),ts:Date.now(),clase:R.c,zona:R.z,tipo:t,kg,reuse:t==="electronica",est:false};fx($("#qsv"));
  if(cloud()){cloudAdd(it);return}recs.unshift(it);saveLocal();rsum();home();const c=co2(it);toast("✓ Guardado: "+fmt(kg)+" kg de "+T[t].n.toLowerCase()+(c>0?" · "+fmt(c)+" kg CO2 evitados":""))}
 /* Últimas recogidas */
 function wLast(){const b=$("#w-last");if(!b)return;b.innerHTML=recs.slice(0,5).map(r=>`<div class="rec"><span aria-hidden="true">${T[r.tipo].e}</span><span>${esc(T[r.tipo].n)}<small>${(esc(r.clase)+" · "+esc(r.zona)+" · ")}${ago(r.ts)}</small></span><b>${r.est?"≈ ":""}${fmt(r.kg)} kg</b></div>`).join("")||`<p class="wempty">Aún no hay nada anotado. Usa <b>Anotar rápido</b> cuando vacíes una papelera.</p>`}

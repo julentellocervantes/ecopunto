@@ -16,7 +16,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - name: Comprobar la sintaxis de los scripts
-        run: for f in js/*.js web/*.js sw.js; do node --check "$f" || exit 1; done
+        run: for f in js/*.js js/i18n/*.js web/*.js sw.js; do node --check "$f" || exit 1; done
       - run: npx playwright test
       - if: failure()
         uses: actions/upload-artifact@v4
