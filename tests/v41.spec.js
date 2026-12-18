@@ -11,7 +11,7 @@ test("en el piloto, ESG, equipos, cumplimiento, informe anual y panel se activan
   const err = vigilar(page);
   await abrirEmpresa(page, { demo: true, extra: { ep_plan: { id: "piloto", ini: new Date().toISOString().slice(0, 10) } } });
   await page.evaluate(() => { tab(3); setView("esg"); });
-  await expect(page.locator("#plnb")).toContainText("No entra en el piloto");
+  await expect(page.locator("#plnb")).toContainText("Se activa al contratar el plan Empresa");
   await expect(page.locator('#p4 .box[data-s="esg"]')).toBeHidden();
   await page.evaluate(() => setView("dir"));
   await expect(page.locator("#dirsum")).toBeVisible();
@@ -19,7 +19,7 @@ test("en el piloto, ESG, equipos, cumplimiento, informe anual y panel se activan
   await page.evaluate(() => setView("res"));
   await expect(page.locator("#p4 .dash")).toBeVisible();
   await page.evaluate(() => tab(2));
-  await expect(page.locator("#plne")).toContainText("No entra en el piloto");
+  await expect(page.locator("#plne")).toContainText("Se activa al contratar");
   await page.evaluate(() => anPDF(2026));
   await expect(page.locator("#pldlg")).toBeVisible();
   await page.evaluate(() => { xDlgClose(true); planSet("empresa"); tab(3); setView("esg"); });

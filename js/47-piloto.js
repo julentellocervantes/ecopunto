@@ -21,3 +21,13 @@ function pilNo(fila){if(plnPil()&&plnFalta(fila)){toast("No entra en el piloto: 
 if(typeof anPDF==="function"){const a0=anPDF;anPDF=function(){if(pilNo(4))return;return a0.apply(this,arguments)}}
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("#admpanel");if(a&&pilNo(7)){e.preventDefault();e.stopPropagation()}},true);
 plnTodo();
+/* v42 · Cuando toda la vista está fuera del piloto, una tarjeta clara en vez de una línea suelta */
+const PIL_DESC={4:"Indicadores GRI 306 y el informe anual en PDF y Excel, listos para la memoria de sostenibilidad.",5:"Inventario de ordenadores y móviles, el destino de cada uno y el certificado de borrado de datos antes de que salgan.",9:"Las fracciones que pide la Ley 7/2022, los plazos de almacenamiento y la nota de calidad de los datos."};
+function pilTarjeta(n,fila){if(!n||n.dataset.bq==="1")return;n.dataset.bq="1";n.classList.add("plbq");
+ n.innerHTML=`<span class="plbqi" aria-hidden="true">${typeof xic==="function"?xic("lock"):""}</span><span class="plbqt"><b>Se activa al contratar el plan ${esc(PLANES[plnQuien(fila)].n)}</b><span>${esc(PIL_DESC[fila]||PLAN_INC[fila][0])}</span><span class="plbqb"><button type="button" class="btn">Ver tu plan</button><a class="btn ghost" href="${PLAN_WEB}#contacto" target="_blank" rel="noopener">Contratar</a></span></span>`;
+ n.querySelector("button").onclick=()=>planAbre()}
+{const b0=pilBloquea;pilBloquea=function(){const r=b0.apply(this,arguments);const p4=$("#p4"),p2=$("#p2");
+ if(p4&&p4.classList.contains("plbloq"))pilTarjeta($("#plnb"),4);if(p2&&p2.classList.contains("plbloq"))pilTarjeta($("#plne"),5);return r}}
+/* La nota se rehace al cambiar de vista: que vuelva a ser una línea si ya no está bloqueada */
+{const n0=plnNota;plnNota=function(host,id){const n=$("#"+id);if(n&&n.dataset.bq==="1"){n.remove()}return n0.apply(this,arguments)}}
+plnTodo();
