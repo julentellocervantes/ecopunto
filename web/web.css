@@ -504,3 +504,43 @@ html{touch-action:manipulation}
 .ring figure>:not(figcaption){opacity:var(--o,1)}
 .ring figcaption{opacity:0;transition:opacity .3s}
 .ring figure.front figcaption{opacity:1}
+
+/* =====================================================================
+   v40 · Contratar con confianza: demo sin registro, la ley, calculadora y «para casa»
+   ===================================================================== */
+/* Lo que la ley ya os pide: la tapa marrón del contenedor de orgánico */
+.ley{background:var(--marron);color:#fff;padding:clamp(64px,9vw,130px) var(--pad);border-top:3px solid var(--ink)}
+.ley-hd{max-width:var(--max);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:end}
+.ley-hd p{font-size:1.12rem;margin:0}
+.ley-grid{max-width:var(--max);margin:clamp(36px,5vw,64px) auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+.ley-grid article{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:22px;padding:22px 20px;box-shadow:6px 6px 0 var(--ink)}
+.ley-grid h3{font-size:clamp(1.35rem,1.9vw,1.7rem);margin:0 0 10px}
+.ley-grid p{font-size:.98rem;margin:0;color:var(--mut)}
+.ley-grid .ley-k{margin:0 0 8px;font:800 .76rem/1.2 Atkinson,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--marron)}
+.ley-note{max-width:var(--max);margin:26px auto 0;font-size:.9rem;opacity:.85}
+/* ¿Qué plan os encaja? */
+.calc{margin:clamp(40px,6vw,72px) 0 0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);border:3px solid var(--ink);border-radius:26px;overflow:hidden;background:#fff;box-shadow:8px 8px 0 var(--ink)}
+.calc-in{padding:clamp(22px,3vw,38px)}
+.calc-in h3{font-size:clamp(1.8rem,3vw,2.6rem);margin:0 0 10px}
+.calc-in>p{color:var(--mut);margin:0 0 20px}
+.calc-f{display:grid;grid-template-columns:110px minmax(0,220px);align-items:center;gap:12px;margin:0 0 12px}
+.calc-f label{font-weight:800}
+.calc-f input{font:700 1.2rem/1 Atkinson,sans-serif;padding:12px 14px;border:3px solid var(--ink);border-radius:12px;background:var(--paper);width:100%}
+.calc-out{background:var(--ink);color:#fff;padding:clamp(22px,3vw,38px);display:flex;flex-direction:column;gap:4px}
+.calc-k{margin:0;font:800 .78rem/1.2 Atkinson,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--amarillo)}
+.calc-plan{margin:0;font:900 clamp(2.2rem,4vw,3.2rem)/1 Stencil,sans-serif}
+.calc-pr{margin:6px 0 0;font-size:1.25rem;font-weight:800}
+.calc-pp,.calc-an{margin:0;color:#ffffffcc}
+.calc-out .btn{margin-top:auto;align-self:flex-start}
+.calc-out .btn.pri{margin-top:18px}
+/* Para casa y comunidades */
+.casa{margin:clamp(28px,4vw,48px) 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+.casa article{border:3px solid var(--ink);border-radius:24px;padding:24px;background:var(--paper);display:flex;flex-direction:column;align-items:flex-start}
+.casa article:first-child{background:color-mix(in srgb,var(--verde) 12%,#fff)}
+.casa .ptag{color:var(--mut)}
+.casa h3{margin:0 0 10px}
+.casa p{color:var(--mut)}
+.casa .btn{margin-top:auto}
+@media (max-width:960px){.ley-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ley-hd{grid-template-columns:1fr}}
+@media (max-width:720px){.ley-grid,.casa,.calc{grid-template-columns:1fr}.calc-f{grid-template-columns:90px minmax(0,1fr)}}
+.calc-out .btn,.calc-out .btn.pri{background:var(--amarillo);color:var(--ink);border-color:var(--amarillo);box-shadow:4px 4px 0 #ffffff40}

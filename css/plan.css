@@ -38,3 +38,8 @@
 :is(.plchip,.plestw,.pluso) .sbar{display:block;height:8px;border:1px solid var(--hair);border-radius:99px;overflow:hidden;background:var(--field)}
 :is(.plchip,.plestw,.pluso) .sbar i{display:block;height:100%;width:calc(var(--p) * 100%);background:var(--verde)}
 .plchip.pronto .sbar i{background:#D9711C}.plchip.fin .sbar i{background:#C0392B}
+/* v40 · «Incluido en el plan…» */
+.plnota{margin:0 0 14px;padding:10px 14px;border:1px dashed var(--hair);border-radius:var(--r2);background:var(--paper);font:500 .88rem/1.45 var(--sans);color:var(--dim)}
+.plnota b{color:var(--ink)}
+.plnota .lnk{all:unset;cursor:pointer;margin-left:6px;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.plnota .lnk:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
