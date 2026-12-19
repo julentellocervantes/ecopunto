@@ -58,3 +58,14 @@ test("la maqueta 3D de la web se puede girar, cambiar de planta y tocar", async 
   await page.click('.m3-floors [data-f="all"]');
   await sinErrores(err);
 });
+
+test("la galería y el recorrido de la portada son todo vídeos de la app, con su póster", async ({ page, request }) => {
+  await page.goto("/web/");
+  expect(await page.locator(".ring img, #recorrido .x3-act img").count()).toBe(0);
+  const vids = await page.$$eval("video", vs => vs.map(v => [v.getAttribute("src"), v.getAttribute("poster")]));
+  expect(vids.length).toBeGreaterThanOrEqual(8);
+  for (const [src, poster] of vids) {
+    expect(poster, src + " sin póster").toBeTruthy();
+    for (const u of [src, poster]) expect((await request.get("/web/" + u)).ok(), u).toBeTruthy();
+  }
+});

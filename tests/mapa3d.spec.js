@@ -25,3 +25,20 @@ test("al pulsar Listo el mapa se levanta en 3D y se puede tocar un contenedor", 
   await page.evaluate(() => mapClose());
   await sinErrores(errores);
 });
+
+test("en el modo pantalla la maqueta sigue nítida al pasar a otra planta", async ({ page }) => {
+  const errores = vigilar(page);
+  await abrirEmpresa(page, { extra: { ep_m3soft: true } });
+  test.skip(!(await page.evaluate(() => m3Ok())), "Este navegador no tiene WebGL");
+  await page.evaluate(() => {
+    mapLoad(); const a = mpTpl("pasillo"), b = mpTpl("diafana"); a.n = "Planta baja"; b.n = "Planta 1";
+    MAP.pl = [a, b]; mapSave(); document.documentElement.requestFullscreen = () => Promise.resolve(); kioOpen();
+  });
+  await expect.poll(() => page.evaluate(() => !!(M3.tv && M3.tv.r.domElement.isConnected)), { timeout: 20000 }).toBe(true);
+  await page.evaluate(() => { TIPI = 1; kioRender(); });
+  const t = await page.evaluate(() => { const c = M3.tv.r.domElement; return { fi: M3.tv.fi, w: c.width, hw: c.parentElement.clientWidth }; });
+  expect(t.fi).toBe(1);
+  expect(t.w).toBeGreaterThanOrEqual(t.hw);  // el lienzo a tamaño real (no 10 px estirados)
+  await page.evaluate(() => kioClose());
+  await sinErrores(errores);
+});

@@ -81,7 +81,7 @@ function m3View(L,host,o){o=o||{};const C=m3Col(o.dark),V={L,host,o,C,tw:[],sel:
   const S=Math.max(V.m.W,V.m.H),sh=sun.shadow.camera;sh.left=-S*.8;sh.right=S*.8;sh.top=S*.8;sh.bottom=-S*.8;sh.near=1;sh.far=S*4+40;sh.updateProjectionMatrix();
   const gr=new L.Mesh(new L.PlaneGeometry(S*6,S*6),new L.ShadowMaterial({opacity:V.C.dark?.35:.13}));gr.rotation.x=-Math.PI/2;gr.position.y=-.37;gr.receiveShadow=true;V.m.root.add(gr);
   V.floor(V.fi,true);V.pick(V.sel)};
- V.size=()=>{const el=host||r.domElement.parentElement;if(!el)return;const w=Math.max(10,el.clientWidth),h=Math.max(10,el.clientHeight);r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+ V.size=()=>{const el=(V.host&&V.host.isConnected?V.host:host)||r.domElement.parentElement;if(!el)return;const w=Math.max(10,el.clientWidth),h=Math.max(10,el.clientHeight);r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
  /* cámara: punto de mira, distancia y ángulos */
  V.goal={tx:0,ty:0,tz:0,d:40,az:.62,po:.92};V.cur=Object.assign({},V.goal);
  V.frame=(instant)=>{const m=V.m;if(!m)return;const k=V.all?0:V.m.floors.findIndex(f=>f.userData.fi===V.fi),S=Math.max(m.W,m.H),ht=V.all?(m.n-1)*M3FH*1.5/2:Math.max(0,k)*M3FH;
