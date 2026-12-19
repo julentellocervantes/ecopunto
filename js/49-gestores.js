@@ -1,0 +1,139 @@
+/* =====================================================================
+   v43 · Importar del gestor y cuadre
+   1. «Importar del gestor»: el Excel, CSV o PDF que manda el gestor
+      autorizado (certificados, listados de retiradas, DI) se convierte en
+      entregas del archivo cronológico. Detecta las columnas (fecha, LER,
+      residuo, kilos o toneladas, documento y gestor), enseña una vista previa
+      y avisa de las entregas que ya estaban.
+   2. «Cuadre con el gestor»: kilos anotados en la app frente a kilos que
+      certifica el gestor, por residuo y año. Para la auditoría.
+   Todo se lee en el dispositivo: los archivos no se suben a ningún sitio.
+   ===================================================================== */
+
+/* ---------- Lectores de archivo ---------- */
+/* XLSX sin librerías: un .xlsx es un ZIP con XML dentro. */
+async function gImpUnzip(buf){const v=new DataView(buf),u8=new Uint8Array(buf),out={};let e=-1;
+ for(let i=u8.length-22;i>=Math.max(0,u8.length-65558);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error("El archivo no es un Excel válido");
+ const n=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);const dec=new TextDecoder();
+ for(let k=0;k<n;k++){if(v.getUint32(p,true)!==0x02014b50)break;
+  const meth=v.getUint16(p+10,true),csz=v.getUint32(p+20,true),fl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true),name=dec.decode(u8.subarray(p+46,p+46+fl));
+  p+=46+fl+xl+cl;if(!/^xl\/(sharedStrings|workbook|worksheets\/sheet\d+)\.xml$/.test(name))continue;
+  const lo=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true),raw=u8.subarray(lo,lo+csz);
+  if(meth===0)out[name]=dec.decode(raw);
+  else if(meth===8){if(typeof DecompressionStream!=="function")throw new Error("Este navegador no puede abrir Excel: guárdalo como CSV");
+   const s=new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"));out[name]=await new Response(s).text()}}
+ return out}
+async function gImpXlsx(buf){const z=await gImpUnzip(buf),P=new DOMParser();
+ const ss=z["xl/sharedStrings.xml"]?[...P.parseFromString(z["xl/sharedStrings.xml"],"application/xml").getElementsByTagName("si")].map(si=>[...si.getElementsByTagName("t")].map(t=>t.textContent).join("")):[];
+ const sh=Object.keys(z).filter(k=>/worksheets\/sheet\d+\.xml$/.test(k)).sort((a,b)=>parseInt(a.match(/(\d+)\.xml/)[1])-parseInt(b.match(/(\d+)\.xml/)[1]))[0];
+ if(!sh)throw new Error("El Excel no tiene hojas");
+ const doc=P.parseFromString(z[sh],"application/xml"),rows=[];
+ const colN=r=>{const m=String(r||"").match(/^([A-Z]+)/);if(!m)return-1;let n=0;for(const ch of m[1])n=n*26+ch.charCodeAt(0)-64;return n-1};
+ [...doc.getElementsByTagName("row")].forEach(rw=>{const row=[];[...rw.getElementsByTagName("c")].forEach((c,j)=>{const i=colN(c.getAttribute("r"));const t=c.getAttribute("t"),vv=c.getElementsByTagName("v")[0],is=c.getElementsByTagName("is")[0];
+  let val=t==="s"?(ss[+(vv&&vv.textContent)]||""):t==="inlineStr"?(is?is.textContent:""):(vv?vv.textContent:"");
+  row[i>=0?i:j]=val});rows.push([...row].map(x=>x==null?"":String(x)))});
+ return rows.filter(r=>r.some(x=>String(x).trim()))}
+/* PDF: el texto de cada página, por líneas */
+async function gImpPdf(buf){const lib=await import(new URL("vendor/pdfjs/pdf.min.mjs",document.baseURI).href);
+ lib.GlobalWorkerOptions.workerSrc=new URL("vendor/pdfjs/pdf.worker.min.mjs",document.baseURI).href;
+ const pdf=await lib.getDocument({data:new Uint8Array(buf)}).promise,pages=[];
+ for(let i=1;i<=Math.min(pdf.numPages,60);i++){const pg=await pdf.getPage(i),tc=await pg.getTextContent(),L={};
+  tc.items.forEach(it=>{if(!it.str)return;const y=Math.round(it.transform[5]/3);(L[y]=L[y]||[]).push([it.transform[4],it.str])});
+  pages.push(Object.keys(L).sort((a,b)=>b-a).map(y=>L[y].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(" ").replace(/\s+/g," ").trim()).join("\n"))}
+ return pages}
+
+/* ---------- De filas a entregas ---------- */
+const GIMP_COL={f:/^(fecha|date|dia)(\s|$)/,ler:/((^|\s)(ler|ewc)(\s|$)|cod(igo)? (ler|residuo)|lista europea)/,t:/(residuo|descripcion|material|fraccion|denominacion|waste)/,
+ kg:/(kg|kilo|peso|cantidad|neto|quantity)/,tn:/(tonelada|(^|\s)(t|tn|tm)$)/,n:/(documento|albaran|(^|\s)di(\s|$)|(^|\s)n(o|um)?(\s|$)|numero|referencia|^ref|certificado)/,g:/(gestor|transportista|razon social|empresa|destinatario|planta)/};
+function gImpDate(v){v=String(v==null?"":v).trim();if(!v)return"";
+ if(/^\d{5}(\.\d+)?$/.test(v)){const d=new Date(Date.UTC(1899,11,30)+Math.floor(+v)*864e5);return d.toISOString().slice(0,10)}
+ let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return`${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+ m=v.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);if(m){const y=+m[3]<100?2000+ +m[3]:+m[3];return`${y}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`}return""}
+function gImpNum(v){const s=String(v==null?"":v).replace(/[^\d.,\-]/g,"");if(!s)return NaN;return typeof numES==="function"?numES(s):parseFloat(s.replace(",","."))}
+function gImpTipo(ler,desc){const c=String(ler||"").replace(/\D/g,"");if(c.length===6&&typeof LER!=="undefined"&&LER[c]&&TON.includes(LER[c]))return LER[c];
+ const d=norm(desc||"");if(!d)return"";
+ const K=[["papel",/papel|carton/],["envases",/envase|plastic|lata|brik/],["vidrio",/vidrio/],["organico",/organic|biorresiduo|poda|aliment/],["electronica",/raee|electr|informat|ordenador/],["pilas",/pila|bateri|acumulador/],["toner",/toner|cartucho|tinta/],["bombillas",/lampara|bombilla|fluorescente|led/],["quimicos",/quimic|disolvente|pintura|peligros/],["aceite",/aceite/],["resto",/resto|mezcla|asimilable|urbano/]];
+ const k=(K.find(([,re])=>re.test(d))||[])[0];if(k&&TON.includes(k))return k;
+ return Object.keys(T).find(k=>TON.includes(k)&&d.includes(norm(T[k].n)))||""}
+function gImpRows(R,origen){if(!R.length)return[];
+ /* La cabecera es la primera fila (de las 8 primeras) con fecha y kilos */
+ let hi=R.slice(0,8).findIndex(r=>{const h=r.map(x=>norm(x));return h.some(x=>GIMP_COL.f.test(x))&&h.some(x=>GIMP_COL.kg.test(x)||GIMP_COL.tn.test(x))});
+ if(hi<0)throw new Error("No se encuentran las columnas de fecha y kilos. La primera fila debe tener los títulos (Fecha, Residuo o LER, Kg…)");
+ const h=R[hi].map(x=>norm(x)),col=k=>h.findIndex(x=>GIMP_COL[k].test(x));
+ const ci={f:col("f"),ler:col("ler"),t:col("t"),kg:h.findIndex(x=>GIMP_COL.kg.test(x)&&!GIMP_COL.tn.test(x)),tn:col("tn"),n:col("n"),g:col("g")};
+ if(ci.t===ci.ler)ci.t=h.findIndex((x,i)=>i!==ci.ler&&GIMP_COL.t.test(x));
+ const gg=S.get("ep_gg","");
+ return R.slice(hi+1).map((r,i)=>{const ler=ci.ler>=0?String(r[ci.ler]||"").trim():"",desc=ci.t>=0?String(r[ci.t]||"").trim():"";
+  let kg=ci.kg>=0?gImpNum(r[ci.kg]):NaN;if(!(kg>0)&&ci.tn>=0){const t=gImpNum(r[ci.tn]);if(t>0)kg=t*1000}
+  const c=ler.replace(/\D/g,"");
+  return{f:gImpDate(r[ci.f]),t:gImpTipo(ler,desc),l:c.length===6?fmtLER(c):"",kg:kg>0?Math.round(kg*100)/100:0,g:(ci.g>=0?String(r[ci.g]||"").trim():"")||gg,n:ci.n>=0?String(r[ci.n]||"").trim().slice(0,40):"",desc,o:origen,fila:hi+i+2}}).filter(x=>x.f||x.kg||x.desc)}
+function gImpPdfRows(pages,origen){return pages.map((txt,i)=>{const o=albParse(txt);return{f:o.f||"",t:o.t&&TON.includes(o.t)?o.t:"",l:o.ler||"",kg:o.kg||0,g:o.g||S.get("ep_gg",""),n:o.n||"",desc:"",o:origen,fila:i+1,pdf:1}}).filter(x=>x.kg||x.f)}
+/* Estado de cada fila: nueva, ya estaba o le falta algo */
+function gImpEstado(x){if(!x.f||!(x.kg>0)||!x.t||!x.g)return"falta";
+ const dup=GES.some(e=>(x.n&&e.n&&norm(e.n)===norm(x.n)&&e.t===x.t)||(e.f===x.f&&e.t===x.t&&Math.abs(e.kg-x.kg)<0.01));return dup?"dup":"ok"}
+async function gImpLeer(file){const buf=await file.arrayBuffer(),nm=file.name||"archivo",ext=(nm.split(".").pop()||"").toLowerCase(),origen="Importado de "+nm.slice(0,60);
+ if(ext==="pdf"||file.type==="application/pdf")return gImpPdfRows(await gImpPdf(buf),origen);
+ if(ext==="xlsx"||/spreadsheetml/.test(file.type))return gImpRows(await gImpXlsx(buf),origen);
+ if(ext==="xls")throw new Error("Los Excel antiguos (.xls) no se pueden leer: guárdalo como .xlsx o CSV");
+ return gImpRows(v9CsvParse(new TextDecoder().decode(buf)),origen)}
+
+/* ---------- Diálogo de importación ---------- */
+let GIMP=[];
+function gImpAbrir(){const d=xDlg("Importar del gestor",`<p class="wsub">Sube el Excel, CSV o PDF que os manda el gestor autorizado (listado de retiradas, certificados o documentos de identificación). Se lee en este dispositivo: el archivo no se envía a ningún sitio.</p>
+ <label class="btn" for="gimpf">Elegir archivo</label><input id="gimpf" type="file" accept=".csv,.txt,.xlsx,.pdf,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="vh">
+ <div id="gimpb" aria-live="polite"></div>`,{wide:true,focus:"label[for=gimpf]"});
+ d.querySelector("label[for=gimpf]").tabIndex=0;d.querySelector("label[for=gimpf]").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#gimpf").click()}});
+ $("#gimpf").onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;const b=$("#gimpb");b.innerHTML=`<p>Leyendo «${esc(f.name)}»…</p>`;
+  try{GIMP=await gImpLeer(f);gImpPinta()}catch(er){b.innerHTML=`<p class="err" role="alert">${esc(er.message||"No se pudo leer el archivo")}</p>`}}}
+function gImpPinta(){const b=$("#gimpb");if(!b)return;
+ if(!GIMP.length){b.innerHTML=`<p class="err" role="alert">No se han encontrado entregas en el archivo.</p>`;return}
+ GIMP.forEach(x=>{x.st=gImpEstado(x);if(x.sel===undefined)x.sel=x.st==="ok"});
+ const n={ok:0,dup:0,falta:0};GIMP.forEach(x=>n[x.st]++);const sel=GIMP.filter(x=>x.sel&&x.st!=="falta").length;
+ const ESTX={ok:"Nueva",dup:"Ya estaba",falta:"Falta un dato"};
+ b.innerHTML=`<p class="gimpres"><b>${GIMP.length}</b> <span>filas leídas</span> · <span class="gi-ok">${n.ok} nuevas</span> · <span class="gi-dup">${n.dup} ya estaban</span> · <span class="gi-falta">${n.falta} con datos por completar</span></p>
+ <div class="gimpw" tabindex="0" role="region" aria-label="Tabla"><table class="v9tb gimpt"><caption class="vh">Entregas leídas del archivo</caption><thead><tr><th scope="col"><span class="vh">Añadir</span></th><th scope="col">Fecha</th><th scope="col">Residuo</th><th scope="col">LER</th><th scope="col">kg</th><th scope="col">Gestor</th><th scope="col">Documento</th><th scope="col">Estado</th></tr></thead><tbody>
+ ${GIMP.map((x,i)=>`<tr class="gi-${x.st}" data-i="${i}"><td><input type="checkbox" aria-label="Añadir la fila ${x.fila}"${x.sel?" checked":""}${x.st==="falta"?" disabled":""}></td>
+  <td><input type="date" data-k="f" value="${esc(x.f)}" aria-label="Fecha"></td>
+  <td><select data-k="t" aria-label="Residuo"><option value="">Elige…</option>${TON.map(k=>`<option value="${k}"${k===x.t?" selected":""}>${esc(T[k].n)}</option>`).join("")}</select>${x.desc?`<small>${esc(x.desc.slice(0,50))}</small>`:""}</td>
+  <td>${esc(x.l||"")}</td><td><input data-k="kg" inputmode="decimal" value="${x.kg?String(x.kg).replace(".",","):""}" aria-label="Kilos" size="6"></td>
+  <td><input data-k="g" value="${esc(x.g)}" aria-label="Gestor" maxlength="80"></td><td>${esc(x.n||"")}</td><td>${ESTX[x.st]}</td></tr>`).join("")}</tbody></table></div>
+ <p class="hint">Revisa los datos antes de añadirlos. Las filas que ya estaban en el archivo de entregas no se marcan para no duplicarlas.</p>
+ <button type="button" class="btn" id="gimpok"${sel?"":" disabled"}>Añadir ${sel} ${sel===1?"entrega":"entregas"}</button>`;
+ $$("#gimpb tbody tr").forEach(tr=>{const x=GIMP[+tr.dataset.i];
+  tr.querySelector("input[type=checkbox]").onchange=e=>{x.sel=e.target.checked;gImpPinta()};
+  tr.querySelectorAll("[data-k]").forEach(el=>el.onchange=()=>{const k=el.dataset.k;if(k==="kg"){const v=gImpNum(el.value);x.kg=v>0?Math.round(v*100)/100:0}else x[k]=el.value.trim();const st0=x.st;x.st=gImpEstado(x);if(st0==="falta"&&x.st==="ok")x.sel=true;gImpPinta()})});
+ $("#gimpok").onclick=gImpAnadir}
+function gImpAnadir(){const L=GIMP.filter(x=>x.sel&&gImpEstado(x)!=="falta");if(!L.length)return;
+ const base=Date.now();L.slice().reverse().forEach((x,i)=>GES.unshift({id:"g"+(base+i).toString(36)+Math.random().toString(36).slice(2,5),f:x.f,t:x.t,kg:x.kg,g:x.g.slice(0,80),n:x.n,o:x.o.slice(0,120),l:x.l||undefined}));
+ GES.sort((a,b)=>String(b.f).localeCompare(String(a.f)));S.set("ep_ges",GES);if(L[0].g)S.set("ep_gg",L[0].g);
+ xDlgClose(true);try{gesRender()}catch(e){}try{gCuadre()}catch(e){}toast(`✓ ${L.length} ${L.length===1?"entrega añadida":"entregas añadidas"} al archivo`)}
+
+/* ---------- Cuadre con el gestor ---------- */
+let GCY=String(new Date().getFullYear());
+function gCuadreData(y){const a=new Date(+y,0,1).getTime(),b=new Date(+y+1,0,1).getTime(),M={};
+ recs.filter(r=>r.ts>=a&&r.ts<b&&r.tipo!=="resto").forEach(r=>{(M[r.tipo]=M[r.tipo]||{t:r.tipo,app:0,ges:0}).app+=r.kg});
+ GES.filter(e=>String(e.f).slice(0,4)===String(y)).forEach(e=>{(M[e.t]=M[e.t]||{t:e.t,app:0,ges:0}).ges+=e.kg});
+ return Object.values(M).map(x=>Object.assign(x,{dif:x.ges-x.app,pc:x.app>0?(x.ges-x.app)/x.app*100:null})).sort((p,q)=>(q.app+q.ges)-(p.app+p.ges))}
+function gCuadre(){const box=$("#gcuab");if(!box)return;
+ const ys=[...new Set(recs.map(r=>new Date(r.ts).getFullYear()).concat(GES.map(e=>+String(e.f).slice(0,4))).filter(y=>y>2000))].sort((a,b)=>b-a);if(!ys.length)ys.push(new Date().getFullYear());
+ if(!ys.map(String).includes(GCY))GCY=String(ys[0]);
+ const D=gCuadreData(GCY),est=x=>!x.ges?["sin","Sin entrega al gestor"]:!x.app?["sin","Sin anotar en la app"]:Math.abs(x.pc)<=15?["ok","Cuadra"]:["dif",x.pc>0?"El gestor certifica más":"El gestor certifica menos"];
+ box.innerHTML=`<div class="sdtop"><label for="gcuy">Año</label><select id="gcuy">${ys.map(y=>`<option${String(y)===GCY?" selected":""}>${y}</option>`).join("")}</select></div>
+ ${D.length?`<div class="gimpw" tabindex="0" role="region" aria-label="Tabla"><table class="v9tb gcut"><caption class="vh">Kilos anotados frente a kilos del gestor</caption><thead><tr><th scope="col">Residuo</th><th scope="col">Anotado en la app</th><th scope="col">Según el gestor</th><th scope="col">Diferencia</th><th scope="col">Estado</th></tr></thead><tbody>
+ ${D.map(x=>{const[e,t]=est(x);return`<tr class="gc-${e}"><td>${esc(T[x.t]?T[x.t].n:x.t)}</td><td>${fmt(x.app)} kg</td><td>${fmt(x.ges)} kg</td><td>${x.pc===null?"—":(x.pc>0?"+":"")+Math.round(x.pc)+" %"}</td><td>${t}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">Aún no hay recogidas ni entregas este año.</p>`}
+ <p class="foot">Una diferencia de hasta el 15 % es normal (humedad, taras, recogidas a caballo entre dos meses). Si es mayor, revisa los kilos estimados y que cada retirada esté registrada.</p>
+ ${D.length?`<button type="button" class="btn ghost" id="gcucsv">Descargar el cuadre (CSV)</button>`:""}`;
+ $("#gcuy").onchange=e=>{GCY=e.target.value;gCuadre()};
+ const c=$("#gcucsv");if(c)c.onclick=()=>{const rows=[["Residuo","Anotado en la app (kg)","Según el gestor (kg)","Diferencia (kg)","Diferencia (%)"]].concat(D.map(x=>[T[x.t]?T[x.t].n:x.t,x.app.toFixed(1).replace(".",","),x.ges.toFixed(1).replace(".",","),x.dif.toFixed(1).replace(".",","),x.pc===null?"":Math.round(x.pc)]));
+  saveFile(`Cuadre_gestor_${fslug()}_${GCY}.csv`,"\ufeff"+rows.map(r=>r.map(csvQ).join(";")).join("\n"))}}
+
+/* ---------- Enganche en Balance › Gestores ---------- */
+function gImpInit(){const f=$("#gform");if(!f||$("#gimpbtn"))return;const bar=$(".albh")||f.querySelector(".hint");
+ const b=document.createElement("button");b.type="button";b.id="gimpbtn";b.className="qa phbtn";b.style.setProperty("--b","var(--azul, #2563eb)");
+ b.innerHTML=`<span aria-hidden="true">📥</span>Importar del gestor (Excel, CSV o PDF)`;b.onclick=gImpAbrir;if(bar)bar.after(b);else f.appendChild(b);
+ const arch=$('#p4 .box[data-s="ges"] #gl');const host=arch&&arch.closest(".box");
+ if(host&&!$("#gcuab")){const bx=document.createElement("div");bx.className="box wide";bx.dataset.s="ges";bx.innerHTML=`<h3>Cuadre con el gestor</h3><div id="gcuab"></div>`;host.after(bx)}}
+{const gi=gesInit;gesInit=function(){gi.apply(this,arguments);try{gImpInit()}catch(e){}}}
+{const gr=gesRender;gesRender=function(){const r=gr.apply(this,arguments);try{gCuadre()}catch(e){}return r}}
+if(typeof v9Acts==="function"){const a0=v9Acts;v9Acts=function(){const A=a0.apply(this,arguments);A.push(["Importar del gestor","importar gestor excel csv pdf certificado albaran entregas cuadre",()=>{tab(3);setView("ges");setTimeout(gImpAbrir,60)}]);return A}}

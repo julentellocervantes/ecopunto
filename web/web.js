@@ -34,13 +34,19 @@
 })();
 /* ---------- Precios: cambia aquí los importes (sin IVA, en euros) ---------- */
 const PRECIOS={esencial:29,empresa:79,mesesGratisAlAno:2};
+/* ---------- Pagos con tarjeta (v43): enlaces de pago de Stripe ----------
+   Pega aquí los enlaces de Stripe (Payment Links, https://buy.stripe.com/…) de cada plan.
+   Mientras estén vacíos, los botones «Contratar ya con tarjeta» no se ven y todo va por el formulario.
+   Los mismos enlaces van en js/53-pagos.js (la app). Pasos en docs/pagos-stripe.md. */
+const PAGOS={esencial:{mes:"",ano:""},empresa:{mes:"",ano:""}};
 (function(){const bs=[...document.querySelectorAll("[data-bill]")];if(!bs.length)return;
  const tr=s=>typeof i18nStr==="function"?i18nStr(s):s,eur=n=>n.toLocaleString(document.documentElement.lang||"es")+" €";
  const set=m=>{bs.forEach(b=>b.setAttribute("aria-checked",String(b.dataset.bill===m)));
   document.querySelectorAll("[data-pr]").forEach(e=>{const v=PRECIOS[e.dataset.pr];if(v==null)return;e.textContent=eur(m==="ano"?v*(12-PRECIOS.mesesGratisAlAno):v)});
   document.querySelectorAll("[data-per]").forEach(e=>e.textContent=tr(m==="ano"?"al año":"al mes"));
   /* Con pago anual, cada plan dice cuánto se ahorra */
-  document.querySelectorAll("[data-save]").forEach(e=>{const v=PRECIOS[e.dataset.save];e.hidden=m!=="ano"||v==null;if(!e.hidden)e.textContent=tr("Ahorráis {0} € al año").replace("{0}",(v*PRECIOS.mesesGratisAlAno).toLocaleString(document.documentElement.lang||"es"))})};
+  document.querySelectorAll("[data-pay]").forEach(e=>{const u=(PAGOS[e.dataset.pay]||{})[m];e.hidden=!/^https:\/\//.test(u||"");if(!e.hidden)e.href=u});
+ document.querySelectorAll("[data-save]").forEach(e=>{const v=PRECIOS[e.dataset.save];e.hidden=m!=="ano"||v==null;if(!e.hidden)e.textContent=tr("Ahorráis {0} € al año").replace("{0}",(v*PRECIOS.mesesGratisAlAno).toLocaleString(document.documentElement.lang||"es"))})};
  bs.forEach(b=>{b.onclick=()=>set(b.dataset.bill);b.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();const o=bs[(bs.indexOf(b)+1)%bs.length];o.focus();set(o.dataset.bill)}}});
  set("mes")})();
 /* Selector de idioma */

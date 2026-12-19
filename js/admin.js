@@ -15,7 +15,7 @@ const show=id=>["login","noorg","panel"].forEach(x=>$("#"+x).hidden=x!==id);
 const ACT={registro_borrado:["Registro borrado","bad"],equipo_alta:["Equipo dado de alta","ok"],equipo_borrado_datos:["Borrado de datos certificado","ok"],
  equipo_salida:["Salida de equipo",""],equipo_cambio:["Equipo modificado",""],equipo_eliminado:["Equipo eliminado","bad"],
  configuracion_cambiada:["Configuración cambiada",""],responsable_anadido:["Responsable añadido","ok"],responsable_quitado:["Responsable quitado","bad"],
- codigo_cambiado:["Código de acceso cambiado","bad"],codigo_responsable_cambiado:["Código de responsable cambiado",""],permisos_cambiados:["Permisos cambiados",""],mapa_cambiado:["Mapa del edificio cambiado",""],organizacion_creada:["Organización creada","ok"],aviso_cerrado:["Aviso de contenedor resuelto","ok"],pagina_publica:["Página pública de impacto",""],errores_borrados:["Lista de errores borrada",""]};
+ codigo_cambiado:["Código de acceso cambiado","bad"],papel_cambiado:["Papel cambiado",""],plan_cambiado:["Plan cambiado (pago)","ok"],codigo_responsable_cambiado:["Código de responsable cambiado",""],permisos_cambiados:["Permisos cambiados",""],mapa_cambiado:["Mapa del edificio cambiado",""],organizacion_creada:["Organización creada","ok"],aviso_cerrado:["Aviso de contenedor resuelto","ok"],pagina_publica:["Página pública de impacto",""],errores_borrados:["Lista de errores borrada",""]};
 const actName=a=>(ACT[a]||[a])[0];
 function detail(a,d){d=d||{};if(a==="aviso_cerrado")return `${d.contenedor||d.tipo||""} · ${d.aviso||""}${d.zona?" · "+d.zona:""}`;if(a==="pagina_publica")return d.activa?"Activada":"Desactivada";if(a==="registro_borrado")return `${fmt(d.kg)} kg de ${d.tipo} · ${d.grupo} · ${d.zona} · ${fdt(d.fecha)}${d.estimado?" · estimado":""}`;
  if(/^equipo_/.test(a))return [d.codigo,d.tipo,d.serie?"n.º serie "+d.serie:"",d.borrado&&a==="equipo_borrado_datos"?"método "+d.borrado.met+" · "+(d.borrado.resp||""):"",d.salida&&a==="equipo_salida"?"destino "+d.salida.dest+(d.salida.ent?" · "+d.salida.ent:""):""].filter(Boolean).join(" · ");
@@ -23,7 +23,7 @@ function detail(a,d){d=d||{};if(a==="aviso_cerrado")return `${d.contenedor||d.ti
  if(a==="mapa_cambiado")return `${d.plantas} planta${d.plantas==1?"":"s"} · ${d.salas} salas · ${d.contenedores} contenedores`;
  if(a==="configuracion_cambiada")return `${d.nombre||""} · ${(d.grupos||[]).length} grupos · ${(d.zonas||[]).length} zonas · meta ${d.meta} kg`;
  if(a==="responsable_quitado")return d.email||"";if(a==="organizacion_creada")return d.nombre||"";return ""}
-let ORGS=[],CODE="",OV=null,AUD=[],AP=0;const APN=25;
+let ORGS=[],CODE="",OV=null,AUD=[],AP=0,ACC=null,MEM=null;const APN=25;
 
 async function start(){if(!sb){show("noorg");$("#noorg h1").textContent="No se pudo cargar la conexión con el servidor";return}
  const {data}=await sb.auth.getSession();const u=data.session&&data.session.user;
@@ -37,9 +37,10 @@ async function start(){if(!sb){show("noorg");$("#noorg h1").textContent="No se p
  show("panel");await load()}
 
 async function load(){localStorage.setItem("ep_admin_org",CODE);
- const [ov,au]=await Promise.all([sb.rpc("ep_admin_overview",{p_code:CODE}),sb.rpc("ep_audit",{p_code:CODE,p_limit:2000})]);
+ const [ov,au,ac,mb]=await Promise.all([sb.rpc("ep_admin_overview",{p_code:CODE}),sb.rpc("ep_audit",{p_code:CODE,p_limit:2000}),sb.rpc("ep_access",{p_code:CODE}),sb.rpc("ep_members",{p_code:CODE})]);
+ ACC=ac.error?null:ac.data;MEM=mb.error?null:mb.data||[];
  if(ov.error){toast(/Could not find|PGRST202/.test(errMsg(ov.error))?"Falta actualizar el servidor: ejecuta supabase/v6_inventario_auditoria.sql":errMsg(ov.error));return}
- OV=ov.data;AUD=au.error?[]:au.data||[];AP=0;render();incLoadA();errLoad()}
+ OV=ov.data;AUD=au.error?[]:au.data||[];AP=0;render();eqRender();incLoadA();errLoad()}
 /* v9: avisos de contenedores enviados desde el QR */
 const INKN={lleno:"Lleno",roto:"Roto",mal:"Mal separado",otro:"Otro"};
 async function incLoadA(){const b=$("#inc");if(!b)return;const {data,error}=await sb.rpc("ep_inc_list",{p_code:CODE});
@@ -59,11 +60,11 @@ document.addEventListener("click",async e=>{const t=e.target;if(!t)return;if(t.i
   delete t.dataset.sure;t.textContent=t.dataset.t;const {error}=await sb.rpc("ep_errors_clear",{p_code:CODE});if(error){toast(errMsg(error));return}toast("Lista de errores borrada");errLoad()}});
 
 function render(){const o=OV.org,p=o.perms||{};
- $("#kpis").innerHTML=[[OV.records,"registros"],[fmt(OV.kg)+" kg","recogidos en total"],[OV.devices,"equipos en inventario"],[OV.admins.length,OV.admins.length===1?"responsable":"responsables"],[OV.last_record?fdt(OV.last_record).split(",")[0]:"—","último registro"]]
+ $("#kpis").innerHTML=[[OV.records,"registros"],[fmt(OV.kg)+" kg","recogidos en total"],[OV.devices,"equipos en inventario"],[OV.admins.length,OV.admins.length===1?"responsable":"responsables"],[OV.last_record?fdt(OV.last_record).split(",")[0]:"—","último registro"]].concat(ACC&&ACC.plan&&ACC.plan_status!=="piloto"?[[PLN[ACC.plan]||ACC.plan,ACC.plan_status==="past_due"?"plan · pago pendiente":ACC.plan_until?"plan · hasta "+fdt(ACC.plan_until).split(",")[0]:"plan"]]:[])
   .map(([v,t])=>`<div class="kpi"><b>${esc(v)}</b><small>${esc(t)}</small></div>`).join("");
  $("#admins").innerHTML=OV.admins.map(a=>`<li><span class="av">${esc((a.email||"?")[0].toUpperCase())}</span><span class="tx"><b>${esc(a.email)}</b><small>Desde ${fdt(a.since).split(",")[0]} · último acceso ${fdt(a.last_sign_in)}</small></span>${a.me?'<span class="tag">Tú</span>':""}${OV.admins.length>1?`<button type="button" class="lnk" data-rm="${esc(a.user_id)}" data-em="${esc(a.email)}">Quitar</button>`:""}</li>`).join("");
  $("#acode").textContent=o.admin_code||"—";$("#ocode").textContent=o.code;
- $("#pan").value=p.anotar==="responsables"?"responsables":"todos";$("#pinv").value=p.inventario==="responsables"?"responsables":"todos";if($("#pmap"))$("#pmap").value=p.mapa==="responsables"?"responsables":"todos";
+ $("#pan").value=["responsables","cuenta"].includes(p.anotar)?p.anotar:"todos";$("#pinv").value=p.inventario==="responsables"?"responsables":"todos";if($("#pmap"))$("#pmap").value=p.mapa==="responsables"?"responsables":"todos";
  const acts=[...new Set(AUD.map(a=>a.action))],cur=$("#af").value;
  $("#af").innerHTML='<option value="">Todo</option>'+acts.map(a=>`<option value="${esc(a)}"${a===cur?" selected":""}>${esc(actName(a))}</option>`).join("");
  audRender()}
@@ -75,6 +76,13 @@ function audRender(){const f=$("#af").value,L=AUD.filter(a=>!f||a.action===f),n=
 
 const cq=v=>{let s=String(v==null?"":v);if(/^[=+@\t\r]|^-[^\d.,]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};/* v37: sin inyección de fórmulas */
 const csv=(head,rows)=>"﻿"+[head.join(",")].concat(rows.map(r=>r.map(cq).join(","))).join("\n");
+/* v43: equipo y papeles (supabase/v43_empresas.sql) */
+const PLN={esencial:"Esencial",empresa:"Empresa",corporativo:"Corporativo",piloto:"Piloto"},ROL={empleado:"Empleado",direccion:"Dirección",responsable:"Responsable"};
+function eqRender(){const sec=$("#seq");if(!sec)return;sec.hidden=!MEM;if(!MEM)return;const nA=MEM.filter(m=>m.role==="responsable").length;
+ $("#eqtb").innerHTML=MEM.map(m=>{const solo=m.role==="responsable"&&nA<=1;return`<tr><td>${esc(m.email)}${m.me?' <span class="tag">Tú</span>':""}</td><td><select data-u="${esc(m.user_id)}" aria-label="Papel de ${esc(m.email)}"${solo?" disabled":""}>${Object.entries(ROL).map(([k,n])=>`<option value="${k}"${k===m.role?" selected":""}>${n}</option>`).join("")}</select></td><td>${fdt(m.since).split(",")[0]}</td><td>${fdt(m.last_seen)}</td><td>${m.records||0}</td><td>${solo?"":`<button type="button" class="lnk" data-out="${esc(m.user_id)}">Sacar del equipo</button>`}</td></tr>`}).join("")||'<tr><td colspan="6">Aún no ha entrado nadie con su cuenta.</td></tr>';
+ document.querySelectorAll("#eqtb select[data-u]").forEach(x=>x.onchange=()=>eqSet(x.dataset.u,x.value));
+ document.querySelectorAll("#eqtb [data-out]").forEach(x=>x.onclick=()=>{if(x.dataset.ok!=="1"){x.dataset.ok="1";x.textContent="¿Seguro? Toca otra vez";return}eqSet(x.dataset.out,"fuera")})}
+async function eqSet(u,role){const {data,error}=await sb.rpc("ep_member_set",{p_code:CODE,p_user:u,p_role:role});if(error){toast(errMsg(error));eqRender();return}MEM=data||[];eqRender();toast(role==="fuera"?"Ha salido del equipo":"Papel cambiado");load()}
 function save(name,text,type){const b=new Blob([text],{type:type||"text/csv;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 const isoD=(d=new Date())=>{d=new Date(d);return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)},stamp=()=>isoD(),slug=()=>((OV&&OV.org.name)||"org").normalize("NFD").replace(/[^\w]+/g,"_").replace(/^_|_$/g,"");
 async function exp(){const {data,error}=await sb.rpc("ep_export",{p_code:CODE});if(error){toast(errMsg(error));return null}return data}
