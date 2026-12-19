@@ -161,7 +161,7 @@ function v9Diploma(off){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(
 function v9DipBox(){const b=$("#v9dip");if(!b)return;const c=v9Winner(0),p=v9Winner(1),row=(w,o)=>w.g?`<li><span>${xic("medal")}<b>${esc(w.g)}</b><small>${w.cur?"Lidera":"Ganó"} ${esc(w.mes)} · ${fmt(w.v.kg)} kg</small></span><button type="button" class="wmini" data-dip="${o}">Diploma PDF</button></li>`:"";
  b.innerHTML=(c.g||p.g)?`<ul class="v9dl">${row(p,1)}${row(c,0)}</ul><p class="foot">Para imprimirlo y entregarlo, o colgarlo en la intranet.</p>`:`<p class="empty">Cuando haya registros, aquí podrás descargar el diploma del ganador de cada mes.</p>`;
  b.querySelectorAll("[data-dip]").forEach(x=>x.onclick=()=>v9Diploma(+x.dataset.dip))}
-(function(){if($("#v9dip"))return;const lg=$("#lg");if(!lg)return;const box=document.createElement("div");box.className="box org-only";box.dataset.s="cla";box.innerHTML=`<h3>Diploma del mes</h3><div id="v9dip"></div>`;lg.closest(".box").after(box)})();
+(function(){return;if($("#v9dip"))return;const lg=$("#lg");if(!lg)return;const box=document.createElement("div");box.className="box org-only";box.dataset.s="cla";box.innerHTML=`<h3>Diploma del mes</h3><div id="v9dip"></div>`;lg.closest(".box").after(box)})();
 {const p9=panel;panel=function(){p9.apply(this,arguments);try{v9FcPaint();v9DipBox();v9StPaint();if($("#p4").dataset.v==="esg")v9EsgView()}catch(e){}}}
 (function(){const t=$("#tor");if(!t||$("#v9wkb"))return;const b=document.createElement("button");b.type="button";b.id="v9wkb";b.className="btn ghost v9wkb";b.innerHTML=xic("share")+"Compartir resumen semanal";b.onclick=v9Week;t.after(b)})();
 
@@ -215,15 +215,15 @@ function v9Data(){const d=xDlg("Copia de seguridad e importar",`<h4 class="v9h">
   const g=$("#v9csvgo");if(g)g.onclick=async()=>{g.disabled=true;await v9Import(R);xDlgClose()}}}
 
 /* ---------- Filas en Ajustes ---------- */
-{const os9=openSheet;openSheet=function(){os9.apply(this,arguments);if($("#sv9pub"))return;const anchor=$("#savs")||$("#smap")||$("#scfg");if(!anchor)return;
+{const os9=openSheet;openSheet=function(){os9.apply(this,arguments);if($("#sv9wk"))return;const anchor=$("#savs")||$("#smap")||$("#scfg");if(!anchor)return;
  const mk=(id,ic,t,d,fn,org)=>{const b=document.createElement("button");b.type="button";b.id=id;b.className="srow"+(org?" org-only":"");b.innerHTML=`<span class="sri">${sico(ic)}</span><span class="srt"><b>${t}</b><small>${d}</small></span><span class="srch" aria-hidden="true">›</span>`;b.onclick=()=>{closeSheet();setTimeout(fn,60)};return b};
- anchor.after(mk("sv9pub","globe","Página pública de impacto","Totales de la organización para vuestra web, con insignia",v9Pub,1),mk("sv9wk","share","Resumen semanal","Texto listo para Teams, WhatsApp o correo",v9Week,1),mk("sv9dat","save","Copia de seguridad e importar","Guardar o restaurar todo e importar histórico en CSV",v9Data))}}
+ anchor.after(mk("sv9wk","share","Resumen semanal","Texto listo para Teams, WhatsApp o correo",v9Week,1),mk("sv9dat","save","Copia de seguridad e importar","Guardar o restaurar todo e importar histórico en CSV",v9Data))}}
 
 /* ---------- 9. Buscador de acciones (Ctrl+K) ---------- */
 function v9Acts(){const A=[["Inicio","inicio portada widgets",()=>tab(0)],["Anotar una recogida","anotar registrar kilos pesar",()=>tab(1)],["Equipos e inventario","equipos inventario raee portatil borrado",()=>tab(2)],["Balance","balance resultados graficos",()=>{tab(3);setView("res")}],
   ["Liga y retos","liga clases departamentos retos logros",()=>{tab(3);setView("cla")}],["Informe PDF","informe pdf",()=>{tab(3);setView("inf")}],["Indicadores ESG (GRI 306)","esg gri sostenibilidad memoria csrd",()=>{tab(3);setView("esg")}],
-  ["Resumen semanal para compartir","resumen semana compartir teams whatsapp correo",v9Week],["Diploma del mes","diploma ganador premio pdf",()=>v9Diploma(new Date().getDate()<8?1:0)],["Recogidas al calendario","calendario ics outlook google recogidas",v9Ics],
-  ["Avisos","avisos campana alertas notificaciones",()=>avOpen()],["Página pública de impacto","publica web insignia impacto",v9Pub],["Copia de seguridad e importar CSV","copia seguridad backup restaurar importar csv historico",v9Data],
+  ["Resumen semanal para compartir","resumen semana compartir teams whatsapp correo",v9Week],["Recogidas al calendario","calendario ics outlook google recogidas",v9Ics],
+  ["Avisos","avisos campana alertas notificaciones",()=>avOpen()],["Copia de seguridad e importar CSV","copia seguridad backup restaurar importar csv historico",v9Data],
   ["Ajustes","ajustes configuracion tema idioma",()=>openSheet()],["Escanear QR o código de barras","escanear qr camara codigo barras",()=>{tab(0);setTimeout(()=>{const b=$("#qsc");b&&b.click()},200)}]];
  if(typeof kioOpen==="function")A.push(["Modo pantalla","pantalla tv tele kiosko",kioOpen]);if(typeof mapOpen==="function")A.push(["Mapa del edificio","mapa plantas contenedores edificio",()=>mapOpen()]);
  if(typeof tourStart==="function")A.push(["Ver el tutorial","tutorial ayuda guia",tourStart]);if(typeof anPDF==="function")A.push(["Informe anual PDF","anual pdf año",()=>anPDF(new Date().getFullYear())]);

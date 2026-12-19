@@ -20,4 +20,4 @@ window.addEventListener("online",()=>toast("Conexión recuperada"));window.addEv
  else if(P.has("t")){clean();enter();openQL(parseBin(P))}
  else if(P.has("cfg")){const c=decCfg(P.get("cfg"));clean();enter();if(c)openCfg(c,true);else toast("El enlace de configuración no es válido")}
  else if(P.has("scan")){clean();enter();openScan()}
- else if(P.has("demo")){const k=P.get("demo")==="edu"?"edu":"emp";clean();if(SP.id!=="demo"||!/\(demo\)$/.test(CFG.nombre)){try{sessionStorage.setItem("ep_intro","1")}catch(e){}startDemo(k)}else enter()}}
+ else if(P.has("demo")){const k="emp";clean();if(SP.id!=="demo"||!/\(demo\)$/.test(CFG.nombre)){try{sessionStorage.setItem("ep_intro","1")}catch(e){}startDemo(k)}else enter()}}

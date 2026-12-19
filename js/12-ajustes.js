@@ -4,7 +4,7 @@
 SPK.add("ep_th");
 /* 8 temas, todos con fondo animado. Datos en THX (js/08-animacion.js). Clarita es el de por defecto.
    Los temas retirados se pasan a uno parecido (THOLD). */
-const THEMES=THX,THOLD={auto:"clarita",medianoche:"noche"};
+const THEMES=THX.filter(t=>["clarita","noche","contraste"].includes(t[0])),THOLD={auto:"clarita",medianoche:"noche",lima:"noche"};
 const SIC={
  pal:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1-.1-2.2 1.2-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.8" r="1.2"/>',
  org:'<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-5h6v5M8 8h2M14 8h2M8 12h2M14 12h2"/>',
@@ -72,15 +72,15 @@ const wl=$("#wl"),app=$("#app");
 function enter(){if(!wl.isConnected)return;S.set("ep_seen",1);app.inert=false;wl.classList.add("out");document.removeEventListener("keydown",esc2);setTimeout(()=>{wl.remove();$("#h0").focus({preventScroll:true})},calm?0:480)}
 function esc2(e){if(e.key==="Escape")enter()}
 $("#enter").onclick=enter;$("#enter2").onclick=()=>{enter();setTimeout(openOnb,calm?0:500)};
-$("#wdemo").onclick=()=>{const m=$("#wdm");m.hidden=!m.hidden;$("#wdemo").setAttribute("aria-expanded",String(!m.hidden))};
+$("#wdemo").onclick=()=>startDemo("emp");
 $$("[data-demo]").forEach(b=>b.onclick=()=>startDemo(b.dataset.demo));
-function startDemo(tp){if(SP.id!=="demo"){SP.add({id:"demo",k:"org",n:"Demo"});SP.go("demo")}const c=defCfg(tp);c.nombre=tp==="emp"?"Oficinas Norte (demo)":"IES Las Encinas (demo)";c.logo=CFG.logo;c.logoR=CFG.logoR;
+function startDemo(tp){if(SP.id!=="demo"){SP.add({id:"demo",k:"org",n:"Demo"});SP.go("demo")}const c=defCfg(tp);c.nombre="Oficinas Norte (demo)";c.logo=CFG.logo;c.logoR=CFG.logoR;
  S.set("ep_cfg",c);S.set("ep_recs","demo");S.set("ep_seen",1);S.set("ep_meta",{centro:c.nombre,autores:""});try{sessionStorage.setItem("ep_skip","1")}catch(e){}location.reload()}
 $("#demox").onclick=()=>{if(SP.id==="demo"){spNew($("#demox"));SP.del("demo");return}recs=recs.filter(r=>String(r.id)[0]!=="s");saveLocal();refreshViews();if(/\(demo\)$/.test(CFG.nombre)){openOnb()}else toast("Datos de ejemplo quitados")};
 /* ---------- Primeros pasos: 3 pasos para dejarlo listo ---------- */
 let OB=null;
 function openOnb(){const b=CFG.tp;OB={st:0,tp:b,logo:/\(demo\)$/.test(CFG.nombre)?"":CFG.logo,logoR:CFG.logoR,touched:false};
- $("#obn").value=/\(demo\)$/.test(CFG.nombre)?"":CFG.nombre;$("#obg").value=goal;obFill(b,true);obLogo();obGo(0);$("#onb").hidden=false;$("#onb").scrollTop=0;setTimeout(()=>$("#obn").focus(),60)}
+ $("#obn").value=/\(demo\)$/.test(CFG.nombre)?"":CFG.nombre;$("#obg").value=goal;$("#obpe").value=BIZ.pers||"";obFill(b,true);obLogo();obGo(0);$("#onb").hidden=false;$("#onb").scrollTop=0;setTimeout(()=>$("#obn").focus(),60)}
 function obFill(tp){const p=PRE[tp],same=tp===CFG.tp;$("#obgl").value=same?CFG.gL:p.gL;$("#obgp").value=same?CFG.gP:p.gP;$("#obgr").value=(same?CFG.grupos:p.grupos).join("\n");$("#obz").value=(same?CFG.zonas:p.zonas).join("\n");
  seg("#obtp",Object.keys(PRE).map(k=>[k,PRE[k].n]),tp,v=>{OB.tp=v;obFill(v,false)})}
 function obLogo(){$("#oblgp").innerHTML=OB.logo?`<img src="${OB.logo}" alt="Logo">`:"Sin logo"}
@@ -92,7 +92,7 @@ function obGo(i){OB.st=i;$$("[data-ob]").forEach(b=>b.hidden=+b.dataset.ob!==i);
 function obCfg(){const tp=OB.tp,c=fixCfg(JSON.parse(JSON.stringify(tp===CFG.tp?CFG:defCfg(tp))));c.tp=tp;c.nombre=$("#obn").value.trim().slice(0,80);
  c.gL=$("#obgl").value.trim().slice(0,20)||PRE[tp].gL;c.gP=$("#obgp").value.trim().slice(0,24)||PRE[tp].gP;const g=lines($("#obgr").value),z=lines($("#obz").value);if(g.length)c.grupos=g.slice(0,40);if(z.length)c.zonas=z.slice(0,40);
  c.logo=OB.logo||"";c.logoR=OB.logoR||1;if(tp!==CFG.tp)c.lu=PRE[tp].lu;return c}
-function obSave(){const c=obCfg(),g=parseFloat($("#obg").value);S.set("ep_cfg",c);if(g>0&&g<100000)S.set("ep_goal",g);S.set("ep_seen",1);
+function obSave(){const c=obCfg(),g=parseFloat($("#obg").value),pe=Math.round(parseFloat($("#obpe").value));if(pe>0&&pe<1e5){BIZ.pers=pe;S.set("ep_biz",BIZ)}S.set("ep_cfg",c);if(g>0&&g<100000)S.set("ep_goal",g);S.set("ep_seen",1);
  const r=S.get("ep_recs",[]);if(Array.isArray(r))S.set("ep_recs",r.filter(x=>String(x.id)[0]!=="s"));S.set("ep_meta",{centro:c.nombre,autores:""});return c}
 function obDone(msg){try{sessionStorage.setItem("ep_skip",msg||"1")}catch(e){}location.reload()}
 $("#obf").onclick=()=>{if(OB.st===0&&!$("#obn").value.trim()){toast("Escribe el nombre de tu organización");$("#obn").focus();return}
