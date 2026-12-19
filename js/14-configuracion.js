@@ -54,10 +54,15 @@ $("#badd").onclick=()=>{readCfg();const kx=$("#bnk").value.trim().replace(",",".
  if(W.bins.length>=60){er.textContent="Máximo 60 contenedores.";return}
  er.textContent="";const t=$("#bnt").value;if(!T0[t])return;W.bins.push({n:$("#bnn").value.trim().slice(0,40)||T0[t].n,z:$("#bnz").value,t,l:+$("#bnl").value||30,k:kn||0});
  $("#bnn").value="";$("#bnk").value="";binsR();cfgQR();toast("✓ Contenedor añadido")};
+/* Etiqueta QR impresa (v45): QR grande con el logo de la organización en el centro y «EcoPunto» justo debajo */
+const EP_MARK='<svg class="etq-mk" viewBox="0 0 48 48" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="#2B8150"/><g fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round"><path d="M27.4 10.4A14 14 0 0 1 37.5 27.9"/><path d="M34.1 33.7A14 14 0 0 1 13.9 33.7"/><path d="M10.5 27.9A14 14 0 0 1 20.6 10.4"/></g><g fill="#fff"><path d="M33.8 26.8L36.3 31.9L41.1 28.9z"/><path d="M16.7 31.1L11.0 30.7L11.2 36.4z"/><path d="M21.5 14.1L24.7 9.4L19.7 6.7z"/></g><circle cx="24" cy="24" r="5" fill="#fff"/></svg>';
+function etqHTML(b,base){const t=T0[b.t],nm=W.nombre||"",lg=W.logo||"",r=W.logoR||1;
+ const mid=lg?`<span class="etq-lg${r>1.6?" anc":""}"><img src="${lg}" alt="${nm?"Logo de "+esc(nm):"Logo"}"></span>`:`<span class="etq-lg ep">${EP_MARK}</span>`;
+ return `<div class="etq" style="--c:${t.c};--tc:${tc(t.c)}"><div class="etq-cab">${esc(t.n)}</div><div class="etq-qr">${qrSVG(binURL(b,base),"H")}${mid}</div><div class="etq-wm"><span>Eco</span>Punto</div><div class="etq-pie"><b>${esc(b.n)}${b.z?" · "+esc(b.z):""}</b><small>Al vaciarlo, escanéalo con la cámara del móvil${nm&&lg?"":nm?" · "+esc(nm):""}</small></div></div>`}
 $("#bprint").onclick=()=>{readCfg();const base=W.base||defBase();
  if(!W.bins.length){$("#berr").textContent="Añade al menos un contenedor para imprimir su QR.";return}
  if(!/^https?:\/\//.test(base)){$("#cfbh").textContent="Falta la dirección web de la app (https://…). Sin ella, el QR no sabe qué abrir.";$("#cfb").focus();return}
- $("#printv").innerHTML=W.bins.map(b=>{const t=T0[b.t],ct=(W.tx[b.t]&&W.tx[b.t].cont)||t.cont;return `<div class="lab" style="--c:${t.c};--tc:${tc(t.c)}"><div class="bd2">${t.e} ${esc(t.n)}</div>${qrSVG(binURL(b,base))}<div><b>${esc(b.n)} · ${esc(b.z)}</b><br><small>Al vaciarlo, escanea con la cámara y registra en dos toques · ${esc(ct)}${W.nombre?" · "+esc(W.nombre):""}</small></div></div>`}).join("");
+ $("#printv").innerHTML=W.bins.map(b=>etqHTML(b,base)).join("");
  setTimeout(()=>window.print(),80)};
 $("#cfcp").onclick=async()=>{readCfg();const u=cfgURL();try{await navigator.clipboard.writeText(u);toast("✓ Enlace copiado")}catch(e){prompt("Copia este enlace:",u)}};
 $("#cfsv").onclick=()=>{readCfg();S.set("ep_cfg",W);if(W.tp!==CFG.tp&&!cloud()&&recs.length&&recs.every(r=>String(r.id)[0]==="s"))S.set("ep_recs","demo");if(W.nombre&&(!meta.centro||meta.centro===CFG.nombre)){meta.centro=W.nombre;S.set("ep_meta",meta)}toast("✓ Configuración guardada");try{sessionStorage.setItem("ep_skip","1")}catch(e){}
