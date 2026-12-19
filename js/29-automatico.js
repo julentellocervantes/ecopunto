@@ -122,7 +122,7 @@ function auRepDlg(){const [a,b]=auMo(1),[c0,c1]=auMo(2),L=recs.filter(r=>r.ts>=a
  <div class="aukp"><div><b>${fmt(s.kg)} kg</b><small>anotados</small></div><div><b>${s.sep} %</b><small>separado</small></div><div><b>${dk===null?"–":(dk>=0?"+":"")+dk+" %"}</b><small>frente al mes anterior</small></div></div>
  ${w&&w.g?`<p class="auwin">${xic("medal")}<span>Gana el mes: <b>${esc(w.g)}</b></span></p>`:""}
  <div class="field"><label for="aurt">Resumen para compartir</label><textarea id="aurt" rows="${txt.split("\n").length+1}">${esc(txt)}</textarea></div>
- <div class="aubt"><button type="button" class="btn" id="aupdf">Descargar PDF</button><button type="button" class="btn ghost" id="aucp2">Compartir resumen</button>${w&&w.g&&typeof v9Diploma==="function"?`<button type="button" class="btn ghost" id="audip">Diploma del ganador</button>`:""}</div>`);
+ <div class="aubt"><button type="button" class="btn" id="aupdf">Descargar PDF</button><button type="button" class="btn ghost" id="aucp2">Compartir resumen</button></div>`);
  $("#aupdf").onclick=()=>{const m=$("#mper");if(!m)return;const v=m.value;m.value="pmes";try{$("#dpdf").click()}finally{setTimeout(()=>{m.value=v;try{pvr()}catch(e){}},50)}};
  $("#aucp2").onclick=async()=>{const t=$("#aurt").value;try{if(navigator.share){await navigator.share({text:t});return}await navigator.clipboard.writeText(t);toast("✓ Resumen copiado")}catch(e){}};
  const dp=$("#audip");if(dp)dp.onclick=()=>v9Diploma(1)}

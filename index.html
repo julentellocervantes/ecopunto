@@ -41,6 +41,7 @@
 <link rel="stylesheet" href="css/orden.css">
 <link rel="stylesheet" href="css/plan.css">
 <link rel="stylesheet" href="css/empresas.css">
+<link rel="stylesheet" href="css/simplificar.css">
 
 <style>
 .gauge .wv{fill:var(--pc)}.gauge .sh{fill:url(#lqs);pointer-events:none}
@@ -137,7 +138,7 @@
 <section class="pane" id="p4" aria-labelledby="h4p" data-v="res">
 <h1 id="h4p" tabindex="-1">Balance</h1>
 <div class="subtabs" role="group" aria-label="Vistas de resultados">
-<button type="button" class="on" data-v="res" aria-pressed="true">Resumen</button><button type="button" data-v="cla" aria-pressed="false" id="stcl">Clases y logros</button><button type="button" data-v="inf" aria-pressed="false">Informe</button><button type="button" class="org-only" data-v="ges" aria-pressed="false">Gestores</button></div>
+<button type="button" class="on" data-v="res" aria-pressed="true">Resumen</button><button type="button" data-v="cla" aria-pressed="false" id="stcl">Clases</button><button type="button" data-v="inf" aria-pressed="false">Informe</button><button type="button" class="org-only" data-v="ges" aria-pressed="false">Gestores</button></div>
 <div class="dash">
 <div class="box ringwrap" data-s="res"><div class="gauge" aria-hidden="true"><svg viewBox="0 0 112 134"><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z" style="fill:var(--paper)"/><g clip-path="url(#gclip)"><g class="lv" id="pg"><path class="wv w2" d="M-112 2 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 q7 -6 14 0 t14 0 V112 H-112Z"/><path class="wv w1" d="M-112 5 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 q7 -5 14 0 t14 0 V112 H-112Z"/><rect class="sh" x="0" y="4" width="112" height="108"/><circle class="bub" cx="34" cy="0" r="2.6"/><circle class="bub" cx="64" cy="0" r="1.8"/><circle class="bub" cx="80" cy="0" r="2.2"/></g></g><path d="M38 42v74M56 42v74M74 42v74" style="stroke:rgba(0,0,0,.22)" stroke-width="3" stroke-linecap="round"/><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z" style="fill:none;stroke:var(--ink)" stroke-width="3.5" stroke-linejoin="round"/><rect x="5" y="17" width="102" height="13" rx="3" style="fill:var(--ink)"/><path d="M42 17v-6a3 3 0 0 1 3-3h22a3 3 0 0 1 3 3v6" style="fill:none;stroke:var(--ink)" stroke-width="3.5"/></svg></div><div style="flex:1"><div class="ringtxt" id="rpct">0 %</div><div style="font:700 .92rem var(--sans);color:var(--dim)" id="rtxt"></div>
 <label for="goal" style="margin:10px 0 4px">Objetivo mensual (kg)</label><input id="goal" type="text" inputmode="decimal" autocomplete="off" aria-describedby="goalerr" style="min-height:44px;padding:8px 12px"><p class="err" id="goalerr" role="alert"></p></div></div>
@@ -149,7 +150,6 @@
 <div class="wide org-only" data-s="res"><button class="btn" id="tor" type="button">Preparar el informe PDF</button></div>
 <div class="box org-only" data-s="cla"><h3 id="lgh">Liga de clases</h3><div id="lg"></div></div>
 <div class="box org-only" data-s="cla"><h3 id="hcc">CO2 evitado por clase</h3><div id="bc2"></div></div>
-<div class="box" data-s="cla"><h3>Logros</h3><div class="badges" id="bd"></div></div>
 <div class="box wide" data-s="inf"><h3>Últimos registros</h3><div id="rl"></div></div>
 <div class="wide" data-s="inf"><button class="btn ghost" id="dm" type="button" hidden>Quitar datos de demostración</button></div>
 <div class="box org-only" data-s="inf"><h3>Datos del informe</h3><div class="field"><label for="mper">Periodo</label><select id="mper"><option value="mes">Este mes</option><option value="pmes">Mes anterior</option><option value="tri">Últimos 3 meses</option><option value="ano">Este año</option><option value="todo" selected>Todo el historial</option></select></div><div class="field"><label for="mc">Organización</label><input id="mc" type="text" placeholder="Empresa u oficina" autocomplete="off"></div><div class="field" style="margin:0"><label for="ma">Elaborado por (opcional)</label><input id="ma" type="text" autocomplete="off" placeholder="Ej.: Comité verde"></div></div>
@@ -248,7 +248,7 @@
 <div class="okb" id="cfcl" hidden></div>
 <div class="okb" id="cfimp" hidden>Has abierto una configuración compartida. Revísala y pulsa <b>Guardar configuración</b> para usarla en este dispositivo.</div>
 <div class="box"><h3>1. Organización</h3>
-<div class="field"><span class="lb">Tipo</span><div class="seg seg3" id="cftp"></div></div>
+<div class="field" hidden><span class="lb">Tipo</span><div class="seg seg3" id="cftp"></div></div>
 <div class="field"><label for="cfn">Nombre</label><input id="cfn" type="text" placeholder="Ejemplo: IES Las Encinas o Oficinas Norte" autocomplete="off"></div>
 <div class="bf"><div class="field"><label for="cftg">Etiqueta corta (junto al logo)</label><input id="cftg" type="text" maxlength="12" autocomplete="off"></div>
 <div class="field"><label for="cfgl">Cómo llamáis a cada grupo</label><input id="cfgl" type="text" maxlength="20" placeholder="Clase, Departamento, Equipo…" autocomplete="off"></div></div>
@@ -285,10 +285,11 @@
 <div class="top"><h2 id="obt">Tu organización</h2><button id="obx" type="button" class="cl" aria-label="Cerrar">×</button></div>
 <ol class="obst" aria-label="Pasos"><li class="on">Organización</li><li>Grupos y zonas</li><li>Compartir</li></ol>
 <div class="box" data-ob="0">
-<div class="field"><span class="lb">¿Qué sois?</span><div class="seg seg3" id="obtp"></div></div>
-<div class="field"><label for="obn">Nombre</label><input id="obn" type="text" maxlength="80" autocomplete="organization" placeholder="Ejemplo: Oficinas Norte o IES Las Encinas"></div>
+<div class="field" hidden><span class="lb">¿Qué sois?</span><div class="seg seg3" id="obtp"></div></div>
+<div class="field"><label for="obn">Nombre</label><input id="obn" type="text" maxlength="80" autocomplete="organization" placeholder="Ejemplo: Oficinas Norte"></div>
 <div class="field"><span class="lb">Logo (opcional)</span><div class="lgrow"><span class="lgp" id="oblgp">Sin logo</span><label class="btn ghost lgb" for="oblg">Subir logo</label><input id="oblg" type="file" accept="image/png,image/jpeg,image/webp" class="vh"></div></div>
-<div class="field" style="margin:0"><label for="obg">Objetivo de kilos al mes</label><input id="obg" type="number" min="1" inputmode="numeric" value="60"></div>
+<div class="bf"><div class="field" style="margin:0"><label for="obpe">Personas en la plantilla</label><input id="obpe" type="number" min="1" max="99999" inputmode="numeric" placeholder="Ejemplo: 45"></div><div class="field" style="margin:0"><label for="obg">Objetivo de kilos al mes</label><input id="obg" type="number" min="1" inputmode="numeric" value="60"></div></div>
+<p class="hint" style="margin:10px 0 0">Con las personas calculamos los kilos por persona. Todo se puede cambiar después en Ajustes.</p>
 </div>
 <div class="box" data-ob="1" hidden>
 <div class="bf"><div class="field" style="margin:0"><label for="obgl">Cada grupo se llama</label><input id="obgl" type="text" maxlength="20" autocomplete="off"></div><div class="field" style="margin:0"><label for="obgp">En plural</label><input id="obgp" type="text" maxlength="24" autocomplete="off"></div></div>
@@ -314,10 +315,9 @@
 <div class="wc">
 <div class="wdots" aria-hidden="true"><i style="--b:var(--azul)"></i><i style="--b:var(--amar)"></i><i style="--b:var(--verde)"></i><i style="--b:var(--marron)"></i><i style="--b:var(--gris)"></i></div>
 <h1 class="wt" id="wt"><span class="e">Eco</span><span>Punto</span><span class="w2"></span></h1>
-<p class="wtag">Reciclaje medido para tu empresa, oficina o centro educativo: dónde va cada cosa, cuántos kilos se recogen, qué pasa con cada equipo y cuánto CO2 os ahorráis entre todos.</p>
+<p class="wtag">Reciclaje medido para tu empresa u oficina: dónde va cada cosa, cuántos kilos se recogen, qué pasa con cada equipo y cuánto CO2 os ahorráis entre todos.</p>
 <button class="btn" id="enter2" type="button">Empezar con mi organización</button>
-<button class="btn ghost" id="wdemo" type="button" aria-expanded="false">Ver una demo con datos de ejemplo</button>
-<div class="wdm" id="wdm" hidden><button class="btn ghost" type="button" data-demo="emp">Demo de empresa</button><button class="btn ghost" type="button" data-demo="edu">Demo de centro educativo</button></div>
+<button class="btn ghost" id="wdemo" type="button">Ver una demo con datos de ejemplo</button>
 <button class="lnk" id="enter" type="button">Solo quiero saber dónde va cada cosa</button>
 </div>
 <p class="wsm"><b>Creadores</b>Rostyslav Dariichuk y Julen Tello</p>
@@ -376,6 +376,7 @@
 <script src="js/51-csrd.js"></script>
 <script src="js/52-equipo.js"></script>
 <script src="js/53-pagos.js"></script>
+<script src="js/54-simplificar.js"></script>
 <script src="js/22-idiomas.js"></script>
 </body>
 </html>

@@ -67,7 +67,7 @@ const PRE={
  otr:{n:"Otro",gL:"Grupo",gP:"grupos",lu:"Menos residuos, entre todos",tag:"",zonas:["Zona 1","Zona 2","Zona 3"],grupos:["Grupo 1","Grupo 2","Grupo 3"],tx:{}},
 };
 function defCfg(k){const p=PRE[k];return{v:1,tp:k,nombre:"",tag:p.tag,gL:p.gL,gP:p.gP,lu:p.lu,zonas:p.zonas.slice(),grupos:p.grupos.slice(),off:[],tx:JSON.parse(JSON.stringify(p.tx)),cal:{},fac:{},bins:[],base:"",logo:"",logoR:1,pin:""}}
-function fixCfg(c){const d=defCfg(c&&PRE[c.tp]?c.tp:"edu");if(!c||typeof c!=="object")return d;
+function fixCfg(c){const d=defCfg("emp");if(!c||typeof c!=="object")return d;
  const o=d,str=(v,n,df)=>typeof v==="string"?v.trim().slice(0,n):df;
  o.nombre=str(c.nombre,80,"");o.tag=str(c.tag,12,d.tag);o.gL=str(c.gL,20,"")||d.gL;o.gP=str(c.gP,24,"")||d.gP;o.lu=str(c.lu,60,"")||d.lu;o.base=str(c.base,300,"");
  ["zonas","grupos"].forEach(k=>{const a=(Array.isArray(c[k])?c[k]:[]).map(s=>String(s).trim().slice(0,60)).filter(Boolean).slice(0,40);if(a.length)o[k]=[...new Set(a)]});

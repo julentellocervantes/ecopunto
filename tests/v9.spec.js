@@ -2,7 +2,7 @@
 const { test, expect } = require("@playwright/test");
 const { vigilar, abrirEmpresa, sinErrores } = require("./ayuda");
 
-test("previsión del mes, rachas y diploma en Balance", async ({ page }) => {
+test("previsión del mes y rachas en Balance", async ({ page }) => {
   const errores = vigilar(page);
   await abrirEmpresa(page, { demo: true });
   await page.evaluate(() => { tab(3); setView("res"); });
@@ -15,9 +15,7 @@ test("previsión del mes, rachas y diploma en Balance", async ({ page }) => {
   });
   expect(n).toBeGreaterThanOrEqual(3);
   await page.evaluate(() => setView("cla"));
-  await expect(page.locator("#v9dip [data-dip]").first()).toBeVisible();
-  const [d] = await Promise.all([page.waitForEvent("download"), page.locator("#v9dip [data-dip]").first().click()]);
-  expect(d.suggestedFilename()).toMatch(/^Diploma_.*\.pdf$/);
+  await expect(page.locator("#v9dip")).toHaveCount(0);
   sinErrores(errores);
 });
 

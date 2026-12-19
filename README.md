@@ -44,6 +44,15 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v44 · Menos cosas, más claras
+
+- **Solo para empresas.** El alta ya no pregunta «¿Qué sois?» y la bienvenida ofrece una sola demo, de empresa. Las organizaciones guardadas como centro educativo u «Otro» pasan a empresa y conservan sus nombres, grupos y zonas.
+- **Alta más rápida.** El primer paso pide también cuántas personas hay en la plantilla, para tener los kilos por persona desde el primer día.
+- **Fuera lo que no vende.** Sin diploma del mes, logros ni página pública de impacto. La galería de temas se queda en Clarita, Noche y Alto contraste; quien usaba otro pasa a Clarita (Lima pasa a Noche).
+- **Sin cifras repetidas.** Inicio oculta «Meta del mes», «Participación» y «Resumen para dirección», porque ya están en los indicadores de arriba (se recuperan en «Personalizar»). Fuera también el resumen del mes de la barra lateral, las cifras del widget «Informe del mes» y el «Ahorro estimado» repetido en «Coste y retorno».
+- **Un solo menú.** Las vistas de Balance se eligen en sus pestañas; la barra lateral ya no las repite.
+- **Web:** sin «centros educativos» ni página pública; entra el informe CSRD.
+
 ## v43 · Para empresas: gestor, sedes, CSRD, equipo y pagos
 1. **Importar del gestor** (Balance › Gestores): el Excel, CSV o PDF del gestor autorizado se convierte en entregas. Detecta fecha, código LER, residuo, kilos o toneladas, documento y gestor; vista previa editable y aviso de las que ya estaban. Se lee en el dispositivo. Código: `js/49-gestores.js`.
 2. **Cuadre con el gestor**: kilos anotados en la app frente a kilos certificados, por residuo y año, con CSV.
