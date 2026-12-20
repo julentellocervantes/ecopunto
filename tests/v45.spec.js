@@ -41,7 +41,10 @@ test("la etiqueta lleva el QR grande, el logo en el centro y el nombre de la emp
   await expect(e.locator(".etq-cab")).toHaveText(/papel/i);
   await expect(e.locator(".etq-lg img")).toHaveCount(1);
   await expect(e.locator(".etq-nm")).toHaveText("Tello SL");
-  await expect(e.locator(".etq-wm")).toHaveCount(0);
+  const ep = await e.locator(".etq-ep").boundingBox(), nmb = await e.locator(".etq-nm").boundingBox();
+  await expect(e.locator(".etq-ep svg")).toHaveCount(1);
+  await expect(e.locator(".etq-ep")).toHaveText(/EcoPunto/i);
+  expect(ep.y).toBeGreaterThanOrEqual(nmb.y + nmb.height - 1); // el logo de EcoPunto, debajo del nombre
   const qr = await e.locator(".etq-qr").boundingBox(), lg = await e.locator(".etq-lg").boundingBox(), wm = await e.locator(".etq-nm").boundingBox();
   expect(qr.width).toBeGreaterThan(300); // ~86 mm
   expect(Math.abs(lg.x + lg.width / 2 - (qr.x + qr.width / 2))).toBeLessThan(2);
@@ -70,6 +73,7 @@ test("sin nombre de organización, debajo del QR sale EcoPunto", async ({ page }
   await imprimir(page, false, "");
   const e = page.locator("#printv .etq").first();
   await expect(e.locator(".etq-nm")).toHaveCount(0);
+  await expect(e.locator(".etq-ep")).toHaveCount(0);
   await expect(e.locator(".etq-wm")).toHaveText(/EcoPunto/i);
   await sinErrores(err);
 });

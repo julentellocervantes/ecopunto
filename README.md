@@ -44,9 +44,9 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
-## v45.1 · Etiquetas QR con el nombre de la empresa
+## v45.1 · Etiquetas QR con el nombre de la empresa y el logo de EcoPunto
 
-- **Logo de la empresa en el centro del QR y su nombre justo debajo**, en grande (si el nombre es largo, la letra se ajusta y ocupa hasta dos líneas). «EcoPunto» pasa a la línea pequeña del pie.
+- **Logo de la empresa en el centro del QR y su nombre justo debajo**, en grande (si el nombre es largo, la letra se ajusta y ocupa hasta dos líneas). Debajo del nombre, el logo de EcoPunto (símbolo y nombre).
 - Sin logo, en el centro va el símbolo de EcoPunto; sin nombre de organización, debajo del QR sale «EcoPunto».
 
 ## v45 · Etiquetas QR rediseñadas
