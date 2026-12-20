@@ -390,6 +390,8 @@ h1{font-size:3.4rem}
  .etq-lg.ep{padding:1mm}.etq-lg .etq-mk{width:100%;height:100%;display:block}
  .etq-wm{font:900 30pt/1 "EP Stencil",Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;margin-top:0;color:#1F1A14}
  .etq-wm span{color:#2B8150}
+ .etq-nm{font:900 26pt/1.05 "EP Stencil",Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#1F1A14;padding:0 5mm;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .etq-nm.l{font-size:20pt}.etq-nm.xl{font-size:15pt}
  .etq-pie{margin-top:auto;padding:0 5mm 4mm;display:flex;flex-direction:column;gap:1mm}
  .etq-pie b{font-size:12pt;line-height:1.2}
  .etq-pie small{font-size:8.5pt;color:#5B4D3B}
