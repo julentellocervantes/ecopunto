@@ -17,14 +17,23 @@
 //   STRIPE_WEBHOOK_SECRET  «Signing secret» del endpoint en Stripe → Developers → Webhooks (whsec_…)
 //   STRIPE_SECRET_KEY      opcional pero recomendado: clave secreta restringida con lectura de
 //                          Subscriptions y Prices (rk_live_… o sk_live_…)
+//   RESEND_API_KEY         opcional: si está, manda un correo a AVISO_EMAIL (por defecto
+//                          ecopunto.work@gmail.com) por cada pago cobrado o fallido (la misma
+//                          clave que usa aviso-peticion). AVISO_FROM opcional para el remitente.
 // Eventos que hay que activar en el endpoint: checkout.session.completed,
-// customer.subscription.created, customer.subscription.updated, customer.subscription.deleted.
+// customer.subscription.created, customer.subscription.updated, customer.subscription.deleted,
+// invoice.paid e invoice.payment_failed (estos dos solo para el aviso por correo).
 // Despliegue: supabase functions deploy stripe-webhook --no-verify-jwt
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const WH_SECRET = Deno.env.get("STRIPE_WEBHOOK_SECRET") || "";
 const STRIPE_KEY = Deno.env.get("STRIPE_SECRET_KEY") || "";
+
+const RESEND = Deno.env.get("RESEND_API_KEY") || "";
+const limpio = (Deno.env.get("AVISO_EMAIL") || "").trim().replace(/^["'<]+|["'>]+$/g, "").trim();
+const AVISO_TO = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(limpio) ? limpio : "ecopunto.work@gmail.com";
+const AVISO_FROM = Deno.env.get("AVISO_FROM") || "EcoPunto pagos <onboarding@resend.dev>";
 
 const enc = new TextEncoder();
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -95,6 +104,56 @@ async function suscripcion(s: any, code: string | null) {
     planDe(precio, fresca.metadata), estadoDe(fresca.status), hasta);
 }
 
+const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+const euros = (cent: number, cur = "eur") => new Intl.NumberFormat("es-ES", { style: "currency", currency: cur.toUpperCase() }).format((cent || 0) / 100);
+
+// Organización de una factura: por la suscripción o el cliente guardados en orgs
+async function orgDe(sub: string | null, customer: string | null): Promise<{ code?: string; name?: string } | null> {
+  const f = sub ? `stripe_subscription=eq.${encodeURIComponent(sub)}` : customer ? `stripe_customer=eq.${encodeURIComponent(customer)}` : "";
+  if (!f) return null;
+  const r = await fetch(`${SB_URL}/rest/v1/orgs?${f}&select=code,name&limit=1`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } });
+  return r.ok ? ((await r.json())[0] || null) : null;
+}
+
+// Aviso por correo de cada cobro (o cobro fallido). Si falla el correo, el webhook sigue bien.
+// deno-lint-ignore no-explicit-any
+export async function avisoPago(inv: any, ok: boolean) {
+  if (!RESEND) return;
+  const sub = (typeof inv.subscription === "string" ? inv.subscription : inv.subscription?.id) || inv.parent?.subscription_details?.subscription || null;
+  const customer = typeof inv.customer === "string" ? inv.customer : inv.customer?.id || null;
+  let org: { code?: string; name?: string } | null = null;
+  try { org = await orgDe(sub, customer); } catch { /* sin organización */ }
+  const linea = inv.lines?.data?.[0];
+  const motivo: Record<string, string> = { subscription_create: "Alta nueva", subscription_cycle: "Renovación", subscription_update: "Cambio de plan" };
+  const filas: [string, string][] = [
+    ["Importe", euros(ok ? inv.amount_paid : inv.amount_due, inv.currency)],
+    ["Organización", org ? `${org.name || ""} (${org.code || ""})` : "Aún sin enlazar (llegará con el alta)"],
+    ["Cliente", [inv.customer_name, inv.customer_email].filter(Boolean).join(" · ") || "—"],
+    ["Concepto", linea?.description || "—"],
+    ["Tipo", motivo[inv.billing_reason] || inv.billing_reason || "—"],
+    ["Factura", inv.number || "—"],
+    ["Modo", inv.livemode ? "Real" : "Prueba"],
+  ];
+  const titulo = ok ? "Pago recibido" : "Pago fallido";
+  const html = `<div style="font:16px/1.5 system-ui,sans-serif;color:#16181A;max-width:560px">
+<h2 style="margin:0 0 12px">${titulo}${inv.livemode ? "" : " (prueba)"}</h2>
+<table style="border-collapse:collapse;width:100%">${filas.map(([k, v]) =>
+    `<tr><th style="text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid #E3E7E1;white-space:nowrap">${esc(k)}</th><td style="padding:8px 0;border-bottom:1px solid #E3E7E1">${esc(v)}</td></tr>`).join("")}
+</table>${/^https:\/\//.test(inv.hosted_invoice_url || "") ? `<p><a href="${esc(inv.hosted_invoice_url)}">Ver la factura en Stripe</a></p>` : ""}</div>`;
+  try {
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: AVISO_FROM, to: [AVISO_TO],
+        subject: `${titulo}: ${filas[0][1]} · ${(org?.name || inv.customer_name || inv.customer_email || "EcoPunto").slice(0, 60)}${inv.livemode ? "" : " (prueba)"}`,
+        html, text: filas.map(([k, v]) => `${k}: ${v}`).join("\n"),
+      }),
+    });
+    if (!r.ok) console.error("Resend", r.status, await r.text());
+  } catch (e) { console.error("Resend", e); }
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Método no permitido", { status: 405 });
   const cuerpo = await req.text();
@@ -118,6 +177,8 @@ Deno.serve(async (req) => {
       }
     } else if (ev.type?.startsWith("customer.subscription.")) {
       await suscripcion(o, null);
+    } else if (ev.type === "invoice.paid" || ev.type === "invoice.payment_failed") {
+      await avisoPago(o, ev.type === "invoice.paid");
     }
   } catch (e) {
     // Organización desconocida: se contesta 200 para que Stripe no reintente sin fin, y queda en el registro.
