@@ -14,7 +14,7 @@ EcoPunto cobra los planes Esencial y Empresa con **enlaces de pago de Stripe** (
 4. **Configuración → Portal de clientes** → actívalo y copia el enlace de inicio de sesión (`https://billing.stripe.com/p/login/…`).
 5. **Developers → Webhooks → Add endpoint**:
    - URL: `https://dzznmsfskcuzsteofvnj.supabase.co/functions/v1/stripe-webhook`
-   - Eventos: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`.
+   - Eventos: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`.
    - Copia el *Signing secret* (`whsec_…`).
 6. **Developers → API keys → Create restricted key** con permiso de lectura en *Subscriptions*, *Prices* y *Products*. Copia la clave (`rk_live_…`).
 

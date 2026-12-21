@@ -38,7 +38,7 @@ const PRECIOS={esencial:29,empresa:79,mesesGratisAlAno:2};
    Pega aquí los enlaces de Stripe (Payment Links, https://buy.stripe.com/…) de cada plan.
    Mientras estén vacíos, los botones «Contratar ya con tarjeta» no se ven y todo va por el formulario.
    Los mismos enlaces van en js/53-pagos.js (la app). Pasos en docs/pagos-stripe.md. */
-const PAGOS={esencial:{mes:"",ano:""},empresa:{mes:"",ano:""}};
+const PAGOS={esencial:{mes:"https://buy.stripe.com/test_eVqaEW1yAeX4bX47QUd3i00",ano:"https://buy.stripe.com/test_eVqdR81yA3em8KSefid3i01"},empresa:{mes:"https://buy.stripe.com/test_9B6aEW5OQ9CK7GOb36d3i02",ano:"https://buy.stripe.com/test_00w7sK6SUbKSbX49Z2d3i03"}};
 (function(){const bs=[...document.querySelectorAll("[data-bill]")];if(!bs.length)return;
  const tr=s=>typeof i18nStr==="function"?i18nStr(s):s,eur=n=>n.toLocaleString(document.documentElement.lang||"es")+" €";
  const set=m=>{bs.forEach(b=>b.setAttribute("aria-checked",String(b.dataset.bill===m)));
