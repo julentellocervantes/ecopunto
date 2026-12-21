@@ -30,13 +30,18 @@ function pagoEstado(p){if(p.src!=="pago")return"";const f=p.hasta?new Date(p.has
  return`<p class="pgok"><b>Pagado con tarjeta</b>${p.st==="trialing"?` · <span>prueba gratuita</span>`:""}${f?` · <span>${p.st==="trialing"?"primer cobro el":"se renueva el"} ${esc(f)}</span>`:""}</p>`}
 function pagoBloque(p){if(p.src==="pago")return`${pagoEstado(p)}${pagoUrl(PAGOS_APP.portal)?`<a class="btn ghost" id="pgportal" href="${esc(PAGOS_APP.portal)}" target="_blank" rel="noopener">Gestionar suscripción y facturas</a>`:""}`;
  const L=["esencial","empresa"].filter(k=>pagoUrl(PAGOS_APP[k].mes)||pagoUrl(PAGOS_APP[k].ano));if(!L.length)return"";
- const ano=n=>Math.round(n*10);
- return`<h4 class="v9h">Contratar ahora con tarjeta</h4>${cloud()?"":`<p class="hint">Para que el pago se asocie solo a vuestra organización, conectadla antes (Ajustes → Compartir datos). Si no, escribidnos el correo con el que pagasteis.</p>`}
- <div class="pgplans">${L.map(k=>`<div class="pgplan"><b>${esc(PLANES[k].n)}</b><span>${esc(PLANES[k].tag)}</span><div class="pgbtns">${pagoUrl(PAGOS_APP[k].mes)?`<a class="btn" data-pg="${k}:mes" href="${esc(pagoLink(k,"mes"))}" target="_blank" rel="noopener">${PLANES[k].p} €/mes</a>`:""}${pagoUrl(PAGOS_APP[k].ano)?`<a class="btn ghost" data-pg="${k}:ano" href="${esc(pagoLink(k,"ano"))}" target="_blank" rel="noopener">${ano(PLANES[k].p)} €/año</a>`:""}</div></div>`).join("")}</div>
- <p class="foot">Pago seguro con Stripe. Sin permanencia: se cancela cuando queráis desde el enlace de vuestra factura. El plan se activa en la app en cuanto se confirma el pago.</p>`}
+ const ano=n=>Math.round(n*10),sg=planSugerido(),rec=L.includes("empresa")?"empresa":L[0];
+ const ins={esencial:["Anotar, mapa 3D, balance e informe en PDF","Sin fecha de fin: seguís con todo lo del piloto","1 sede y hasta 100 personas"],
+  empresa:["Todo lo de Esencial","Informe ESG (GRI 306) y Excel listos para auditoría","Hasta 5 sedes, equipos y RAEE y Ley 7/2022"]};
+ return`<h4 class="v9h">Elegid plan y seguid hoy mismo</h4>${cloud()?"":`<p class="hint">Para que el pago se asocie solo a vuestra organización, conectadla antes (Ajustes → Compartir datos). Si no, escribidnos el correo con el que pagasteis.</p>`}
+ <div class="pgplans">${L.map(k=>`<div class="pgplan${k===rec?" pgrec":""}">${k===rec?`<p class="pgbadge">El más completo</p>`:k===sg?`<p class="pgbadge pgfit">Encaja con vuestro uso</p>`:""}<b class="pgnom">${esc(PLANES[k].n)}</b><span>${esc(PLANES[k].tag)}</span>
+ <p class="pgpre"><b>${PLANES[k].p} €</b><small>/mes</small></p><p class="pgwin">${esc(PLANES[k].win)}</p>
+ <ul class="pgben">${(ins[k]||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+ <div class="pgbtns">${pagoUrl(PAGOS_APP[k].mes)?`<a class="btn${k===rec?"":" ghost"}" data-pg="${k}:mes" href="${esc(pagoLink(k,"mes"))}" target="_blank" rel="noopener">Contratar ${PLANES[k].p} €/mes</a>`:""}${pagoUrl(PAGOS_APP[k].ano)?`<span class="pganow"><a class="btn ghost" data-pg="${k}:ano" href="${esc(pagoLink(k,"ano"))}" target="_blank" rel="noopener">${ano(PLANES[k].p)} €/año</a><small>2 meses gratis · ahorráis ${PLANES[k].p*2} €</small></span>`:""}</div></div>`).join("")}</div>
+ <ul class="pgtrust"><li>Pago seguro con Stripe</li><li>Sin permanencia</li><li>Factura con vuestro NIF</li><li>Se activa al momento</li></ul>`}
 function pagoPinta(){const d=$("#pldlg");if(!d)return;const p=planGet(),c=d.querySelector(".plcuerpo");if(!c)return;let w=$("#pgw");
  const h=pagoBloque(p);if(!h){if(w)w.remove();return}
- if(!w){w=document.createElement("div");w.id="pgw";w.className="pgw";const btns=c.querySelector(".plbtns");if(btns)btns.before(w);else c.appendChild(w)}w.innerHTML=h;
+ if(!w){w=document.createElement("div");w.id="pgw";w.className="pgw";const sl=c.querySelector("#pgslot"),btns=c.querySelector(".plbtns");if(sl)sl.replaceWith(w);else if(btns)btns.before(w);else c.appendChild(w)}w.innerHTML=h;
  /* Con el plan pagado, no se elige a mano */
  if(p.src==="pago"){const cfg=c.querySelector(".plcfg");if(cfg)cfg.remove()}}
 {const a0=planAbre;planAbre=function(){const r=a0.apply(this,arguments);try{pagoPinta()}catch(e){}return r}}
