@@ -11,7 +11,7 @@ Prepara antes: imprime 2 etiquetas QR (Ajustes → Organización, contenedores y
 ## 1. Abrir e instalar
 | # | Paso | Resultado esperado | iPhone | Android |
 |---|---|---|---|---|
-| 1.1 | Abre https://julentellocervantes.github.io/ecopunto/ | Sale la bienvenida y luego el asistente de 3 pasos | | |
+| 1.1 | Abre https://app.ecopunto.eu/ | Sale la bienvenida y luego el asistente de 3 pasos | | |
 | 1.2 | Crea una organización de prueba («Prueba móvil») | Llega al Inicio con su nombre | | |
 | 1.3 | Instala: Android → menú ⋮ → «Instalar aplicación». iPhone → Compartir → «Añadir a pantalla de inicio» | Aparece el icono de EcoPunto | | |
 | 1.4 | Abre la app desde el icono | Se abre a pantalla completa, sin barra del navegador | | |
@@ -70,7 +70,7 @@ Prepara antes: imprime 2 etiquetas QR (Ajustes → Organización, contenedores y
 ## 8. La web
 | # | Paso | Resultado esperado | iPhone | Android |
 |---|---|---|---|---|
-| 8.1 | Abre https://julentellocervantes.github.io/ecopunto/web/ | Los vídeos se mueven solos | | |
+| 8.1 | Abre https://ecopunto.eu/ | Los vídeos se mueven solos | | |
 | 8.2 | Precios → cambia a «Anual» | Los importes cambian | | |
 | 8.3 | Envía el formulario «Hablemos» con tus datos | Sale «¡Recibido!» (y llega a Supabase → demo_requests) | | |
 

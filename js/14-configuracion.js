@@ -42,7 +42,7 @@ function fillBinForm(){const zs=$("#bnz"),zv=zs.value;zs.innerHTML=W.zonas.map(z
 const wKg=b=>b.k>0?b.k:r1((b.l||30)*(W.cal[b.t]||DENS[b.t]||.1));
 function binsR(){$("#cfbl").innerHTML=W.bins.length?W.bins.map((b,i)=>`<div class="rec"><span aria-hidden="true">${T0[b.t]?T0[b.t].e:"?"}</span><span>${esc(b.n)}<small>${esc(b.z)} · ${esc(litName(b.l))} · lleno ≈ ${fmt(wKg(b))} kg</small></span><b></b><button type="button" class="x" data-i="${i}" aria-label="Quitar contenedor: ${esc(b.n)}">×</button></div>`).join(""):'<p class="empty">Aún no hay contenedores. Añade uno abajo: cada uno tendrá su propio QR.</p>';
  $$("#cfbl .x").forEach(x=>x.onclick=()=>{W.bins.splice(+x.dataset.i,1);binsR();cfgQR();toast("Contenedor quitado")})}
-function baseHint(){const b=W.base||defBase(),h=$("#cfbh");$("#cfb").placeholder=defBase()||"https://tu-centro.github.io/ecopunto/";
+function baseHint(){const b=W.base||defBase(),h=$("#cfbh");$("#cfb").placeholder=defBase()||"https://app.tu-dominio.es/";
  h.textContent=/^https:\/\//.test(b)?"Los QR abrirán: "+b:/^http:\/\/(localhost|127\.)/.test(b)?"Ahora mismo es una dirección local de pruebas: los móviles no podrán abrirla. Cuando publiquéis la app, escribe aquí su dirección https://.":"Para que los QR funcionen, la app tiene que estar publicada en una web https:// (por ejemplo GitHub Pages o Netlify). Escribe aquí su dirección."}
 function binURL(b,base){const p=new URLSearchParams({t:b.t,z:b.z,l:String(b.l)});if(cloud())p.set("o",ORG.code);if(b.n)p.set("n",b.n);if(b.k)p.set("k",String(b.k));return base+"?"+p}
 function qrSVG(text,ecl){const q=qrcode(0,ecl||"M");q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true,alt:"Código QR"})}

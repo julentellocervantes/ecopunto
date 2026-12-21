@@ -25,4 +25,4 @@
 > — [Nombre], [cargo], [empresa]
 
 ## ¿Quieres lo mismo?
-Piloto gratuito de un mes: https://julentellocervantes.github.io/ecopunto/web/#contacto
+Piloto gratuito de un mes: https://ecopunto.eu/#contacto
