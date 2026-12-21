@@ -1792,6 +1792,10 @@ window.I18N_TEXTOS=[
 ["Grupos", "Groups", "Grups", "Taldeak"],
 ["Informe CSRD", "CSRD report", "Informe CSRD", "CSRD txostena"],
 ["Indicadores ESRS E5-5 en PDF y Excel, con el año anterior y el desglose por sede.", "ESRS E5-5 indicators in PDF and Excel, with the previous year and a breakdown by site.", "Indicadors ESRS E5-5 en PDF i Excel, amb l'any anterior i el desglossament per seu.", "ESRS E5-5 adierazleak PDF eta Excel formatuan, aurreko urtearekin eta egoitzaz egoitzako banaketarekin."],
+["Las entregas se guardan en la organización {s}: las ve todo el equipo con cuenta.", "Deliveries are saved in the organisation {s}: everyone on the team with an account can see them.", "Les entregues es desen a l'organització {s}: les veu tot l'equip amb compte.", "Entregak {s} erakundean gordetzen dira: kontua duen talde osoak ikusten ditu."],
+["Ves las entregas guardadas en la organización {s}.", "You are viewing the deliveries saved in the organisation {s}.", "Veus les entregues desades a l'organització {s}.", "{s} erakundean gordetako entregak ikusten ari zara."],
+["Estas entregas solo están en este dispositivo. Entra con tu cuenta del equipo para guardarlas en la organización.", "These deliveries are only on this device. Sign in with your team account to save them in the organisation.", "Aquestes entregues només són en aquest dispositiu. Entra amb el teu compte de l'equip per desar-les a l'organització.", "Entrega hauek gailu honetan bakarrik daude. Sartu zure taldeko kontuarekin erakundean gordetzeko."],
+/* v46 */
 /* v44 */
 /* v42 */
 ["Se activa al contratar el plan Empresa", "Available when you subscribe to the Business plan", "S'activa en contractar el pla Empresa", "Enpresa plana kontratatzean aktibatzen da"],
