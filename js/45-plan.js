@@ -100,6 +100,12 @@ function planSel(){const s=$("#plsel");if(s)s.onchange=()=>planSet(s.value);
  const c=$("#plupcta");if(c)c.onclick=()=>{const w=$("#pgw")||$("#pldlg .plnoh");if(w)w.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})}}
 /* Para qué sirve cada cosa que aún no tenéis (lo que se gana, no el nombre técnico) */
 const PLAN_BEN={
+ "Anotar recogidas y contenedores con QR":"Cada recogida queda anotada en segundos, escaneando el QR del contenedor.",
+ "Mapa 3D del edificio":"Veis dónde está cada contenedor y qué planta recicla mejor.",
+ "Funciona sin conexión y en 4 idiomas":"Sirve en el almacén sin cobertura y para todo el equipo.",
+ "Balance, meta del mes e informe en PDF":"Sabéis cuánto recicláis cada mes y lo enseñáis en un PDF.",
+ "Soporte por email":"Os respondemos cuando tengáis dudas.",
+ "Ayuda con la puesta en marcha":"Os ayudamos a dejarlo listo el primer día.",
  "Indicadores ESG (GRI 306), informe anual y Excel":"La memoria de sostenibilidad sale sola, lista para dirección y auditoría.",
  "Equipos y RAEE con certificado de borrado":"Cada ordenador y móvil con su destino y su certificado: cero sustos con los datos.",
  "Panel de administración e historial de cambios":"Quién anotó qué y cuándo, y permisos por persona.",

@@ -217,3 +217,18 @@ test("«Tu plan» anima a subir: aviso del piloto, Empresa destacado con el ahor
   await expect(page.locator("#pgw")).toBeInViewport();
   await sinErrores(err);
 });
+
+test("al pulsar una tarjeta de plan se ven sus ventajas y lo que desbloquea", async ({ page }) => {
+  const err = vigilar(page);
+  await abrirEmpresa(page);
+  await page.evaluate(() => planAbre());
+  await page.locator('#pgw .pgplan[data-k="empresa"] .pgnom').click();
+  await expect(page.locator("#pgdet")).toBeVisible();
+  await expect(page.locator("#pgdet .pgdnew")).toContainText("Indicadores ESG");
+  await expect(page.locator('#pgw .pgplan[data-k="empresa"] .pgver')).toHaveAttribute("aria-expanded", "true");
+  await page.locator('#pgw .pgplan[data-k="esencial"] .pgver').click();
+  await expect(page.locator("#pgdet")).toContainText("Plan Esencial");
+  await page.locator("#pgdet .pgdx").click();
+  await expect(page.locator("#pgdet")).toBeHidden();
+  await sinErrores(err);
+});
