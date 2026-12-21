@@ -82,18 +82,40 @@ function planAbre(re){const p=planGet(),pl=PLANES[p.id],col=PLAN_COL[p.id],av=pl
  else est=`<p class="plest">Desde el ${esc(planFecha(new Date(p.ini+"T00:00:00")))}</p>`;
  const lim=(pl.sedes||pl.pers)?`<div class="pluso">${pl.sedes?`<div><small>Sedes</small><b>${u.sedes} de ${pl.sedes}</b><span class="sbar"><i style="--p:${Math.min(1,u.sedes/pl.sedes)}"></i></span></div>`:""}${pl.pers?`<div><small>Personas</small><b>${u.pers?u.pers+" de "+pl.pers:"Sin indicar"}</b><span class="sbar"><i style="--p:${Math.min(1,u.pers/pl.pers)}"></i></span></div>`:""}</div>`:"";
  const opts=Object.keys(PLANES).map(k=>`<option value="${k}"${k===p.id?" selected":""}>${esc(PLANES[k].n)} · ${esc(planPrecio(PLANES[k]))}</option>`).join("");
+ const upg=p.id==="empresa"?"corporativo":sg==="corporativo"?"corporativo":"empresa",ucol=PLAN_COL[upg];
  const html=`<div class="plcab"><div><p class="pltag">${esc(pl.tag)}</p><p class="plnom">${esc(pl.n)}</p><p class="plpre">${esc(planPrecio(pl))}</p></div>${est?`<div class="plestw">${est}</div>`:""}</div>
  <p class="wsub">${esc(pl.win)}</p>${lim}
  ${av.map(a=>`<p class="plav">${esc(a)}</p>`).join("")}
+ ${planGancho(p)}
  ${p.id==="piloto"||av.length?`<p class="plsg"><span>Por lo que usáis, os encaja el plan</span> <b>${esc(PLANES[sg].n)}</b> · <span>${esc(planPrecio(PLANES[sg]))}</span></p>`:""}
- <h4 class="v9h">Incluido en vuestro plan</h4><ul class="plinc">${inc.map(r=>`<li>${esc(r[0])}</li>`).join("")}</ul>
- ${no.length?`<h4 class="v9h">No incluido</h4><ul class="plno">${no.map(r=>`<li>${esc(r[0])}</li>`).join("")}</ul>`:""}
- <div class="plbtns"><a class="btn" href="${PLAN_WEB}#planes" target="_blank" rel="noopener">Comparar planes</a><a class="btn ghost" href="${PLAN_WEB}#contacto" target="_blank" rel="noopener">${p.id==="piloto"?"Contratar un plan":"Cambiar de plan o pedir factura"}</a></div>
+ <div id="pgslot"></div>
+ ${no.length?`<h4 class="v9h plnoh">Lo que desbloqueáis con ${esc(PLANES[upg].n)}</h4><ul class="plno">${no.map(r=>`<li${r[ucol]?"":` class="plcorp"`}>${xic("lock")}<span><b>${esc(r[0])}</b>${PLAN_BEN[r[0]]?`<small>${esc(PLAN_BEN[r[0]])}</small>`:""}</span>${r[ucol]?"":`<em>Corporativo</em>`}</li>`).join("")}</ul>`:""}
+ <h4 class="v9h">Ya incluido en vuestro plan</h4><ul class="plinc">${inc.map(r=>`<li>${esc(r[0])}</li>`).join("")}</ul>
+ <div class="plbtns"><a class="btn ghost" href="${PLAN_WEB}#planes" target="_blank" rel="noopener">Comparar todos los planes</a><a class="btn ghost" href="${PLAN_WEB}#contacto" target="_blank" rel="noopener">${p.id==="piloto"?"Hablar con nosotros":"Cambiar de plan o pedir factura"}</a></div>
  ${planPuede()?`<details class="plcfg"><summary>¿Ya tenéis otro plan contratado?</summary><div class="field"><label for="plsel">Plan de la organización</label><select id="plsel">${opts}</select></div><p class="hint">Solo cambia lo que se muestra aquí y la cuota de «Coste y retorno».</p></details>`:""}
  <p class="foot">Precios sin IVA, por organización. El piloto trae lo principal y el resto se activa al contratar. En los planes de pago no se corta nada: si algo no entra, os lo decimos aquí.</p>`;
  if(re){const d=$("#pldlg");if(!d)return;const o=d.querySelector(".plcfg"),ab=o&&o.open;d.querySelector(".plcuerpo").innerHTML=html;const n=d.querySelector(".plcfg");if(n&&ab)n.open=true;planSel();return}
  xDlg("Tu plan",`<div class="plcuerpo">${html}</div>`,{wide:false});const d=$(".xdlg:last-of-type");if(d)d.id="pldlg";planSel()}
-function planSel(){const s=$("#plsel");if(s)s.onchange=()=>planSet(s.value)}
+function planSel(){const s=$("#plsel");if(s)s.onchange=()=>planSet(s.value);
+ const c=$("#plupcta");if(c)c.onclick=()=>{const w=$("#pgw")||$("#pldlg .plnoh");if(w)w.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})}}
+/* Para qué sirve cada cosa que aún no tenéis (lo que se gana, no el nombre técnico) */
+const PLAN_BEN={
+ "Indicadores ESG (GRI 306), informe anual y Excel":"La memoria de sostenibilidad sale sola, lista para dirección y auditoría.",
+ "Equipos y RAEE con certificado de borrado":"Cada ordenador y móvil con su destino y su certificado: cero sustos con los datos.",
+ "Panel de administración e historial de cambios":"Quién anotó qué y cuándo, y permisos por persona.",
+ "Resumen para dirección con coste, retorno y tendencia":"Lo que ahorráis y cómo vais, en una pantalla para dirección.",
+ "Control de cumplimiento (Ley 7/2022) y calidad de los datos":"Sabed si cumplís la ley antes de que os lo pregunten.",
+ "Piloto automático, liga y retos por departamento":"El equipo compite por reciclar mejor, sin que tengáis que empujar.",
+ "Formación para el equipo de cada sede":"Sesiones para que cada sede lo use bien desde el primer día.",
+ "Contrato de encargo de tratamiento (RGPD)":"El contrato que pide vuestro departamento legal, ya preparado."};
+/* Gancho de arriba: por qué subir de plan ahora */
+function planGancho(p){if(p.src==="pago"&&p.id!=="esencial")return"";let t="",d="";
+ if(p.id==="piloto"){const k=planPiloto(p);
+  if(k.acabado){t="Vuestro piloto ha terminado";d="Todo lo que habéis anotado sigue guardado. Elegid un plan y recuperáis todo al momento, más lo que el piloto no traía."}
+  else{t=k.quedan<=1?"Último día de piloto":`Os quedan ${k.quedan} días de piloto`;d="Contratad hoy y seguid sin cortes: no perdéis nada y desbloqueáis el informe ESG, los equipos y RAEE y el control de la Ley 7/2022."}}
+ else if(p.id==="esencial"){t=`Pasad a Empresa por ${PLANES.empresa.p-PLANES.esencial.p} € más al mes`;d="El informe ESG del año sale solo, con hasta 5 sedes comparadas, equipos y RAEE y el control de la Ley 7/2022."}
+ else return"";
+ return`<div class="plup${p.id==="piloto"&&planPiloto(p).acabado?" fin":""}"><div><p class="plupt">${esc(t)}</p><p class="plupd">${esc(d)}</p></div><button type="button" class="btn" id="plupcta">Ver planes y precios</button></div>`}
 
 /* ---------- La cuota de «Coste y retorno» sale del plan ---------- */
 {const db=dirBiz;dirBiz=function(){const b=db.apply(this,arguments);if(BIZ.cuota===undefined){const pl=PLANES[planGet().id];b.cuota=pl.p===null?DIR_BIZ0.cuota:pl.p}return b}}

@@ -203,3 +203,17 @@ test("web: los botones de pago con tarjeta solo salen con enlace de Stripe y sig
   await expect(page.locator('[data-pay="empresa"]')).toHaveAttribute("href", "https://buy.stripe.com/m");
   await expect(page.locator('[data-pay="esencial"]')).toBeHidden();
 });
+
+test("«Tu plan» anima a subir: aviso del piloto, Empresa destacado con el ahorro anual y lo que se desbloquea", async ({ page }) => {
+  const err = vigilar(page);
+  await abrirEmpresa(page);
+  await page.evaluate(() => { S.set("ep_plan", { id: "piloto", ini: isoD(new Date(Date.now() - 20 * 864e5)) }); planAbre(); });
+  await expect(page.locator("#pldlg .plup")).toContainText("Os quedan 10 días de piloto");
+  await expect(page.locator("#pgw .pgrec .pgnom")).toHaveText("Empresa");
+  await expect(page.locator("#pgw .pgrec")).toContainText("ahorráis 158 €");
+  await expect(page.locator("#pldlg .plnoh")).toHaveText("Lo que desbloqueáis con Empresa");
+  await expect(page.locator("#pldlg .plno li.plcorp")).toHaveCount(2);
+  await page.click("#plupcta");
+  await expect(page.locator("#pgw")).toBeInViewport();
+  await sinErrores(err);
+});
