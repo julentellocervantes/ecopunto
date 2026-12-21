@@ -34,14 +34,33 @@ function pagoBloque(p){if(p.src==="pago")return`${pagoEstado(p)}${pagoUrl(PAGOS_
  const ins={esencial:["Anotar, mapa 3D, balance e informe en PDF","Sin fecha de fin: seguís con todo lo del piloto","1 sede y hasta 100 personas"],
   empresa:["Todo lo de Esencial","Informe ESG (GRI 306) y Excel listos para auditoría","Hasta 5 sedes, equipos y RAEE y Ley 7/2022"]};
  return`<h4 class="v9h">Elegid plan y seguid hoy mismo</h4>${cloud()?"":`<p class="hint">Para que el pago se asocie solo a vuestra organización, conectadla antes (Ajustes → Compartir datos). Si no, escribidnos el correo con el que pagasteis.</p>`}
- <div class="pgplans">${L.map(k=>`<div class="pgplan${k===rec?" pgrec":""}">${k===rec?`<p class="pgbadge">El más completo</p>`:k===sg?`<p class="pgbadge pgfit">Encaja con vuestro uso</p>`:""}<b class="pgnom">${esc(PLANES[k].n)}</b><span>${esc(PLANES[k].tag)}</span>
+ <div class="pgplans">${L.map(k=>`<div class="pgplan${k===rec?" pgrec":""}" data-k="${k}">${k===rec?`<p class="pgbadge">El más completo</p>`:k===sg?`<p class="pgbadge pgfit">Encaja con vuestro uso</p>`:""}<b class="pgnom">${esc(PLANES[k].n)}</b><span>${esc(PLANES[k].tag)}</span>
  <p class="pgpre"><b>${PLANES[k].p} €</b><small>/mes</small></p><p class="pgwin">${esc(PLANES[k].win)}</p>
  <ul class="pgben">${(ins[k]||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+ <button type="button" class="pgver" data-pgver="${k}" aria-expanded="false" aria-controls="pgdet">Ver ventajas y lo que desbloquea</button>
  <div class="pgbtns">${pagoUrl(PAGOS_APP[k].mes)?`<a class="btn${k===rec?"":" ghost"}" data-pg="${k}:mes" href="${esc(pagoLink(k,"mes"))}" target="_blank" rel="noopener">Contratar ${PLANES[k].p} €/mes</a>`:""}${pagoUrl(PAGOS_APP[k].ano)?`<span class="pganow"><a class="btn ghost" data-pg="${k}:ano" href="${esc(pagoLink(k,"ano"))}" target="_blank" rel="noopener">${ano(PLANES[k].p)} €/año</a><small>2 meses gratis · ahorráis ${PLANES[k].p*2} €</small></span>`:""}</div></div>`).join("")}</div>
+ <div class="pgdet" id="pgdet" hidden></div>
  <ul class="pgtrust"><li>Pago seguro con Stripe</li><li>Sin permanencia</li><li>Factura con vuestro NIF</li><li>Se activa al momento</li></ul>`}
+/* Detalle de un plan: lo que desbloquea frente al plan actual y todo lo que incluye */
+function pagoDetalle(k){const pl=PLANES[k],col=PLAN_COL[k],cur=planGet().id,cc=PLAN_COL[cur]||1;
+ const nuevo=PLAN_INC.filter(r=>r[col]&&!r[cc]),todo=PLAN_INC.filter(r=>r[col]&&(cur===k||r[cc]));
+ const li=(r,ic)=>`<li>${xic(ic)}<span><b>${esc(r[0])}</b>${PLAN_BEN[r[0]]?`<small>${esc(PLAN_BEN[r[0]])}</small>`:""}</span></li>`;
+ const lim=[pl.sedes?(pl.sedes===1?"1 sede":`Hasta ${pl.sedes} sedes`):"Sedes sin límite",pl.pers?`hasta ${pl.pers} personas`:"personas sin límite"].join(" · ");
+ const mes=pagoLink(k,"mes");
+ return`<div class="pgdcab"><div><p class="pltag">Plan ${esc(pl.n)}</p><p class="pgdt">${esc(pl.win)}</p><p class="pgdlim">${esc(lim)}</p></div><button type="button" class="pgdx" aria-label="Cerrar el detalle">${xic("mvx")}</button></div>
+ ${nuevo.length?`<h5 class="pgdh">Lo que desbloqueáis frente a ${esc(PLANES[cur].n)}</h5><ul class="pgdl pgdnew">${nuevo.map(r=>li(r,"leaf")).join("")}</ul>`:`<p class="pgdh">Ya tenéis todo lo de este plan.</p>`}
+ <h5 class="pgdh">${nuevo.length?"Y sigue incluyendo":"Todo lo que incluye"}</h5><ul class="pgdl">${todo.map(r=>li(r,"orok")).join("")}</ul>
+ ${mes?`<a class="btn pgdcta" href="${esc(mes)}" target="_blank" rel="noopener">Contratar ${esc(pl.n)} · ${pl.p} €/mes</a>`:""}`}
+function pagoVer(k){const d=$("#pgdet");if(!d)return;const abierto=!d.hidden&&d.dataset.k===k;
+ document.querySelectorAll("#pgw .pgplan").forEach(c=>{const on=!abierto&&c.dataset.k===k;c.classList.toggle("pgsel",on);const b=c.querySelector(".pgver");if(b){b.setAttribute("aria-expanded",on?"true":"false");b.textContent=on?"Ocultar detalle":"Ver ventajas y lo que desbloquea"}});
+ if(abierto){d.hidden=true;d.dataset.k="";return}
+ d.innerHTML=pagoDetalle(k);d.dataset.k=k;d.hidden=false;
+ const x=d.querySelector(".pgdx");if(x)x.onclick=()=>pagoVer(k);
+ d.scrollIntoView({behavior:calm?"auto":"smooth",block:"nearest"})}
 function pagoPinta(){const d=$("#pldlg");if(!d)return;const p=planGet(),c=d.querySelector(".plcuerpo");if(!c)return;let w=$("#pgw");
  const h=pagoBloque(p);if(!h){if(w)w.remove();return}
  if(!w){w=document.createElement("div");w.id="pgw";w.className="pgw";const sl=c.querySelector("#pgslot"),btns=c.querySelector(".plbtns");if(sl)sl.replaceWith(w);else if(btns)btns.before(w);else c.appendChild(w)}w.innerHTML=h;
+ w.querySelectorAll(".pgplan").forEach(c=>c.addEventListener("click",e=>{if(e.target.closest("a"))return;pagoVer(c.dataset.k)}));
  /* Con el plan pagado, no se elige a mano */
  if(p.src==="pago"){const cfg=c.querySelector(".plcfg");if(cfg)cfg.remove()}}
 {const a0=planAbre;planAbre=function(){const r=a0.apply(this,arguments);try{pagoPinta()}catch(e){}return r}}
