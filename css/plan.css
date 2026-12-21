@@ -126,3 +126,9 @@
 .pgdl li small{font:500 .83rem/1.4 var(--sans);color:var(--dim)}
 .pgdnew li{padding:8px 10px;border-radius:10px;background:var(--paper);border:1px solid color-mix(in srgb,var(--verde) 40%,var(--hair))}
 .pgdcta{display:block;margin:14px 0 0;text-align:center;text-decoration:none}
+/* En PC, con el detalle abierto, «Tu plan» se abre a lo ancho */
+@media (min-width:900px){
+ #pldlg.pgancho .mpdi{width:min(1040px,100%);max-width:min(1040px,100%)}
+ #pldlg.pgancho .pgdcols{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}
+ #pldlg.pgancho .pgdcta{max-width:360px;margin-left:auto}
+}
