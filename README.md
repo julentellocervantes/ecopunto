@@ -44,6 +44,13 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v47 · Subir los datos de este dispositivo y descargar todo
+
+- Al conectarse a una organización compartida como responsable, si el dispositivo tiene registros anotados antes (solo en local), la app ofrece **subirlos de una vez**. No duplica y los datos de ejemplo no suben; dice cuántos eran nuevos, cuántos ya estaban y cuántos no encajan con los grupos o zonas de la organización.
+- Importar un CSV como responsable también va de golpe. Antes, por encima de 300 registros en una hora, el servidor rechazaba el resto y se perdían.
+- **Ajustes › Descargar todo** (responsables): copia completa de la organización en Excel (registros, entregas al gestor y equipo) y en JSON (además, cifras de la empresa, inventario, sedes y retos, mapa, avisos y auditoría).
+- Servidor: `supabase/v47_importar_exportar.sql` (`ep_import` y `ep_export` ampliado), ya aplicado en producción.
+
 ## v46 · Entregas al gestor y cifras de la empresa en la nube
 
 - Con una organización compartida y una cuenta del equipo, las **entregas al gestor** (Balance › Gestores) y las **cifras de la empresa** (plantilla, factura del gestor, cuota) se guardan en Supabase y llegan a todos los dispositivos del equipo. Antes vivían solo en el navegador de quien las anotaba.

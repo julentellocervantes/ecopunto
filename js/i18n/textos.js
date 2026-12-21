@@ -1795,6 +1795,22 @@ window.I18N_TEXTOS=[
 ["Las entregas se guardan en la organización {s}: las ve todo el equipo con cuenta.", "Deliveries are saved in the organisation {s}: everyone on the team with an account can see them.", "Les entregues es desen a l'organització {s}: les veu tot l'equip amb compte.", "Entregak {s} erakundean gordetzen dira: kontua duen talde osoak ikusten ditu."],
 ["Ves las entregas guardadas en la organización {s}.", "You are viewing the deliveries saved in the organisation {s}.", "Veus les entregues desades a l'organització {s}.", "{s} erakundean gordetako entregak ikusten ari zara."],
 ["Estas entregas solo están en este dispositivo. Entra con tu cuenta del equipo para guardarlas en la organización.", "These deliveries are only on this device. Sign in with your team account to save them in the organisation.", "Aquestes entregues només són en aquest dispositiu. Entra amb el teu compte de l'equip per desar-les a l'organització.", "Entrega hauek gailu honetan bakarrik daude. Sartu zure taldeko kontuarekin erakundean gordetzeko."],
+["Subir los datos de este dispositivo", "Upload the data on this device", "Pujar les dades d'aquest dispositiu", "Igo gailu honetako datuak"],
+["Este dispositivo tiene {0} registros ({1} kg) anotados antes de conectarse a {s}. Si los subes, los verá todo el equipo y contarán en el balance y los informes.", "This device has {0} records ({1} kg) logged before it connected to {s}. If you upload them, the whole team will see them and they will count in the results and reports.", "Aquest dispositiu té {0} registres ({1} kg) anotats abans de connectar-se a {s}. Si els puges, els veurà tot l'equip i comptaran al balanç i als informes.", "Gailu honek {0} erregistro ditu ({1} kg), {s} erakundera konektatu aurretik idatziak. Igotzen badituzu, talde osoak ikusiko ditu eta balantzean eta txostenetan kontatuko dira."],
+["No se duplican aunque los subas dos veces. Los datos de ejemplo no se suben.", "They are not duplicated even if you upload them twice. Sample data is not uploaded.", "No es dupliquen encara que els pugis dues vegades. Les dades d'exemple no es pugen.", "Ez dira bikoizten bi aldiz igotzen badituzu ere. Adibideko datuak ez dira igotzen."],
+["Subir {0} registros", "Upload {0} records", "Pujar {0} registres", "Igo {0} erregistro"],
+["Subiendo… {0} de {1}", "Uploading… {0} of {1}", "Pujant… {0} de {1}", "Igotzen… {0}/{1}"],
+["El servidor aún no admite subir datos de golpe.", "The server does not support bulk uploads yet.", "El servidor encara no admet pujar dades de cop.", "Zerbitzariak oraindik ez du datuak batera igotzea onartzen."],
+["✓ Datos subidos a {s}", "✓ Data uploaded to {s}", "✓ Dades pujades a {s}", "✓ Datuak {s} erakundera igo dira"],
+["{0} nuevos", "{0} new", "{0} nous", "{0} berri"],
+["{0} no encajan con los grupos o zonas de la organización", "{0} do not match the organisation's groups or areas", "{0} no encaixen amb els grups o zones de l'organització", "{0} ez datoz bat erakundearen talde edo eremuekin"],
+["Nada que subir", "Nothing to upload", "Res a pujar", "Ez dago ezer igotzeko"],
+["Solo un responsable puede descargar todo", "Only a manager can download everything", "Només un responsable pot descarregar-ho tot", "Arduradun batek bakarrik deskarga dezake dena"],
+["✓ Copia descargada: {0} registros y {1} entregas", "✓ Copy downloaded: {0} records and {1} deliveries", "✓ Còpia descarregada: {0} registres i {1} entregues", "✓ Kopia deskargatuta: {0} erregistro eta {1} entrega"],
+["Descargar todo", "Download everything", "Descarregar-ho tot", "Deskargatu dena"],
+["Copia completa de la organización en Excel y JSON", "Full copy of the organisation in Excel and JSON", "Còpia completa de l'organització en Excel i JSON", "Erakundearen kopia osoa Excel eta JSON formatuan"],
+["Ahora no", "Not now", "Ara no", "Orain ez"],
+/* v47 */
 /* v46 */
 /* v44 */
 /* v42 */
