@@ -162,7 +162,7 @@ test("pagos: con enlaces de Stripe, «Tu plan» ofrece pagar con el código de l
   const err = vigilar(page);
   await abrirEmpresa(page);
   // Sin enlaces, no hay botones de pago
-  await page.evaluate(() => planAbre());
+  await page.evaluate(() => { for (const k of ["esencial", "empresa"]) PAGOS_APP[k] = { mes: "", ano: "" }; PAGOS_APP.portal = ""; planAbre(); });
   await expect(page.locator("#pgw")).toHaveCount(0);
   await page.evaluate(() => xDlgClose(true));
   await conServidor(page, { role: "responsable" });
@@ -191,7 +191,11 @@ test("pagos: con enlaces de Stripe, «Tu plan» ofrece pagar con el código de l
 
 test("web: los botones de pago con tarjeta solo salen con enlace de Stripe y siguen al pago mensual o anual", async ({ page }) => {
   await page.goto("/web/");
-  await expect(page.locator('[data-pay="empresa"]')).toBeHidden();
+  // Enlaces de Stripe configurados en web.js
+  await expect(page.locator('[data-pay="empresa"]')).toHaveAttribute("href", /^https:\/\/buy\.stripe\.com\//);
+  await page.evaluate(() => { PAGOS.esencial.mes = ""; PAGOS.esencial.ano = ""; });
+  await page.click('[data-bill="ano"]');
+  await expect(page.locator('[data-pay="esencial"]')).toBeHidden();
   await page.evaluate(() => { PAGOS.empresa.mes = "https://buy.stripe.com/m"; PAGOS.empresa.ano = "https://buy.stripe.com/a"; });
   await page.click('[data-bill="ano"]');
   await expect(page.locator('[data-pay="empresa"]')).toHaveAttribute("href", "https://buy.stripe.com/a");

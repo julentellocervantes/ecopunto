@@ -12,7 +12,7 @@
      terminado. Pasos para configurarlo en docs/pagos-stripe.md.
    ===================================================================== */
 /* Pega aquí los enlaces de Stripe (los mismos que en web/web.js) y el del portal de clientes */
-const PAGOS_APP={esencial:{mes:"",ano:""},empresa:{mes:"",ano:""},portal:""};
+const PAGOS_APP={esencial:{mes:"https://buy.stripe.com/test_eVqaEW1yAeX4bX47QUd3i00",ano:"https://buy.stripe.com/test_eVqdR81yA3em8KSefid3i01"},empresa:{mes:"https://buy.stripe.com/test_9B6aEW5OQ9CK7GOb36d3i02",ano:"https://buy.stripe.com/test_00w7sK6SUbKSbX49Z2d3i03"},portal:"https://billing.stripe.com/p/login/test_eVqaEW1yAeX4bX47QUd3i00"};
 const pagoUrl=u=>/^https:\/\//.test(u||"");
 function pagoLink(plan,per){const u=(PAGOS_APP[plan]||{})[per];if(!pagoUrl(u))return"";const q=new URLSearchParams();
  if(typeof cloud==="function"&&cloud())q.set("client_reference_id",ORG.code);
