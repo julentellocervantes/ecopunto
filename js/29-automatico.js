@@ -115,11 +115,11 @@ function auAct(a){const k=a.au;
 
 /* ---------- Informe del mes ---------- */
 function auRepDlg(){const [a,b]=auMo(1),[c0,c1]=auMo(2),L=recs.filter(r=>r.ts>=a&&r.ts<b),P=recs.filter(r=>r.ts>=c0&&r.ts<c1),s=auSum(L),p=auSum(P),mn=auMn(a),
- dk=p.kg?Math.round((s.kg-p.kg)/p.kg*100):null,w=typeof v9Winner==="function"?v9Winner(1):{},ty={};L.forEach(r=>ty[r.tipo]=(ty[r.tipo]||0)+r.kg);const top=Object.entries(ty).sort((x,y)=>y[1]-x[1])[0];
+ dk=p.kg&&compOk(c0,c1)?Math.round((s.kg-p.kg)/p.kg*100):null,w=typeof v9Winner==="function"?v9Winner(1):{},ty={};L.forEach(r=>ty[r.tipo]=(ty[r.tipo]||0)+r.kg);const top=Object.entries(ty).sort((x,y)=>y[1]-x[1])[0];
  const txt=[auOrg()+" · "+auF("Informe de {0}",auMnL(a)),auF(s.n===1?"{0} kg anotados en {1} recogida.":"{0} kg anotados en {1} recogidas.",fmt(s.kg),s.n),dk!==null?auF("Frente al mes anterior: {0}.",(dk>=0?"+":"")+dk+" %"):"",
   auF("Separado: {0} %.",s.sep),top?auF("Lo que más: {0}, {1} kg.",auTx(T[top[0]].n).toLowerCase(),fmt(top[1])):"",w&&w.g?auF("Gana el mes: {0}.",w.g):""].filter(Boolean).join("\n");
  xDlg("Informe de "+mn,`<p class="wsub">Preparado automáticamente el día 1.</p>
- <div class="aukp"><div><b>${fmt(s.kg)} kg</b><small>anotados</small></div><div><b>${s.sep} %</b><small>separado</small></div><div><b>${dk===null?"–":(dk>=0?"+":"")+dk+" %"}</b><small>frente al mes anterior</small></div></div>
+ <div class="aukp"><div><b>${fmt(s.kg)} kg</b><small>anotados</small></div><div><b>${s.sep} %</b><small>separado</small></div>${dk===null?"":`<div><b>${(dk>=0?"+":"")+dk} %</b><small>frente al mes anterior</small></div>`}</div>
  ${w&&w.g?`<p class="auwin">${xic("medal")}<span>Gana el mes: <b>${esc(w.g)}</b></span></p>`:""}
  <div class="field"><label for="aurt">Resumen para compartir</label><textarea id="aurt" rows="${txt.split("\n").length+1}">${esc(txt)}</textarea></div>
  <div class="aubt"><button type="button" class="btn" id="aupdf">Descargar PDF</button><button type="button" class="btn ghost" id="aucp2">Compartir resumen</button></div>`);

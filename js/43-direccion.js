@@ -37,7 +37,7 @@ function dirCalc(L){const kg=L.reduce((s,r)=>s+r.kg,0),resto=L.filter(r=>r.tipo=
  return{kg,resto,rec:kg-resto,sep:kg?(kg-resto)/kg*100:null,reu,ele,est,co2:co,eur:bizCalc(L).eur,n:L.length,pel,
   grp:new Set(L.map(r=>r.clase).filter(Boolean)).size,dias:new Set(L.map(r=>isoD(r.ts))).size}}
 const dirIn=(a,b)=>recs.filter(r=>r.ts>=a&&r.ts<b);
-function dirData(p){const w=dirWin(p),c=dirCalc(dirIn(w.a,w.b)),pr=dirCalc(dirIn(w.pa,w.pb)),ly=dirCalc(dirIn(w.yA,w.yB));return{p,w,c,pr,ly}}
+function dirData(p){const w=dirWin(p),cmp=compOk(w.pa,w.pb),c=dirCalc(dirIn(w.a,w.b)),pr=dirCalc(cmp?dirIn(w.pa,w.pb):[]),ly=dirCalc(compOk(w.yA,w.yB)?dirIn(w.yA,w.yB):[]);return{p,w,c,pr,ly,cmp}}
 const DIR_PEL=["pilas","electronica","bombillas","quimicos","toner","sanitario"];
 const dirEur=v=>Math.round(v).toLocaleString("es-ES")+" €";
 /* neu: la cifra ni es mejor ni peor por subir o bajar (los kilos dependen de la actividad), así que no lleva color */
@@ -51,7 +51,7 @@ function dirCmpLabel(p){return p==="mes"?"los mismos días del mes anterior":p==
 function dirMeses(n){const now=new Date(),out=[];for(let i=n-1;i>=0;i--){const a=new Date(now.getFullYear(),now.getMonth()-i,1),b=new Date(now.getFullYear(),now.getMonth()-i+1,1);
  const c=dirCalc(dirIn(a.getTime(),b.getTime()));out.push(Object.assign(c,{a:a.getTime(),lab:a.toLocaleDateString("es-ES",{month:"short"}).replace(".",""),y:a.getFullYear()}))}return out}
 /* Departamentos: kilos, tasa y variación */
-function dirGrupos(d){const g=(L)=>{const o={};L.forEach(r=>{const k=r.clase||"—";(o[k]=o[k]||[]).push(r)});return o},A=g(dirIn(d.w.a,d.w.b)),B=g(dirIn(d.w.pa,d.w.pb));
+function dirGrupos(d){const g=(L)=>{const o={};L.forEach(r=>{const k=r.clase||"—";(o[k]=o[k]||[]).push(r)});return o},A=g(dirIn(d.w.a,d.w.b)),B=g(d.cmp?dirIn(d.w.pa,d.w.pb):[]);
  const ks=[...new Set((typeof CLASES!=="undefined"?CLASES:[]).concat(Object.keys(A)))];
  return ks.map(k=>{const c=dirCalc(A[k]||[]),p=dirCalc(B[k]||[]);return{k,c,p}}).sort((x,y)=>y.c.kg-x.c.kg)}
 
@@ -92,7 +92,7 @@ function dirAcciones(d){const A=[],c=d.c,biz=dirBiz();
 /* ---------- Frase para el comité ---------- */
 function dirFrase(d){const c=d.c,org=v9org(),pl=dirPLabel(d.p).toLowerCase();if(!c.n)return`${org}: sin recogidas registradas (${pl}).`;
  const dk=d.pr.kg?Math.round((c.kg-d.pr.kg)/d.pr.kg*100):null;
- return`${org} · ${dirPLabel(d.p)}: ${fmt(c.kg)} kg de residuos gestionados${dk!==null?` (${dk>=0?"+":""}${dk} % frente a ${dirCmpLabel(d.p)})`:""}, `+
+ return`${org} · ${dirPLabel(d.p)}: ${fmt(c.kg)} kg de residuos gestionados${dk!==null?` (${dk>=0?"+":""}${dk} % frente ${("a "+dirCmpLabel(d.p)).replace(/^a el /,"al ")})`:""}, `+
   `con una tasa de separación del ${Math.round(c.sep)} %. Se evitaron ${fmt(c.co2)} kg de CO2e y el ahorro estimado es de ${dirEur(c.eur)}`+
   (BIZ.pers>0?`; ${fmt(c.kg/BIZ.pers)} kg por persona`:"")+"."}
 
@@ -122,10 +122,10 @@ function dirKpis(d){const c=d.c,p=d.pr,biz=dirBiz(),per=BIZ.pers>0;
  return`<div class="dirk">${K.map(k=>`<div class="dirkt"><small>${esc(k[0])}</small><b>${k[1]}</b>${k[2]}<span>${esc(k[3])}</span></div>`).join("")}</div>`}
 function dirView(){const box=$("#dirsum");if(!box)return;const per=dirAuto(),d=dirData(per),c=d.c,biz=dirBiz();
  const ly=d.ly.n&&d.p!=="12m"?`<p class="dirly">Mismo periodo del año pasado: <b>${fmt(d.ly.kg)} kg</b>${d.ly.sep!==null?`, separación del ${Math.round(d.ly.sep)} %`:""} ${dirDelta(c.kg,d.ly.kg,false,false,true)}</p>`:"";
- let proj="";if(d.p==="ytd"||d.p==="mes"){const now=new Date(),y0=new Date(now.getFullYear(),0,1).getTime(),y1=new Date(now.getFullYear()+1,0,1).getTime(),done=(Date.now()-y0)/(y1-y0),yk=dirCalc(dirIn(y0,Date.now()));
-  if(done>.08&&yk.kg)proj=`<p class="dirly">A este ritmo, el año cerrará con unos <b>${fmt(yk.kg/done)} kg</b> y <b>${fmt(yk.co2/done)} kg de CO2e</b> evitados.</p>`}
+ let proj="";if(d.p==="ytd"||d.p==="mes"){const now=new Date(),y0=new Date(now.getFullYear(),0,1).getTime(),y1=new Date(now.getFullYear()+1,0,1).getTime(),yk=dirCalc(dirIn(y0,Date.now())),va=Date.now()-Math.max(y0,recDesde()),x=1+(y1-Date.now())/va;
+  if(va>=28*DAY&&yk.kg)proj=`<p class="dirly">A este ritmo, el año cerrará con unos <b>${fmt(yk.kg*x)} kg</b> y <b>${fmt(yk.co2*x)} kg de CO2e</b> evitados.</p>`}
  box.innerHTML=`<div class="dirbar"><label for="dirper">Periodo</label><select id="dirper">${dirOpc().map(([k,l])=>`<option value="${k}"${k===per?" selected":""}>${l}</option>`).join("")}</select>
-  <span class="dircmp">Comparado con ${esc(dirCmpLabel(d.p))}</span></div>${dirKpis(d)}
+  <span class="dircmp">${d.cmp?"Comparado con "+esc(dirCmpLabel(d.p)):"Aún no hay un periodo anterior completo con el que comparar"}</span></div>${dirKpis(d)}
   <p class="dirfr" id="dirfr">${esc(dirFrase(d))}</p>${ly}${proj}
   <div class="dirbt"><button type="button" class="btn" id="dirpdf">PDF de una página</button><button type="button" class="btn ghost" id="dircp">Copiar resumen</button><button type="button" class="btn ghost" id="dircsv">CSV de 12 meses</button><button type="button" class="btn ghost" id="dircsvg">CSV por ${esc(GL.toLowerCase())} y mes</button></div>`;
  $("#dirper").onchange=e=>{DIRPER=e.target.value;S.set("ep_dirp",DIRPER);dirView()};

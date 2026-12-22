@@ -16,13 +16,16 @@
 /* ---------- 1. Tipos opcionales ---------- */
 /* Pone los tipos en pantalla sin recargar */
 function tonAdd(ks){const N=ks.filter(k=>EXTRA.includes(k)&&!TON.includes(k));if(!N.length)return[];
- const ord=Object.keys(T);TON.push(...N);buildKW();TON.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));
+ const ord=Object.keys(T);TON.push(...N);buildKW();TON.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));tonPinta(N);return N}
+/* Y los quita, si nadie los ha anotado nunca */
+function tonQuita(ks){const Q=ks.filter(k=>TON.includes(k)&&!recs.some(r=>r.tipo===k));if(!Q.length)return;Q.forEach(k=>TON.splice(TON.indexOf(k),1));if(Q.includes(R.t))R.t=TON[0];if(Q.includes(WQK.t))WQK.t=TON[0];
+ $$("#cats .bt").forEach(b=>{if(Q.some(k=>T[k].n===(b.querySelector("b")||{}).textContent))b.remove()});tonPinta([])}
+function tonPinta(N){
  seg("#rt",TON.map(k=>[k,T[k].e+" "+T[k].n]),R.t,v=>{R.t=v;$("#rre").style.display=v==="electronica"?"block":"none";if(estOn)eCalc()});
  const tile=k=>`<button type="button" role="radio" data-k="${k}" style="--c:${T[k].c}" aria-label="${esc(T[k].n)}"><span class="qti" aria-hidden="true">${T[k].e}</span><small>${esc(T[k].n.split(/ y | \(| de cocina| usad/)[0])}</small></button>`;
  $$(".qform").forEach(b=>{const q=b.querySelector(".qt");if(q){q.innerHTML=TON.map(tile).join("");qSync(b)}});
  const cs=$("#cats");if(cs){N.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="bt";b.style.setProperty("--c",T[id].c);
-  b.innerHTML=`<span class="bti" aria-hidden="true">${T[id].e}</span><span><b>${esc(T[id].n)}</b><small>${esc(T[id].cont)}</small></span>`;b.onclick=()=>{q.value=T[id].n;pick(id)};cs.appendChild(b)})}
- return N}
+  b.innerHTML=`<span class="bti" aria-hidden="true">${T[id].e}</span><span><b>${esc(T[id].n)}</b><small>${esc(T[id].cont)}</small></span>`;b.onclick=()=>{q.value=T[id].n;pick(id)};cs.appendChild(b)})}}
 /* Activa tipos que la organización ha empezado a usar (listado del gestor, entregas) */
 function extAdd(ks){const N=tonAdd([...new Set(ks)]);if(!N.length)return N;
  S.set("ep_ext",[...new Set((S.get("ep_ext",[])||[]).concat(N))]);extSube();return N}

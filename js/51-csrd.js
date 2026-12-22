@@ -18,7 +18,7 @@ function csrdData(y){y=+y;const E=v9Esg(String(y)),P=v9Esg(String(y-1)),M={};
  const ges=GES.filter(g=>String(g.f).slice(0,4)===String(y)),gkg=ges.reduce((t,g)=>t+g.kg,0);
  let sedes=[];try{xsLoad();if(XS.sedes.length)sedes=sedeStats(E.L).filter(x=>x.kg>0)}catch(e){}
  const noRec=E.tot-E.by.rec-E.by.reu;
- return{y,E,P,mx,div,est,ges,gkg,sedes,noRec,noRecPc:E.tot?noRec/E.tot*100:0,var:P.tot?(E.tot-P.tot)/P.tot*100:null,demo:E.L.some(r=>String(r.id)[0]==="s")}}
+ return{y,E,P,mx,div,est,ges,gkg,sedes,noRec,noRecPc:E.tot?noRec/E.tot*100:0,parc:P.tot&&!compOk(new Date(y-1,0,1).getTime(),new Date(y,0,1).getTime())?recDesde():0,var:P.tot&&compOk(new Date(y-1,0,1).getTime(),new Date(y,0,1).getTime())?(E.tot-P.tot)/P.tot*100:null,demo:E.L.some(r=>String(r.id)[0]==="s")}}
 function csrdVar(a,b){return b?((a-b)/b*100):null}
 function csrdPct(v){return v===null||!isFinite(v)?"—":(v>0?"+":"")+Math.round(v)+" %"}
 /* Filas de la tabla E5-5 (indicador, año, año anterior) */
@@ -32,7 +32,7 @@ function csrdFilas(D){const E=D.E,P=D.P,pm={haz:{reu:0,rec:0,val:0,eli:0},no:{re
   ["E5-5 39","Residuos peligrosos (total)",E.haz,P.haz],["E5-5 39","Residuos radiactivos","no aplica","no aplica"]]}
 function csrdXLSX(y){if(typeof pilNo==="function"&&pilNo(4))return;const D=csrdData(y),E=D.E,F=csrdFilas(D),ON=orgName();
  const sh=[{n:"ESRS E5-5",w:[14,52,16,16,14],h:[2],rows:[[{v:`Informe CSRD · ESRS E5-5 Residuos ${D.y} · ${ON}`,s:4}],[`Generado con EcoPunto el ${new Date().toLocaleDateString("es-ES")}${D.demo?" · incluye datos de ejemplo":""}`],
-  ["Requisito","Indicador",`${D.y} (kg)`,`${D.y-1} (kg)`,"Variación"],...F.map(f=>[f[0],f[1],typeof f[2]==="number"?f[2]:f[2],typeof f[3]==="number"?f[3]:f[3],typeof f[2]==="number"&&typeof f[3]==="number"&&f[3]?{v:(f[2]-f[3])/f[3],s:3}:""]),
+  ["Requisito","Indicador",`${D.y} (kg)`,`${D.y-1} (kg)`,"Variación"],...F.map(f=>[f[0],f[1],typeof f[2]==="number"?f[2]:f[2],typeof f[3]==="number"?f[3]:f[3],!D.parc&&typeof f[2]==="number"&&typeof f[3]==="number"&&f[3]?{v:(f[2]-f[3])/f[3],s:3}:""]),
   ["E5-5 37(d)","Residuos no reciclados (% del total)",{v:D.noRecPc/100,s:3},"",""],["","Tasa de valorización (% desviado de la eliminación)",{v:E.pc/100,s:3},{v:D.P.pc/100,s:3},""],
   ["","Kg por persona",E.pp===null?"":E.pp,D.P.pp===null?"":D.P.pp,""],["","CO2e evitado (kg)",E.c2,D.P.c2,""]]},
  {n:"Por residuo",w:[28,12,12,34,14],h:[0],rows:[["Residuo","Código LER","Peligroso","Destino","kg"],...E.rows.map(r=>[T[r.tipo]?T[r.tipo].n:r.tipo,r.ler,r.haz?"Sí":"No",ESGD[r.dst],r.kg])]}];
@@ -41,7 +41,8 @@ function csrdXLSX(y){if(typeof pilNo==="function"&&pilNo(4))return;const D=csrdD
   ["Kilos certificados por gestores autorizados",D.gkg,`${D.ges.length} entregas registradas`],["Recogidas anotadas",E.L.length,""]]});
  sh.push({n:"Metodología",w:[110],rows:csrdMetodo(D).map(t=>[t])});
  dlBlob(xlsx(sh),`ecopunto-csrd-esrs-e5-${D.y}.xlsx`);toast("✓ Excel CSRD descargado")}
-function csrdMetodo(D){return["Datos: recogidas anotadas en EcoPunto por la organización, con báscula o estimadas por recipiente (bolsas o cubos), y entregas a gestor autorizado registradas en Balance › Gestores.",
+const csrdParc=D=>`En ${D.y-1} se empezó a anotar el ${new Date(D.parc).toLocaleDateString("es-ES")}: ese año no está completo y no se calcula la variación.`;
+function csrdMetodo(D){return[...(D.parc?[csrdParc(D)]:[]),"Datos: recogidas anotadas en EcoPunto por la organización, con báscula o estimadas por recipiente (bolsas o cubos), y entregas a gestor autorizado registradas en Balance › Gestores.",
  "Clasificación: cada residuo se asigna a su código LER orientativo (Lista Europea de Residuos, Decisión 2014/955/UE) y a un destino: preparación para la reutilización (electrónica reutilizada o reparada), reciclaje, otras valorizaciones (compostaje, biocombustible) u otras operaciones de eliminación (resto y químicos).",
  "Eliminación: EcoPunto no distingue entre incineración y vertedero; todo se informa como «otras operaciones de eliminación». Confirmad el destino final con los documentos de identificación del gestor.",
  "Residuos peligrosos: los marcados con asterisco en la Lista Europea de Residuos (pilas, RAEE, lámparas y químicos). Residuos radiactivos: no aplica a la actividad de oficina.",
@@ -63,7 +64,8 @@ function csrdPDF(y){if(typeof pilNo==="function"&&pilNo(4))return;const J=window
  if(D.demo)tx("Incluye datos de ejemplo",W-M,22,9,1,[253,224,71],"right");
  yy=102;[[fmt(E.tot)+" kg","residuos generados"],[Math.round(E.pc)+" %","desviado de la eliminación"],[fmt(E.haz)+" kg","residuos peligrosos"],[csrdPct(D.var),"frente a "+(D.y-1)]].forEach((k,i)=>{const x=M+i*(CW/4);fl([244,246,243]);d.roundedRect(x,yy,CW/4-4,28,3,3,"F");tx(k[0],x+5,yy+13,14,1,[17,20,18]);tx(k[1],x+5,yy+21,8,0,[80,94,86])});yy+=40;
  H("Requisito de divulgación E5-5");
- tbl([["Requisito",26],["Indicador",80],[String(D.y)+" (kg)",26,1],[String(D.y-1)+" (kg)",26,1],["Var.",20,1]],F.map(f=>[f[0],f[1],kg(f[2]),kg(f[3]),typeof f[2]==="number"&&typeof f[3]==="number"?csrdPct(csrdVar(f[2],f[3])):""]));
+ tbl([["Requisito",26],["Indicador",80],[String(D.y)+" (kg)",26,1],[String(D.y-1)+" (kg)",26,1],["Var.",20,1]],F.map(f=>[f[0],f[1],kg(f[2]),kg(f[3]),!D.parc&&typeof f[2]==="number"&&typeof f[3]==="number"?csrdPct(csrdVar(f[2],f[3])):D.parc?"—":""]));
+ if(D.parc)P(csrdParc(D));
  P(`Residuos no reciclados: ${fmt(D.noRec)} kg, el ${Math.round(D.noRecPc)} % del total. Tasa de valorización: ${Math.round(E.pc)} %${D.P.tot?` (${Math.round(D.P.pc)} % en ${D.y-1})`:""}.`);
  H("Por residuo y código LER");
  tbl([["Residuo",50],["LER",24],["Peligroso",22],["Destino",56],["kg",26,1]],E.rows.map(r=>[T[r.tipo]?T[r.tipo].n:r.tipo,r.ler,r.haz?"Sí":"No",ESGD[r.dst].split(" (")[0],fmt(r.kg)]));

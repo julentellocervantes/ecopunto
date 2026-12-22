@@ -11,7 +11,7 @@ const SED_RK=[["sep","Separación"],["kgp","Kilos por persona"],["dias","Días c
 let SEDRK=S.get("ep_sedrk","sep");if(!SED_RK.some(r=>r[0]===SEDRK))SEDRK="sep";
 /* Periodo anterior de la misma duración (los mismos días) */
 function sedPrev(a,z){const fin=Math.min(z,Date.now()),d=fin-a;if(z!==Infinity&&z<=Date.now())return[a-(z-a),a];return[a-d,a]}
-function sedRanking(k,a,z){k=k||SEDRK;const L=recs.filter(r=>r.ts>=a&&r.ts<z),[pa,pz]=sedPrev(a,z),P=recs.filter(r=>r.ts>=pa&&r.ts<pz);
+function sedRanking(k,a,z){k=k||SEDRK;const L=recs.filter(r=>r.ts>=a&&r.ts<z),[pa,pz]=sedPrev(a,z),P=compOk(pa,pz)?recs.filter(r=>r.ts>=pa&&r.ts<pz):[];
  const val=x=>k==="kgp"?(x.kgp===null?-1:x.kgp):k==="kg"?x.kg:k==="dias"?x.dias:(x.kg?x.sep:-1);
  const ord=St=>St.filter(x=>x.s.id).sort((p,q)=>val(q)-val(p));
  const now=ord(sedeStats(L)),ant=ord(sedeStats(P)).filter(x=>x.kg>0);
@@ -39,7 +39,7 @@ function sedExtra(){const box=$("#sedb");if(!box||!XS.sedes.length||$("#sedrk"))
  w.innerHTML=`<div class="sdtop"><h4 class="v9h">Ranking de sedes</h4><label for="sedrks" class="vh">Ordenar por</label><select id="sedrks">${SED_RK.map(([k,l])=>`<option value="${k}"${k===SEDRK?" selected":""}>${l}</option>`).join("")}</select></div>
  <ol class="sdrk">${R.map(r=>{const mv=r.ant===null?"":r.ant>r.pos?`<span class="up" title="Antes ${r.ant}.º">▲ ${r.ant-r.pos}</span>`:r.ant<r.pos?`<span class="dn" title="Antes ${r.ant}.º">▼ ${r.pos-r.ant}</span>`:`<span class="eq" title="Igual que antes">=</span>`;
   return`<li><span class="pos">${r.pos}</span><b>${esc(r.x.s.n)}</b><span class="val">${sedFmt(SEDRK,r.v)}</span>${mv}</li>`}).join("")}</ol>
- <p class="foot">Las flechas comparan con el periodo anterior de la misma duración.</p>
+ ${R.some(r=>r.ant!==null)?`<p class="foot">Las flechas comparan con el periodo anterior de la misma duración.</p>`:""}
  <h4 class="v9h">Alertas por sede</h4>${Al.length?`<ul class="sdal">${Al.map(x=>`<li class="sa-${x.k}"><b>${esc(x.t)}</b> <span>${esc(x.d)}</span></li>`).join("")}</ul>`:`<p class="wsub wok">✓ Ninguna sede tiene alertas en los últimos 30 días.</p>`}
  <div class="v9row"><button type="button" class="btn ghost" id="sedcsv">Descargar CSV</button><button type="button" class="btn ghost" id="sedcp">Copiar para el comité</button></div>`;
  if(cmp)cmp.before(w);else box.appendChild(w);

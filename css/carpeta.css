@@ -90,3 +90,6 @@ body.pilfin #arr{display:none}
 #cuav .x{position:absolute;top:8px;right:8px}
 .obnav[hidden]{display:none}
 #obl.btn{margin-top:14px}
+/* El equipo no ve el plan; las cifras de la empresa, solo con cuenta */
+.equipo #plside,.equipo #plaj,#p4 .dash>.sincta{display:none!important}
+.eqnota #eqentra{margin-left:6px}

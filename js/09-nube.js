@@ -58,7 +58,7 @@ async function flush(){if(!sb||flushing)return;flushing=true;try{for(const it of
 async function cloudAdd(it){const cid="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),q=Object.assign({},it,{cid,code:ORG.code});
  setQ(Q().concat([q]));recs.unshift(toRec(q));rsum();
  await flush();const sent=!Q().some(x=>x.cid===cid);
- toast(sent?"✓ Guardado para todos: "+fmt(it.kg)+" kg de "+T[it.tipo].n.toLowerCase():"Guardado en el dispositivo; se enviará al volver la conexión");pull()}
+ if(!(typeof enfNube==="function"&&enfNube(sent)))toast(sent?"✓ Guardado para todos: "+fmt(it.kg)+" kg de "+T[it.tipo].n.toLowerCase():"Guardado en el dispositivo; se enviará al volver la conexión");pull()}
 function addRec(it){if(cloud()){cloudAdd(it);return}recs.unshift(it);saveLocal()}
 async function delRec(id){if(!cloud()){if(!(await askPin("Escribe el PIN para borrar el registro.")))return;recs=recs.filter(r=>String(r.id)!==id);saveLocal();panel();toast("Registro borrado");return}
  if(!ORG.is_admin){toast("Solo un responsable puede borrar registros");return}

@@ -16,12 +16,14 @@ let CU_YA=false;
 const cuKind=k=>({centro:"edu",empresa:"emp",oficina:"emp"}[k]||"otr");
 
 /* Deja la organización puesta en este dispositivo: en el espacio actual si está libre, o en uno nuevo */
-function cuPon(o,modo){const libre=SP.id!=="demo"&&!S.get("ep_org","")&&(S.get("ep_alta",null)||!S.get("ep_cfg",null)||CFG.nombre===o.name);
+const cuMas=x=>x&&typeof x==="object"&&SECT[x.sec]?{cfg:{sec:x.sec,neg:NEG[x.neg]?x.neg:"",ex:(x.ex||[]).filter(k=>EXTRA.includes(k)),off:(x.off||[]).filter(k=>T[k])},
+ biz:Object.assign({},BIZ0,x.pers>0?{pers:+x.pers}:{},x.q?{aud:{q:x.q}}:{},x.nsed>1?{nsed:+x.nsed}:{})}:null;
+function cuPon(o,modo,x){const mas=cuMas(x),libre=SP.id!=="demo"&&!S.get("ep_org","")&&(S.get("ep_alta",null)||!S.get("ep_cfg",null)||CFG.nombre===o.name);
  if(modo==="org")try{sessionStorage.setItem("ep_lista",o.code)}catch(e){}
- if(!libre){spEntra(o,null,modo);return}
+ if(!libre){spEntra(o,null,modo,mas);return}
  S.set("ep_seen",1);S.set("ep_alta",null);S.set("ep_org",o.code);S.set("ep_orgc_"+o.code,Object.assign({},o,{admin_code:null}));
  const r=S.get("ep_recs",[]);if(Array.isArray(r))S.set("ep_recs",r.filter(x=>String(x.id)[0]!=="s"));
- if(!S.get("ep_cfg",null)){const c=defCfg(cuKind(o.kind));c.nombre=o.name;S.set("ep_cfg",c);S.set("ep_meta",{centro:o.name,autores:""})}
+ if(!S.get("ep_cfg",null)){const c=defCfg(cuKind(o.kind));c.nombre=o.name;if(mas){Object.assign(c,mas.cfg);S.set("ep_biz",mas.biz)}S.set("ep_cfg",c);S.set("ep_meta",{centro:o.name,autores:""})}
  obDone(modo+":"+o.code)}
 async function cuOrg(code){const {data,error}=await sb.rpc("ep_org",{p_code:code});if(error)throw error;return data}
 
@@ -31,10 +33,10 @@ const cuTurno=f=>navigator.locks&&navigator.locks.request?navigator.locks.reques
 async function cuSigue(u){const a=u&&u.user_metadata&&u.user_metadata.alta;if(CU_YA||!a||!a.p_name||!Array.isArray(a.p_groups))return false;CU_YA=true;
  try{return await cuTurno(async()=>{
   const m=await sb.rpc("ep_my_orgs");if(m.error)throw m.error;
-  const ya=(m.data||[]).find(o=>o.name===a.p_name);let o;
-  if(ya)o=await cuOrg(ya.code);else{const r=await sb.rpc("ep_create_org",a);if(r.error)throw r.error;o=r.data}
+  const ya=(m.data||[]).find(o=>o.name===a.p_name),{x,...datos}=a;let o;
+  if(ya)o=await cuOrg(ya.code);else{const r=await sb.rpc("ep_create_org",datos);if(r.error)throw r.error;o=r.data}
   try{await sb.auth.updateUser({data:{alta:null}})}catch(e){}
-  if(!ya||S.get("ep_alta",null)||!ORG)cuPon(o,"org");return true})}
+  if(!ya||S.get("ep_alta",null)||!ORG)cuPon(o,"org",x);return true})}
  catch(e){CU_YA=false;toast(errMsg(e));return false}}
 /* El enlace del correo puede llegar caducado o ya usado: se dice y se ofrece otro */
 const cuMal=/[#&]error(_code)?=/.test(CU_HASH),cuRec=/[#&]type=recovery/.test(CU_HASH);
@@ -99,6 +101,32 @@ let CU_LISTA=false;
  if(c&&sb){CU_LISTA=true;let n=0;const t=setInterval(()=>{if(cloud()&&ORG.code===c&&!syncOff){clearInterval(t);cuLista()}else if(++n>60){clearInterval(t);CU_LISTA=false}},250)}}
 /* Subir lo anotado en este dispositivo se ofrece después, no encima */
 {const u0=upOfrece;upOfrece=function(){if(CU_LISTA)return;return u0.apply(this,arguments)}}
+
+/* ---------- 5. Un equipo, los mismos datos ---------- */
+/* A qué se dedica la organización decide qué tipos se anotan y qué pide la carpeta, y el piloto empieza una sola vez:
+   lo pone el responsable y vale en todos los dispositivos (antes, cada móvil tenía su sector vacío y su propio mes) */
+function orgSube(){if(!xsCloud()||!ORG.is_admin)return;const p=planGet();let c=0;
+ if(!XS.neg&&CFG.sec){XS.neg={s:CFG.sec,n:CFG.neg||"",off:CFG.off.filter(k=>!EXTRA.includes(k)).slice(0,6)};c=1}
+ if(!XS.pil&&p.id==="piloto"&&!p.src){XS.pil=p.ini;c=1}
+ if(c)xsSave()}
+function orgBaja(){if(!cloud())return;xsLoad();const n=XS.neg,p=planGet();let c=0;
+ if(XS.ex)tonAdd(XS.ex);
+ if(n){if(CFG.sec!==n.s||(CFG.neg||"")!==n.n){CFG.sec=n.s;CFG.neg=n.n;c=1}tonQuita(n.off||[])}
+ if(XS.pil&&p.id==="piloto"&&!p.src&&p.ini!==XS.pil){S.set("ep_plan",Object.assign({},p,{ini:XS.pil}));c=1}
+ if(c)try{planTodo();plnTodo();refreshViews()}catch(e){}}
+{const x0=xsSync;xsSync=async function(){const r=await x0.apply(this,arguments);try{orgSube();orgBaja()}catch(e){}return r}}
+try{orgBaja()}catch(e){}
+/* Lo del plan es de quien lleva la organización y de dirección, no de quien anota */
+function equipoUI(){document.body.classList.toggle("equipo",esEquipo())}
+{const o0=orgUI;orgUI=async function(){equipoUI();const r=await o0.apply(this,arguments);equipoUI();return r}}
+{const a0=eqAccess;eqAccess=async function(){const antes=esEquipo(),r=await a0.apply(this,arguments);equipoUI();if(cloud()&&antes!==esEquipo())try{refreshViews()}catch(e){}return r}}
+{const d0=decFin;decFin=function(){if(esEquipo()){const b=$("#pilfin");if(b)b.remove();return}return d0.apply(this,arguments)}}
+/* La carpeta y las cifras se guardan con la cuenta: con solo el código saldrían vacías y dirían que falta lo que no falta */
+{const c0=dirCumView;dirCumView=function(){const b=$("#dircum");if(!b||!cloud()||eqRole())return c0.apply(this,arguments);
+ b.innerHTML=`<p class="cpint">Lo que os pueden pedir el ayuntamiento, un inspector o el auditor de la ISO 14001, reunido con vuestros datos.</p><p><b>La carpeta la lleva quien tiene cuenta en la organización.</b> <span>Con el código del equipo se anota y se ve el balance.</span></p><button type="button" class="btn ghost" id="cpentra">Entrar con mi cuenta</button>`;
+ $("#cpentra").onclick=()=>cuEntrar({aviso:"Entra con tu correo para ver la carpeta."})}}
+{const v0=dirCostView;dirCostView=function(){const r=v0.apply(this,arguments),b=$("#dircost"),x=b&&b.closest("#p4 .dash>*");if(x)x.classList.toggle("sincta",!!cloud()&&!eqRole());return r}}
+equipoUI();
 
 /* Si la organización pide cuenta para anotar, el aviso de Anotar lleva a entrar o a crearla */
 {const n0=eqNotaAnotar;eqNotaAnotar=function(){const r=n0.apply(this,arguments);try{const n=$("#eqnota");

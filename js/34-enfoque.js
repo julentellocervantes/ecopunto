@@ -45,6 +45,9 @@ function enfShow(rec){let b=ENF.bar;
   (!puede?`<small>Si es un error, pide a un responsable que lo borre en Balance.</small>`:"")+`</span>`+
   (puede?`<button type="button" data-u="1" class="euu">Deshacer</button>`:"")+`<button type="button" class="eux" aria-label="Cerrar aviso">×</button>`;
  b.classList.add("on");clearTimeout(ENF.h);ENF.h=setTimeout(enfHide,m!==null?14000:8000)}
+/* v50 · En la organización compartida, la barra «✓ Guardado» ya lo dice: no se tapa con otro aviso igual. Devuelve si está a la vista */
+function enfNube(ok){const b=ENF.bar;if(!b||!b.classList.contains("on"))return false;
+ if(!ok&&!b.querySelector(".eusin"))b.querySelector(".eut").insertAdjacentHTML("beforeend",'<small class="eusin">Sin conexión: se enviará al volver.</small>');return true}
 function enfHide(){clearTimeout(ENF.h);if(ENF.bar)ENF.bar.classList.remove("on");ENF.cur=null}
 
 async function enfUndo(){const rec=ENF.cur;enfHide();if(!rec)return;
@@ -84,7 +87,7 @@ function arrPasos(){const nube=typeof cloud==="function"&&cloud();return[
  {k:"inf",t:"Descarga tu primer informe",d:"Listo para dirección o una auditoría.",ok:ARR.rep(),go:()=>{tab(3);setView("inf")}}]}
 function arrRender(){let b=$("#arr");const h=$("#kpis")||$("#p1 .hhead");if(!h)return;
  const P=arrPasos(),hechos=P.filter(p=>p.ok).length,demo=recs.some(r=>String(r.id)[0]==="s");
- if(ARR.off()||demo||hechos===P.length){if(b)b.remove();return}
+ if(ARR.off()||demo||hechos===P.length||esEquipo()){if(b)b.remove();return}
  if(!b){b=document.createElement("section");b.id="arr";b.className="arr";b.setAttribute("aria-labelledby","arrt");(($("#kpis"))||h).before(b)}
  b.innerHTML=`<div class="arrh"><div><h2 id="arrt">Primeros pasos</h2><p>${hechos} de ${P.length} hechos · en unos minutos la app queda lista para tu organización.</p></div>
   <button type="button" class="arrx">Ocultar</button></div>

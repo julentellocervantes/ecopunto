@@ -44,7 +44,7 @@ async function nubeFalsa(context, { cuentas = [], orgs = [], correo = true, fall
     }
     if (fn === "ep_org") { const o = N.orgs.find(x => x.code === String(d.p_code || "").toUpperCase()); if (!o) return [400, { code: "P0001", message: "No existe ninguna organización con ese código" }]; return [200, { ...o, duenos: undefined, is_admin: !!c && o.duenos.includes(c.user.email) }]; }
     if (fn === "ep_access") { const o = N.orgs.find(x => x.code === String(d.p_code || "").toUpperCase()); if (!o) return [400, { code: "P0001", message: "No existe ninguna organización con ese código" }];
-      const jefe = !!c && o.duenos.includes(c.user.email); return [200, { role: jefe ? "responsable" : c ? "empleado" : null, account: !!c, plan: o.plan || null, plan_status: o.plan_status || null, perms: o.perms || {} }]; }
+      const jefe = !!c && o.duenos.includes(c.user.email); return [200, { role: jefe ? "responsable" : c ? "empleado" : null, account: !!c, plan: o.plan || null, plan_status: o.plan_status || null, plan_since: o.plan_since || null, plan_until: o.plan_until || null, perms: o.perms || {} }]; }
     if (fn === "ep_role") return [200, { role: c && N.orgs.some(o => o.code === d.p_code && o.duenos.includes(c.user.email)) ? "responsable" : "equipo" }];
     if (fn === "ep_import") return [200, { nuevos: d.p_items.length, repetidos: 0, descartados: 0 }];
     if (fn === "ep_demo_request") return [200, null];

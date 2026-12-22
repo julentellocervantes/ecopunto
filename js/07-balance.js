@@ -1,4 +1,8 @@
 /* ---------- 4. Panel ---------- */
+/* v50 · Un cliente nuevo no tiene con qué compararse: empezó a anotar a mitad de un mes y el siguiente salía «+1006 %».
+   Solo se compara con un periodo que ya se anotaba desde el principio (con un 10 % de margen, o un día) */
+const recDesde=()=>recs.reduce((m,r)=>r.ts<m?r.ts:m,Infinity);
+const compOk=(a,b)=>recDesde()<=a+Math.max(864e5,(b-a)*.1);
 /* v50 · Rótulo corto para las barras de meses: en toneladas si algún mes pasa de 1000 kg, y sin decimales desde 100 kg */
 const kgCorto=(v,mx)=>!v?"":mx>=1000?(v/1000).toLocaleString("es-ES",{minimumFractionDigits:1,maximumFractionDigits:1})+" t":v>=100?String(Math.round(v)):fmt(v);
 function barsEl(el,e,cf,lf,u){const m=e[0]&&e[0][1]>0?e[0][1]:1;el.innerHTML=e.length?e.map(([k,v])=>`<div class="bar" style="--c:${cf(k)}"><div><span>${esc(lf(k))}</span><span>${fmt(v)} ${u||"kg"}</span></div><div class="t"><div class="f" data-w="${v/m*100}"></div></div></div>`).join(""):'<p class="empty">Sin datos todavía</p>';

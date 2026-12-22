@@ -18,6 +18,7 @@ function ordScore(L,r,C,RW,orig){let area=0,bot=0;const pb={};
  return (RW?r.n*1e5:0)+holes+mv}
 {const tp0=tbPlace;tbPlace=function(L,C,RW,P,pri){
  const mine=L.some(it=>P&&P[it.k]);
+ if(!pri&&!mine&&!RW&&C>1&&L.length===2){L.forEach(it=>it.h0=it.h);const r2=ordFill(L,tp0(L,C,0,{},null),C,0);return ordAncho(L,r2,C,tp0)||r2}
  if(pri||mine||C<2||L.length<3||L.length>14)return ordFill(L,tp0(L,C,RW,P,pri),C,RW);
  const orig=new Map(L.map((it,i)=>[it.k,i]));let best=L.slice(),bR=tp0(best,C,RW,{},null),bS=ordScore(best,bR,C,RW,orig);
  /* búsqueda local: intercambios de dos en dos mientras mejore */
