@@ -237,6 +237,24 @@ test.describe("Web", () => {
     await sinErrores(err);
   });
 
+  test("los textos legales se leen: el título a la vista, su índice y la misma cabecera que la web", async ({ page }) => {
+    const err = vigilar(page);
+    for (const s of ["privacidad", "condiciones", "encargo-tratamiento", "accesibilidad"]) {
+      await page.goto(`/legal/${s}.html`);
+      // la cabecera es fija: antes tapaba el título
+      const [cab, tit] = await page.evaluate(() => [document.querySelector(".top").getBoundingClientRect().bottom, document.querySelector("h1").getBoundingClientRect().top]);
+      expect(tit, s).toBeGreaterThan(cab);
+      await expect(page.locator('.dind [aria-current="page"]')).toHaveAttribute("href", s + ".html");
+      await expect(page.locator(".top .cta")).toHaveAttribute("href", "../index.html?alta=1");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), s).toBeLessThanOrEqual(1);
+    }
+    // El contrato de datos lo pide la ley para cualquier cliente: va con los cuatro planes
+    await page.goto("/web/");
+    const fila = page.locator(".cmp tr", { hasText: "Contrato de encargo de tratamiento (RGPD)" });
+    await expect(fila.locator('td i[aria-label="Incluido"]')).toHaveCount(4);
+    await sinErrores(err);
+  });
+
   test("cada página por sector está al día con la portada y no se sale de la pantalla", async ({ page }) => {
     execFileSync("node", [path.join(__dirname, "..", "scripts", "sectores.js"), "--comprobar"], { stdio: "pipe" });
     const err = vigilar(page);

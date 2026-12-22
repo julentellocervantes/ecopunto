@@ -730,3 +730,24 @@ html{touch-action:manipulation}
 .herr .hque .stab td:last-child{white-space:normal;font-weight:400}
 @media screen{#printv{display:none}}
 @media print{.herr>*:not(#printv){display:none!important}.herr{background:#fff}html,body{height:auto!important}}
+
+/* ---------- Textos legales: una columna que se lee bien, con su índice y lista para imprimir ---------- */
+.doc{max-width:calc(1060px + 2*var(--pad));margin:0 auto;padding:clamp(104px,11vw,140px) var(--pad) clamp(56px,7vw,96px)}
+.dind{display:flex;flex-wrap:wrap;gap:2px 26px;border-bottom:3px solid var(--ink);margin-bottom:clamp(30px,4vw,52px)}
+.dind a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:var(--mut);border-bottom:6px solid transparent}
+.dind a:hover{color:var(--ink)}.dind a[aria-current]{color:var(--ink);border-bottom-color:var(--amarillo)}
+.doc h1{font-size:clamp(2.5rem,5.4vw,4.1rem);max-width:18ch;text-wrap:balance;margin-bottom:.4em}
+.doc h2{font-size:clamp(1.55rem,2.3vw,1.95rem);line-height:1.02;max-width:none;margin:1.9em 0 .55em}
+.doc p,.doc li{max-width:72ch}
+.doc ul,.doc ol{padding-left:1.3em;margin:0 0 1em}.doc li+li{margin-top:.45em}
+.doc .draft{display:table;background:#FFF3C4;border:2px solid var(--ink);border-radius:10px;padding:10px 14px;font-weight:600}
+.doc .ph{background:#FFF3C4;box-shadow:0 1px 0 0 var(--ink);padding:0 3px}.doc .draft .ph{background:#fff}
+.doc table{width:100%;border-collapse:collapse;font-size:1rem;line-height:1.45;margin:.7em 0 1.6em}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:12px 18px 12px 0;border-bottom:1px solid #CFD6CD}
+.doc th{border-bottom:3px solid var(--ink);font-weight:800}.doc td:first-child{font-weight:700}
+@media (max-width:720px){
+ .doc .apil,.doc .apil tbody,.doc .apil tr,.doc .apil td{display:block}.doc .apil tr:first-child{display:none}
+ .doc .apil tr{padding:16px 0;border-bottom:2px solid var(--ink)}.doc .apil td{border:0;padding:3px 0}
+ .doc .apil td:first-child{font-size:1.15rem}.doc .apil td[data-t]::before{content:attr(data-t) ": ";font-weight:700}
+}
+@media print{body:has(.doc) :is(.top,.foot,.skip,.dind){display:none!important}.doc{max-width:none;padding:0;font-size:10.5pt}.doc h1{font-size:24pt}.doc h2{font-size:14pt;break-after:avoid}.doc tr,.doc li{break-inside:avoid}}

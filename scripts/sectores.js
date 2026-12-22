@@ -256,8 +256,23 @@ salida.push([path.join(__dirname, "..", "sitemap.xml"), `<?xml version="1.0" enc
 ${["", ...S.map(s => s.f), ...HERR.map(s => s.f)].map(f => ` <url><loc>${URL_WEB}${f}</loc></url>`).join("\n")}
 </urlset>
 `]);
+
+/* Los textos legales se escriben a mano en legal/. De aquí solo salen su cabecera, su índice y su pie, los mismos que en el resto de la web */
+const LEGAL = path.join(__dirname, "..", "legal");
+const TEXTOS = [["privacidad.html", "Privacidad"], ["condiciones.html", "Condiciones de uso"], ["encargo-tratamiento.html", "Contrato de datos (RGPD)"], ["accesibilidad.html", "Accesibilidad"]];
+const desdeLegal = h => h.replace(/href="\.\/(#[^"]*)?"/g, (m, a) => `href="../web/${a || ""}"`).replace(/href="(?=[a-z-]+\.html")/g, 'href="../web/').replace(/href="\.\.\/legal\//g, 'href="');
+TEXTOS.forEach(([f]) => {
+  const donde = path.join(LEGAL, f);
+  const indice = `<nav class="dind" aria-label="Textos legales">${TEXTOS.map(([g, t]) => `<a href="${g}"${g === f ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>\n`;
+  salida.push([donde, fs.readFileSync(donde, "utf8")
+    .replace(/web\.css(\?v=\d+)?"/, 'web.css?v=50"')
+    .replace(/<header class="top"[\s\S]*?<\/header>/, () => desdeLegal(cab))
+    .replace(/<nav class="dind"[\s\S]*?<\/nav>\n/, "").replace(/<main id="main" class="doc">\n/, m => m + indice)
+    .replace(/<footer class="foot"[\s\S]*?<\/footer>/, () => desdeLegal(pie))]);
+});
+
 if (process.argv.includes("--comprobar")) {
   const mal = salida.filter(([f, h]) => !fs.existsSync(f) || fs.readFileSync(f, "utf8") !== h).map(([f]) => path.basename(f));
   if (mal.length) { console.error("Sin actualizar: " + mal.join(", ") + ". Ejecuta: node scripts/sectores.js"); process.exit(1) }
-  console.log("Las páginas por sector y las herramientas están al día.");
+  console.log("Las páginas por sector, las herramientas y los textos legales están al día.");
 } else { salida.forEach(([f, h]) => fs.writeFileSync(f, h)); console.log("Escritas: " + salida.map(([f]) => path.basename(f)).join(", ")) }

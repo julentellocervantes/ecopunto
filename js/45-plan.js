@@ -31,7 +31,7 @@ const PLAN_INC=[
  ["Soporte por email",1,1,1,1],
  ["Ayuda con la puesta en marcha",1,0,0,1],
  ["Formación para el equipo de cada sede",0,0,0,1],
- ["Contrato de encargo de tratamiento (RGPD)",0,0,0,1]
+ ["Contrato de encargo de tratamiento (RGPD)",1,1,1,1]
 ];
 const PLAN_COL={piloto:1,esencial:2,empresa:3,corporativo:4};
 const PLAN_WEB="web/index.html";
@@ -112,8 +112,7 @@ const PLAN_BEN={
  "Resumen para dirección con coste, retorno y tendencia":"Lo que ahorráis y cómo vais, en una pantalla para dirección.",
  "Carpeta de auditoría y cumplimiento (Ley 7/2022)":"Todo lo que os puede pedir un inspector o un auditor, en una descarga.",
  "Piloto automático, liga y retos por departamento":"El equipo compite por reciclar mejor, sin que tengáis que empujar.",
- "Formación para el equipo de cada sede":"Sesiones para que cada sede lo use bien desde el primer día.",
- "Contrato de encargo de tratamiento (RGPD)":"El contrato que pide vuestro departamento legal, ya preparado."};
+ "Formación para el equipo de cada sede":"Sesiones para que cada sede lo use bien desde el primer día."};
 /* Gancho de arriba: por qué subir de plan ahora */
 function planGancho(p){if(p.src==="pago"&&p.id!=="esencial")return"";let t="",d="";
  if(p.id==="piloto"){const k=planPiloto(p);

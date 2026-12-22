@@ -34,6 +34,10 @@ En [Authentication → URL configuration](https://supabase.com/dashboard/project
 
 Con un correo que **no** sea de vuestro equipo de Supabase: abre la app en una ventana privada → Ajustes → **Crear la organización** → debe llegar el correo y, al pulsar el enlace, la organización queda creada. Mira también la carpeta de spam.
 
+## 5. Ponerlo en la privacidad
+
+Desde ese momento, el correo de quien crea una cuenta pasa por Google. Añade a Google en los subencargados de `legal/encargo-tratamiento.html` (apartado 5) y en `legal/privacidad.html` (apartado 3).
+
 ## Límites
 
 - Supabase pone un tope de **30 correos por hora** al activar un servidor propio. Se cambia en [Rate limits](https://supabase.com/dashboard/project/dzznmsfskcuzsteofvnj/auth/rate-limits).

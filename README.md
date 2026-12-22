@@ -71,6 +71,7 @@ Pensada para quien tiene que **demostrar** qué hace con sus residuos: hoteles, 
 - **Página por sector** (hoteles, restaurantes, comercios, oficinas, industria y consultoras). Se generan con `node scripts/sectores.js` a partir de la portada; `--comprobar` avisa si se han quedado atrás. No se editan a mano.
 - **Dos herramientas gratis**, para quien busca en Google antes de buscar una app: los [códigos LER](web/codigos-ler.html) y la [etiqueta de residuo peligroso](web/etiqueta-residuo-peligroso.html). Las escribe el mismo `node scripts/sectores.js` (`scripts/herramientas.js` + `web/herramientas.js`), junto con `sitemap.xml`.
 - **Carpeta de ejemplo** en PDF con datos inventados, y vídeos nuevos de la carpeta y del balance.
+- **Textos legales** con el diseño de la web (salían sin estilo y la cabecera tapaba el título) y al día con los planes y con lo que guarda la carpeta. El contrato de datos (RGPD) va con los cuatro planes. El texto se escribe a mano en `legal/`; la cabecera, el índice y el pie los pone `node scripts/sectores.js`.
 
 **Para mantenerla**
 
