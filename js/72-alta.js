@@ -38,12 +38,22 @@ function alMeta(){if(!OB)return;const v=parseFloat($("#obg").value)||0,pe=Math.r
 const alT=k=>$(k==="g"?"#obgr":"#obz"),alQ=k=>$(`.alq[data-k="${k}"]`);
 const AL_GEN={/* lo que suele faltar en las listas de cada ramo */
  hosteleria:{g:["Pisos","Recepción","Terraza","Lavandería","Mantenimiento","Administración"],z:["Terraza","Lavandería","Plantas","Aseos","Almacén","Exterior"]},
- tienda:{g:["Ventas","Caja","Almacén","Obrador","Limpieza","Administración"],z:["Tienda","Trastienda","Almacén","Obrador","Aseos","Exterior"]},
+ tienda:{g:["Ventas","Caja","Almacén","Reparto","Limpieza","Administración"],z:["Tienda","Trastienda","Almacén","Oficina","Aseos","Exterior"]},
  taller:{g:["Producción","Mantenimiento","Almacén","Reparto","Oficina","Limpieza"],z:["Nave","Taller","Almacén","Muelle","Oficinas","Vestuarios"]},
  oficina:{g:["Administración","Comercial","Dirección","IT","Recepción","Limpieza"],z:["Cocina","Recepción","Sala de reuniones","Archivo","Aseos","Almacén"]},
  otro:{g:["Administración","Recepción","Cocina","Limpieza","Mantenimiento","Voluntariado"],z:["Recepción","Cocina","Comedor","Aseos","Almacén","Exterior"]}};
+/* y lo del negocio en concreto: a un bar no se le ofrecen «Pisos» ni a una peluquería un obrador */
+const AL_NEG={
+ restaurante:{g:["Terraza","Limpieza","Reparto","Administración"],z:["Terraza","Cámara frigorífica","Aseos","Exterior"]},
+ cafeteria:{g:["Cocina","Terraza","Limpieza","Administración"],z:["Cocina","Terraza","Aseos","Exterior"]},
+ peluqueria:{g:["Recepción","Limpieza"],z:["Recepción","Aseos"]},
+ farmacia:{g:["Laboratorio","Administración","Limpieza"],z:["Laboratorio","Oficina","Aseos"]},
+ clinica:{g:["Laboratorio","Administración","Limpieza"],z:["Recepción","Laboratorio","Aseos"]},
+ gimnasio:{g:["Cafetería","Limpieza","Administración"],z:["Piscina","Cafetería","Aseos","Almacén"]},
+ academia:{g:["Dirección","Administración","Limpieza"],z:["Sala de profesores","Cocina","Aseos","Exterior"]},
+ residencia:{g:["Enfermería","Lavandería","Mantenimiento","Administración"],z:["Enfermería","Aseos","Almacén","Exterior"]}};
 function alSug(k,L){const nn=x=>norm(x).replace(/e?s$/,""),ya=new Set(L.map(nn)),out=[],s=obNeg(),mete=x=>{const n=nn(x);if(!ya.has(n)){ya.add(n);out.push(x)}};/* «Oficinas» sobra si ya está «Oficina» */
- (OB.quit&&OB.quit[k]||[]).forEach(mete);(s&&s[k]||[]).forEach(mete);(AL_GEN[OB.sec]||AL_GEN.otro)[k].forEach(mete);return out.slice(0,6)}
+ (OB.quit&&OB.quit[k]||[]).forEach(mete);(s&&s[k]||[]).forEach(mete);(AL_NEG[OB.neg]||AL_GEN[OB.sec]||AL_GEN.otro)[k].forEach(mete);return out.slice(0,6)}
 function alPinta(k){const q=alQ(k),L=lines(alT(k).value);
  q.querySelector(".alcl").innerHTML=L.map((x,i)=>`<li><span>${esc(x)}</span>${L.length>1?`<button type="button" data-i="${i}" aria-label="Quitar ${esc(x)}">×</button>`:""}</li>`).join("");
  q.querySelector(".alsug").innerHTML=L.length<40?alSug(k,L).map(x=>`<button type="button" data-x="${esc(x)}">+ <span>${esc(x)}</span></button>`).join(""):""}

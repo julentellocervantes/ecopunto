@@ -496,9 +496,22 @@ html[data-pro] #p4[data-v="inf"] .dash>#pv{padding:22px 18px 30px!important;back
  html[data-pro] #p4[data-v="inf"] .dash.tb>.wide{grid-column:1/-1!important}
 }
 
+/* ESG: la tasa delante y a lo ancho; las otras seis cifras, sin que ninguna se quede sola */
+html[data-pro] #v9esg .v9kp{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-pro] #v9esg .v9kp>div{align-content:start}
+@media (max-width:359px){html[data-pro] #v9esg .v9kp b{font-size:1.18rem}}
+html[data-pro] #v9esg .v9kp .hi{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:14px 14px 12px}
+html[data-pro] #v9esg .v9kp .hi b{font-size:2.4rem}
+html[data-pro] #v9esg .v9kp .hi small{font-size:1rem;color:var(--ink)}
+@media (min-width:600px){html[data-pro] #v9esg .v9kp{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 /* ---------- 15. Alta: vuestro rótulo y vuestros contenedores ---------- */
 #onb .obst li{font-size:.86rem;white-space:nowrap}
 #onb .alp>.box,#onb .alcalle{margin:0 0 12px}
+/* «Siguiente», siempre a la vista: con los departamentos y las zonas quedaba por debajo de la pantalla */
+#onb .obnav{position:sticky;bottom:calc(-28px - env(safe-area-inset-bottom,0px));z-index:3;margin:0 -10px;padding:14px 10px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--kraft) calc(100% - 12px),transparent)}
+:root[data-kb] #onb .obnav{position:static}
+#onb .obnav:has(#obb[style*="hidden"]) #obf{grid-column:1/-1}#onb .obnav:has(#obb[style*="hidden"]) #obb{display:none}
 /* A qué os dedicáis: el dibujo encima */
 html[data-pro] #obsec{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 html[data-pro] #obsec button{grid-column:span 2;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-height:92px;padding:12px 6px 10px;border:1px solid var(--pline,var(--hair));border-radius:var(--r3);background:var(--paper)!important;color:var(--ink)!important;font:700 .92rem/1.15 var(--sans);text-align:center;white-space:normal}
@@ -560,6 +573,10 @@ html[data-pro] #obsec button[aria-checked="true"]{border-color:var(--verde)!impo
  html[data-pro] #obsec button:nth-child(n){grid-column:auto}
  .alcub{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 0}
 }
+
+/* «Electrónica» se salía de su ficha en los móviles de 375 px y quedaba pegada al borde en los de 390 */
+@media (min-width:361px) and (max-width:430px){html[data-pro] .qform .qt button{padding-inline:2px}}
+@media (min-width:361px) and (max-width:389px){html[data-pro] #w-quick.qform .qt button small{font-size:.75rem!important}}
 
 /* ---------- 16. «Tu plan» ----------
    Los 30 días del piloto a la vista y los planes sin nada encima. Va aparte de plan.css, que tiene el resto */
