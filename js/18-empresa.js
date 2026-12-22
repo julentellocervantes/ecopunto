@@ -93,12 +93,14 @@ let SEDP=S.get("ep_sedp","mes");if(!SPER.some(p=>p[0]===SEDP))SEDP="mes";
 /* v50 · Crear una sede es escribir su nombre: sus zonas se copian de la primera y se crean solas («Cocina · Centro»).
    Antes había que darlas de alta una a una en Ajustes y repartirlas aquí con casillas */
 function sedesEdit(){if(!xsCanEdit()){toast("Solo un responsable puede cambiar las sedes");return}xsLoad();
+ /* v53 · el Esencial es de una sede: no se crean más, y las que ya hubiera siguen */
+ const una=plnFalta("sed");if(una&&!XS.sedes.length){pilNo("sed");return}
  const corta=z=>{const i=z.lastIndexOf(" · ");return i>0?z.slice(0,i):z},alta=!XS.sedes.length,MAX=60;
  let W=JSON.parse(JSON.stringify(XS.sedes)).map(s=>Object.assign(s,{nz:[]}));
  const otra=()=>W.push({id:xid(),n:"",p:0,c:"",z:[],nz:W[0]?[...new Set([...W[0].z.map(corta),...W[0].nz])]:ZONAS.map(corta),ab:false});
  if(alta){W=[{id:xid(),n:"",p:0,c:"",z:ZONAS.slice(),nz:[]}];for(let i=Math.max(2,Math.min(30,+BIZ.nsed||2));i>1;i--)otra()}
  const d=xDlg(alta?"Vuestras sedes":"Sedes",`<p class="hint">Escribe el nombre de cada una. La app crea sus zonas, su enlace y su QR: su equipo anota solo en su sede y tú las comparas.</p><div id="sdl"></div>
-  <button type="button" class="btn ghost" id="sdadd">Añadir sede</button><p class="cpdw" id="sdpl" role="status" hidden></p><div class="sdfin"><p class="err" id="sderr" role="alert"></p><button type="button" class="btn" id="sdok">${alta?"Crear las sedes":"Guardar sedes"}</button></div>`,{wide:true});
+  <button type="button" class="btn ghost" id="sdadd"${una?" hidden":""}>Añadir sede</button><p class="cpdw" id="sdpl" role="status" hidden></p><div class="sdfin"><p class="err" id="sderr" role="alert"></p><button type="button" class="btn" id="sdok">${alta?"Crear las sedes":"Guardar sedes"}</button></div>`,{wide:true});
  const sinS=()=>ZONAS.filter(z=>!W.some(s=>s.z.includes(z)));
  const draw=()=>{const F=sinS();$("#sdl").innerHTML=W.map((s,i)=>`<fieldset class="sdc" data-i="${i}"><legend class="vh">Sede ${i+1}</legend>
    <div class="sdf"><div class="field"><label for="sdn${i}">Nombre</label><input id="sdn${i}" data-k="n" value="${esc(s.n)}" maxlength="40" autocomplete="off" placeholder="${["Ejemplo: Centro","Ejemplo: Estación","Ejemplo: Puerto","Ejemplo: Norte"][i%4]}"></div>
@@ -111,7 +113,7 @@ function sedesEdit(){if(!xsCanEdit()){toast("Solo un responsable puede cambiar l
    ${W.length>1?`<button type="button" class="lnk sddel" aria-label="Quitar la sede ${esc(s.n||String(i+1))}">Quitar</button>`:""}</div></fieldset>`).join("")+
   (F.length&&!alta?`<div class="sdsin"><p class="lb">Zonas sin sede</p>${F.map((z,k)=>`<div class="field"><label for="sdw${k}">${esc(z)}</label><select id="sdw${k}" data-zs="${esc(z)}"><option value="">Sin sede</option>${W.map((s,i)=>s.n?`<option value="${i}">${esc(s.n)}</option>`:"").join("")}</select></div>`).join("")}</div>`:"");
   const pl=PLANES[planGet().id]||PLANES.piloto,n=W.length,p=$("#sdpl"),mas=n>5?"Corporativo":"Empresa";p.hidden=!pl.sedes||n<=pl.sedes;
-  if(!p.hidden)p.innerHTML=`<span>${pl.sedes===1?"Vuestro plan incluye 1 sede.":`Vuestro plan incluye ${pl.sedes} sedes.`}</span> <span>Podéis dejarlas listas ya; para seguir con todas os toca el plan</span> <b>${mas}</b>.`};
+  if(!p.hidden)p.innerHTML=`<span>${pl.sedes===1?"Vuestro plan incluye 1 sede.":`Vuestro plan incluye ${pl.sedes} sedes.`}</span> <span>${una?"Seguís anotando en las que ya tenéis; para compararlas o añadir otra os toca el plan":"Podéis dejarlas listas ya; para seguir con todas os toca el plan"}</span> <b>${mas}</b>.`};
  const read=()=>$$("#sdl .sdc").forEach(f=>{const s=W[+f.dataset.i];f.querySelectorAll("[data-k]").forEach(i=>{s[i.dataset.k]=i.dataset.k==="p"?Math.max(0,parseInt(i.value)||0):i.value.replace(/\s*·\s*/g," ").trim()});s.ab=f.querySelector("details").open});
  d.addEventListener("change",e=>{const c=e.target.closest("[data-zs]");if(!c||c.value==="")return;read();W[+c.value].z.push(c.dataset.zs);W[+c.value].ab=true;draw()});
  const zona=f=>{const i=+f.dataset.i,t=$("#sdz"+i),v=t.value.replace(/\s*·\s*/g," ").trim();if(!v){t.focus();return}read();const s=W[i];s.ab=true;if(![...s.z.map(corta),...s.nz].some(z=>norm(z)===norm(v)))s.nz.push(v);draw();$("#sdz"+i).focus()};

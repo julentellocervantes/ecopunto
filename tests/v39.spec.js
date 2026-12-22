@@ -2,6 +2,9 @@
 const { test, expect } = require("@playwright/test");
 const { vigilar, abrirEmpresa, abrirAjustes, cambiaPlan, sinErrores } = require("./ayuda");
 
+// desde la v53 el mes empieza con lo primero que se anota
+const UNA = [{ id: "r1", ts: Date.now() - 864e5, clase: "IT", zona: "Planta 1", tipo: "papel", kg: 5, reuse: false, est: false }];
+
 test("una organización nueva empieza en el piloto gratuito y ve los días que le quedan", async ({ page }) => {
   const err = vigilar(page);
   await abrirEmpresa(page);
@@ -20,7 +23,7 @@ test("una organización nueva empieza en el piloto gratuito y ve los días que l
 });
 
 test("el piloto terminado avisa y recomienda un plan según el uso", async ({ page }) => {
-  await abrirEmpresa(page, { extra: { ep_plan: { id: "piloto", ini: "2026-01-01" } } });
+  await abrirEmpresa(page, { extra: { ep_plan: { id: "piloto", ini: "2026-01-01" }, ep_recs: UNA } });
   await page.evaluate(() => planAbre());
   await expect(page.locator("#pldlg .plest.fin")).toBeVisible();
   await expect(page.locator("#pldlg .plup")).toContainText("ha terminado");

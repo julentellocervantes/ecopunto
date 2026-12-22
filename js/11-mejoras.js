@@ -203,8 +203,8 @@ const LOGO=`<svg class="bm lgm" viewBox="0 0 48 48" aria-hidden="true"><rect cla
 /* Modo pantalla para la tele */
 function kioClock(){if(!KIO)return;const n=new Date(),t=KIO.querySelector(".kclock time");if(t)t.textContent=n.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}
 function kioRender(){if(!KIO)return;const s=stats(),n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),mr=recs.filter(r=>r.ts>=M0);
- /* Sin departamentos no hay liga: se enseña de qué es lo recogido, con el color de cada contenedor */
- const sg=sinGrupos(),P={},ML=n.toLocaleDateString("es-ES",{month:"long"});if(sg)mr.forEach(r=>P[r.tipo]=(P[r.tipo]||0)+r.kg);
+ /* Sin departamentos, o con un plan que no trae la liga, no la hay: se enseña de qué es lo recogido, con el color de cada contenedor */
+ const sg=sinGrupos()||plnFalta(6),P={},ML=n.toLocaleDateString("es-ES",{month:"long"});if(sg)mr.forEach(r=>P[r.tipo]=(P[r.tipo]||0)+r.kg);
  const e=(sg?Object.entries(P).sort((a,b)=>b[1]-a[1]):ligaDe(mr)).slice(0,10),mx=e.length?e[0][1]:1,pr=Math.min(1,s.mes/goal),ids=TON.length?TON:Object.keys(T),t=T[ids[(Math.floor(Date.now()/DAY)+TIPI)%ids.length]],nm=(cloud()?ORG.name:CFG.nombre)||"EcoPunto";
  const td=qToday(),mm=(()=>{let m=monthly(6);while(m.length>2&&!m[0].n)m=m.slice(1);return m})(),mmx=Math.max(1,...mm.map(x=>x.kg)),last=recs.slice(0,12),first=!KIO.dataset.r,R=54,C=2*Math.PI*R,qr=cloud()?(()=>{try{return qrSVG(invUrl(),"M")}catch(x){return""}})():"";
  KIO.dataset.r=1;KIO.classList.toggle("kfirst",first);KIO.classList.toggle("kwq",!!qr);

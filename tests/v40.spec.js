@@ -2,12 +2,15 @@
 const { test, expect } = require("@playwright/test");
 const { vigilar, abrirEmpresa, cambiaPlan, sinErrores } = require("./ayuda");
 
+// desde la v53 el mes empieza con lo primero que se anota
+const UNA = [{ id: "r1", ts: Date.now() - 864e5, clase: "IT", zona: "Planta 1", tipo: "papel", kg: 5, reuse: false, est: false }];
+
 test("cada vista dice en qué plan está si el vuestro no la incluye", async ({ page }) => {
   const err = vigilar(page);
   await abrirEmpresa(page, { demo: true, extra: { ep_plan: { id: "esencial", ini: "2026-10-01" } } });
   await page.evaluate(() => { tab(3); setView("esg"); });
   await expect(page.locator("#plnb")).toContainText("Empresa");
-  await expect(page.locator("#plnb")).toContainText("Indicadores ESG");
+  await expect(page.locator("#plnb")).toContainText("Indicadores GRI 306");
   await page.evaluate(() => setView("res"));
   await expect(page.locator("#plnb")).toHaveCount(0);
   await page.evaluate(() => tab(2));
@@ -22,7 +25,7 @@ test("cada vista dice en qué plan está si el vuestro no la incluye", async ({ 
 test("el piloto avisa en Avisos la última semana y el botón abre el plan", async ({ page }) => {
   const err = vigilar(page);
   const ini = new Date(Date.now() - 26 * 864e5).toISOString().slice(0, 10);
-  await abrirEmpresa(page, { extra: { ep_plan: { id: "piloto", ini } } });
+  await abrirEmpresa(page, { extra: { ep_plan: { id: "piloto", ini }, ep_recs: UNA } });
   const av = await page.evaluate(() => avList().find(x => x.a && x.a.plan));
   expect(av.d).toMatch(/Termina en \d días/);
   await page.evaluate(() => avOpen());

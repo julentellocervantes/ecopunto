@@ -98,7 +98,7 @@ function auReto(){const c=auCfg();if(!c.reto||CLASES.length<2||!xsCanEdit()||!xs
   const lo=Object.entries(k).filter(e=>e[1]>0).sort((a,b)=>a[1]-b[1])[0];if(lo){R.t=lo[0];if(R.m==="sep")R.m=XS.sedes.length>1&&XS.sedes.every(s=>s.p>0)?"kgp":"kg"}}
  XS.retos.push(R);c.rm=ym;auSave(c);xsSave();auAdd({id:"reto:"+ym,ic:"trophy",t:"Reto de "+auMn(m0)+" creado",d:RMET[R.m]+(R.t!=="all"?" · "+T[R.t].n:""),a:"reto"})}
 let AUT=0;
-function auRun(){if(!$("#hav")||!recs)return;[auRep,auSem,auReto].forEach(f=>{try{f()}catch(e){}});try{avBadge(avList());wAuto()}catch(e){}}
+function auRun(){if(!$("#hav")||!recs)return;/* v53 · no todos los planes lo traen, y sin plan no se crean retos */const P=typeof planVer==="function";(!P||plnFalta(6)?[]:planVer()?[auRep,auSem]:[auRep,auSem,auReto]).forEach(f=>{try{f()}catch(e){}});try{avBadge(avList());wAuto()}catch(e){}}
 
 /* ---------- En la campana de Avisos ---------- */
 {const al0=avList;avList=function(){const L=al0.apply(this,arguments),ic={"🗑":"aubin","⚠":"warn","🏅":"trophy"};L.forEach(x=>{if(ic[x.ic])x.ic=xic(ic[x.ic])});

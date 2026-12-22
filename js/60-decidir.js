@@ -51,7 +51,7 @@ function decPdf(){const d=decTienes();if(!d){toast("Hacen falta al menos 5 recog
 /* ---------- 2. Últimos días del piloto, en Inicio ---------- */
 /* v53 · Sin plan: qué ha pasado y cómo seguir. Lo mismo en Inicio, en Anotar, en Gestores y al intentar anotar (js/73-limites.js) */
 function sinPlan(v){const yo=planPuede();return{t:v==="fin"?"Vuestro mes gratis ha terminado":"Vuestro plan ha terminado",
- p:yo?"Todo lo anotado sigue aquí: podéis verlo y descargarlo cuando queráis. Para seguir anotando, elegid un plan.":"Todo lo anotado sigue aquí. Para seguir anotando, un responsable tiene que elegir un plan.",
+ p:yo?"Todo lo anotado sigue aquí: podéis verlo y descargarlo. Para seguir anotando, elegid un plan.":"Todo lo anotado sigue aquí. Para seguir anotando, un responsable tiene que elegir un plan.",
  b:yo?`<button type="button" class="btn" data-lm="plan">Elegir plan</button>${decTienes()?`<button type="button" class="btn ghost" data-lm="inf">${v==="fin"?"Informe del piloto (PDF)":"Informe para renovar (PDF)"}</button>`:""}`:ORG.acc&&ORG.acc.account?"":`<button type="button" class="btn ghost" data-lm="entra">Entrar con mi cuenta</button>`}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-lm]");if(!b)return;const k=b.dataset.lm;xDlgClose(true);if(k==="plan")planAbre();else if(k==="inf")decPdf();else cuEntrar({cta:1})});
 /* Los últimos días se puede cerrar. Al acabar se queda, porque ya no se puede anotar; y con un plan pedido dice por qué se sigue pudiendo */
@@ -123,9 +123,9 @@ function altaWeb(P){const reales=recs.some(r=>String(r.id)[0]!=="s")||(S.get("ep
  /* con la app entera cargada: el alta la terminan de montar archivos posteriores a este */
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>altaWeb(P));else altaWeb(P)}}
 
-/* ---------- 5. Ejemplos en lo que el piloto no trae ---------- */
+/* ---------- 5. Ejemplos en lo que el plan no trae ---------- */
 const PIL_EJ={4:`<div class="plej"><p class="plejt">Así sale, con datos de ejemplo</p><table><tbody><tr><th scope="row">GRI 306-3 · Residuos generados</th><td>14.820 kg</td></tr><tr><th scope="row">GRI 306-4 · No destinados a eliminación</th><td>11.410 kg</td></tr><tr><th scope="row">GRI 306-5 · Destinados a eliminación</th><td>3.410 kg</td></tr></tbody></table></div>`,
  5:`<div class="plej"><p class="plejt">Así sale, con datos de ejemplo</p><table><tbody><tr><th scope="row">Equipo</th><td>Portátil</td></tr><tr><th scope="row">Borrado de datos</th><td>Certificado en PDF</td></tr><tr><th scope="row">Destino</th><td>Entregado a gestor autorizado de RAEE</td></tr></tbody></table></div>`};
-{const t0=pilTarjeta;pilTarjeta=function(n,fila){const nuevo=n&&n.dataset.bq!=="1",r=t0.apply(this,arguments);if(nuevo&&PIL_EJ[fila]){const c=n.querySelector(".plbqt");if(c){c.querySelector(".plbqb").insertAdjacentHTML("beforebegin",PIL_EJ[fila]);const a=c.querySelector(".plbqb a");if(a){const b=document.createElement("button");b.type="button";b.className="btn ghost";b.dataset.pide=plnQuien(fila);b.textContent="Contratar";a.replaceWith(b)}}}return r}}
+{const t0=pilTarjeta;pilTarjeta=function(n,fila){const nuevo=n&&n.dataset.bq!=="1",r=t0.apply(this,arguments);if(nuevo){const c=n.querySelector(".plbqt");if(c){if(PIL_EJ[fila])c.querySelector(".plbqb").insertAdjacentHTML("beforebegin",PIL_EJ[fila]);const a=c.querySelector(".plbqb a");if(a){const b=document.createElement("button");b.type="button";b.className="btn ghost";b.dataset.pide=plnQuien(fila);b.textContent="Contratar";a.replaceWith(b)}}}return r}}
 {const n0=$("#plnb"),n1=$("#plne");[n0,n1].forEach(n=>{if(n)delete n.dataset.bq});plnTodo()}
 try{decFin();if(cloud())cpTodo()}catch(e){}

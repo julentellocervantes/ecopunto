@@ -32,7 +32,7 @@ El piloto es **gratuito**. No hay tarjeta, permanencia ni renovación automátic
 - Las cuentas de responsables usan su email de trabajo.
 - Los datos se guardan en servidores de la Unión Europea (Supabase, región París).
 - EcoPunto trata los datos solo para prestar el servicio, como encargado del tratamiento. Ver [legal/encargo-tratamiento.html](../../legal/encargo-tratamiento.html).
-- Al terminar, la Empresa puede descargar todo (panel de administración → Exportar) y pedir que se borre. Si no dice nada en 60 días tras el fin del piloto, los datos se borran.
+- Al terminar, la Empresa puede ver y descargar todo (informe en PDF, datos en CSV y copia de seguridad) y pedir que se borre; para seguir anotando hace falta un plan. Si no dice nada en 60 días tras el fin del piloto, los datos se borran.
 
 ## 5. Uso de los resultados
 EcoPunto **solo** publicará el nombre, el logo, cifras o frases de la Empresa si esta lo autoriza por escrito (casilla de abajo o email aparte).

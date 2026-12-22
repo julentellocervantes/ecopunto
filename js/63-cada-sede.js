@@ -118,10 +118,10 @@ function cartel(L){const v=$("#printv"),org=cloud()?ORG.name:CFG.nombre;v.classL
  if(sdMas()){k.textContent="Enlaces y QR de cada sede";k.onclick=()=>sdEnlaces()}else{k.textContent="Imprimir un cartel con el QR";k.onclick=()=>cartel([null])}b.after(k);return r}}
 
 /* ---------- 6. Balance › Sedes: la carpeta de cada una y su enlace ---------- */
-{const s0=sedView;sedView=function(){const r=s0.apply(this,arguments),box=$("#sedb");if(!box||!sdMas())return r;const ver=!plnFalta(9)||plnPil();
- box.querySelectorAll(".sdrow").forEach(d=>{const s=XS.sedes.find(x=>x.id===d.dataset.sd);if(!s||d.querySelector(".sdacc"))return;const c=ver?conSede(s,()=>{const C=cpData();return[C.ok,C.tot]}):null,w=document.createElement("div");w.className="sdacc";
-  w.innerHTML=(c?`<button type="button" class="wmini" data-sdc>Carpeta de auditoría: ${c[0]} de ${c[1]}</button>`:`<button type="button" class="wmini" data-sdv>Ver sus cifras</button>`)+(cloud()&&xsCanEdit()?`<button type="button" class="wmini" data-sdq>Enlace y QR</button>`:"");d.append(w);
-  const a=w.querySelector("[data-sdc]"),b=w.querySelector("[data-sdq]"),v=w.querySelector("[data-sdv]");if(a)a.onclick=()=>{SDV=s.id;cpIr()};if(v)v.onclick=()=>{SDV=s.id;setView("dir")};if(b)b.onclick=()=>sdEnlaces(s.id)});return r}}
+{const s0=sedView;sedView=function(){const r=s0.apply(this,arguments),box=$("#sedb");if(!box||!sdMas())return r;
+ box.querySelectorAll(".sdrow").forEach(d=>{const s=XS.sedes.find(x=>x.id===d.dataset.sd);if(!s||d.querySelector(".sdacc"))return;const c=conSede(s,()=>{const C=cpData();return[C.ok,C.tot]}),w=document.createElement("div");w.className="sdacc";
+  w.innerHTML=`<button type="button" class="wmini" data-sdc>Carpeta de auditoría: ${c[0]} de ${c[1]}</button>`+(cloud()&&xsCanEdit()?`<button type="button" class="wmini" data-sdq>Enlace y QR</button>`:"");d.append(w);
+  const a=w.querySelector("[data-sdc]"),b=w.querySelector("[data-sdq]");a.onclick=()=>{SDV=s.id;cpIr()};if(b)b.onclick=()=>sdEnlaces(s.id)});return r}}
 
 /* ---------- 7. Las entregas al gestor, por sede ---------- */
 const sdOpc=v=>`<option value="">Toda la organización</option>`+sdL().map(s=>`<option value="${esc(s.id)}"${s.id===v?" selected":""}>${esc(s.n)}</option>`).join("");

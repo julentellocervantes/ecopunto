@@ -184,3 +184,110 @@ test("si un responsable pide el plan, todo el equipo sigue anotando mientras tan
   await m.evaluate(() => { tab(1); document.querySelector("#rk").value = "3"; add(); }); await expect.poll(() => N.pedidas("ep_add").length).toBe(1);
   await m.context().close();
 });
+
+/* ---------- 2. El Esencial no abre lo que es de Empresa ---------- */
+const ESENCIAL = { id: "esencial", ini: "2026-10-01" }, EQUIPO = { id: "i1", tipo: "portatil", mod: "ThinkPad T480", ser: "SN-1", gr: "IT", zo: "Planta 1", kg: 2, dec: "Reciclar", ts: Date.now() - 20 * DIA };
+const SEDES = { v: 1, retos: [], sedes: [{ id: "s1", n: "Centro", p: 10, c: "", z: ["Planta baja"] }, { id: "s2", n: "Puerto", p: 8, c: "", z: ["Planta 1"] }] };
+const cierra = page => page.evaluate(() => { try { xDlgClose(true); } catch (e) {} });
+
+test("en el Esencial, lo de Empresa enseña qué es y cómo activarlo, y con Empresa se abre", async ({ page }) => {
+  const err = vigilar(page); await abrirEmpresa(page, { extra: { ep_plan: ESENCIAL, ep_recs: recogidas(12, 1), ep_ges: [ENTREGA] } });
+  const c = page.locator("#plnb");
+  for (const [v, t] of [["esg", "GRI 306"], ["dir", "retorno"], ["cla", "Retos"]]) {
+    await page.evaluate(v => { tab(3); setView(v); }, v);
+    await expect(c, v).toContainText("Se activa al contratar el plan Empresa"); await expect(c, v).toContainText(t); await expect(page.locator("#p4 .dash"), v).toBeHidden();
+  }
+  await page.evaluate(() => tab(2));
+  await expect(page.locator("#plne")).toContainText("Se activa al contratar el plan Empresa"); await expect(page.locator("#p2 .subtabs")).toBeHidden(); await expect(page.locator("#dtipo")).toBeHidden();
+  // lo suyo sigue igual: el resumen, las entregas y el informe en PDF
+  for (const v of ["res", "ges", "inf"]) { await page.evaluate(v => { tab(3); setView(v); }, v); await expect(c, v).toHaveCount(0); await expect(page.locator("#p4 .dash"), v).toBeVisible(); }
+  await cambiaPlan(page, "empresa");
+  for (const v of ["esg", "dir", "cla"]) { await page.evaluate(v => setView(v), v); await expect(c, v).toHaveCount(0); await expect(page.locator("#p4 .dash"), v).toBeVisible(); }
+  await page.evaluate(() => tab(2)); await expect(page.locator("#dtipo")).toBeVisible();
+  await sinErrores(err);
+});
+
+test("en el Esencial la carpeta se ve entera, y descargarla es de Empresa", async ({ page }) => {
+  const err = vigilar(page); await abrirEmpresa(page, { extra: { ep_plan: ESENCIAL, ep_recs: recogidas(12, 1), ep_ges: [ENTREGA] } });
+  await page.evaluate(() => cpAbre("carp"));
+  await expect(page.locator("#dircum [data-cp]").first()).toBeVisible(); await expect(page.locator("#plnb")).toHaveCount(0);
+  await expect(page.locator("#cpside .cpno")).toContainText("Empresa");
+  await page.click("#cpzip"); await expect(page.locator("#pldlg")).toBeVisible();
+  await sinErrores(err);
+});
+
+test("en el Esencial, ningún otro camino abre lo de Empresa", async ({ page }) => {
+  const err = vigilar(page); await abrirEmpresa(page, { extra: { ep_plan: ESENCIAL, ep_recs: recogidas(12, 1) } });
+  let bajadas = 0; page.on("download", () => bajadas++);
+  for (const [que, hace] of [["informe anual", () => anPDF(2026)], ["Excel anual", () => anXLSX(2026)], ["CSRD en PDF", () => csrdPDF(2026)], ["CSRD en Excel", () => csrdXLSX(2026)], ["carpeta", () => cpZip()], ["PDF para dirección", () => dirPdf(dirData("mes"))], ["piloto automático", () => auOpen()]]) {
+    await cierra(page); await page.evaluate(hace); await expect(page.locator("#pldlg"), que).toBeVisible();
+  }
+  expect(bajadas).toBe(0);
+  await sinErrores(err);
+});
+
+test("en el Esencial, Inicio y Avisos no llevan a lo que está cerrado, ni se crean retos solos", async ({ page }) => {
+  const err = vigilar(page); await page.clock.setFixedTime(new Date("2026-12-10T10:00:00+01:00"));
+  const R = Array.from({ length: 12 }, (_, i) => ({ id: "b" + i, ts: new Date("2026-12-09T10:00:00+01:00").getTime() - i * 4 * DIA, clase: ["IT", "Comercial"][i % 2], zona: "Planta 1", tipo: ["papel", "resto"][i % 2], kg: 9, reuse: false, est: false }));
+  await abrirEmpresa(page, { extra: { ep_plan: ESENCIAL, ep_recs: R } });
+  await page.evaluate(() => { auRun(); wPreset("all"); });
+  expect(await page.evaluate(() => XS.retos.length)).toBe(0);
+  for (const w of ["liga", "reto", "part", "auto", "dir", "valor", "tend", "cal", "inv"]) await expect(page.locator(`#wg>.w[data-w="${w}"]`), w).toBeHidden();
+  for (const w of ["quick", "mes", "last"]) await expect(page.locator(`#wg>.w[data-w="${w}"]`), w).toBeVisible();
+  expect(await page.evaluate(() => avList().filter(x => ["auto", "reto"].includes(x.k) && !/^meta:/.test(x.id)).map(x => x.id))).toEqual([]);
+  // en la pantalla de la entrada, lo recogido por tipo en vez de la liga
+  await page.evaluate(() => kioOpen()); await expect(page.locator(".kio .klg")).toContainText("Residuos de"); await page.evaluate(() => kioClose());
+  // y al personalizar no se ofrecen
+  await page.evaluate(() => { wPreset("rec"); wEditMode(true); });
+  await expect(page.locator('#wtrc [data-wa="dir"]')).toBeHidden(); await expect(page.locator('#wpre [data-wp="dir"]')).toBeHidden(); await expect(page.locator('#wpre [data-wp="op"]')).toBeVisible();
+  await page.evaluate(() => wEditMode(false)); await cambiaPlan(page, "empresa");
+  await page.evaluate(() => { wPreset("all"); auRun(); });
+  await expect(page.locator('#wg>.w[data-w="dir"]')).toBeVisible(); expect(await page.evaluate(() => XS.retos.length)).toBe(1);
+  await sinErrores(err);
+});
+
+test("los equipos que ya estaban dados de alta se siguen viendo y descargando sin el plan que los incluye", async ({ page }) => {
+  const err = vigilar(page);
+  for (const plan of [ESENCIAL, { ...FIN, src: "cancelado" }]) {
+    await abrirEmpresa(page, { extra: { ep_plan: plan, ep_recs: recogidas(12), ep_inv: [EQUIPO] } }); page.conPlan = plan === ESENCIAL;
+    await page.evaluate(() => tab(2));
+    await expect(page.locator("#plne")).toContainText("Empresa"); await expect(page.locator("#ilist")).toContainText("ThinkPad T480"); await expect(page.locator("#iadd")).toBeHidden(); await expect(page.locator("#p2 .subtabs")).toBeHidden();
+    const [f] = await Promise.all([page.waitForEvent("download"), page.click("#icsv")]); expect(f.suggestedFilename()).toMatch(/\.csv$/);
+  }
+  await sinErrores(err);
+});
+
+test("el Esencial es de una sede: la segunda se crea con Empresa, y quien ya tenía varias sigue anotando en ellas", async ({ page }) => {
+  const err = vigilar(page); await abrirEmpresa(page, { extra: { ep_plan: ESENCIAL, ep_recs: recogidas(12, 1), ep_biz: { nsed: 2 } } });
+  await page.evaluate(() => sedesEdit()); await expect(page.locator("#pldlg")).toBeVisible(); await expect(page.locator("#sdl")).toHaveCount(0);
+  await abrirEmpresa(page, { extra: { ep_plan: ESENCIAL, ep_recs: recogidas(12, 1), ep_xs: SEDES } });
+  await page.evaluate(() => { tab(3); setView("sed"); });
+  await expect(page.locator("#plnb")).toContainText("Se activa al contratar el plan Empresa"); await expect(page.locator("#p4 .dash")).toBeHidden();
+  await page.evaluate(() => sedesEdit()); await expect(page.locator("#sdl .sdc")).toHaveCount(2); await expect(page.locator("#sdadd")).toBeHidden(); await expect(page.locator("#sdpl")).toContainText("Empresa");
+  await cierra(page); const n = (await datos(page))[0];
+  await page.evaluate(() => addRec({ id: rid(), ts: Date.now(), clase: "IT", zona: "Planta 1", tipo: "papel", kg: 2, reuse: false })); expect((await datos(page))[0]).toBe(n + 1);
+  await sinErrores(err);
+});
+
+test("a quien solo anota, en el Esencial no se le enseñan pestañas ni tarjetas cerradas", async ({ page, context }) => {
+  const err = vigilar(page); await nubeFalsa(context, nube({ plan: "esencial", plan_status: "active" }));
+  await anota(page); await page.waitForFunction(() => planGet().id === "esencial");
+  await page.evaluate(() => { tab(3); setView("cla"); });
+  expect(await page.evaluate(() => vistaP4())).toBe("res"); await expect(page.locator('#p4 .subtabs [data-v="cla"]')).toBeHidden(); await expect(page.locator("#plnb")).toHaveCount(0);
+  for (const w of ["liga", "reto"]) await expect(page.locator(`#wg>.w[data-w="${w}"]`)).toBeHidden();
+  expect(await page.evaluate(() => v9Acts().map(a => a[0]).filter(t => ["Liga y retos", "Equipos e inventario"].includes(t)))).toEqual([]);
+  await sinErrores(err);
+});
+
+for (const [l, fin, cerrado, vacio] of [["en", "Your free month has ended", "Challenges and a league between departments", "No handovers logged."], ["ca", "El vostre mes gratuït ha acabat", "Reptes i lliga entre departaments", "No hi ha lliuraments anotats."], ["eu", "Zuen doako hilabetea amaitu da", "Sailen arteko erronkak eta liga", "Ez dago entregarik idatzita."]])
+  test(`los límites se explican también en ${l}`, async ({ page }) => {
+    const err = vigilar(page); await page.addInitScript(l => localStorage.setItem("ep_lang", l), l);
+    await abrirEmpresa(page, { extra: { ep_lang: l, ep_plan: FIN, ep_recs: recogidas(12) } });
+    // nada de la tarjeta se queda en castellano
+    const c = page.locator("#pilfin"); await expect(c).toContainText(fin); await expect(c).not.toContainText(/habéis|anotado|descargar|separado|elegid/);
+    await page.evaluate(() => cpAbre("ges")); await expect(page.locator("#gl")).toContainText(vacio);
+    await page.evaluate(() => planAbre()); await expect(page.locator("#pldlg")).not.toContainText(/Todo lo anotado|Precios sin IVA|Sin fecha de fin/); await cierra(page);
+    await abrirEmpresa(page, { extra: { ep_lang: l, ep_plan: ESENCIAL, ep_recs: recogidas(12, 1) } });
+    await page.evaluate(() => { tab(3); setView("cla"); }); await expect(page.locator("#plnb")).toContainText(cerrado); await expect(page.locator("#plnb")).not.toContainText(/Se activa|Ver tu plan/);
+    await sinErrores(err);
+  });

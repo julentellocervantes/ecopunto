@@ -23,9 +23,9 @@ let BALV="res";
 {const st=$("#p4 .subtabs"),b=v=>st.querySelector('[data-v="'+v+'"]');
  ["res","dir","cla","sed"].concat(CPV).forEach(v=>{const x=b(v);if(x)st.appendChild(x)});
  b("carp").onclick=()=>setView("carp")}
-function cpTabs(){const p=$("#p4"),v=vistaP4(),f=cpFam(v),g=sinGrupos(),no={cla:g&&!conSedes(),sed:g&&!conSedes(),esg:g};
+function cpTabs(){const p=$("#p4"),v=vistaP4(),f=cpFam(v),g=sinGrupos(),eq=esEquipo(),no={cla:g&&!conSedes(),sed:g&&!conSedes(),esg:g};
  p.dataset.fam=f;
- $$("#p4 .subtabs button").forEach(b=>{const k=b.dataset.v;b.hidden=cpFam(k)!==f||(!!no[k]&&k!==v)});
+ $$("#p4 .subtabs button").forEach(b=>{const k=b.dataset.v;b.hidden=cpFam(k)!==f||(!!no[k]&&k!==v)||eq&&!qaVe(k)});
  const h=$("#h4p");if(h&&h.dataset.f!==f){h.dataset.f=f;h.textContent=f==="carp"?"Carpeta de auditoría":"Balance"}}
 /* El menú: qué sección está encendida y dónde va la burbuja de la barra del móvil */
 function cpNav(){cpTabs();const c=curTab===3&&cpFam(vistaP4())==="carp",eq=esEquipo();
