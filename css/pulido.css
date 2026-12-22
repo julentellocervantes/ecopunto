@@ -25,7 +25,8 @@
 
 /* Modo pantalla con mapa: la liga va en una columna estrecha; el nombre del grupo pasa a dos líneas en vez de cortarse */
 .kio .klg .kr b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.1;overflow-wrap:normal;hyphens:manual}
-.kio.kmap .klg .kr{font-size:clamp(.95rem,1.25vw,1.25rem);gap:10px;padding-inline:10px}
+.kio.kmap .klg{gap:4px}
+.kio.kmap .klg .kr{font-size:clamp(.95rem,1.25vw,1.25rem);gap:10px;padding:clamp(4px,.5vw,10px) 10px}
 .kio .klg .kr em{white-space:nowrap}
 
 /* Sin parpadeos al tocar: la animación de entrada de cada widget o caja se ve una sola vez.

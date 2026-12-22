@@ -23,7 +23,8 @@ function balMeses(){const n=new Date(),d0=recDesde(),out=[];
 function balMesesEl(M,x){const el=$("#bm"),box=$("#bmbox"),con=M.filter(m=>m.kg).length;box.toggleAttribute("data-sin",con<2);if(con<2)return;
  const mx=Math.max(1,...M.map(m=>m.kg)),pon=m=>M.length<7||m===x||m.en||m.kg===mx;
  el.innerHTML=`<div class="bmm" role="group" aria-label="Elegir un mes" style="--n:${M.length}">${M.map(m=>`<button type="button" class="bmb${m.en?" en":""}" data-m="${m.a}" aria-pressed="${m===x}"${m.kg?"":" disabled"}><span class="vh">${esc(m.nm)}: ${fmt(m.kg)} kg</span><b${pon(m)?"":' class="oc"'}>${kgCorto(m.kg,mx)}</b><i style="--k:${(m.kg/mx).toFixed(3)}"></i><small>${m.m}</small></button>`).join("")}</div><p class="hint">Tocad un mes para ver solo ese mes. El de rayas aún no ha acabado.</p>`}
-function balMira(a){BMES=BMES===a?0:a;panel();const f=$(`#bm [data-m="${a}"]`);if(f)f.focus({preventScroll:true})}
+let BMIRA=false;
+function balMira(a){BMES=BMES===a?0:a;BMIRA=true;panel();BMIRA=false;const f=$(`#bm [data-m="${a}"]`);if(f)f.focus({preventScroll:true})}
 $("#bm").addEventListener("click",e=>{const b=e.target.closest(".bmb");if(b)balMira(+b.dataset.m)});
 $("#btodo").onclick=()=>balMira(BMES);
 /* v51 · Dónde se anotó, sin repetir: «Cocina», no «Cocina · Cocina», y nada si solo hay un sitio */
@@ -31,7 +32,7 @@ const dondeDe=r=>[CLASES.length>1||r.clase!==CLASES[0]?r.clase:"",(ZONAS.length>
 function panel(){const s=stats(),pr=Math.min(1,s.mes/goal),pg=$("#pg"),M=balMeses(),x=M.find(m=>m.a===BMES&&m.kg)||null;if(!x)BMES=0;
  const L=x?x.L:M.length?recs.filter(r=>r.ts>=M[0].a):recs,q=stats(L),dias=new Set(L.map(r=>new Date(r.ts).toDateString())).size,ant=x&&M[M.indexOf(x)-1];
  count($("#rpct"),Math.round(pr*100),0," %");$("#rtxt").textContent=fmt(s.mes)+" de "+fmt(goal)+" kg este mes";$("#goal").value=String(goal).replace(".",",");
- pg.style.setProperty("--lvl",0);requestAnimationFrame(()=>requestAnimationFrame(()=>pg.style.setProperty("--lvl",pr)));
+ if(!BMIRA){pg.style.setProperty("--lvl",0);requestAnimationFrame(()=>requestAnimationFrame(()=>pg.style.setProperty("--lvl",pr)))} // al mirar otro mes, el cubo de este no se vacía
  balMesesEl(M,x);$("#btodo").hidden=!x;
  $("#bper").textContent=x?x.nm:M.length&&recDesde()<M[0].a?"Últimos 12 meses":"Todo el historial";
  /* con el mes anterior, si se anotaba desde el principio y el que se mira ya ha acabado */

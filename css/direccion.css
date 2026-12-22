@@ -32,9 +32,9 @@
 @media (max-width:600px){.dirtr:not(.dirtr6){gap:4px}.dirtr:not(.dirtr6):has(>:nth-child(9))>.dirm:nth-last-child(even)>:is(.dirv,em){visibility:hidden}.dirtr:not(.dirtr6) small{font-size:.66rem}}
 /* Acciones */
 .dirac{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.dirac li{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:var(--r2,10px);border-left:4px solid var(--dim);background:color-mix(in srgb,var(--paper) 90%,var(--field))}
+.dirac li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 12px;border-radius:var(--r2,10px);border-left:4px solid var(--dim);background:color-mix(in srgb,var(--paper) 90%,var(--field))}
 .dirac li.p3{border-left-color:var(--rojo,#C23A2C)}.dirac li.p2{border-left-color:var(--amar,#F2C21F)}
-.dirac .wmini{align-self:flex-start}
+.dirac li>span{flex:1 1 15rem}.dirac .wmini{flex:none}
 .dirok{margin:0;font-weight:700;color:var(--ac,#2B8150)}
 /* Departamentos */
 .dirtb{width:100%;border-collapse:collapse;font-size:.92rem}

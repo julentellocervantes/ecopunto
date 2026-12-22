@@ -85,7 +85,12 @@ function m3View(L,host,o){o=o||{};const C=m3Col(o.dark),V={L,host,o,C,tw:[],sel:
  /* cámara: punto de mira, distancia y ángulos */
  V.goal={tx:0,ty:0,tz:0,d:40,az:.62,po:.92};V.cur=Object.assign({},V.goal);
  V.frame=(instant)=>{const m=V.m;if(!m)return;const k=V.all?0:V.m.floors.findIndex(f=>f.userData.fi===V.fi),S=Math.max(m.W,m.H),ht=V.all?(m.n-1)*M3FH*1.5/2:Math.max(0,k)*M3FH;
-  V.goal.tx=0;V.goal.tz=0;V.goal.ty=ht+.8;V.goal.d=S*(cam.aspect<1?2.6:cam.aspect<1.5?1.95:1.7)+(V.all?m.n*M3FH*1.6:0);if(!V.o.interactive)V.goal.d*=.82;if(instant)Object.assign(V.cur,V.goal)};
+  V.goal.tx=0;V.goal.tz=0;V.goal.ty=ht+.8;V.goal.d=S*(cam.aspect<1?2.6:cam.aspect<1.5?1.95:1.7)+(V.all?m.n*M3FH*1.6:0);if(!V.o.interactive)V.goal.d*=.82;if(V.o.auto&&!V.o.interactive)V.cabe(V.all?(m.n-1)*M3FH*1.5:Math.max(0,k)*M3FH);if(instant)Object.assign(V.cur,V.goal)};
+ /* v51 · la que gira sola (modo pantalla): la distancia justa para que ninguna esquina se salga en toda la vuelta, y centrada */
+ V.cabe=(alto)=>{const m=V.m,G=V.goal,t=Math.tan(cam.fov*Math.PI/360),sp=Math.sin(G.po),cp=Math.cos(G.po),X=m.W/2+.5,Z=m.H/2+.5,Y=[-.4,alto+M3WH+.8],P=[];
+  for(const x of[-X,X])for(const z of[-Z,Z])for(const y of Y)P.push([Math.hypot(x,z),Math.atan2(x,z),y]);
+  const mide=d=>{let mx=0,a=9,b=-9;for(let i=0;i<36;i++)for(const [r,an,y] of P){const u=an+i*Math.PI/18,h=r*Math.cos(u),v=y-G.ty,f=d-h*sp-v*cp,nx=Math.abs(r*Math.sin(u))/(f*t*cam.aspect),ny=(v*sp-h*cp)/(f*t);if(f<1)return[9,-9,9];mx=Math.max(mx,nx);a=Math.min(a,ny);b=Math.max(b,ny)}return[mx,a,b]};
+  for(let n=0;n<4;n++){let lo=5,hi=400,q;for(let i=0;i<20;i++){const d=(lo+hi)/2;q=mide(d);if(q[0]<=.96&&(q[2]-q[1])/2<=.96)hi=d;else lo=d}G.d=hi;q=mide(hi);G.ty+=(q[1]+q[2])/2*hi*t/sp}};
  V.floor=(fi,instant)=>{V.fi=fi;const m=V.m;if(!m)return;let k=m.floors.findIndex(f=>f.userData.fi===fi);if(k<0)k=0;
   m.floors.forEach((f,j)=>{const u=f.userData;u.tf=V.all||j<=k?1:0;u.tl=V.all?j*M3FH*.5:j>k?M3FH*1.4:0;u.ts=V.all||j===k?1:.0;if(instant){u.fade=u.tf;u.lift=u.tl;m3Apply(f)}});
   m.labels.forEach(s=>s.visible=V.all||s.userData.fi===fi);V.frame(instant)};

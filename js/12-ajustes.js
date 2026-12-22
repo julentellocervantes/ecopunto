@@ -66,7 +66,7 @@ sbInit();{const c=S.get("ep_org",""),oc=c&&S.get("ep_orgc_"+c,null);if(c&&sb&&oc
 /* ---------- Inicio ---------- */
 fit();["resize","orientationchange","pageshow","focusin","focusout"].forEach(e=>window.addEventListener(e,()=>{fitSoon();if(e==="orientationchange")setTimeout(fit,250)}));
 if(window.visualViewport){visualViewport.addEventListener("resize",fitSoon)}document.addEventListener("visibilitychange",()=>{if(!document.hidden)fitSoon()});
-document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches("input,select,textarea")&&e.target.type!=="range")setTimeout(()=>{try{e.target.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}},320)});
+document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches("input,select,textarea")&&e.target.type!=="range")setTimeout(()=>{if(document.activeElement!==e.target)return;try{e.target.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}},320)});
 setZ();setCalm(S.get("ep_calm",false)===true||matchMedia("(prefers-reduced-motion:reduce)").matches,0);
 const wl=$("#wl"),app=$("#app");
 function enter(ya){if(!wl.isConnected)return;S.set("ep_seen",1);app.inert=false;document.removeEventListener("keydown",esc2);const fin=()=>{wl.remove();if($("#onb").hidden)$("#h0").focus({preventScroll:true})};

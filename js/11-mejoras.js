@@ -205,8 +205,8 @@ function kioClock(){if(!KIO)return;const n=new Date(),t=KIO.querySelector(".kclo
 function kioRender(){if(!KIO)return;const s=stats(),n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),mr=recs.filter(r=>r.ts>=M0);
  /* Sin departamentos no hay liga: se enseña de qué es lo recogido, con el color de cada contenedor */
  const sg=sinGrupos(),P={},ML=n.toLocaleDateString("es-ES",{month:"long"});if(sg)mr.forEach(r=>P[r.tipo]=(P[r.tipo]||0)+r.kg);
- const e=(sg?Object.entries(P).sort((a,b)=>b[1]-a[1]):ligaDe(mr)).slice(0,6),mx=e.length?e[0][1]:1,pr=Math.min(1,s.mes/goal),ids=TON.length?TON:Object.keys(T),t=T[ids[(Math.floor(Date.now()/DAY)+TIPI)%ids.length]],nm=(cloud()?ORG.name:CFG.nombre)||"EcoPunto";
- const td=qToday(),mm=(()=>{let m=monthly(6);while(m.length>2&&!m[0].n)m=m.slice(1);return m})(),mmx=Math.max(1,...mm.map(x=>x.kg)),last=recs.slice(0,5),first=!KIO.dataset.r,R=54,C=2*Math.PI*R,qr=cloud()?(()=>{try{return qrSVG(invUrl(),"M")}catch(x){return""}})():"";
+ const e=(sg?Object.entries(P).sort((a,b)=>b[1]-a[1]):ligaDe(mr)).slice(0,10),mx=e.length?e[0][1]:1,pr=Math.min(1,s.mes/goal),ids=TON.length?TON:Object.keys(T),t=T[ids[(Math.floor(Date.now()/DAY)+TIPI)%ids.length]],nm=(cloud()?ORG.name:CFG.nombre)||"EcoPunto";
+ const td=qToday(),mm=(()=>{let m=monthly(6);while(m.length>2&&!m[0].n)m=m.slice(1);return m})(),mmx=Math.max(1,...mm.map(x=>x.kg)),last=recs.slice(0,12),first=!KIO.dataset.r,R=54,C=2*Math.PI*R,qr=cloud()?(()=>{try{return qrSVG(invUrl(),"M")}catch(x){return""}})():"";
  KIO.dataset.r=1;KIO.classList.toggle("kfirst",first);KIO.classList.toggle("kwq",!!qr);
  const row=Array(6).fill(esc(nm.toUpperCase())).join("<i>✦</i>");
  KIO.innerHTML=`<div class="kmq" aria-hidden="true">${[0,1,2,3].map(i=>`<div class="omr${i%2?" rv":""}" style="--d:${160+i*30}s"><span>${row}<i>✦</i></span><span>${row}<i>✦</i></span></div>`).join("")}</div>
@@ -218,7 +218,7 @@ function kioRender(){if(!KIO)return;const s=stats(),n=new Date(),M0=new Date(n.g
  <div class="kc kk kco" style="--i:2"><p>CO<sub>2</sub> evitado</p><span class="kn">${fmt(s.co2)}<small> kg</small></span><small>como ${fq(s.co2/0.15)} km sin coche</small></div>
  ${qr?`<div class="kc kqr" style="--i:3"><p>Únete y anota</p><div class="kq">${qr}</div><span class="kcode">${esc(ORG.code)}</span></div>`:""}
  <div class="kc klg${sg?" ktp":""}" style="--i:4"><p>${sg?`Residuos de ${ML}`:`Liga de ${esc(GP.toLowerCase())} · ${ML}`}</p>${e.length?e.map(([c,v],i)=>`<div class="kr" style="--w:${v/mx*100}%;--d:${i*90}ms${sg?`;--c:${(T[c]||T.resto).c}`:""}"><span>${sg?"":i+1}</span><b>${esc(sg?tipoC(c):c)}</b><em>${fmt(v)} kg</em></div>`).join(""):"<small>Aún sin registros este mes</small>"}</div>
- <div class="kc kch" style="--i:5"><p>Evolución mensual</p><div class="kbars">${mm.map((x,i)=>`<span><em>${fmt(x.kg)}</em><i style="--h:${Math.max(2,x.kg/mmx*100)}%;--d:${i*80}ms"></i><small>${x.k.split(" ")[0]}</small></span>`).join("")}</div></div>
+ <div class="kc kch" style="--i:5"><p>Evolución mensual</p><div class="kbars">${mm.map((x,i)=>`<span><em>${kgCorto(x.kg,mmx)}</em><i style="--h:${Math.max(2,x.kg/mmx*100)}%;--d:${i*80}ms"></i><small>${x.k.split(" ")[0]}</small></span>`).join("")}</div></div>
  <div class="kc klast" style="--i:6"><p>Últimas recogidas</p>${last.length?`<ul>${last.map(r=>`<li style="--c:${(T[r.tipo]||T.resto).c}"><i></i><b>${fmt(r.kg)} kg</b><span>${esc((T[r.tipo]||{n:r.tipo}).n.split(/ y | \(| de cocina| usad/)[0])}${sg?"":` · ${esc(r.clase)}`}</span><em>${ago(r.ts)}</em></li>`).join("")}</ul>`:"<small>Todavía no hay recogidas</small>"}</div>
  <div class="kc ktip" style="--c:${t.c};--i:7"><p>¿Sabías que…?</p><b>${esc(t.n)}</b><span>${esc(t.t)}</span></div>
  </section><footer class="kft"><span>Se actualiza solo cada 15 segundos</span><span>Esc o × para salir</span></footer>`;

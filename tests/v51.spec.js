@@ -171,11 +171,20 @@ test("sin departamentos no se habla de ligas ni de tablas de una fila", async ({
 });
 
 test("el modo pantalla cabe en un móvil, en un monitor y en una tele", async ({ page }) => {
-  await abrir(page, { cfg: HOTEL, R: rutina(40, [["organico", 30, "Cocina", "Cocina"], ["resto", 14, "Pisos", "Plantas"], ["vidrio", 9, "Cocina", "Cocina"]]) });
+  await abrir(page, { cfg: HOTEL, R: rutina(40, [["organico", 60, "Cocina", "Cocina"], ["resto", 24, "Pisos", "Plantas"], ["vidrio", 19, "Sala", "Comedor"], ["papel", 6, "Mantenimiento", "Plantas"], ["envases", 5, "Pisos", "Plantas"]]) });
   await page.evaluate(() => { document.documentElement.requestFullscreen = async () => {}; kioOpen(); }); // a pantalla completa no se puede cambiar el tamaño
-  for (const [width, height] of [[360, 740], [1366, 768], [1920, 1080]]) {
-    await page.setViewportSize({ width, height }); await page.waitForTimeout(250);
-    expect(await page.evaluate(() => { const W = innerWidth; return [...document.querySelectorAll(".kio .kc, .kio .kh, .kio .kc *")].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > W + 1 || r.left < -1); }).map(e => e.className || e.tagName); }), width + " px").toEqual([]);
+  // el texto que se queda fuera de su tarjeta o de la pantalla: antes, en un portátil, la liga y la gráfica salían cortadas
+  const cortado = () => page.evaluate(() => { const W = innerWidth, o = [];
+    document.querySelectorAll(".kio .kc").forEach(c => { const R = c.getBoundingClientRect(), t = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); let n;
+      while (n = t.nextNode()) { if (!n.data.trim() || n.parentElement.closest("svg")) continue; const g = document.createRange(); g.selectNodeContents(n); const q = g.getBoundingClientRect(); if (q.width && !n.parentElement.matches("b,span") && (q.bottom > R.bottom + 1 || q.right > Math.min(R.right, W) + 1 || q.left < R.left - 1)) o.push(n.data.trim()); else if (q.bottom > R.bottom + 1) o.push(n.data.trim()); } });
+    return o; });
+  for (const mapa of [false, true]) {
+    if (mapa) await page.evaluate(() => { MAP.pl = [{ id: "pb", n: "Planta baja", W: 40, H: 24, bg: "", bo: .35, rs: [{ id: "a", n: "Cocina", x: 0, y: 0, w: 20, h: 24, z: "", g: "", za: false }, { id: "b", n: "Sala", x: 20, y: 0, w: 20, h: 24, z: "", g: "", za: false }], it: [{ id: "c", n: "C1", t: "papel", x: 5, y: 5, z: "", l: 120, k: 0, e: 0 }] }]; S.set("ep_map", MAP); kioRender(); });
+    for (const [width, height] of [[360, 740], [844, 390], [1024, 768], [1366, 768], [1920, 1080]]) {
+      await page.setViewportSize({ width, height }); await page.waitForTimeout(400);
+      expect(await cortado(), `${width}×${height}${mapa ? " con mapa" : ""}`).toEqual([]);
+      expect(await page.locator(".kio .klg .kr").count(), `${width}×${height}: la liga, entera`).toBe(4);
+    }
   }
 });
 
@@ -279,4 +288,36 @@ test("en el ordenador, las tarjetas de Inicio encajan y cada zona dice cuánto s
   await ve(page, "res");
   await expect(page.locator("#bz .bar").filter({ hasText: "Cocina" })).toContainText("100 % separado del resto");
   await expect(page.locator("#bz .bar").filter({ hasText: "Plantas" })).toContainText("30 % separado del resto");
+});
+
+test("inventario de equipos: alta, borrado con certificado, salida que suma a las recogidas, y eliminar se deshace", async ({ page }) => {
+  await abrir(page, { cfg: HOTEL, R: rutina(5, [["organico", 30, "Cocina", "Cocina"]]) });
+  await page.evaluate(() => { tab(2); eView("inv"); });
+  await expect(page.locator("#ist")).toBeHidden(); // sin aparatos no hay resumen a cero
+  await page.fill("#imod", "Portátil de recepción"); await page.fill("#ikg", "2,1"); await page.locator("#iadd").click();
+  const it = page.locator("#ilist details").first();
+  await expect(it.locator(".nm")).toHaveText("Portátil de recepción"); await expect(it.locator(".tag")).toHaveText("Pendiente de borrado");
+  // el nombre se lee de seguido: antes, en el móvil, salía una palabra por línea
+  expect(await it.locator(".nm").evaluate(e => e.getBoundingClientRect().width)).toBeGreaterThan(150);
+  // y la lista va antes que el formulario
+  expect(await page.evaluate(() => document.querySelector("#ilist").getBoundingClientRect().top < document.querySelector("#iadd").getBoundingClientRect().top)).toBe(true);
+  await it.locator('[data-act="bor"]').click(); await expect(it.locator(".err")).toHaveText("Escribe quién ha hecho el borrado.");
+  await it.locator('input[id^="br-"]').fill("Mantenimiento"); await it.locator('input[id^="bk-"]').check(); await it.locator('[data-act="bor"]').click();
+  await expect(it.locator(".tag")).toHaveText("Datos borrados"); await expect(it.locator(".ivd")).not.toContainText("Hay que borrarlos");
+  const [d] = await Promise.all([page.waitForEvent("download"), it.locator('[data-act="cert"]').click()]);
+  expect(d.suggestedFilename()).toMatch(/^Certificado_borrado_EQ-\d{4}-001\.pdf$/);
+  const n = await page.evaluate(() => recs.length);
+  await it.locator('[data-act="sal"]').click(); await expect(it.locator(".tag")).toHaveText("Salida registrada");
+  expect(await page.evaluate(() => [recs.length, recs[0].tipo, recs[0].kg])).toEqual([n + 1, "electronica", 2.1]);
+  await it.locator('[data-act="del"]').click(); await expect(page.locator("#ilist details")).toHaveCount(0);
+  await page.locator('#epdel [data-u="1"]').click(); await expect(page.locator("#ilist details")).toHaveCount(1);
+  expect(await page.evaluate(() => S.get("ep_inv", []).length)).toBe(1);
+});
+
+test("inventario de equipos: traducido entero", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("ep_lang", "en"));
+  await abrir(page, { cfg: { ...HOTEL, nombre: "Hotel X" } });
+  await page.evaluate(() => { const D = Date.now(); INV = [{ id: "a", cod: "EQ-1", ts: D, tipo: "portatil", mod: "", ser: "", grupo: "Cocina", zona: "Cocina", kg: 2, dec: "Reparar", bor: null, sal: null }, { id: "b", cod: "EQ-2", ts: D, tipo: "monitor", mod: "", ser: "", grupo: "Cocina", zona: "Cocina", kg: 5, dec: "Reciclar", bor: null, sal: null }]; tab(2); eView("inv"); document.querySelectorAll("#ilist details").forEach(d => d.open = true); });
+  await expect(page.locator("#ilist .tag").first()).toHaveText("Wipe pending");
+  await expect.poll(() => page.locator("#ilist").innerText()).not.toMatch(/[áéíóúñ]|\b(borrado|salida|equipo|datos|guardar|eliminar|fecha)\b/i);
 });

@@ -399,6 +399,8 @@ html[data-pro] :is(#main,.qlm) .box>h3:first-child{font:900 1.4rem/1.08 var(--di
 #p4 .box:has(>#dirsum)>*,#dirsum>*{flex:none}
 #p4 .box>#dirsum{flex:1 0 auto}
 #dirsum>.dirbt{margin-top:auto;padding-top:14px}
+/* si la tarjeta es más alta que lo que dice, el sitio es para las cifras, no para un hueco */
+#dirsum>.dirk{flex:1 0 auto;grid-auto-rows:1fr}#dirsum .dirkt{display:flex;flex-direction:column;justify-content:center}
 /* Los avisos de abajo, en una línea si caben: iban a la mitad de la pantalla y partían «21,5 / kg» */
 .toast{width:max-content;max-width:min(92vw,560px)}
 /* Con pocos meses, las barras van juntas y en el centro */
@@ -640,3 +642,25 @@ html[data-pro] #p1 .w-find .quick .qa{white-space:normal}
 .cpq .wmini{margin:0}
 /* cuatro accesos en la hoja de la organización: dos y dos, no tres y uno suelto */
 @media (max-width:480px){.mvtl:has(>.mvt:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- Inventario de equipos ---------- */
+html[data-pro] .inv summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto 14px;align-items:center;column-gap:12px;min-height:60px;padding:12px 0}
+html[data-pro] .inv summary::after{content:"";grid-column:4;grid-row:1/3;width:9px;height:9px;border:solid var(--dim);border-width:0 2px 2px 0;rotate:45deg;translate:0 -3px;transition:rotate .2s}
+html[data-pro] .inv[open] summary::after{rotate:225deg;translate:0 2px}
+.inv .ivi{grid-column:1;grid-row:1/3;font-size:1.6rem;line-height:1}.inv .ivi .ic,.inv .ivi svg{width:1.7rem;height:1.7rem}
+html[data-pro] .inv .nm{grid-column:2;font:800 1.02rem/1.25 var(--sans);overflow-wrap:anywhere}
+html[data-pro] .inv .code{grid-column:2;font:600 .86rem/1.35 var(--sans);color:var(--dim)}
+html[data-pro] .inv .tag{grid-column:3;grid-row:1/3;display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:999px;background:color-mix(in srgb,var(--c) 12%,var(--paper));color:var(--ink);font:700 .82rem/1.2 var(--sans)!important;white-space:nowrap}
+.inv .tag::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
+#ilist .inv,#p2 .cols>.box{scroll-margin-top:130px}#p2 .box:has(>#ivnew){position:relative}#ivnew{position:absolute;top:18px;right:18px;margin:0}
+.ivd{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 20px;margin:4px 0 16px}
+.ivd dt{font:600 .84rem var(--sans);color:var(--dim)}.ivd dd{margin:1px 0 0;font-weight:700;overflow-wrap:anywhere}.ivd dd small{display:block;margin-top:2px;font:500 .84rem/1.35 var(--sans);color:var(--dim)}
+html[data-pro] .iform{border:1px solid var(--pline)}
+html[data-pro] #p2 .cols.tb>.tbw[hidden]{display:none!important}
+.ivq{margin:0 0 14px;color:var(--dim)}.ivp{list-style:none;counter-reset:p;margin:0;padding:0;display:grid;gap:18px}
+.ivp li{counter-increment:p;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:8px}.ivp li::before{content:counter(p);grid-row:1/3;font:900 2rem/1 var(--disp);color:var(--verde)}
+.ivp b{font:800 1rem/1.3 var(--sans)}.ivp span{grid-column:2;color:var(--dim);font-size:.92rem;line-height:1.4}
+.ivf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0 12px}
+.inv .foot{text-align:left;margin:0 0 6px}.ivx{display:block;margin:6px 0 14px}
+@media (min-width:700px){.inv .btn{width:auto;min-width:230px}}
+@media (max-width:560px){html[data-pro] .inv summary{grid-template-columns:auto minmax(0,1fr) 14px}html[data-pro] .inv summary::after{grid-column:3}html[data-pro] .inv .tag{grid-column:2;grid-row:3;justify-self:start;margin-top:7px}.ivd{grid-template-columns:1fr 1fr;gap:12px 14px}}

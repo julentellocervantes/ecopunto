@@ -19,7 +19,9 @@ const root=document.documentElement;let calm=false;
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.ms=Math.min(8000,Math.max(2200,String(m).length*60));toast.h=setTimeout(()=>t.classList.remove("on"),toast.ms)}
 {const t=$("#toast");if(t){t.addEventListener("click",()=>{clearTimeout(toast.h);t.classList.remove("on")});
  t.addEventListener("mouseenter",()=>clearTimeout(toast.h));t.addEventListener("mouseleave",()=>{if(t.classList.contains("on"))toast.h=setTimeout(()=>t.classList.remove("on"),1500)})}}
-function count(el,to,dec,suf){suf=suf||"";if(calm){el.textContent=fmt(to)+suf;return}const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/800),e=1-Math.pow(1-p,3);el.textContent=fmt(to*e)+suf;if(p<1)requestAnimationFrame(f)})(t0)}
+/* v51 · Una cifra que no cambia se queda quieta, y la que cambia va de la que había a la nueva (no desde cero) y sin decimales si es entera */
+function count(el,to,dec,suf){suf=suf||"";const de=el._de||0,n=el._n=(el._n||0)+1,ent=Number.isInteger(to)&&Number.isInteger(de);el._de=to;if(calm||de===to){el.textContent=fmt(to)+suf;return}
+ const t0=performance.now();(function f(t){if(el._n!==n)return;const p=Math.max(0,Math.min(1,(t-t0)/800)),v=de+(to-de)*(1-Math.pow(1-p,3));el.textContent=fmt(ent?Math.round(v):v)+suf;if(p<1)requestAnimationFrame(f)})(t0)}
 /* v51 · el consejo sale entero: letra a letra se tardaba en leer, movía la tarjeta y en otro idioma empezaba en castellano */
 function type(el,txt){el.textContent=txt}
 function seg(id,opts,val,cb){const w=$(id),lb=w.parentNode.querySelector(".lb");w.setAttribute("role","radiogroup");if(lb){lb.id=lb.id||id.slice(1)+"L";w.setAttribute("aria-labelledby",lb.id)}w.innerHTML="";

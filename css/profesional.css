@@ -103,7 +103,7 @@ html[data-pro] .steps li::before{width:26px;height:26px;border:0!important;borde
 /* Equipos: rejilla propia y estable (formulario | resultado; la lista de equipos a todo lo ancho) */
 html[data-pro] #p2 .cols.tb{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;grid-template-rows:none!important;grid-auto-rows:auto!important;gap:16px!important;align-items:start}
 html[data-pro] #p2 .cols.tb>.tbw{grid-column:auto!important;grid-row:auto!important;position:relative!important;top:auto!important}
-html[data-pro] #p2 .cols.tb>.tbw:has(#ilist){grid-column:1 / -1!important}
+html[data-pro] #p2 .cols.tb:not(.ivno)>.tbw:has(#ilist){grid-column:1 / -1!important}
 html[data-pro] #p2 .cols.tb>.tbw.tbflex{display:flex!important;flex-direction:column;gap:12px}
 @media (max-width:760px){html[data-pro] #p2 .cols.tb{grid-template-columns:minmax(0,1fr)!important}}
 /* Cifras pequeñas legibles: nada por debajo de 13 px */
