@@ -120,17 +120,21 @@ function gCuadreData(y){const a=new Date(+y,0,1).getTime(),b=new Date(+y+1,0,1).
  GES.filter(e=>String(e.f).slice(0,4)===String(y)).forEach(e=>{N(e.t).ges+=e.kg;if(!(U[e.t]>=e.f))U[e.t]=e.f});
  recs.filter(r=>r.ts>=a&&r.ts<b&&r.tipo!=="resto").forEach(r=>{const x=N(r.tipo);x.app+=r.kg;if(U[r.tipo]&&isoD(r.ts)>U[r.tipo])x.cas+=r.kg});
  return Object.values(M).map(x=>{const s=x.app-x.cas;return Object.assign(x,{dif:x.ges-s,pc:s>0?(x.ges-s)/s*100:null})}).sort((p,q)=>(q.app+q.ges)-(p.app+p.ges))}
+const gCuEst=x=>!x.ges?["sin","Sin entrega al gestor"]:!x.app?["sin","Sin anotar en la app"]:Math.abs(x.pc)<=15?["ok","Cuadra"]:["dif",x.pc>0?"El gestor certifica más":"El gestor certifica menos"];
+/* Para el CSV y el Excel de la carpeta: se compara lo anotado hasta la última entrega; lo de después está por entregar */
+const GCU_W=[28,30,20,16,14,16,26],gCuFilas=(y,n,pc)=>[["Residuo","Anotado hasta la última entrega (kg)","Según el gestor (kg)","Diferencia (kg)","Diferencia (%)","Por entregar (kg)","Estado"],
+ ...gCuadreData(y).map(x=>[T[x.t]?T[x.t].n:x.t,n(x.app-x.cas),n(x.ges),x.ges&&x.app?n(x.dif):"",x.ges&&x.pc!==null?pc(x.pc):"",x.cas>.05?n(x.cas):"",gCuEst(x)[1]])];
 function gCuadre(){const box=$("#gcuab");if(!box)return;
  const ys=[...new Set(recs.map(r=>new Date(r.ts).getFullYear()).concat(GES.map(e=>+String(e.f).slice(0,4))).filter(y=>y>2000))].sort((a,b)=>b-a);if(!ys.length)ys.push(new Date().getFullYear());
  if(!ys.map(String).includes(GCY))GCY=String(ys[0]);
- const D=gCuadreData(GCY),est=x=>!x.ges?["sin","Sin entrega al gestor"]:!x.app?["sin","Sin anotar en la app"]:Math.abs(x.pc)<=15?["ok","Cuadra"]:["dif",x.pc>0?"El gestor certifica más":"El gestor certifica menos"];
+ const D=gCuadreData(GCY);
  box.innerHTML=`<div class="sdtop"><label for="gcuy">Año</label><select id="gcuy">${ys.map(y=>`<option${String(y)===GCY?" selected":""}>${y}</option>`).join("")}</select></div>
  ${D.length?`<div class="gimpw" tabindex="0" role="region" aria-label="Tabla"><table class="v9tb gcut"><caption class="vh">Kilos anotados frente a kilos del gestor</caption><thead><tr><th scope="col">Residuo</th><th scope="col">En la app (kg)</th><th scope="col">Del gestor (kg)</th><th scope="col">Diferencia</th><th scope="col">Estado</th></tr></thead><tbody>
- ${D.map(x=>{const[e,t]=est(x);return`<tr class="gc-${e}"><td>${esc(T[x.t]?T[x.t].n:x.t)}</td><td>${fmt(x.app)}</td><td>${fmt(x.ges)}</td><td>${x.pc===null||!x.ges?"—":(x.pc>0?"+":"")+Math.round(x.pc)+" %"}</td><td>${t}${x.cas>.05?`<small>Por entregar: ${fmt(x.cas)} kg</small>`:""}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">Aún no hay recogidas ni entregas este año.</p>`}
- <p class="foot">Una diferencia de hasta el 15 % es normal (humedad, taras, recogidas a caballo entre dos meses). Si es mayor, revisa los kilos estimados y que cada retirada esté registrada.</p>
+ ${D.map(x=>{const[e,t]=gCuEst(x);return`<tr class="gc-${e}"><td>${esc(T[x.t]?T[x.t].n:x.t)}</td><td>${fmt(x.app-x.cas)}</td><td>${fmt(x.ges)}</td><td>${x.pc===null||!x.ges?"—":(x.pc>0?"+":"")+Math.round(x.pc)+" %"}</td><td>${t}${x.cas>.05?`<small>Por entregar: ${fmt(x.cas)} kg</small>`:""}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">Aún no hay recogidas ni entregas este año.</p>`}
+ <p class="foot">Se compara lo anotado hasta la última entrega de cada residuo. Una diferencia de hasta el 15 % es normal (humedad, taras, recogidas a caballo entre dos meses). Si es mayor, revisa los kilos estimados y que cada retirada esté registrada.</p>
  ${D.length?`<button type="button" class="btn ghost" id="gcucsv">Descargar el cuadre (CSV)</button>`:""}`;
  $("#gcuy").onchange=e=>{GCY=e.target.value;gCuadre()};
- const c=$("#gcucsv");if(c)c.onclick=()=>{const rows=[["Residuo","Anotado en la app (kg)","Por entregar (kg)","Según el gestor (kg)","Diferencia (kg)","Diferencia (%)"]].concat(D.map(x=>[T[x.t]?T[x.t].n:x.t,x.app.toFixed(1).replace(".",","),x.cas.toFixed(1).replace(".",","),x.ges.toFixed(1).replace(".",","),x.dif.toFixed(1).replace(".",","),x.pc===null?"":Math.round(x.pc)]));
+ const c=$("#gcucsv");if(c)c.onclick=()=>{const rows=gCuFilas(GCY,v=>v.toFixed(1).replace(".",","),v=>Math.round(v));
   saveFile(`Cuadre_gestor_${fslug()}_${GCY}.csv`,"\ufeff"+rows.map(r=>r.map(csvQ).join(";")).join("\n"))}}
 
 /* ---------- Enganche en Balance › Gestores ---------- */

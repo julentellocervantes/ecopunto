@@ -14,8 +14,9 @@ const rpEtq=k=>(cpA().etq||{})[k];
 function rpPend(){const sin=[],vieja=[];rpTipos().forEach(k=>{const c=enCasa(k),e=rpEtq(k);if(!c.ini)return;if(!e)sin.push(k);else if(c.ult&&e.f&&e.f<=c.ult)vieja.push(k)});return{sin,vieja}}
 
 /* ---------- 1. Avisos ---------- */
-{const l0=avList;avList=function(){const L=l0.apply(this,arguments);try{const X=[];
- dirCumple().pel.filter(p=>p.dd>=150).slice(0,4).forEach(p=>{const d=new Date(p.ini);d.setMonth(d.getMonth()+6);const x=d<Date.now();
+{const l0=avList;avList=function(){const L=l0.apply(this,arguments);if(esEquipo())return L;/* las entregas las lleva quien es responsable: el móvil de quien anota no las tiene */
+ try{const X=[];
+ dirCumple().pel.filter(p=>p.dd>=150).slice(0,4).forEach(p=>{const d=p.fin,x=d<Date.now();
   X.push({id:"pel:"+p.k+":"+(x?"x"+Math.floor(p.dd/30):p.dd>=168?"2":"1"),k:"carpeta",ic:xic("warn"),t:T[p.k].n,d:x?`Lleva ${p.dd} días guardado. El máximo son 6 meses.`:`Hay que entregarlo al gestor antes del ${cpFecha(isoD(d))}.`,a:{au:"pel",lb:"Registrar entrega",t:p.k}})});
  L.unshift(...X);
  if(cpProd()){const v=rpPend().vieja;if(v.length)L.push({id:"etq:"+v.map(k=>k+rpEtq(k).f).join(),k:"carpeta",ic:xic("doc"),t:v.length===1?"Etiqueta por renovar":"Etiquetas por renovar",d:v.map(k=>T[k].n).join(", "),a:{au:"etq",lb:"Imprimir"}})}

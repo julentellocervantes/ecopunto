@@ -226,7 +226,7 @@ function mpFocusSide(){if(innerWidth<760){const s=$("#mpside");s&&s.scrollIntoVi
 function mpRoomAt(pt){const p=mpCur();return p.rs.filter(r=>pt.x>=r.x&&pt.x<=r.x+r.w&&pt.y>=r.y&&pt.y<=r.y+r.h).sort((a,b)=>a.w*a.h-b.w*b.h)[0]||null}
 function mpPlaceAt(pt){const p=mpCur(),b=MPO.place;mpPush();const rm=mpRoomAt(pt),z=b.z||(rm&&rm.z)||"";
  const it={id:mpId(),x:mpClamp(Math.round(pt.x*2)/2,.5,p.W-.5),y:mpClamp(Math.round(pt.y*2)/2,.5,p.H-.5),t:b.t,n:b.n,z,l:b.l||30,k:b.k||0,e:0};p.it.push(it);
- if(b.nuevo){if(!CFG.bins.some(x=>x.t===it.t&&x.n===it.n&&x.z===it.z)&&CFG.bins.length<60){CFG.bins.push({n:it.n,z:it.z,t:it.t,l:it.l,k:it.k});S.set("ep_cfg",CFG)}}
+ if(b.nuevo){if(!CFG.bins.some(x=>x.t===it.t&&x.n===it.n&&x.z===it.z)&&CFG.bins.length<60){CFG.bins.push({n:it.n,z:it.z,t:it.t,l:it.l,k:it.k});S.set("ep_cfg",CFG);if(cloud()&&ORG.is_admin)cfSube(CFG,null,["bins"])}}
  MPO.place=null;MPO.sel={k:"b",id:it.id};mapSave();mpDraw();vib([10,30,10]);toast("✓ "+it.n+" colocado"+(rm&&rm.n?" en "+rm.n:""))}
 function mpDelSel(){const p=mpCur(),o=mpSelObj();if(!o)return;mpPush();if(MPO.sel.k==="r"){const g=o.g;p.rs=p.rs.filter(x=>x!==o);if(g&&p.rs.filter(x=>x.g===g).length===1)p.rs.find(x=>x.g===g).g=""}else p.it=p.it.filter(x=>x!==o);
  MPO.sel=null;mapSave();mpDraw();toast(MPO.undo.length?"Borrado · Ctrl+Z o «Deshacer» para recuperarlo":"Borrado")}

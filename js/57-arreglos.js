@@ -20,7 +20,7 @@ function tonAdd(ks){const N=ks.filter(k=>T[k]&&!TON.includes(k));if(!N.length)re
 /* Y los quita, si nadie los ha anotado nunca */
 function tonQuita(ks){const Q=ks.filter(k=>TON.includes(k)&&!recs.some(r=>r.tipo===k));if(!Q.length)return;Q.forEach(k=>TON.splice(TON.indexOf(k),1));if(Q.includes(R.t))R.t=TON[0];if(Q.includes(WQK.t))WQK.t=TON[0];
  $$("#cats .bt").forEach(b=>{if(Q.some(k=>T[k].n===(b.querySelector("b")||{}).textContent))b.remove()});tonPinta([])}
-function tonPinta(N){
+function tonPinta(N){ejPinta();
  seg("#rt",TON.map(k=>[k,T[k].e+" "+T[k].n]),R.t,v=>{R.t=v;$("#rre").style.display=v==="electronica"?"block":"none";if(estOn)eCalc()});
  const tile=k=>`<button type="button" role="radio" data-k="${k}" style="--c:${T[k].c}" aria-label="${esc(T[k].n)}"><span class="qti" aria-hidden="true">${T[k].e}</span><small>${esc(T[k].n.split(/ y | \(| de cocina| usad/)[0])}</small></button>`;
  $$(".qform").forEach(b=>{const q=b.querySelector(".qt");if(q){q.innerHTML=TON.map(tile).join("");qSync(b)}});

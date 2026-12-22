@@ -51,7 +51,7 @@ function cpData(){const A=cpA(),now=Date.now(),y=new Date().getFullYear(),d1=now
  const C=dirCumple(),B=C.F.filter(f=>CP_BASE.includes(f.k)),no=B.filter(f=>!f.ok);
  if(B.length)add("fra","Separación por fracciones",no.length===B.length?"falta":no.length?"ojo":"ok",no.length?["Sin recogidas en 90 días:",...no.map(f=>T[f.k].n)]:`Las ${B.length} fracciones básicas, con recogidas en los últimos 90 días.`,no.length?["Anotar",()=>tab(1)]:null);
  if(R.some(r=>DIR_PEL.includes(r.tipo))||G.some(g=>DIR_PEL.includes(g.t))){const p=C.pel[0];
-  add("pel","Residuos peligrosos en plazo",!p||p.dd<150?"ok":p.dd>=180?"falta":"ojo",!p?"Todo lo anotado está entregado al gestor.":`Lo más antiguo: ${T[p.k].n}, ${p.dd} días guardado. El máximo son 6 meses.`,p&&p.dd>=150?["Registrar entrega",ir("ges")]:null)}
+  add("pel","Residuos peligrosos en plazo",!p||p.dd<150?"ok":p.fin<now?"falta":"ojo",!p?"Todo lo anotado está entregado al gestor.":`Lo más antiguo: ${T[p.k].n}, ${p.dd} días guardado. El máximo son 6 meses.`,p&&p.dd>=150?["Registrar entrega",ir("ges")]:null)}
  const I=typeof INV!=="undefined"?INV:[];
  if(I.length){const pb=I.filter(it=>needW(it)&&!it.bor&&!it.sal).length,sl=I.filter(it=>it.sal).length;add("rae","Equipos retirados",pb?"ojo":"ok",pb?`Equipos pendientes del borrado de datos: ${pb}.`:`Equipos con su destino registrado: ${sl} de ${I.length}.`,["Ver",()=>tab(2)])}
  if(cpComida()){const d=A.des,o=d&&!d.no&&cpDias(d.f)<-365;
@@ -94,7 +94,7 @@ function cpIr(){tab(3);setView("dir");setTimeout(()=>{const t=$("#dircum");if(t)
 wCumple=function(){const b=$("#w-cumple");if(!b)return;const C=cpData(),f=C.falta[0];
  b.innerHTML=`<div class="wn big">${C.ok}<small> de ${C.tot} listo</small></div><p class="wsub">${f?`<b>${f.n}.</b> <span>${cpHtml(f)}</span>`:"Lista para enseñar."}</p>`};
 /* «Qué hacer ahora» (y el PDF para dirección): cuánto le falta a la carpeta, si no hay nada más urgente */
-{const a0=dirAcciones;dirAcciones=function(){const A=a0.apply(this,arguments);try{if(A.length<4&&recs.length){const n=cpData().falta.length;if(n)A.push([1,n===1?"A la carpeta de auditoría le falta 1 cosa.":`A la carpeta de auditoría le faltan ${n} cosas.`,"Ver la carpeta",cpIr])}}catch(e){}return A}}
+{const a0=dirAcciones;dirAcciones=function(){const A=a0.apply(this,arguments);try{if(A.length<4&&recs.length){const n=cpData().falta.length;if(n)A.push([1,n===1?"A la carpeta de auditoría le falta 1 cosa.":`A la carpeta de auditoría le faltan ${n} cosas.`,"Ver la carpeta",cpIr,1])}}catch(e){}return A}}
 /* Orden de «Para dirección»: primero las cifras y la carpeta; el resto se coloca detrás sin huecos */
 {const D=$("#p4 .dash"),caja=id=>{const x=$("#"+id);return x&&x.closest("#p4 .dash>*")},L=["dirsum","dircum","diracc","dircost","dirtr","dirgr","dircal"].map(caja).filter(Boolean);L.slice().reverse().forEach(x=>D.prepend(x));
  L.slice(0,2).forEach(x=>x.dataset.fijo="1");const q=caja("dircal");if(q)q.classList.add("wide")}
@@ -148,6 +148,8 @@ function cpDoc(cab,tit,sub){const d=new window.jspdf.jsPDF({unit:"mm",format:"a4
  o.fin=pie=>{const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);fl([22,163,74]);d.rect(M,287,CW,.5,"F");tx(pie,M,292,8,0,[100,116,106]);tx(i+" / "+N,W-M,292,8,0,[100,116,106],"right")}
   if(recs.some(r=>String(r.id)[0]==="s")){d.setPage(1);tx("Incluye datos de ejemplo",W-M,10,8.5,1,[253,224,71],"right")}return d.output("blob")};
  return o}
+/* Lo peligroso que hay hoy en el almacén: es lo primero que mira quien viene a comprobarlo */
+const cpPelig=()=>DIR_PEL.filter(k=>T[k]).map(k=>({k,...enCasa(k)})).filter(x=>x.ini).map(x=>({n:T[x.k].n,l:cpLer(x.k),kg:x.kg,a:new Date(x.ini),b:pelTope(x.ini)})).sort((x,y)=>x.b-y.b);
 /* De dónde sale cada punto. Los enlaces a cada artículo están en la web (web/ley.js) */
 const CP_LEY={reg:"Ley 7/2022, art. 64",ent:"Ley 7/2022, art. 20",gst:"Ley 7/2022, art. 20",tas:"Ordenanza municipal",fra:"Ley 7/2022, art. 25",pel:"Ley 7/2022, art. 21",rae:"RD 110/2015",des:"Ley 1/2025, art. 6"};
 const cpHoy=()=>new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
@@ -157,6 +159,7 @@ function cpIndicePdf(n){const C=cpData(),d1=Date.now()-365*DAY,R=recs.filter(r=>
  o.H("Estado de la carpeta");o.T([["Comprobación",48],["Estado",20,0,cpCol],["Detalle",70],["Norma",40]],C.L.map(x=>[x.n,CP_E[x.e][1],cpTxt(x),CP_LEY[x.id]||""]));
  const by={};R.forEach(r=>{(by[r.tipo]=by[r.tipo]||{a:0,g:0,n:0}).a+=r.kg});G.forEach(g=>{const b=by[g.t]=by[g.t]||{a:0,g:0,n:0};b.g+=g.kg;b.n++});
  o.H("Residuos de los últimos 12 meses");o.T([["Residuo",60],["Código LER",30],["Anotado (kg)",30,1],["Entregado (kg)",32,1],["Entregas",26,1]],Object.entries(by).sort((a,b)=>b[1].a-a[1].a).map(([k,b])=>[T[k]?T[k].n:k,cpLer(k),fmt(b.a),b.g?fmt(b.g):"—",b.n||"—"]));
+ const pg=cpPelig(),fc=d=>d.toLocaleDateString("es-ES");if(pg.length){o.H("Residuos peligrosos guardados hoy");o.T([["Residuo",60],["Código LER",28],["Kilos",22,1],["Guardado desde el",32,1],["Entregar antes del",36,1,r=>r.tarde?[180,83,9]:[30,40,34]]],pg.map(x=>Object.assign([x.n,x.l,fmt(x.kg),fc(x.a),fc(x.b)],{tarde:x.b<Date.now()})))}
  const gs=cpGestores();if(gs.length){o.H("Gestores");o.T([["Gestor",66],["N.º de autorización o NIMA",50],["Contrato hasta",32],["Entregado (kg)",30,1]],gs.map(g=>[g.n,g.a||"Falta",g.v?new Date(g.v+"T00:00:00").toLocaleDateString("es-ES"):"—",g.kg?fmt(g.kg):"—"]))}
  const F=cpFechas().filter(x=>!/^(cierre|piloto|renovar)$/.test(x.id)).slice(0,6);
  if(F.length){o.H("Fechas clave");o.T([["Fecha",46],["Qué",132]],F.map(x=>[x.d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}),cpTit(x,cpTr)]))}
@@ -179,7 +182,8 @@ function cpXlsx(){const R=recs.slice().sort((a,b)=>b.ts-a.ts),y=new Date().getFu
  sh.push({n:"Recogidas",h:[0],w:[12,...(sd?[20]:[]),26,12,10,24,24,12],rows:[["Fecha",...S1,"Residuo","Código LER","Kg",GL,"Zona","Medición"],...R.map(r=>[isoD(r.ts),...sz(r),tn(r.tipo),cpLer(r.tipo,r.ts),r.kg,r.clase||"",zonaC(r.zona||""),r.est?"Estimado":"Báscula"])]});
  sh.push({n:"Entregas al gestor",h:[0],w:[12,...(sd?[20]:[]),26,12,10,30,20,18,30],rows:[["Fecha",...S1,"Residuo","Código LER","Kg","Gestor","N.º de documento","Autorización","Observaciones"],...(GES||[]).map(g=>[g.f,...sg(g),tn(g.t),lerCod(g.l)||g.l||cpLer(g.t,new Date(g.f).getTime()),g.kg,g.g,g.n||"Falta",(cpGestores().find(x=>x.k===norm(g.g))||{}).a||"",g.o||""])]});
  sh.push({n:"Gestores",h:[0],w:[34,28,16,14,12],rows:[["Gestor","N.º de autorización o NIMA","Contrato hasta","Kg entregados","Entregas"],...cpGestores().map(g=>[g.n,g.a||"Falta",g.v||"",g.kg,g.e])]});
- sh.push({n:"Cuadre "+y,h:[0],w:[28,18,18,16,14],rows:[["Residuo","Anotado (kg)","Según el gestor (kg)","Diferencia (kg)","Diferencia"],...gCuadreData(y).map(x=>[tn(x.t),x.app,x.ges,x.ges-x.app,x.pc===null?"":{v:x.pc/100,s:3}])]});
+ const P=cpPelig();if(P.length)sh.push({n:"Peligrosos guardados",h:[0],w:[30,14,12,18,20],rows:[["Residuo","Código LER","Kilos","Guardado desde el","Entregar antes del"],...P.map(x=>[x.n,x.l,x.kg,isoD(x.a),isoD(x.b)])]});
+ sh.push({n:"Cuadre "+y,h:[0],w:GCU_W,rows:gCuFilas(y,v=>v,v=>({v:v/100,s:3}))});
  const I=typeof INV!=="undefined"?INV:[];if(I.length)sh.push({n:"Equipos",h:[0],w:[22,26,18,16,14,26],rows:[["Equipo","Modelo","N.º de serie","Borrado de datos","Salida","Destino"],...I.map(it=>[devOf(it.tipo)[1].replace(/^\S+\s/,""),it.mod||"",it.ser||"",it.bor?"Sí":needW(it)?"Pendiente":"No hace falta",it.sal?it.sal.fecha||"":"",it.sal?lab(SALS,it.sal.dest):""])]});
  return xlsx(sh)}
 /* Lo que otras funciones descargan (el informe anual) se recoge para meterlo en el ZIP */
@@ -202,8 +206,8 @@ function cpFechas(){const A=cpA(),L=[],h=new Date();h.setHours(0,0,0,0);const y=
  add("cierre",new Date(y,h.getMonth()+1,1),"Cerrar el mes y mandar el resumen a dirección",0,"FREQ=MONTHLY;BYMONTHDAY=1");
  if(A.f)add("auditoria",D(A.f),"Auditoría de residuos",14);
  cpGestores().forEach(g=>{if(g.v)add("contrato-"+g.k.replace(/\W+/g,"-"),D(g.v),["Termina el contrato con",g.n],30)});
- const P=dirCumple().pel;P.slice(0,3).forEach(p=>{const d=new Date(Date.now()-p.dd*DAY);d.setHours(0,0,0,0);d.setMonth(d.getMonth()+6);add("pel-"+p.k,d,["Último día para entregar al gestor:",T[p.k].n],21)});
- if(P.length||recs.some(r=>DIR_PEL.includes(r.tipo)&&r.ts>=Date.now()-365*DAY)){let m=new Date(y,2,0);if(m<h)m=new Date(y+1,2,0);add("memoria",m,"Último día para la memoria anual de residuos peligrosos",30)}
+ const P=dirCumple().pel;P.slice(0,3).forEach(p=>{add("pel-"+p.k,p.fin,["Último día para entregar al gestor:",T[p.k].n],21)});
+ if(P.length||recs.some(r=>DIR_PEL.includes(r.tipo)&&r.ts>=Date.now()-365*DAY)){let m=new Date(y,2,0);if(m<h)m=new Date(y+1,2,0);add("memoria",m,"Último día para la memoria anual de residuos peligrosos, si vuestra comunidad la pide",30)}
  if(A.des&&A.des.f&&!A.des.no){const d=D(A.des.f);d.setFullYear(d.getFullYear()+1);add("desperdicio",d,"Revisar el plan contra el desperdicio de comida",14)}
  try{const p=planGet();if(p.id==="piloto"){if(!planPiloto(p).acabado)add("piloto",planPiloto(p).fin,"Termina el piloto gratuito de EcoPunto",3)}else if(p.hasta)add("renovar",D(String(p.hasta).slice(0,10)),"Se renueva el plan de EcoPunto",15)}catch(e){}
  return L.sort((a,b)=>a.d-b.d)}

@@ -76,11 +76,13 @@ lerEach(k=>DIR_FR.push([k,T[k].n]));
    Lo anotado el mismo día que pasa el gestor se va con él: muchos apuntan al vaciar, no al llenar */
 function enCasa(k){const ult=(GES||[]).reduce((a,x)=>x.t===k&&x.f>a?x.f:a,""),L=recs.filter(r=>r.tipo===k&&(!ult||isoD(r.ts)>ult));
  return{ult,ini:L.length?L.reduce((a,r)=>Math.min(a,r.ts),Infinity):0,kg:L.reduce((s,r)=>s+r.kg,0)}}
+/* v50 · Hasta cuándo puede estar guardado lo peligroso: seis meses desde el primer día (art. 21). Del 31 de agosto, al 28 de febrero */
+const pelTope=ini=>{const d=new Date(ini),n=d.getDate();d.setHours(0,0,0,0);d.setMonth(d.getMonth()+6);if(d.getDate()!==n)d.setDate(0);return d};
 function dirCumple(){const now=Date.now(),d90=now-90*DAY,act=TON;
  /* v49 · Lo que solo se genera de vez en cuando (pilas, lámparas, aparatos…) no resta mientras no haya aparecido */
  const F=DIR_FR.filter(([k])=>act.includes(k)).map(([k,n])=>{const L=recs.filter(r=>r.tipo===k);return{k,n,ok:L.some(r=>r.ts>=d90),ever:L.length>0,oc:!L.length&&!["papel","envases","vidrio","organico"].includes(k)}});
  /* peligrosos recogidos y no entregados a gestor desde hace casi 6 meses */
- const pel=DIR_PEL.filter(k=>act.includes(k)).map(k=>{const c=enCasa(k),dd=c.ini?Math.floor((now-c.ini)/DAY):0;return{k,dd,last:c.ult,ini:c.ini}}).filter(x=>x.dd>0).sort((a,b)=>b.dd-a.dd);
+ const pel=DIR_PEL.filter(k=>act.includes(k)).map(k=>{const c=enCasa(k),dd=c.ini?Math.floor((now-c.ini)/DAY):0;return{k,dd,last:c.ult,ini:c.ini,fin:pelTope(c.ini)}}).filter(x=>x.dd>0).sort((a,b)=>b.dd-a.dd);
  const n=new Date(),mem=n.getMonth()<2?Math.ceil((new Date(n.getFullYear(),2,1)-n)/DAY):null;
  return{F,ok:F.filter(f=>f.ok).length,tot:F.filter(f=>!f.oc).length,pel,mem}}
 
@@ -91,7 +93,7 @@ function dirAcciones(d){const A=[],c=d.c,biz=dirBiz();
  if(c.sep!==null&&Math.round(c.sep)<biz.sepm)A.push([3,`La tasa de separación (${Math.round(c.sep)} %) está por debajo del objetivo del ${biz.sepm} %: revisa qué acaba en resto.`,"Ver por tipo",()=>setView("res")]);
  try{const late=TON.filter(k=>FRQ[T[k].f]).filter(k=>tarde(ritTipo(k),1.5));
   if(late.length)A.push([2,`${late.length===1?esc(T[late[0]].n)+" lleva":late.length+" tipos de residuo llevan"} más tiempo del previsto sin vaciarse.`,"Ver próximas recogidas",()=>{tab(0)}])}catch(e){}
- const cu=dirCumple();if(cu.pel.length&&cu.pel[0].dd>=150)A.push([3,`Hay ${esc(T[cu.pel[0].k].n.toLowerCase())} acumulados desde hace ${cu.pel[0].dd} días sin entrega a gestor: los residuos peligrosos no deben almacenarse más de 6 meses.`,"Registrar entrega",()=>setView("ges")]);
+ const cu=dirCumple();if(cu.pel.length&&cu.pel[0].dd>=150)A.push([3,`${esc(T[cu.pel[0].k].n)}: ${cu.pel[0].dd} días guardado sin entregar al gestor. El máximo son 6 meses.`,"Registrar entrega",()=>setView("ges"),1]);
  if(d.p==="mes"){try{const f=v9Fcast();if(!f.early&&f.pc<90)A.push([2,`A este ritmo el mes acabará en el ${Math.round(f.pc)} % del objetivo.`,"Ver la meta",()=>setView("res")])}catch(e){}}
  const q=dirCalidad(d);if(c.n&&q.pes<60){const cal=Object.keys(CFG.cal||{}).length;if(!cal)A.push([1,`El ${100-q.pes} % de los kilos son estimados. Pesad una vez una bolsa llena de cada residuo y apuntadlo en Ajustes: las estimaciones serán las vuestras.`,"Ajustar pesos",()=>openCfg()])}
  if(!BIZ.pers)A.push([1,"Indica cuántas personas sois para ver los kilos y el CO2 por persona.","Poner cifras",()=>{const i=$("#dirpers");if(i){i.scrollIntoView({block:"center"});i.focus()}}]);
@@ -146,8 +148,9 @@ function dirView(){const box=$("#dirsum");if(!box)return;const per=dirAuto(),d=d
 function dirTrend(){const b=$("#dirtr");if(!b)return;const M=dirMeses(12),mx=Math.max(1,...M.map(x=>x.kg));
  b.innerHTML=M.some(x=>x.n)?`<div class="dirtr" role="img" aria-label="Kilos de los últimos 12 meses: ${M.map(x=>x.lab+" "+fmt(x.kg)+" kg").join(", ")}">${M.map(x=>`<div class="dirm"><span class="dirv">${kgCorto(x.kg,mx)}</span><i style="--k:${(x.kg/mx).toFixed(3)}"><s style="--r:${x.kg?x.resto/x.kg*100:0}%"></s></i><small>${esc(x.lab)}</small>${x.sep!==null?`<em>${Math.round(x.sep)} %</em>`:"<em></em>"}</div>`).join("")}</div>
  <p class="dirleg"><b><span class="dl1"></span>Separado</b><b><span class="dl2"></span>Resto</b><i>Debajo, la tasa de separación de cada mes</i></p>`:'<p class="empty">Aún no hay meses con recogidas.</p>'}
-function dirAccView(d){const b=$("#diracc");if(!b)return;const A=dirAcciones(d);
- b.innerHTML=A.length?`<ul class="dirac">${A.map((a,i)=>`<li class="p${a[0]}"><span>${a[1]}</span>${a[2]?`<button type="button" class="wmini" data-da="${i}">${esc(a[2])} →</button>`:""}</li>`).join("")}</ul>`:'<p class="dirok">Todo en orden: nada urgente en este periodo.</p>';
+/* a[4]: lo dice también la carpeta de auditoría, que en la pantalla está al lado (en el PDF y al copiar, no) */
+function dirAccView(d){const b=$("#diracc");if(!b)return;const L=dirAcciones(d),A=L.filter(a=>!a[4]);
+ b.innerHTML=A.length?`<ul class="dirac">${A.map((a,i)=>`<li class="p${a[0]}"><span>${a[1]}</span>${a[2]?`<button type="button" class="wmini" data-da="${i}">${esc(a[2])}</button>`:""}</li>`).join("")}</ul>`:`<p class="dirok">${L.length?"Nada más: lo pendiente está en la carpeta de auditoría.":"Todo en orden: nada urgente en este periodo."}</p>`;
  b.querySelectorAll("[data-da]").forEach(x=>x.onclick=()=>{const f=A[+x.dataset.da][3];if(f)f()})}
 function dirGrView(d){const b=$("#dirgr");if(!b)return;const G=dirGrupos(d).filter(g=>g.c.n||g.p.n),mx=Math.max(1,...G.map(g=>g.c.kg));
  b.innerHTML=G.length?`<table class="dirtb"><thead><tr><th scope="col">${esc(GL)}</th><th scope="col">kg</th><th scope="col">Separación</th><th scope="col">Antes</th></tr></thead><tbody>${G.map(g=>`<tr><th scope="row"><span class="dirbn" style="--w:${g.c.kg/mx*100}%">${esc(g.k)}</span></th><td>${fmt(g.c.kg)}</td><td>${g.c.sep===null?"—":Math.round(g.c.sep)+" %"}</td><td>${dirDelta(g.c.kg,g.p.kg,false,false,true)||"—"}</td></tr>`).join("")}</tbody></table>`:'<p class="empty">Sin datos en este periodo.</p>'}

@@ -158,7 +158,10 @@ const co2=r=>r.kg*(r.tipo==="electronica"&&r.reuse?FAC.reuso:(FAC[r.tipo]||0));
 const EQV=[["🚗","km en coche",0.15,"un coche medio emite unos 150 g de CO2 por km"],["🌳","árboles absorbiendo CO2 durante un año",22,"un árbol adulto absorbe unos 22 kg de CO2 al año"]];const TON=Object.keys(T).filter(k=>tipoOn(CFG,k));
 /* Para las entregas al gestor se puede elegir cualquier tipo; al usarlo, se activa (57-arreglos.js) */
 const GTON=()=>TON.concat(Object.keys(T).filter(k=>!TON.includes(k)));
-const EJ=["lata de refresco","cápsula de café","pila","portátil viejo","bombilla","pañuelo usado"];
+/* v50 · Los ejemplos del buscador son de lo que tira cada negocio: en un taller, el filtro de aceite y no la cápsula de café */
+const EJT={ler130208:"aceite de motor",ler160107:"filtro de aceite",ler150202:"trapo con grasa",ler150110:"lata de pintura",ler120109:"taladrina",ler080312:"tinta de imprenta",ler160601:"batería de coche",ler140603:"disolvente",
+ animal:"huesos de vaca",aceite:"aceite de freír",sanitario:"jeringuilla",neumaticos:"rueda de coche",madera:"palé",textil:"sábana",metal:"tornillo",escombros:"azulejo",voluminosos:"silla rota"};
+const EJ=[],ejSet=()=>EJ.splice(0,EJ.length,...[...Object.keys(EJT).filter(k=>TON.includes(k)).slice(0,3).map(k=>EJT[k]),...[["lata de refresco","envases"],["cápsula de café","envases"],["pila","pilas"],["portátil viejo","electronica"],["bombilla","bombillas"],["pañuelo usado","resto"]].filter(e=>TON.includes(e[1])).map(e=>e[0])].slice(0,6));
 
 /* ---------- Clasificador v2: catálogo ampliable + búsqueda tolerante ---------- */
 /* Destinos que se muestran al clasificar pero NO se registran en kg (no están en T) */

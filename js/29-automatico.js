@@ -91,7 +91,8 @@ function auReto(){const c=auCfg();if(!c.reto||CLASES.length<2||!xsCanEdit()||!re
  if(XS.retos.some(r=>retState(r)!=="fin"))return;const n=new Date();if((m1-n.getTime())/DAY<6)return;
  const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),R={id:xid(),n:"Reto de "+auMn(m0),t:"all",m:XS.sedes.length>1&&XS.sedes.every(s=>s.p>0)?"kgp":"kg",d0:iso(n),d1:iso(new Date(m1-DAY)),pr:"",g:[],np:{},auto:1},i=n.getMonth()%4;
  if(XS.sedes.length>1)R.se=1;/* v50 · con varias sedes, el reto del mes es entre ellas */
- if(i===1)R.m="dias";else if(i===2)R.m="regs";else if(i===3){const [p0,p1]=auMo(1),k={};TON.filter(t=>t!=="resto").forEach(t=>k[t]=0);recs.filter(r=>r.ts>=p0&&r.ts<p1&&k[r.tipo]!==undefined).forEach(r=>k[r.tipo]+=r.kg);
+ if(i===1)R.m="dias";else if(i===2)R.m="regs";else if(i===3){const [p0,p1]=auMo(1),k={};/* v50 · nunca un reto de «más kilos» de aerosoles, aceite o neumáticos: solo de lo que se separa a diario */
+  TON.filter(t=>t!=="resto"&&!EXTRA.includes(t)&&!(ESG[t]||[])[1]).forEach(t=>k[t]=0);recs.filter(r=>r.ts>=p0&&r.ts<p1&&k[r.tipo]!==undefined).forEach(r=>k[r.tipo]+=r.kg);
   const lo=Object.entries(k).filter(e=>e[1]>0).sort((a,b)=>a[1]-b[1])[0];if(lo)R.t=lo[0]}
  XS.retos.push(R);c.rm=ym;auSave(c);xsSave();auAdd({id:"reto:"+ym,ic:"trophy",t:"Reto de "+auMn(m0)+" creado",d:RMET[R.m]+(R.t!=="all"?" · "+T[R.t].n:""),a:"reto"})}
 let AUT=0;
