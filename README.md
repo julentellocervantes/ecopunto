@@ -61,11 +61,12 @@ Cada pantalla vuelve a empezar por la pregunta de quien la abre: ¿qué toca hoy
 - **Anotar** cabe entero en un portátil; **Gestores** se lee en el móvil y tiene «Deshacer»; **Ajustes** empieza por la organización.
 - **Modo pantalla** (`js/71-pantallas.js`): cabe en un móvil, un monitor y una tele, y a un comercio sin departamentos le enseña sus residuos en vez de una liga de uno.
 - **«Tu plan»**: los 30 días del piloto a la vista, el plan que encaja en su propia tarjeta y nada de ofrecer el que ya se tiene.
+- **La página ya no salta sola hacia arriba** al recolocarse las tarjetas. En el iPhone pasaba siempre: Safari no guarda el sitio de quien está leyendo más abajo, y ahora lo guarda `tbLayout` (`js/24-tablero.js`).
 - **Informes en PDF** con la letra de la marca (`fonts/pdf-*.ttf`, recortada con `scripts/letra-pdf.py`) y sin apartados vacíos; la hoja se ve antes de descargarla.
 
 **Por dentro**
 
-- El estilo de esta versión está en `css/claridad.css`. `js/33-vida.js` (animaciones de entrada) ya no existe: en un móvil modesto, abrir Balance o Anotar tarda menos de la mitad.
+- El estilo de esta versión está en `css/claridad.css`. `js/33-vida.js` (animaciones de entrada) ya no existe: en un móvil modesto, abrir Balance o Anotar tarda menos de la mitad. Cambiar de sección coloca la página dos veces menos (`go0` sube arriba antes de cambiar, no después).
 - El orden de los botones de sector en el alta no es el de `SECT`: se buscan por su clave con `obPonSec("hosteleria")`.
 - Un residuo que se busca pero no se anota (medicamentos, cristal de ventana, varios) está en `CAT`, no en `T`.
 - Revisado en los cuatro idiomas, de 320 a 1440 px, en los tres temas (0 fallos WCAG A y AA con axe) y como quien lleva la organización y como quien solo anota.

@@ -241,3 +241,18 @@ test("el tema oscuro se lee: plan, menú y carpeta", async ({ page }) => {
     expect(violations.flatMap(v => v.nodes.map(n => n.target.join(" "))), f).toEqual([]);
   }
 });
+
+test("la página no salta hacia arriba al recolocar las tarjetas (el iPhone no guarda el sitio por su cuenta)", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); await abrir(page);
+  for (const v of ["inicio", "dir", "inf"]) {
+    if (v !== "inicio") await ve(page, v);
+    await page.waitForTimeout(300);
+    const [antes, ahora] = await page.evaluate(async () => {
+      const M = document.getElementById("main"); M.style.overflowAnchor = "none"; M.style.scrollBehavior = "auto";
+      M.scrollTop = M.scrollHeight - M.clientHeight - 150; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const antes = M.scrollTop;
+      TBD.forEach(d => { const g = d.el(); if (g && g.getClientRects().length) tbLayout(d.id); });
+      return [antes, M.scrollTop];
+    });
+    expect(antes, v).toBeGreaterThan(500); expect(Math.abs(ahora - antes), v).toBeLessThan(2);
+  }
+});

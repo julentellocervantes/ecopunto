@@ -35,7 +35,7 @@ function tbPrep(){
   (d.its?d.its(g):[...g.children]).forEach((e,i)=>{if(e.classList.contains("tbslot")||e.classList.contains("tbtgt"))return;tbKey(e,i);e.classList.add("tbw");
    if(!e.classList.contains("box")&&!e.classList.contains("w")&&!e.classList.contains("stats")){e.classList.add("tbwrap");if(d.id!=="bal"&&tbShown(e))e.classList.add("tbflex")}
    if(!e.querySelector(":scope>.tbh")){const b=document.createElement("button");b.type="button";b.className="tbh";b.innerHTML='<i aria-hidden="true"></i>';e.appendChild(b)}
-   const b=e.querySelector(":scope>.tbh");b.setAttribute("aria-label","Arrastra la luz o usa las flechas para mover: "+tbTitle(e));b.title="Arrastra para mover"})})}
+   const b=e.querySelector(":scope>.tbh");const t=tbTitle(e);if(b._t!==t){b._t=t;b.setAttribute("aria-label","Arrastra la luz o usa las flechas para mover: "+t);b.title="Arrastra para mover"}})})}
 function tbItems(d,g){return (d.its?d.its(g):[...g.children]).filter(e=>e.classList.contains("tbw")&&!e.classList.contains("tbslot"))}
 function tbCols(g,paged,mw){const w=g.clientWidth||g.getBoundingClientRect().width;if(!paged&&w<560)return 1;return Math.max(paged?2:1,Math.min(5,Math.floor((w+TBG)/((mw||220)+TBG))))}
 /* Coloca widgets en una cuadrícula: primero el que se acaba de mover, luego los que tienen sitio guardado y por último el resto en el primer hueco */
@@ -58,10 +58,11 @@ function tbLayout(id,flow){const d=tbDef(id),g=d&&d.el();if(!g||!g.getClientRect
  g.classList.remove("tbscroll");const all=tbItems(d,g);all.forEach(e=>e.classList.remove("off"));
  /* listas a la vista completas para medir */
  if(typeof FITL!=="undefined")FITL.forEach(s=>g.querySelectorAll(s).forEach(L=>{[...L.children].forEach(x=>{if(!x.classList.contains("lpg"))x.style.display=""});const pg=L.nextElementSibling;if(pg&&pg.classList.contains("lpg"))pg.hidden=true}));
- g.querySelectorAll(".tbw *").forEach(x=>{if(x.style.zoom)x.style.zoom=""});
  const vis=all.filter(tbShown),C=tbCols(g,big,d.mw),n=vis.length;g.style.setProperty("--tc",C);
  const RW=paged?Math.max(4,Math.floor((g.clientHeight+TBG)/(TBU+TBG))):0;
- /* medir la altura natural de cada widget a su ancho */
+ /* medir la altura natural de cada widget a su ancho. v51 · mientras se mide van todos a la primera fila y la página se queda en nada:
+    sin guardar el hueco, el navegador subía arriba del todo a quien estaba leyendo más abajo (en el iPhone, siempre) */
+ if(!paged)g.style.minHeight=g.offsetHeight+"px";
  g.classList.add("tbm");const L=vis.map((e,i)=>{const w=Math.max(1,Math.min(C,d.w?d.w(e,C,n):1));e.style.setProperty("--tw",w);return{e,k:tbKey(e,i),w}});
  const meas=()=>L.forEach(it=>{it.px=Math.max(it.e.offsetHeight,it.e.scrollHeight);it.h=Math.max(2,Math.ceil((it.px+TBG)/(TBU+TBG)))});meas();
  /* si no cabe en la página, primero se ensancha */
@@ -83,7 +84,7 @@ function tbLayout(id,flow){const d=tbDef(id),g=d&&d.el();if(!g||!g.getClientRect
  /* si aun así no cabe, esa sección se coloca seguida y se baja con normalidad (nunca se corta el texto) */
  if(sc&&!flow){tbLayout(id,true);return}
  g.classList.toggle("tbscroll",!!flow&&big);
- }finally{TBBUSY=false;tbMO&&tbMO.takeRecords();typeof fitMO!=="undefined"&&fitMO&&fitMO.takeRecords()}}
+ }finally{g.style.minHeight="";TBBUSY=false;tbMO&&tbMO.takeRecords();typeof fitMO!=="undefined"&&fitMO&&fitMO.takeRecords()}}
 function tbShow(bk,dir){const M=TBM[bk];if(!M||!M.L)return;const d=tbDef(bk.split("-")[0]),g=d&&d.el();if(!g)return;
  M.L.forEach(it=>it.e.classList.toggle("off",M.paged&&it.p!==M.p));
  if(d.id==="ini"){BP=M.p;BPN=M.n}

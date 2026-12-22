@@ -47,10 +47,12 @@ function setCalm(c,save){calm=c;if(c)root.setAttribute("data-calm","");else root
 let curTab=0;
 /* v51 · La sección aparece al momento. Antes la vieja se iba girando y desenfocada (0,3 s) y la nueva entraba igual (0,5 s) */
 function go(i,f){const d=i>curTab?1:i<curTab?-1:0;root.dataset.dir=d<0?"b":"f";try{BG.gust(d)}catch(e){}go0(i,f)}
-function go0(i,f){const ps=$$(".pane");ps[i].style.setProperty("--dx",(i>curTab?30:i<curTab?-30:0)+"px");curTab=i;
+/* v51 · Arriba del todo antes de cambiar de sección, no después: así no se coloca la página dos veces ni se ve subir la sección nueva */
+function arriba(){const m=$("#main");try{m.scrollTo({top:0,behavior:"instant"})}catch(e){m.scrollTop=0}}
+function go0(i,f){arriba();const ps=$$(".pane");ps[i].style.setProperty("--dx",(i>curTab?30:i<curTab?-30:0)+"px");curTab=i;
  ps.forEach((p,k)=>p.classList.toggle("on",k===i));
  $$(".nv [data-t]").forEach(b=>{const o=+b.dataset.t===i;b.classList.toggle("on",o);if(o)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
- const tb=$(".tabbar");if(tb){tb.style.setProperty("--i",i);tb.dataset.i=i}$("#main").scrollTop=0;if(i===0)home();if(i===1)rsum();if(i===3){panel();rep()}if(f)ps[i].querySelector("h1").focus({preventScroll:true})}
+ const tb=$(".tabbar");if(tb){tb.style.setProperty("--i",i);tb.dataset.i=i}if(i===0)home();if(i===1)rsum();if(i===3){panel();rep()}if(f)ps[i].querySelector("h1").focus({preventScroll:true})}
 const HID=["inicio","registrar","equipos","resultados"];
 /* v49 · Sin un toque previo el navegador bloquea la vibración y lo anota como error */
 const vib=n=>{try{const a=navigator.userActivation;if(a&&!a.hasBeenActive)return;navigator.vibrate&&navigator.vibrate(n)}catch(e){}};

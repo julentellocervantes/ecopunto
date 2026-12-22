@@ -185,4 +185,4 @@ function wDrop(st,ev){const g=$("#wg"),w=st.w,t=st.tg;clearTimeout(st.et);WDRAG=
    if(e===w){const tr=(st.w._t||[0,0]);dx=r0.left-r1.left;dy=r0.top-r1.top}if(!dx&&!dy)return;
    e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:520,easing:"cubic-bezier(.3,1.4,.45,1)"})})}
  else{const tr=w.style.translate;w.classList.remove("lift");w.style.translate="";if(tr&&!calm)w.animate([{translate:tr},{translate:"0 0"}],{duration:420,easing:"cubic-bezier(.3,1.4,.45,1)"});wShow(0)}}
-go=(function(o){return function(i,f){const r=o(i,f);if(i===0){requestAnimationFrame(wPack);setTimeout(wPack,80)}return r}})(go);
+go=(function(o){return function(i,f){const r=o(i,f);/* v51 · home() ya lo coloca; una pasada más, junto con las que pidan los demás, por si algo ha cambiado de tamaño */if(i===0)try{tbSoon(60)}catch(e){}return r}})(go);
