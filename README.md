@@ -63,6 +63,7 @@ Pensada para quien tiene que **demostrar** qué hace con sus residuos: hoteles, 
 - **Los mismos ajustes en todos los dispositivos** (`js/66-mismos-ajustes.js`): contenedores, logo, kilos por bolsa, factores y tipos de residuo viajan con los ajustes compartidos (`XS.cf`). Antes, guardar Ajustes desde un segundo ordenador borraba los residuos de la empresa.
 - **Una sola cifra:** el informe anual, el ESG y el cuadre con el gestor salen del destino de cada residuo y dan lo mismo. El cuadre compara lo anotado hasta la última entrega y, sin báscula, ajusta los kilos por bolsa con lo que certifica el gestor.
 - **Abrir la app pide la mitad:** el arranque y los avisos de la sesión conectaban cada uno por su cuenta.
+- **El tutorial cabe en cualquier móvil:** en pantallas de 360 px o en teléfonos lentos «Siguiente» quedaba fuera de la pantalla. Si se toca el menú durante el recorrido, se cierra y se va ahí.
 - **Con un año de datos:** gráficos a escala con sus kilos, Balance sin huecos, entregas al gestor archivadas por meses y Evolución que compara lo mismo con lo mismo.
 
 **Web**

@@ -232,7 +232,7 @@ function cpFecDlg(){const A=cpA(),pinta=()=>{const L=cpFechas();return`<ul class
  if(b){b.removeAttribute("data-av");b.textContent="Ver la carpeta";b.onclick=()=>{xDlgClose(true);cpIr()}}})}catch(e){}return r}}
 /* Nombres propios que el traductor no toca: los gestores */
 if(typeof v9Acts==="function"){const a0=v9Acts;v9Acts=function(){const A=a0.apply(this,arguments);if(!Array.isArray(A))return A;
- const i=A.findIndex(a=>a[0]==="Cumplimiento de residuos");const F=["Carpeta de auditoría","carpeta auditoria auditoría cumplimiento inspeccion inspección iso 14001 ley 7/2022 legal peligrosos memoria documentos",cpIr];if(i>=0)A[i]=F;else A.push(F);
+ const i=A.findIndex(a=>a[0]==="Cumplimiento de residuos");if(i>=0)A.splice(i,1);/* arriba, detrás del resumen: es a lo que vienen */const F=["Carpeta de auditoría","carpeta auditoria auditoría cumplimiento inspeccion inspección iso 14001 ley 7/2022 legal peligrosos memoria documentos",cpIr];A.splice(A.findIndex(a=>a[0]==="Resumen para dirección")+1,0,F);
  A.push(["Fechas clave","fechas calendario auditoria contrato memoria ics recordatorio",cpFecDlg],["Gestores autorizados","gestor autorizacion autorización nima contrato",cpGesDlg]);if(cpComida())A.push(["Plan contra el desperdicio de comida","desperdicio alimentario ley 1/2025 comida plan donar",cpDesDlg]);return A}}
 if(typeof mvLinks==="function"){const ml=mvLinks;mvLinks=function(){return ml.apply(this,arguments).map(a=>a[1]==="Carpeta de auditoría"?["doc",a[1],a[2]]:a)}}
 plnTodo();try{dirCumView();wCumple()}catch(e){}

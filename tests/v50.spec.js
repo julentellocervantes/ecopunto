@@ -101,6 +101,32 @@ test("el plan se pide desde la app, y si el envío falla quedan los datos para e
   await sinErrores(err);
 });
 
+test("el tutorial cabe en un móvil pequeño, se aparta si se toca el menú y al acabar deja arriba los primeros pasos", async ({ page }, info) => {
+  const err = vigilar(page);
+  const movil = info.project.name === "movil";
+  // en el móvil, con los textos más largos (euskera) y la pantalla más corriente en Android
+  if (movil) { await page.setViewportSize({ width: 360, height: 740 }); await page.addInitScript(() => localStorage.setItem("ep_lang", "eu")); }
+  await abrirEmpresa(page);
+  await page.evaluate(() => { localStorage.removeItem("ep_tour"); tourStart(); });
+  const card = page.locator(".tour .tcard"), pasos = await page.evaluate(() => TOUR_P.length);
+  for (let i = 0; i < pasos; i++) {
+    // la tarjeta, dentro de la pantalla, y los botones, dentro de la tarjeta (antes «Siguiente» se salía)
+    await expect.poll(() => card.evaluate(c => { const r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && [...c.querySelectorAll("button:not([hidden])")].every(b => { const x = b.getBoundingClientRect(); return x.left >= r.left + 8 && x.right <= r.right - 8; }); }), "paso " + i).toBe(true);
+    await page.click(".tour .tnx");
+  }
+  await expect(card).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.querySelector("#main").scrollTop)).toBe(0);
+  // a mitad del recorrido se toca «Balance»: se va a Balance, sin el tutorial encima
+  await page.evaluate(() => tourStart()); await page.click(".tour .tnx");
+  await page.locator(movil ? ".tabbar button" : ".side .nv button").nth(3).click();
+  await expect(card).toHaveCount(0);
+  await expect(page.locator("#p4")).toBeVisible();
+  // la carpeta, a mano en el menú, y ninguna pestaña con el nombre cortado
+  expect(await page.evaluate(() => v9Acts().slice(0, 2).map(a => a[0]))).toEqual(["Resumen para dirección", "Carpeta de auditoría"]);
+  if (movil) expect(await page.locator(".tabbar button").evaluateAll(B => B.filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent))).toEqual([]);
+  await sinErrores(err);
+});
+
 test.describe("La cuenta", () => {
   const ENTRADA = { ep_intro: "1", ep_tour: "1" };
   const limpio = async page => page.addInitScript(e => { try { sessionStorage.setItem("ep_intro", e.ep_intro); localStorage.setItem("ep_tour", e.ep_tour); } catch (x) {} }, ENTRADA);

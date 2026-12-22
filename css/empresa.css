@@ -90,12 +90,12 @@
 .tour .tcard{position:fixed;pointer-events:auto;width:min(380px,calc(100vw - 24px));background:var(--paper);color:var(--ink);border:2.5px solid var(--ink);border-radius:var(--r4);box-shadow:8px 8px 0 #000;padding:18px 18px 14px;transition:top .45s cubic-bezier(.2,.8,.2,1),left .45s cubic-bezier(.2,.8,.2,1)}
 .tour .tcard h2{font:900 1.6rem/1 var(--disp);text-transform:uppercase;margin:0 0 8px}
 .tour .tcard p{margin:0 0 14px}
-.tour .tnav{display:flex;gap:8px;align-items:center}
-.tour .tnav .tdots{flex:1;display:flex;gap:5px}
+.tour .tnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.tour .tnav .tdots{flex:1 0 100%;display:flex;gap:5px}
 .tour .tdots i{width:8px;height:8px;border-radius:50%;background:var(--hair)}.tour .tdots i.on{background:var(--ac);width:20px;border-radius:var(--r1)}
 .tour .tnav button{min-height:44px;border-radius:var(--r2);padding:0 14px;font:800 .9rem var(--sans);border:2px solid var(--ink);background:var(--paper);color:var(--ink)}
 .tour .tnav .tnx{background:var(--ink);color:var(--paper)}
-.tour .tskip{border:0!important;background:none!important;text-decoration:underline;padding:0 6px!important}
+.tour .tskip{border:0!important;background:none!important;text-decoration:underline;padding:0 6px 0 0!important;margin-right:auto}
 :root[data-calm] .tour .thole,:root[data-calm] .tour .tcard{transition:none}
 
 /* Accesibilidad */

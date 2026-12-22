@@ -13,6 +13,7 @@
 @media (max-width:899px){
 /* --- Barra inferior: 5 huecos --- */
 .tabbar{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:400px){html[lang=eu] .tabbar button{font-size:.7rem;letter-spacing:-.01em}html[lang=eu] .tabbar button span{padding-inline:2px}}/* «Erregistratu» no cabía */
 .tabbar .ind{width:calc((100% - 24px)/5);left:calc(8px + var(--i,0) * ((100% - 24px)/5 + 2px))}
 :root.mvon .tabbar .ind{opacity:0}
 .tbmas{display:flex}
@@ -63,7 +64,7 @@ main>.demob button{min-height:36px;padding:6px 10px;font-size:.76rem;line-height
 .mvbody{overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 18px;scrollbar-width:none}
 .mvbody::-webkit-scrollbar{display:none}
 .mvtl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-@media (max-width:380px){.mvtl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:480px){.mvtl{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mvt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;min-height:92px;padding:12px 4px 10px;border:2px solid var(--ink);border-radius:var(--r4);background:var(--field,#f3f3f0);color:var(--ink);font:800 .8rem/1.15 var(--sans);text-align:center;cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .2s,background-color .2s}
 .mvt .xic{width:30px;height:30px;padding:7px;box-sizing:content-box;border-radius:var(--r3);background:var(--paper);color:var(--verde,#1E8A4C);border:2px solid var(--ink)}
 .mvt:active{transform:translateY(3px) scale(.96);box-shadow:0 0 0 var(--ink)}
