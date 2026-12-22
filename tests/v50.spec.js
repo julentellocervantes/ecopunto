@@ -20,6 +20,8 @@ function recogidas(dias = 28) {
   }
   return R.sort((a, b) => b.ts - a.ts);
 }
+/** Cuántas hojas tiene un PDF */
+const hojas = pdf => (pdf.toString("latin1").match(/\/Type\s*\/Page(?![a-z])/g) || []).length;
 const direccion = async page => { await page.evaluate(() => { tab(3); setView("dir"); }); await page.locator("#dircum [data-cp]").first().waitFor(); };
 
 test.describe("Carpeta de auditoría", () => {
@@ -281,6 +283,132 @@ test("con un año de datos: barras a escala y entregas archivadas", async ({ pag
   await page.click("#glm");
   await expect(filas).toHaveCount(30);
   await sinErrores(err);
+});
+
+test.describe("Varias sedes", () => {
+  const SD = () => ({ v: 1, retos: [], sedes: [
+    { id: "centro1", n: "Centro", p: 12, c: "", z: ["Cocina", "Sala"] },
+    { id: "puerto1", n: "Puerto", p: 6, c: "", z: ["Cocina · Puerto", "Sala · Puerto"] }] });
+  const ZN = ["Cocina", "Sala", "Cocina · Puerto", "Sala · Puerto"];
+  const ORGA = { code: "BRASA1", name: "Grupo Brasa", duenos: ["marta@ejemplo.com"], groups: ["Cocina", "Sala"], zones: ZN, goal: 900, plan: "empresa", plan_status: "active" };
+  const RS = () => [["organico", 40, "Cocina", 0], ["resto", 10, "Sala", 1], ["organico", 12, "Cocina", 2], ["vidrio", 8, "Sala", 3]].map(([tipo, kg, grp, z], i) =>
+    ({ id: "00000000-0000-4000-8000-00000000010" + i, client_id: "c" + i, ts: new Date(Date.now() - (i + 1) * 2000).toISOString(), grp, zona: ZN[z], tipo, kg, reuse: false, est: false }));
+  const nube = context => nubeFalsa(context, { cuentas: [{ email: "marta@ejemplo.com", password: "clave-larga-1" }], orgs: [{ ...ORGA }], xs: { BRASA1: SD() }, recs: { BRASA1: RS() } });
+  const limpio = page => page.addInitScript(() => { try { sessionStorage.setItem("ep_intro", "1"); localStorage.setItem("ep_tour", "1"); } catch (x) {} });
+  const conectado = page => page.waitForFunction(() => typeof ORG !== "undefined" && ORG && ORG.acc && XS.sedes.length > 1 && recs.length > 3);
+  const jefa = async page => {
+    await limpio(page); await page.goto("/index.html?entrar=1");
+    await page.fill("#cue", "marta@ejemplo.com"); await page.fill("#cup", "clave-larga-1"); await page.click("#cub"); await conectado(page);
+  };
+
+  test("con el enlace de su sede, el móvil anota solo en ella y ve sus cifras", async ({ page, context }) => {
+    const err = vigilar(page), N = await nube(context); await limpio(page);
+    await page.goto("/index.html?org=BRASA1&sede=puerto1"); await conectado(page);
+    await expect(page.locator("#w-quick .qz option")).toHaveText(["Cocina", "Sala"]);
+    await expect(page.locator("#kpis .kpt b").first()).toHaveText("20 kg");
+    await expect(page.locator("#w-quick .qsd")).toHaveCount(0);
+    await page.locator('#w-quick .qt button[data-k="vidrio"]').click();
+    await page.locator("#w-quick .qz").selectOption({ label: "Sala" });
+    await page.locator("#w-quick .qkg").fill("5"); await page.locator("#w-quick .qsv").click();
+    await expect.poll(() => N.pedidas("ep_add").map(x => x.p_zona)).toEqual(["Sala · Puerto"]);
+    await page.evaluate(() => tab(1));
+    await expect(page.locator("#rsdw")).toContainText("Puerto");
+    await expect(page.locator("#rz button")).toHaveText(["Cocina", "Sala"]);
+    // y puede cambiar si se ha equivocado de local
+    await page.click("#rsdc"); await page.locator("[data-sd]", { hasText: "Centro" }).click();
+    expect(await page.evaluate(() => zonasV())).toEqual(["Cocina", "Sala"]);
+    await sinErrores(err);
+  });
+
+  test("con el enlace general, la app pregunta la sede una sola vez", async ({ page, context }) => {
+    const err = vigilar(page); await nube(context); await limpio(page);
+    await page.goto("/index.html?org=BRASA1"); await conectado(page);
+    await page.locator("[data-sd]", { hasText: "Puerto" }).click();
+    expect(await page.evaluate(() => zonasV())).toEqual(["Cocina · Puerto", "Sala · Puerto"]);
+    await page.reload(); await conectado(page);
+    await page.evaluate(() => sdPregunta());
+    await expect(page.locator("[data-sd]")).toHaveCount(0);
+    expect(await page.evaluate(() => sdFija().n)).toBe("Puerto");
+    await sinErrores(err);
+  });
+
+  test("quien dirige mira y descarga cada sede por separado", async ({ page, context }) => {
+    const err = vigilar(page); await nube(context); await jefa(page);
+    await page.evaluate(() => { tab(3); setView("dir"); });
+    await expect(page.locator(".dirkt").first()).toContainText("70 kg");
+    await page.selectOption("#sdvers", { label: "Puerto" });
+    await expect(page.locator(".dirkt").first()).toContainText("20 kg");
+    await expect(page.locator("#dirfr")).toContainText("Grupo Brasa · Puerto");
+    const [zip] = await Promise.all([page.waitForEvent("download", { timeout: 30000 }), page.click("#cpzip")]);
+    expect(zip.suggestedFilename()).toMatch(/^Carpeta_auditoria_Grupo_Brasa_Puerto_/);
+    await page.evaluate(() => setView("inf"));
+    const [csv] = await Promise.all([page.waitForEvent("download"), page.click("#dcsv")]);
+    const filas = require("fs").readFileSync(await csv.path(), "utf8").trim().split("\n").slice(1);
+    expect(filas).toHaveLength(2); for (const f of filas) expect(f).toContain("Puerto");
+    // al mirar una sede no cambia nada de la organización
+    expect(await page.evaluate(() => [recs.length, ORG.name, CFG.nombre, ZONAS.length, XS.sedes.length, goal])).toEqual([4, "Grupo Brasa", "Grupo Brasa", 4, 2, 900]);
+    await page.selectOption("#sdvers", "");
+    await page.evaluate(() => setView("dir"));
+    await expect(page.locator(".dirkt").first()).toContainText("70 kg");
+    // en Sedes, cómo va la carpeta de cada una; al pulsarla se abre la suya
+    await page.evaluate(() => setView("sed"));
+    await expect(page.locator("#sedb [data-sdc]")).toHaveCount(2);
+    await page.locator("#sedb [data-sdc]").nth(1).click();
+    await expect(page.locator("#sdvers option:checked")).toHaveText("Puerto");
+    await sinErrores(err);
+  });
+
+  test("crear las sedes es escribir su nombre: nacen con sus zonas, su enlace y su cartel", async ({ page, context }) => {
+    const err = vigilar(page);
+    const N = await nubeFalsa(context, { cuentas: [{ email: "marta@ejemplo.com", password: "clave-larga-1" }], orgs: [{ ...ORGA, zones: ["Cocina", "Sala"] }] });
+    await limpio(page); await page.goto("/index.html?entrar=1");
+    await page.fill("#cue", "marta@ejemplo.com"); await page.fill("#cup", "clave-larga-1"); await page.click("#cub");
+    await page.waitForFunction(() => typeof ORG !== "undefined" && ORG && ORG.is_admin && ORG.acc);
+    await page.evaluate(() => { tab(3); setView("sed"); }); await page.click("#sedcfg");
+    await page.fill("#sdn0", "Centro"); await page.fill("#sdp0", "12"); await page.click("#sdok");
+    await expect(page.locator("#sderr")).toContainText("al menos dos");
+    await page.fill("#sdn1", "centro"); await page.click("#sdok");
+    await expect(page.locator("#sderr")).toContainText("mismo nombre");
+    await page.fill("#sdn1", "Puerto"); await page.fill("#sdp1", "6");
+    await page.locator("#sdl .sdc").nth(1).locator("summary").click();
+    await page.fill("#sdz1", "Terraza"); await page.press("#sdz1", "Enter"); await page.click("#sdok");
+    await expect(page.locator(".sden li")).toHaveCount(2);
+    expect(N.orgs[0].zones).toEqual(["Cocina", "Sala", "Cocina · Puerto", "Sala · Puerto", "Terraza · Puerto"]);
+    expect(N.xs.BRASA1.data.sedes.map(s => [s.n, s.p, s.z.length])).toEqual([["Centro", 12, 2], ["Puerto", 6, 3]]);
+    expect(await page.evaluate(() => [BIZ.pers, BIZ.nsed, new URL(sdUrl(XS.sedes[1])).search.replace(/sede=.*/, "sede=")])).toEqual([18, 2, "?org=BRASA1&sede="]);
+    // un cartel por sede, cada uno en su hoja
+    await page.evaluate(() => { window.print = () => { window.impreso = true; }; });
+    await page.click("#sdimp"); await page.waitForFunction(() => window.impreso);
+    expect(hojas(await page.pdf({ preferCSSPageSize: true }))).toBe(2);
+    await sinErrores(err);
+  });
+
+  test("las entregas al gestor son de una sede, y las de antes se reparten", async ({ page }) => {
+    const err = vigilar(page);
+    await abrirEmpresa(page, { extra: { ep_cfg: { ...HOTEL, nombre: "Grupo Brasa", zonas: ZN, grupos: ["Cocina", "Sala"] }, ep_xs: SD(), ep_plan: { id: "empresa", ini: iso(hace(40)) },
+      ep_ges: [{ id: "g1", f: iso(hace(9)), t: "aceite", kg: 24, g: "Gestor Ejemplo S. L.", n: "DI-1", o: "" }] } });
+    await page.evaluate(() => { tab(3); setView("ges"); });
+    await expect(page.locator("#gsin")).toContainText("Entregas sin sede: 1");
+    await page.click("#gsinb"); await page.locator(".sdgl select").selectOption({ label: "Puerto" }); await page.click("#sdgok");
+    await expect(page.locator("#gsin")).toHaveCount(0);
+    await page.selectOption("#gsd", { label: "Centro" }); await page.fill("#gk", "9"); await page.fill("#gg", "Gestor Ejemplo S. L."); await page.click("#gadd");
+    expect(await page.evaluate(() => GES.map(g => [g.kg, sdNom(g.s)]))).toEqual([[9, "Centro"], [24, "Puerto"]]);
+    await page.selectOption("#sdvers", { label: "Puerto" });
+    await expect(page.locator("#gl .rec")).toHaveCount(1);
+    await expect(page.locator("#gl .rec")).toContainText("24 kg");
+    await sinErrores(err);
+  });
+});
+
+test("con más de cuatro contenedores se imprimen todas las etiquetas QR, no solo la primera hoja", async ({ page }) => {
+  await abrirEmpresa(page);
+  await page.evaluate(() => {
+    window.print = () => { window.impreso = true; };
+    openCfg(); W.base = "https://ejemplo.es/"; $("#cfb").value = W.base; W.bins = Array.from({ length: 9 }, (_, i) => ({ n: "Contenedor " + (i + 1), t: "papel", l: 120, z: "Almacén", k: 0 })); $("#bprint").onclick();
+    if ($("#bpsolo")) $("#bpsolo").click();
+  });
+  await page.waitForFunction(() => window.impreso);
+  expect(hojas(await page.pdf({ preferCSSPageSize: true }))).toBe(3);
 });
 
 test.describe("Idiomas", () => {

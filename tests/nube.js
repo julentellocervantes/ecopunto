@@ -3,8 +3,9 @@
 const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url");
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
 
-async function nubeFalsa(context, { cuentas = [], orgs = [], correo = true, falla = {} } = {}) {
-  const N = { cuentas: {}, orgs: orgs.map((o, i) => ({ kind: "empresa", group_label: "Departamento", group_plural: "Departamentos", groups: ["Cocina", "Sala"], zones: ["Planta baja"], goal: 60, authors: "", duenos: [], ...o })), llamadas: [], correos: [] };
+async function nubeFalsa(context, { cuentas = [], orgs = [], xs = {}, recs = {}, items = {}, correo = true, falla = {} } = {}) {
+  const N = { cuentas: {}, orgs: orgs.map((o, i) => ({ kind: "empresa", group_label: "Departamento", group_plural: "Departamentos", groups: ["Cocina", "Sala"], zones: ["Planta baja"], goal: 60, authors: "", duenos: [], ...o })), llamadas: [], correos: [], recs, items,
+    xs: Object.fromEntries(Object.entries(xs).map(([c, data]) => [c, { data, ver: 1 }])) };
   const alta = (email, password, meta = {}, confirmada = true) => (N.cuentas[email] = { password, confirmada, user: { id: "u-" + email, aud: "authenticated", role: "authenticated", email, user_metadata: { ...meta }, app_metadata: {}, identities: [{ id: "i-" + email, provider: "email" }], created_at: new Date().toISOString() } });
   cuentas.forEach(c => alta(c.email, c.password, c.meta));
   const sesion = u => { const exp = Math.floor(Date.now() / 1000) + 3600; return { access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: u.id, email: u.email, exp, aud: "authenticated", role: "authenticated" })}.firma`, token_type: "bearer", expires_in: 3600, expires_at: exp, refresh_token: "r-" + u.email, user: u }; };
@@ -43,8 +44,21 @@ async function nubeFalsa(context, { cuentas = [], orgs = [], correo = true, fall
       N.orgs.push(o); return [200, { ...o, duenos: undefined, is_admin: true, admin_code: "ADMIN234" }];
     }
     if (fn === "ep_org") { const o = N.orgs.find(x => x.code === String(d.p_code || "").toUpperCase()); if (!o) return [400, { code: "P0001", message: "No existe ninguna organización con ese código" }]; return [200, { ...o, duenos: undefined, is_admin: !!c && o.duenos.includes(c.user.email) }]; }
+    if (fn === "ep_update_org") {
+      const o = N.orgs.find(x => x.code === d.p_code); if (!o || !c || !o.duenos.includes(c.user.email)) return [403, { code: "42501", message: "Solo un responsable puede cambiar la configuración" }];
+      Object.assign(o, { name: d.p_name, groups: d.p_groups, zones: d.p_zones, goal: d.p_goal }); return [200, { ...o, duenos: undefined, is_admin: true, admin_code: "ADMIN234" }];
+    }
+    if (fn === "ep_xs_get") return [200, N.xs[d.p_code] || null];
+    if (fn === "ep_xs_put") { const v = ((N.xs[d.p_code] || {}).ver || 0) + 1; N.xs[d.p_code] = { data: d.p_data, ver: v }; return [200, v]; }
     if (fn === "ep_access") { const o = N.orgs.find(x => x.code === String(d.p_code || "").toUpperCase()); if (!o) return [400, { code: "P0001", message: "No existe ninguna organización con ese código" }];
       const jefe = !!c && o.duenos.includes(c.user.email); return [200, { role: jefe ? "responsable" : c ? "empleado" : null, account: !!c, plan: o.plan || null, plan_status: o.plan_status || null, plan_since: o.plan_since || null, plan_until: o.plan_until || null, perms: o.perms || {} }]; }
+    if (fn === "ep_records") return [200, N.recs[d.p_code] || []];
+    if (fn === "ep_add") {
+      const L = N.recs[d.p_code] = N.recs[d.p_code] || [], id = "00000000-0000-4000-8000-" + String(L.length + 1).padStart(12, "0");
+      L.unshift({ id, client_id: d.p_client_id, ts: d.p_ts, grp: d.p_grp, zona: d.p_zona, tipo: d.p_tipo, kg: d.p_kg, reuse: d.p_reuse, est: d.p_est }); return [200, id];
+    }
+    if (fn === "ep_items_list") return [200, Object.entries((N.items[d.p_code] || {})[d.p_kind] || {}).map(([id, data]) => ({ id, data, deleted: false }))];
+    if (fn === "ep_items_put") { const K = N.items[d.p_code] = N.items[d.p_code] || {}, M = K[d.p_kind] = K[d.p_kind] || {}; d.p_items.forEach(it => { if (it.deleted) delete M[it.id]; else M[it.id] = it.data; }); return [200, d.p_items.length]; }
     if (fn === "ep_role") return [200, { role: c && N.orgs.some(o => o.code === d.p_code && o.duenos.includes(c.user.email)) ? "responsable" : "equipo" }];
     if (fn === "ep_import") return [200, { nuevos: d.p_items.length, repetidos: 0, descartados: 0 }];
     if (fn === "ep_demo_request") return [200, null];

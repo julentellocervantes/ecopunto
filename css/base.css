@@ -377,7 +377,9 @@ h1{font-size:3.4rem}
 #printv{display:none}
 @media print{
  @page{size:A4;margin:8mm}
- body{background:#fff!important}
+ /* la app mide una pantalla y no se desplaza: al imprimir eso cortaba todo lo que no cabía en la primera hoja (con más de 4 etiquetas, el resto salía en blanco) */
+ html,body{height:auto!important;overflow:visible!important}
+ :root:root:root:root,:root:root:root:root body{background:#fff!important}
  body>*:not(#printv){display:none!important}
  #printv{display:grid!important;grid-template-columns:1fr 1fr;grid-auto-rows:136mm;gap:4mm;font-family:"EP Texto",system-ui,sans-serif;color:#1F1A14}
  .etq{break-inside:avoid;box-sizing:border-box;border:.6mm solid #1F1A14;border-radius:4mm;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}

@@ -37,8 +37,8 @@ function xsFix(x){const o={v:1,sedes:[],retos:[]};if(!x||typeof x!=="object")ret
  if(Array.isArray(x.ex))o.ex=x.ex.filter(k=>EXTRA.includes(k));
  if(x.neg&&/^[a-z]{1,12}$/.test(x.neg.s||""))o.neg={s:x.neg.s,n:/^[a-z]{1,16}$/.test(x.neg.n||"")?x.neg.n:"",off:(Array.isArray(x.neg.off)?x.neg.off:[]).filter(k=>T[k]&&!EXTRA.includes(k)).slice(0,6)};
  if(/^\d{4}-\d\d-\d\d$/.test(x.pil||""))o.pil=x.pil;
- o.sedes=(Array.isArray(x.sedes)?x.sedes:[]).filter(s=>s&&s.n).slice(0,30).map(s=>({id:String(s.id||xid()).slice(0,20),n:String(s.n).trim().slice(0,50),p:Math.max(0,Math.min(1e6,Math.round(+s.p||0))),c:String(s.c||"").slice(0,60),z:(Array.isArray(s.z)?s.z:[]).map(z=>String(z).slice(0,60)).slice(0,60)}));
- o.retos=(Array.isArray(x.retos)?x.retos:[]).filter(r=>r&&r.n&&r.d0&&r.d1).slice(0,40).map(r=>({id:String(r.id||xid()).slice(0,20),n:String(r.n).trim().slice(0,60),t:T[r.t]?r.t:"all",m:["kg","regs","dias","kgp"].includes(r.m)?r.m:"kg",d0:String(r.d0).slice(0,10),d1:String(r.d1).slice(0,10),pr:String(r.pr||"").slice(0,120),g:(Array.isArray(r.g)?r.g:[]).map(g=>String(g).slice(0,60)).slice(0,60),np:(r.np&&typeof r.np==="object")?Object.fromEntries(Object.entries(r.np).filter(([k,v])=>+v>0).slice(0,60).map(([k,v])=>[String(k).slice(0,60),Math.round(+v)])):{}}));
+ o.sedes=(Array.isArray(x.sedes)?x.sedes:[]).filter(s=>s&&s.n).slice(0,30).map(s=>({id:String(s.id||xid()).slice(0,20),n:String(s.n).trim().slice(0,50),p:Math.max(0,Math.min(1e6,Math.round(+s.p||0))),c:String(s.c||"").slice(0,60),z:(Array.isArray(s.z)?s.z:[]).map(z=>String(z).slice(0,80)).slice(0,60)}));
+ o.retos=(Array.isArray(x.retos)?x.retos:[]).filter(r=>r&&r.n&&r.d0&&r.d1).slice(0,40).map(r=>({id:String(r.id||xid()).slice(0,20),n:String(r.n).trim().slice(0,60),t:T[r.t]?r.t:"all",m:["kg","regs","dias","kgp"].includes(r.m)?r.m:"kg",d0:String(r.d0).slice(0,10),d1:String(r.d1).slice(0,10),pr:String(r.pr||"").slice(0,120),g:(Array.isArray(r.g)?r.g:[]).map(g=>String(g).slice(0,60)).slice(0,60),se:r.se?1:0,np:(r.np&&typeof r.np==="object")?Object.fromEntries(Object.entries(r.np).filter(([k,v])=>+v>0).slice(0,60).map(([k,v])=>[String(k).slice(0,60),Math.round(+v)])):{}}));
  return o}
 let XS=xsFix(null),XSK="",XSV=null,XSOLD=false;
 const xsCloud=()=>cloud()&&!XSOLD;
@@ -79,28 +79,60 @@ function perRange(k){const n=new Date(),y=n.getFullYear(),m=n.getMonth();
  if(k==="ano")return[new Date(y,0,1).getTime(),Infinity];if(k==="12m")return[new Date(y,m-11,1).getTime(),Infinity];return[new Date(y,m,1).getTime(),Infinity]}
 let SEDP=S.get("ep_sedp","mes");if(!SPER.some(p=>p[0]===SEDP))SEDP="mes";
 
+/* v50 · Crear una sede es escribir su nombre: sus zonas se copian de la primera y se crean solas («Cocina · Centro»).
+   Antes había que darlas de alta una a una en Ajustes y repartirlas aquí con casillas */
 function sedesEdit(){if(!xsCanEdit()){toast("Solo un responsable puede cambiar las sedes");return}xsLoad();
- let W=JSON.parse(JSON.stringify(XS.sedes));if(!W.length)W=[{id:xid(),n:(cloud()?ORG.name:CFG.nombre)||"Sede central",p:0,c:"",z:ZONAS.slice()}];
- const d=xDlg("Sedes",`<p class="hint">Cada sede agrupa sus zonas. Así se comparan entre sí y el informe sale por sede. Una zona solo puede estar en una sede.</p><div id="sdl"></div>
-  <button type="button" class="btn ghost" id="sdadd">Añadir sede</button><p class="err" id="sderr" role="alert"></p><button type="button" class="btn" id="sdok">Guardar sedes</button>`,{wide:true});
- const draw=()=>{const used={};W.forEach(s=>s.z.forEach(z=>used[z]=s.id));
-  $("#sdl").innerHTML=W.map((s,i)=>`<fieldset class="sdc" data-i="${i}"><legend class="vh">Sede ${i+1}</legend>
-   <div class="f2"><div class="field"><label for="sdn${i}">Nombre de la sede</label><input id="sdn${i}" data-k="n" value="${esc(s.n)}" maxlength="50" placeholder="Ejemplo: Madrid"></div>
-   <div class="f2"><div class="field"><label for="sdc${i}">Ciudad</label><input id="sdc${i}" data-k="c" value="${esc(s.c)}" maxlength="60"></div><div class="field"><label for="sdp${i}">Personas</label><input id="sdp${i}" data-k="p" type="number" min="0" inputmode="numeric" value="${s.p||""}"></div></div></div>
-   <p class="lb" id="sdzl${i}">Zonas de esta sede</p><div class="sdz" role="group" aria-labelledby="sdzl${i}">${ZONAS.map(z=>{const on=s.z.includes(z),oth=!on&&used[z];return`<label class="ck sdzk${oth?" oth":""}"><input type="checkbox" data-z="${esc(z)}"${on?" checked":""}> ${esc(z)}${oth?` <small>(en ${esc((W.find(x=>x.id===used[z])||{}).n||"otra")})</small>`:""}</label>`}).join("")}</div>
-   ${W.length>1?`<button type="button" class="lnk sddel">Quitar esta sede</button>`:""}</fieldset>`).join("")};
- const read=()=>$$("#sdl .sdc").forEach(f=>{const s=W[+f.dataset.i];f.querySelectorAll("[data-k]").forEach(i=>{s[i.dataset.k]=i.dataset.k==="p"?Math.max(0,parseInt(i.value)||0):i.value.trim()});s.z=[...f.querySelectorAll("[data-z]:checked")].map(c=>c.dataset.z)});
- d.addEventListener("change",e=>{const c=e.target.closest("[data-z]");if(!c||!c.checked)return;const i=+c.closest(".sdc").dataset.i;read();W.forEach((s,j)=>{if(j!==i)s.z=s.z.filter(z=>z!==c.dataset.z)});draw();const n=$(`#sdl .sdc[data-i="${i}"] [data-z="${CSS.escape(c.dataset.z)}"]`);n&&n.focus()});
- d.addEventListener("click",e=>{const b=e.target.closest(".sddel");if(!b)return;read();W.splice(+b.closest(".sdc").dataset.i,1);draw()});
- $("#sdadd").onclick=()=>{read();if(W.length>=30)return;W.push({id:xid(),n:"",p:0,c:"",z:[]});draw();const ip=$$("#sdl [data-k=n]");ip[ip.length-1].focus()};
- $("#sdok").onclick=async()=>{read();const e=$("#sderr");W=W.filter(s=>s.n||s.z.length);const nm=W.map(s=>s.n.toLowerCase());
-  if(W.some(s=>!s.n)){e.textContent="Pon nombre a cada sede.";return}if(new Set(nm).size!==nm.length){e.textContent="Hay dos sedes con el mismo nombre.";return}
-  if(!(await askPin("Escribe el PIN para cambiar las sedes.")))return;XS.sedes=W;await xsSave();xDlgClose();toast(W.length?"✓ Sedes guardadas":"Sedes quitadas")};
+ const corta=z=>{const i=z.lastIndexOf(" · ");return i>0?z.slice(0,i):z},alta=!XS.sedes.length,MAX=60;
+ let W=JSON.parse(JSON.stringify(XS.sedes)).map(s=>Object.assign(s,{nz:[]}));
+ const otra=()=>W.push({id:xid(),n:"",p:0,c:"",z:[],nz:W[0]?[...new Set([...W[0].z.map(corta),...W[0].nz])]:ZONAS.map(corta),ab:false});
+ if(alta){W=[{id:xid(),n:"",p:0,c:"",z:ZONAS.slice(),nz:[]}];for(let i=Math.max(2,Math.min(30,+BIZ.nsed||2));i>1;i--)otra()}
+ const d=xDlg(alta?"Vuestras sedes":"Sedes",`<p class="hint">Escribe el nombre de cada una. La app crea sus zonas, su enlace y su QR: su equipo anota solo en su sede y tú las comparas.</p><div id="sdl"></div>
+  <button type="button" class="btn ghost" id="sdadd">Añadir sede</button><p class="cpdw" id="sdpl" role="status" hidden></p><div class="sdfin"><p class="err" id="sderr" role="alert"></p><button type="button" class="btn" id="sdok">${alta?"Crear las sedes":"Guardar sedes"}</button></div>`,{wide:true});
+ const sinS=()=>ZONAS.filter(z=>!W.some(s=>s.z.includes(z)));
+ const draw=()=>{const F=sinS();$("#sdl").innerHTML=W.map((s,i)=>`<fieldset class="sdc" data-i="${i}"><legend class="vh">Sede ${i+1}</legend>
+   <div class="sdf"><div class="field"><label for="sdn${i}">Nombre</label><input id="sdn${i}" data-k="n" value="${esc(s.n)}" maxlength="40" autocomplete="off" placeholder="${["Ejemplo: Centro","Ejemplo: Estación","Ejemplo: Puerto","Ejemplo: Norte"][i%4]}"></div>
+   <div class="field"><label for="sdp${i}">Personas</label><input id="sdp${i}" data-k="p" type="number" min="0" inputmode="numeric" value="${s.p||""}"></div>
+   <div class="field"><label for="sdc${i}">Ciudad (opcional)</label><input id="sdc${i}" data-k="c" value="${esc(s.c)}" maxlength="60" autocomplete="off"></div></div>
+   ${alta&&!i&&recs.length?`<p class="hint">Es la que ya usáis: conserva sus zonas y todo lo anotado.</p>`:""}
+   <div class="sdpie"><details class="sdzs"${s.ab?" open":""}><summary><span>Zonas:</span> ${[...s.z.map(corta),...s.nz].map(z=>`<span>${esc(z)}</span>`).join(", ")||"<span>ninguna</span>"}</summary>
+    <ul>${s.z.map(z=>`<li><span>${esc(corta(z))}</span><button type="button" class="x" data-zq="${esc(z)}" aria-label="Quitar la zona ${esc(corta(z))}">×</button></li>`).join("")}${s.nz.map((z,k)=>`<li><span>${esc(z)}</span><button type="button" class="x" data-nq="${k}" aria-label="Quitar la zona ${esc(z)}">×</button></li>`).join("")}</ul>
+    <div class="sdza"><input id="sdz${i}" maxlength="36" autocomplete="off" placeholder="Ejemplo: Terraza" aria-label="Zona nueva"><button type="button" class="wmini" data-za>Añadir zona</button></div></details>
+   ${W.length>1?`<button type="button" class="lnk sddel" aria-label="Quitar la sede ${esc(s.n||String(i+1))}">Quitar</button>`:""}</div></fieldset>`).join("")+
+  (F.length&&!alta?`<div class="sdsin"><p class="lb">Zonas sin sede</p>${F.map((z,k)=>`<div class="field"><label for="sdw${k}">${esc(z)}</label><select id="sdw${k}" data-zs="${esc(z)}"><option value="">Sin sede</option>${W.map((s,i)=>s.n?`<option value="${i}">${esc(s.n)}</option>`:"").join("")}</select></div>`).join("")}</div>`:"");
+  const pl=PLANES[planGet().id]||PLANES.piloto,n=W.length,p=$("#sdpl"),mas=n>5?"Corporativo":"Empresa";p.hidden=!pl.sedes||n<=pl.sedes;
+  if(!p.hidden)p.innerHTML=`<span>${pl.sedes===1?"Vuestro plan incluye 1 sede.":`Vuestro plan incluye ${pl.sedes} sedes.`}</span> <span>Podéis dejarlas listas ya; para seguir con todas os toca el plan</span> <b>${mas}</b>.`};
+ const read=()=>$$("#sdl .sdc").forEach(f=>{const s=W[+f.dataset.i];f.querySelectorAll("[data-k]").forEach(i=>{s[i.dataset.k]=i.dataset.k==="p"?Math.max(0,parseInt(i.value)||0):i.value.replace(/\s*·\s*/g," ").trim()});s.ab=f.querySelector("details").open});
+ d.addEventListener("change",e=>{const c=e.target.closest("[data-zs]");if(!c||c.value==="")return;read();W[+c.value].z.push(c.dataset.zs);W[+c.value].ab=true;draw()});
+ const zona=f=>{const i=+f.dataset.i,t=$("#sdz"+i),v=t.value.replace(/\s*·\s*/g," ").trim();if(!v){t.focus();return}read();const s=W[i];s.ab=true;if(![...s.z.map(corta),...s.nz].some(z=>norm(z)===norm(v)))s.nz.push(v);draw();$("#sdz"+i).focus()};
+ d.addEventListener("keydown",e=>{if(e.key==="Enter"&&/^sdz\d/.test(e.target.id)){e.preventDefault();zona(e.target.closest(".sdc"))}});
+ d.addEventListener("click",e=>{const f=e.target.closest(".sdc");if(!f)return;const i=+f.dataset.i,q=e.target.closest("[data-zq]"),n=e.target.closest("[data-nq]");
+  if(e.target.closest("[data-za]"))zona(f);else if(q||n){read();if(q)W[i].z=W[i].z.filter(z=>z!==q.dataset.zq);else W[i].nz.splice(+n.dataset.nq,1);W[i].ab=true;draw();$("#sdz"+i).focus()}
+  else if(e.target.closest(".sddel")){read();W.splice(i,1);draw();$("#sdadd").focus()}});
+ $("#sdadd").onclick=()=>{read();if(W.length>=30)return;otra();draw();$("#sdn"+(W.length-1)).focus()};
+ $("#sdok").onclick=async()=>{read();const e=$("#sderr"),b=$("#sdok"),mal=(t,i)=>{e.textContent=t;const x=$("#sdn"+i);if(x)x.focus()};e.textContent="";
+  const L=W.filter((s,i)=>s.n||s.z.length),k=L.findIndex(s=>!s.n);if(k>=0){mal(alta?"Pon nombre a la primera: es la que ya usáis.":"Pon nombre a cada sede.",W.indexOf(L[k]));return}
+  if(alta&&L.length<2){mal("Escribe al menos dos: con una sola sede no hay nada que repartir.",1);return}
+  if(new Set(L.map(s=>norm(s.n))).size!==L.length){e.textContent="Hay dos sedes con el mismo nombre.";return}
+  const v=L.find(s=>!s.z.length&&!s.nz.length);if(v){mal("Cada sede necesita al menos una zona.",W.indexOf(v));return}
+  /* las zonas de una sede quitada se van con ella si no tienen nada anotado */
+  const usa=new Set(recs.map(r=>r.zona)),fuera=XS.sedes.filter(s=>!L.some(x=>x.id===s.id)).flatMap(s=>s.z),Z=ZONAS.filter(z=>!fuera.includes(z)||usa.has(z)||L.some(s=>s.z.includes(z))),F=L.map(s=>({id:s.id,n:s.n,p:s.p,c:s.c,z:s.z.slice()}));
+  L.forEach((s,i)=>s.nz.forEach(z=>{const n=(z+" · "+s.n).slice(0,80);if(!Z.includes(n))Z.push(n);F.forEach((o,j)=>{if(j!==i)o.z=o.z.filter(x=>x!==n)});if(!F[i].z.includes(n))F[i].z.push(n)}));
+  if(Z.length>MAX){e.textContent=`Salen ${Z.length} zonas y el máximo son ${MAX}: quita alguna.`;return}
+  if(!(await askPin("Escribe el PIN para cambiar las sedes.")))return;b.disabled=true;
+  try{await zonasPon(Z)}catch(x){e.textContent=errMsg(x);b.disabled=false;return}
+  const nuevas=F.some(s=>!XS.sedes.some(x=>x.id===s.id));XS.sedes=F;
+  /* las personas de la organización son la suma de sus sedes */
+  if(F.length>1)BIZ.nsed=F.length;else delete BIZ.nsed;if(F.length&&F.every(s=>s.p>0))BIZ.pers=F.reduce((q,s)=>q+s.p,0);S.set("ep_biz",BIZ);
+  await xsSave();xDlgClose();refreshViews();toast(F.length?"✓ Sedes guardadas":"Sedes quitadas");if(nuevas&&F.length>1&&cloud())sdEnlaces()};
  draw()}
+/* Cambia la lista de zonas, en la organización compartida o en este dispositivo */
+async function zonasPon(Z){if(Z.length===ZONAS.length&&Z.every((z,i)=>z===ZONAS[i]))return;
+ if(cloud()){const {data,error}=await sb.rpc("ep_update_org",{p_code:ORG.code,p_name:ORG.name,p_kind:ORG.kind,p_group_label:ORG.group_label,p_group_plural:ORG.group_plural,p_groups:ORG.groups,p_zones:Z,p_goal:ORG.goal,p_authors:ORG.authors||""});if(error)throw error;applyOrg(data);orgUI();return}
+ CFG.zonas=Z.slice();S.set("ep_cfg",CFG);ZONAS=Z.slice();ZONAS0.splice(0,ZONAS0.length,...Z);buildRegSegs()}
 
 /* Balance → Sedes */
 function sedView(){const box=$("#sedb");if(!box)return;xsLoad();const ed=xsCanEdit();
- if(!XS.sedes.length){box.innerHTML=`<p class="empty">Si la organización tiene varias oficinas, naves o centros, crea una sede para cada una y elige qué zonas tiene. Después se comparan aquí por kilos, kilos por persona, separación y participación.</p>${ed?`<button type="button" class="btn" id="sedcfg">Crear sedes</button>`:`<p class="hint">Un responsable puede crearlas en Ajustes.</p>`}`;const b=$("#sedcfg");if(b)b.onclick=sedesEdit;return}
+ if(!XS.sedes.length){box.innerHTML=`<p class="empty">Si tenéis varios locales, oficinas o naves, escribe el nombre de cada uno: la app crea sus zonas, su enlace y su QR. Su equipo anota solo en su sede y aquí las comparas.</p>${ed?`<button type="button" class="btn" id="sedcfg">Crear sedes</button>`:`<p class="hint">Un responsable puede crearlas en Ajustes.</p>`}`;const b=$("#sedcfg");if(b)b.onclick=sedesEdit;return}
  const [a,z]=perRange(SEDP),L=recs.filter(r=>r.ts>=a&&r.ts<z),St=sedeStats(L),mx=Math.max(1,...St.map(x=>x.kg)),best=St.filter(x=>x.s.id&&x.kg>0).sort((p,q)=>q.sep-p.sep)[0];
  const n=new Date(),months=[...Array(6)].map((_,i)=>{const d=new Date(n.getFullYear(),n.getMonth()-5+i,1);return[d.getTime(),new Date(d.getFullYear(),d.getMonth()+1,1).getTime(),MES[d.getMonth()]]});
  const spark=s=>{const v=months.map(([a,b])=>recs.filter(r=>r.ts>=a&&r.ts<b&&(s.id?sedeOf(r.zona)===s:!sedeOf(r.zona))).reduce((t,r)=>t+r.kg,0)),m=Math.max(1,...v);
@@ -123,10 +155,11 @@ function sedView(){const box=$("#sedb");if(!box)return;xsLoad();const ed=xsCanEd
 const RMET={kg:"Más kilos separados",regs:"Más recogidas anotadas",dias:"Más días anotando",kgp:"Más kilos por persona"};
 const dms=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).getTime()};
 function retState(r){const now=Date.now(),a=dms(r.d0),b=dms(r.d1)+DAY;return now<a?"prox":now>=b?"fin":"act"}
-function retScore(r){const a=dms(r.d0),b=dms(r.d1)+DAY,G=r.g.length?r.g:CLASES,m={};G.forEach(g=>m[g]={v:0,d:new Set()});
- recs.forEach(x=>{if(x.ts<a||x.ts>=b||!m[x.clase])return;if(r.t!=="all"&&x.tipo!==r.t)return;if(r.t==="all"&&x.tipo==="resto")return;const e=m[x.clase];
+/* v50 · «se»: compiten las sedes en vez de los departamentos. Los kilos por persona usan las personas de cada sede */
+function retScore(r){const a=dms(r.d0),b=dms(r.d1)+DAY,G=r.se?XS.sedes.map(s=>s.n):r.g.length?r.g:CLASES,m={},np=r.se?Object.fromEntries(XS.sedes.map(s=>[s.n,s.p])):r.np,quien=x=>r.se?(sedeOf(x.zona)||{}).n:x.clase;G.forEach(g=>m[g]={v:0,d:new Set()});
+ recs.forEach(x=>{const q=quien(x);if(x.ts<a||x.ts>=b||!m[q])return;if(r.t!=="all"&&x.tipo!==r.t)return;if(r.t==="all"&&x.tipo==="resto")return;const e=m[q];
   if(r.m==="regs")e.v++;else if(r.m==="dias")e.d.add(new Date(x.ts).toDateString());else e.v+=x.kg});
- return Object.entries(m).map(([g,e])=>{let v=r.m==="dias"?e.d.size:e.v;if(r.m==="kgp")v=(r.np[g]>0)?e.v/r.np[g]:0;return{g,v}}).sort((p,q)=>q.v-p.v)}
+ return Object.entries(m).map(([g,e])=>{let v=r.m==="dias"?e.d.size:e.v;if(r.m==="kgp")v=(np[g]>0)?e.v/np[g]:0;return{g,v}}).sort((p,q)=>q.v-p.v)}
 const rUnit=(r,v)=>r.m==="regs"?v+(v===1?" recogida":" recogidas"):r.m==="dias"?v+(v===1?" día":" días"):fmt(v)+(r.m==="kgp"?" kg/pers.":" kg");
 function retWhen(r){const s=retState(r),n=Date.now();if(s==="prox"){const d=Math.ceil((dms(r.d0)-n)/DAY);return d<=1?"Empieza mañana":"Empieza en "+d+" días"}
  if(s==="fin")return"Terminó el "+new Date(dms(r.d1)).toLocaleDateString("es-ES",{day:"numeric",month:"long"});const d=Math.ceil((dms(r.d1)+DAY-n)/DAY);return d<=1?"Último día":"Quedan "+d+" días"}
@@ -148,14 +181,16 @@ function retEdit(r){if(!xsCanEdit()){toast("Solo un responsable puede crear reto
  <div class="field"><label for="rtt">Residuo</label><select id="rtt"><option value="all">Todo lo separado (sin resto)</option>${TON.filter(k=>k!=="resto").map(k=>`<option value="${k}"${k===R.t?" selected":""}>${esc(T[k].n)}</option>`).join("")}</select></div></div>
  <div class="f2"><div class="field"><label for="rt0">Empieza</label><input id="rt0" type="date" value="${R.d0}"></div><div class="field"><label for="rt1">Termina</label><input id="rt1" type="date" value="${R.d1}"></div></div>
  <div class="field"><label for="rtp">Premio (lo pone la empresa)</label><input id="rtp" maxlength="120" value="${esc(R.pr)}" placeholder="Ejemplo: desayuno para el equipo ganador"></div>
- <p class="lb" id="rtgl">Participan</p><div class="sdz" role="group" aria-labelledby="rtgl">${CLASES.map(g=>`<label class="ck"><input type="checkbox" data-g="${esc(g)}"${!R.g.length||R.g.includes(g)?" checked":""}> ${esc(g)}</label>`).join("")}</div>
- <div id="rtnp"${R.m==="kgp"?"":" hidden"}><p class="lb">Personas de cada ${esc(GL.toLowerCase())}</p><div class="rtnp">${CLASES.map((g,i)=>`<label for="rtq${i}">${esc(g)}<input id="rtq${i}" type="number" min="0" inputmode="numeric" data-np="${esc(g)}" value="${R.np[g]||""}"></label>`).join("")}</div></div>
+ ${XS.sedes.length>1?`<div class="field"><label for="rtse">Compiten</label><select id="rtse"><option value="0">${esc(GP)}</option><option value="1"${R.se?" selected":""}>Sedes</option></select></div>`:""}
+ <div id="rtgw"${R.se?" hidden":""}><p class="lb" id="rtgl">Participan</p><div class="sdz" role="group" aria-labelledby="rtgl">${CLASES.map(g=>`<label class="ck"><input type="checkbox" data-g="${esc(g)}"${!R.g.length||R.g.includes(g)?" checked":""}> ${esc(g)}</label>`).join("")}</div></div>
+ <div id="rtnp"${R.m==="kgp"&&!R.se?"":" hidden"}><p class="lb">Personas de cada ${esc(GL.toLowerCase())}</p><div class="rtnp">${CLASES.map((g,i)=>`<label for="rtq${i}">${esc(g)}<input id="rtq${i}" type="number" min="0" inputmode="numeric" data-np="${esc(g)}" value="${R.np[g]||""}"></label>`).join("")}</div></div>
  <p class="err" id="rterr" role="alert"></p><button type="button" class="btn" id="rtok">${r?"Guardar":"Crear reto"}</button>`);
- $("#rtm").onchange=e=>$("#rtnp").hidden=e.target.value!=="kgp";
+ const seOn=()=>!!$("#rtse")&&$("#rtse").value==="1",vis=()=>{$("#rtnp").hidden=$("#rtm").value!=="kgp"||seOn();$("#rtgw").hidden=seOn()};$("#rtm").onchange=vis;if($("#rtse"))$("#rtse").onchange=vis;
  $("#rtok").onclick=async()=>{const e=$("#rterr");R.n=$("#rtn").value.trim();R.m=$("#rtm").value;R.t=$("#rtt").value;R.d0=$("#rt0").value;R.d1=$("#rt1").value;R.pr=$("#rtp").value.trim();
-  const g=$$("[data-g]").filter(c=>c.checked).map(c=>c.dataset.g);R.g=g.length===CLASES.length?[]:g;R.np={};$$("[data-np]").forEach(i=>{if(+i.value>0)R.np[i.dataset.np]=Math.round(+i.value)});
+  const g=$$("[data-g]").filter(c=>c.checked).map(c=>c.dataset.g);R.se=seOn()?1:0;R.g=R.se||g.length===CLASES.length?[]:g;R.np={};$$("[data-np]").forEach(i=>{if(+i.value>0)R.np[i.dataset.np]=Math.round(+i.value)});
   if(!R.n){e.textContent="Ponle un nombre al reto.";$("#rtn").focus();return}if(!R.d0||!R.d1||R.d1<R.d0){e.textContent="La fecha de fin tiene que ser posterior a la de inicio.";return}
-  if(g.length<2){e.textContent="Tienen que participar al menos dos.";return}if(R.m==="kgp"&&g.some(x=>!(R.np[x]>0))){e.textContent="Para kilos por persona, pon cuántas personas hay en cada uno.";return}
+  if(R.se&&R.m==="kgp"&&XS.sedes.some(s=>!(s.p>0))){e.textContent="Para kilos por persona, pon en Sedes cuántas personas hay en cada una.";return}
+  if(!R.se&&g.length<2){e.textContent="Tienen que participar al menos dos.";return}if(!R.se&&R.m==="kgp"&&g.some(x=>!(R.np[x]>0))){e.textContent="Para kilos por persona, pon cuántas personas hay en cada uno.";return}
   if(!(await askPin("Escribe el PIN para guardar el reto.")))return;XS.retos=XS.retos.filter(x=>x.id!==R.id).concat([R]);await xsSave();xDlgClose();toast(r?"✓ Reto guardado":"✓ Reto creado: ¡a por ello!")}}
 FITL.push("#retb","#sedb .sdcmp");
 (function(){const lg=$("#lg");if(!lg||$("#retb"))return;const box=document.createElement("div");box.className="box org-only";box.dataset.s="cla";box.innerHTML=`<h3>Retos</h3><div id="retb" class="retb"></div>`;
@@ -169,9 +204,10 @@ WDEF.sedes=["Sedes","",xic("sede"),"Comparar"];WDEF.reto=["Reto",'',xic("trophy"
 $("#wg").addEventListener("click",e=>{const b=e.target.closest(".wlk");if(!b)return;const k=b.dataset.wl;if(k==="sedes"){e.stopImmediatePropagation();tab(3);setView("sed")}else if(k==="reto"){e.stopImmediatePropagation();tab(3);setView("cla")}},true);
 function wSedes(){const b=$("#w-sedes");if(!b)return;xsLoad();const w=b.closest(".w"),sin=!XS.sedes.length&&!(+BIZ.nsed>1);
  if(w.hasAttribute("data-sin")!==sin){w.toggleAttribute("data-sin",sin);try{tbSoon(60)}catch(e){}}/* v50 · con un solo local no hay nada que comparar */
- if(!XS.sedes.length){b.innerHTML=`<p class="wsub">¿Tenéis varias oficinas o centros? Crea una sede para cada una y compáralas.</p>${xsCanEdit()?`<button type="button" class="wmini" id="wsdn">Crear sedes</button>`:""}`;const x=$("#wsdn");if(x)x.onclick=sedesEdit;return}
- const [a]=perRange("mes"),St=sedeStats(recs.filter(r=>r.ts>=a)).filter(x=>x.s.id),mx=Math.max(1,...St.map(x=>x.kg));
- b.innerHTML=`<p class="wsub">Este mes, kilos por sede</p><ol class="wlg">${St.sort((p,q)=>q.kg-p.kg).slice(0,5).map(x=>`<li style="--w:${x.kg/mx*100}%"><span class="nm">${esc(x.s.n)}</span><b>${fmt(x.kg)} kg${x.kgp!==null?` <small>· ${fmt(x.kgp)}/pers.</small>`:""}</b></li>`).join("")}</ol>`}
+ if(!XS.sedes.length){b.innerHTML=`<p class="wsub">Pon nombre a cada sede: tendrá sus zonas, su enlace y su QR, y aquí las comparas.</p>${xsCanEdit()?`<button type="button" class="wmini" id="wsdn">Crear sedes</button>`:""}`;const x=$("#wsdn");if(x)x.onclick=sedesEdit;return}
+ const [a]=perRange("mes"),St=sedeStats(recs.filter(r=>r.ts>=a)).filter(x=>x.s.id);
+ /* v50 · lo que se puede comparar entre una sede grande y una pequeña es cuánto separan, no cuántos kilos hacen */
+ b.innerHTML=`<p class="wsub">Lo que separa cada una este mes</p><ol class="wlg">${St.sort((p,q)=>(q.kg?q.sep:-1)-(p.kg?p.sep:-1)).slice(0,5).map(x=>`<li style="--w:${x.kg?x.sep:0}%"><span class="nm">${esc(x.s.n)}</span><b>${x.kg?Math.round(x.sep)+" %":"—"} <small>${fmt(x.kg)} kg</small></b></li>`).join("")}</ol>`}
 function wReto(){const b=$("#w-reto");if(!b)return;xsLoad();const L=XS.retos.filter(r=>retState(r)!=="fin").sort((a,b)=>retState(a)===retState(b)?(a.d1<b.d1?-1:1):retState(a)==="act"?-1:1),
  r=L[0]||XS.retos.slice().sort((a,b)=>a.d1<b.d1?1:-1)[0];
  if(!r){b.innerHTML=`<p class="wsub">Un reto entre ${esc(GP.toLowerCase())} con premio anima a anotar. Lo pone la empresa.</p>${xsCanEdit()?`<button type="button" class="wmini" id="wrtn">Crear un reto</button>`:""}`;const x=$("#wrtn");if(x)x.onclick=()=>retEdit();return}

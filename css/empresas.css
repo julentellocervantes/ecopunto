@@ -35,7 +35,8 @@
 .sdrk .val{font-weight:700}
 .sdrk .up{color:var(--verde,#15803d);font-size:.8rem;font-weight:700}
 .sdrk .dn{color:var(--rojo,#b91c1c);font-size:.8rem;font-weight:700}
-.sdrk .eq{color:var(--dim);font-size:.8rem}
+.sdrk .ig{color:var(--dim);font-size:.8rem}
+.sedrk .foot{margin-bottom:14px}
 .sdal{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:6px}
 .sdal li{padding:8px 12px;border-left:4px solid var(--amar,#d97706);border-radius:8px;background:var(--paper);font:500 .88rem/1.4 var(--sans)}
 .sdal li.sa-idle{border-left-color:var(--rojo,#b91c1c)}

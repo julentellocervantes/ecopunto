@@ -173,8 +173,9 @@ function cpDesPdf(D){const o=cpDoc("ECOPUNTO · LEY 1/2025",orgName(),`Plan de p
 
 /* ---------- 2. Descargar la carpeta ---------- */
 function cpXlsx(){const R=recs.slice().sort((a,b)=>b.ts-a.ts),y=new Date().getFullYear(),tn=k=>T[k]?T[k].n:k,sh=[];
- sh.push({n:"Recogidas",h:[0],w:[12,26,12,10,24,24,12],rows:[["Fecha","Residuo","Código LER","Kg",GL,"Zona","Medición"],...R.map(r=>[isoD(r.ts),tn(r.tipo),cpLer(r.tipo),r.kg,r.clase||"",r.zona||"",r.est?"Estimado":"Báscula"])]});
- sh.push({n:"Entregas al gestor",h:[0],w:[12,26,12,10,30,20,18,30],rows:[["Fecha","Residuo","Código LER","Kg","Gestor","N.º de documento","Autorización","Observaciones"],...(GES||[]).map(g=>[g.f,tn(g.t),g.l||cpLer(g.t),g.kg,g.g,g.n||"Falta",(cpGestores().find(x=>x.k===norm(g.g))||{}).a||"",g.o||""])]});
+ const sd=XS.sedes.length>1,S1=sd?["Sede"]:[],sz=r=>sd?[(sedeOf(r.zona)||{}).n||""]:[],sg=g=>sd?[sdNom(g.s)]:[];
+ sh.push({n:"Recogidas",h:[0],w:[12,...(sd?[20]:[]),26,12,10,24,24,12],rows:[["Fecha",...S1,"Residuo","Código LER","Kg",GL,"Zona","Medición"],...R.map(r=>[isoD(r.ts),...sz(r),tn(r.tipo),cpLer(r.tipo),r.kg,r.clase||"",zonaC(r.zona||""),r.est?"Estimado":"Báscula"])]});
+ sh.push({n:"Entregas al gestor",h:[0],w:[12,...(sd?[20]:[]),26,12,10,30,20,18,30],rows:[["Fecha",...S1,"Residuo","Código LER","Kg","Gestor","N.º de documento","Autorización","Observaciones"],...(GES||[]).map(g=>[g.f,...sg(g),tn(g.t),g.l||cpLer(g.t),g.kg,g.g,g.n||"Falta",(cpGestores().find(x=>x.k===norm(g.g))||{}).a||"",g.o||""])]});
  sh.push({n:"Gestores",h:[0],w:[34,28,16,14,12],rows:[["Gestor","N.º de autorización o NIMA","Contrato hasta","Kg entregados","Entregas"],...cpGestores().map(g=>[g.n,g.a||"Falta",g.v||"",g.kg,g.e])]});
  sh.push({n:"Cuadre "+y,h:[0],w:[28,18,18,16,14],rows:[["Residuo","Anotado (kg)","Según el gestor (kg)","Diferencia (kg)","Diferencia"],...gCuadreData(y).map(x=>[tn(x.t),x.app,x.ges,x.ges-x.app,x.pc===null?"":{v:x.pc/100,s:3}])]});
  const I=typeof INV!=="undefined"?INV:[];if(I.length)sh.push({n:"Equipos",h:[0],w:[22,26,18,16,14,26],rows:[["Equipo","Modelo","N.º de serie","Borrado de datos","Salida","Destino"],...I.map(it=>[devOf(it.tipo)[1].replace(/^\S+\s/,""),it.mod||"",it.ser||"",it.bor?"Sí":needW(it)?"Pendiente":"No hace falta",it.sal?it.sal.fecha||"":"",it.sal?lab(SALS,it.sal.dest):""])]});
@@ -182,14 +183,16 @@ function cpXlsx(){const R=recs.slice().sort((a,b)=>b.ts-a.ts),y=new Date().getFu
 /* Lo que otras funciones descargan (el informe anual) se recoge para meterlo en el ZIP */
 let CPCAP=null;{const s0=saveFile;saveFile=function(n,d){if(CPCAP){CPCAP.push(d instanceof Blob?d:new Blob([d]));return Promise.resolve()}return s0.apply(this,arguments)}}
 function cpAnual(y){CPCAP=[];try{anPDF(y);return CPCAP[0]||null}catch(e){return null}finally{CPCAP=null}}
-async function cpZip(){if(pilNo(9))return;const b=$("#cpzip");if(b)b.disabled=true;
- try{await pdfLoad();const hoy=new Date(),y=hoy.getFullYear(),D=cpA().des,F=[],ind=["1-indice.pdf: este documento, con el estado de cada punto."];
+/* Los documentos de la carpeta, todos de una vez (63-cada-sede.js los pide para una sola sede) */
+function cpArma(){const hoy=new Date(),y=hoy.getFullYear(),D=cpA().des,F=[],ind=["1-indice.pdf: este documento, con el estado de cada punto."];
   F.push(["2-registros.xlsx",cpXlsx()]);ind.push("2-registros.xlsx: recogidas, entregas al gestor (archivo cronológico), gestores y cuadre de kilos.");
   let n=3;(hoy.getMonth()<3?[y-1,y]:[y]).forEach(a=>{if(!recs.some(r=>new Date(r.ts).getFullYear()===a))return;const p=cpAnual(a);if(p){F.push([`${n}-informe-anual-${a}.pdf`,p]);ind.push(`${n}-informe-anual-${a}.pdf: kilos, destino y CO2 con los indicadores GRI 306.`);n++}});
   if(cpComida()&&D&&!D.no){F.push([`${n}-plan-desperdicio.pdf`,cpDesPdf(D)]);ind.push(`${n}-plan-desperdicio.pdf: plan contra el desperdicio de comida.`);n++}
   F.unshift(["1-indice.pdf",cpIndicePdf(ind)]);
-  const B=await Promise.all(F.map(async([k,v])=>[k,new Uint8Array(await v.arrayBuffer())]));
-  await saveFile(`Carpeta_auditoria_${fslug()}_${isoD()}.zip`,new Blob([zipStore(B)],{type:"application/zip"}))}
+  return{n:`Carpeta_auditoria_${fslug()}_${isoD()}`,F}}
+async function cpZip(){if(pilNo(9))return;const b=$("#cpzip");if(b)b.disabled=true;
+ try{await pdfLoad();const{n,F}=cpArma(),B=await Promise.all(F.map(async([k,v])=>[k,new Uint8Array(await v.arrayBuffer())]));
+  await saveFile(n+".zip",new Blob([zipStore(B)],{type:"application/zip"}))}
  catch(e){toast("No se ha podido preparar la carpeta. Probad de nuevo con conexión.")}finally{const x=$("#cpzip");if(x)x.disabled=false}}
 
 /* ---------- 3. Fechas clave ---------- */

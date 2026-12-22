@@ -100,3 +100,71 @@ body.pilfin #cierre{display:none}
 #gform #gimpbtn{width:100%;background:#1F5FAF;color:#fff}
 #gcucsv,#sedb .empty+.btn{margin-top:12px}
 #gform #itmnota{margin-bottom:12px}
+
+/* ---------- v50 · Cada sede, lo suyo ---------- */
+/* Alta: personas, sedes y objetivo en una fila */
+@media(min-width:620px){.bf.bf3{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:619.98px){.bf.bf3>:last-child{grid-column:1/-1}}
+.bf.bf3{align-items:end}
+/* Crear las sedes: una ficha por local, con lo mínimo a la vista */
+.sdf{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.5fr);gap:0 12px}
+.sdf .field{margin-bottom:8px}
+.sdpie{display:flex;align-items:baseline;gap:16px}
+.sdpie .sdzs{flex:1;min-width:0}
+.sdpie .sddel{margin:0;padding:6px 0;min-height:0;font-size:.92rem}
+/* el botón de guardar, siempre a la vista: con cinco sedes quedaba fuera de la pantalla */
+.xdlg:has(#sdl) .mpdi{display:block}
+.xdlg:has(#sdl) .btn{width:100%}
+.sdfin{position:sticky;bottom:-24px;z-index:1;margin:8px 0 -24px;padding:8px 0 24px;background:var(--paper)}
+.sdfin .err:empty{display:none}
+/* la meta que aquí no se puede cambiar ya se lee al lado: «290 de 833 kg» */
+#goal[readonly],label[for="goal"]:has(+#goal[readonly]){display:none}
+/* seis primeros pasos: dos filas de tres */
+@media (min-width:701px){.arrl.seis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sdzs summary{cursor:pointer;font-size:.92rem;color:var(--dim);padding:6px 0}
+.sdzs summary>span:first-child{font-weight:700;color:var(--ink)}
+.sdzs ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px;padding:0}
+.sdzs li{display:flex;align-items:center;gap:2px;padding:0 2px 0 12px;border:1px solid var(--hair,var(--line));border-radius:var(--r2,10px);background:var(--paper)}
+.sdzs li .x{margin:0;border:0;background:none;min-width:40px;min-height:40px}
+.sdza{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.sdza input{flex:1;min-width:0;max-width:22rem}
+.sdza .wmini{margin:0}
+.sdsin{margin:4px 0 12px}
+.sdsin .field{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;margin:0 0 8px}
+.sdsin label{margin:0}
+/* Balance: de qué sede son las cifras. Va pegado a las pestañas porque manda sobre todas */
+.sdver{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.sdver[hidden]{display:none}
+.sdver label{margin:0;font-weight:700}
+.sdver select{width:auto;min-width:min(260px,60vw)}
+#p4.sdsolo .dircfg{display:none}
+/* Anotar: dónde estoy, antes de qué he recogido */
+.sdme{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin:0 0 4px}
+.sdme b{font-size:1.1rem}
+.sdme .lnk{margin:0 0 0 4px}
+.qsel.con3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.qsel.con3 .qsdw{order:-1}
+@media(max-width:560px){.qsel.con3{grid-template-columns:repeat(2,minmax(0,1fr))}.qsel.con3 .qsdw{grid-column:1/-1}}
+/* Enlaces de las sedes */
+.sden{list-style:none;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.sden li{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid var(--hair,var(--line));border-radius:var(--r2,10px)}
+.sden li b{display:block;font-size:1.15rem;margin-bottom:8px}
+.sden .cuqr{width:104px;padding:6px}
+.sdenb{display:grid;gap:6px;justify-items:start}
+.sdenb .wmini,.sdacc .wmini{margin:0}
+.sdacc{display:flex;flex-wrap:wrap;gap:8px}
+/* El cartel: un A4 por sede para pegar junto a los cubos */
+@media print{
+ #printv.carteles{display:block!important}
+ .cart{box-sizing:border-box;height:279mm;display:flex;flex-direction:column;align-items:center;text-align:center;padding:12mm 10mm;border:1.2mm solid #1F1A14;border-radius:6mm;break-after:page;color:#1F1A14}
+ .cart:last-child{break-after:auto}
+ .cart header{display:flex;align-items:center;justify-content:center;gap:6mm;min-height:18mm}
+ .cart header img{max-height:18mm;max-width:50mm;object-fit:contain}
+ .cart header b{font:700 24pt/1.1 "EP Texto",system-ui,sans-serif}
+ .cart header small{display:block;margin-top:1.5mm;font:400 13pt/1.2 "EP Texto",system-ui,sans-serif}
+ .cart h1{font:900 46pt/1 "EP Stencil",Impact,sans-serif;margin:8mm 0 8mm;color:#1F1A14;text-wrap:balance}
+ .cartq,.cartq svg{width:104mm;height:104mm;display:block}
+ .cart ol{margin:9mm 0 0;padding:0 0 0 9mm;text-align:left;font:400 17pt/1.55 "EP Texto",system-ui,sans-serif}
+ .cart footer{margin-top:auto;font:400 12pt/1.4 "EP Texto",system-ui,sans-serif}
+ .cart footer b{font-weight:700;letter-spacing:.08em}
+}

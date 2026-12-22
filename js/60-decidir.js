@@ -103,11 +103,11 @@ function obFallo(error,email){if(!/email_address_not_authorized|not authorized|o
 function altaWeb(P){const reales=recs.some(r=>String(r.id)[0]!=="s")||(S.get("ep_cfg",null)&&!/\(demo\)$/.test(CFG.nombre)&&CFG.nombre);
  enter();if(cloud()||reales){toast("Ya tenéis una organización en este dispositivo");return}
  const k=NEG[P.get("neg")]?P.get("neg"):"",sec=k?NEG[k].s:SECT[P.get("sec")]?P.get("sec"):"",pers=Math.round(+P.get("pers")),sed=Math.round(+P.get("sedes")),rec=P.get("rec");
- setTimeout(()=>{openOnb();OB.web={q:CP_Q.some(x=>x[0]===rec)?rec:"",nsed:sed>1&&sed<1000?sed:0};
+ setTimeout(()=>{openOnb();OB.web={q:CP_Q.some(x=>x[0]===rec)?rec:""};if(sed>1&&sed<1000)$("#obns").value=sed;
   if(pers>0&&pers<1e5){$("#obpe").value=pers;$("#obpe").dispatchEvent(new Event("input",{bubbles:true}))}
   if(sec){const b=[...document.querySelectorAll("#obsec button")][Object.keys(SECT).indexOf(sec)];if(b)b.click()}
   if(k){$("#obneg").value=k;$("#obneg").dispatchEvent(new Event("change",{bubbles:true}))}},calm?0:320)}
-{const s0=obSave;obSave=function(){const w=OB&&OB.web;if(w&&(w.q||w.nsed)){if(w.q)BIZ.aud=Object.assign({},BIZ.aud,{q:w.q});if(w.nsed)BIZ.nsed=w.nsed;S.set("ep_biz",BIZ)}return s0.apply(this,arguments)}}
+{const s0=obSave;obSave=function(){const w=OB&&OB.web;if(w&&w.q){BIZ.aud=Object.assign({},BIZ.aud,{q:w.q});S.set("ep_biz",BIZ)}return s0.apply(this,arguments)}}
 {const P=new URLSearchParams(location.search);if(P.has("alta")){try{history.replaceState(null,"",location.pathname+location.hash);sessionStorage.setItem("ep_intro","1")}catch(e){}altaWeb(P)}}
 
 /* ---------- 5. Ejemplos en lo que el piloto no trae ---------- */

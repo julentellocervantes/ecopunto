@@ -16,6 +16,8 @@ window.addEventListener("online",()=>toast("Conexión recuperada"));window.addEv
 /* ---------- Abrir desde un QR o un enlace ---------- */
 {const P=new URLSearchParams(location.search),clean=()=>{try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}};
  if(P.has("o")&&sb&&(!ORG||ORG.code!==P.get("o").toUpperCase())){S.set("ep_seen",1);conecta(P.get("o"),false)}
+ /* v50 · El enlace de una sede: ?org=CÓDIGO&sede=ID. Se guarda hasta estar conectado */
+ if(P.has("org")&&P.get("sede"))try{sessionStorage.setItem("ep_sdin",P.get("sede").slice(0,20))}catch(e){}
  if(P.has("org")){const c=P.get("org");clean();enter();if(sb){S.set("ep_seen",1);const r=S.get("ep_recs",[]);if(Array.isArray(r)&&r.length&&r.every(x=>String(x.id)[0]==="s"))S.set("ep_recs",[]);conecta(c,false)}else toast("Esta copia de la app no tiene servidor para compartir datos")}
  else if(P.has("t")){clean();enter();openQL(parseBin(P))}
  else if(P.has("cfg")){const c=decCfg(P.get("cfg"));clean();enter();if(c)openCfg(c,true);else toast("El enlace de configuración no es válido")}

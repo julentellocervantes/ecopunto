@@ -56,5 +56,5 @@ function itmNota(){const f=$("#gform");if(!f)return;let n=$("#itmnota");
   !eqRole()?"Estas entregas solo están en este dispositivo. Entra con tu cuenta del equipo para guardarlas en la organización.":"";
  if(!txt){if(n)n.remove();return}
  if(!n){n=document.createElement("p");n.id="itmnota";n.className="hint itmnota";n.setAttribute("role","status");const h=f.querySelector(".hint");if(h)h.after(n);else f.prepend(n)}
- n.textContent=txt.replace("{s}",ORG.name)}
+ n.textContent=txt.replace("{s}",orgNom())}
 {const g0=gesRender;gesRender=function(){const r=g0.apply(this,arguments);try{itmNota()}catch(e){}return r}}

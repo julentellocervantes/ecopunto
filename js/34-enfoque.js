@@ -81,6 +81,7 @@ const ARR={open:false,off:()=>!!S.get("ep_arr_off",false),rep:()=>!!S.get("ep_re
 function arrReal(){return recs.filter(r=>String(r.id)[0]!=="s")}
 function arrPasos(){const nube=typeof cloud==="function"&&cloud();return[
  {k:"rec",t:"Anota tu primera recogida",d:"Elige el tipo, escribe los kilos y guarda.",ok:arrReal().length>0,go:()=>{const w=$('#wg>.w[data-w="quick"]');if(w){w.scrollIntoView({block:"center",behavior:"smooth"});const i=w.querySelector(".qkg");if(i)setTimeout(()=>i.focus({preventScroll:true}),350)}else tab(1)}},
+ ...(+BIZ.nsed>1&&(!nube||ORG.is_admin)?[{k:"sed",t:"Crea vuestras sedes",d:"Cada una con sus zonas, su enlace y su QR.",ok:XS.sedes.length>1,go:()=>sedesEdit()}]:[]),
  {k:"qr",t:"Da de alta los contenedores e imprime sus QR",d:"Escaneando el QR se anota en dos toques.",ok:CFG.bins&&CFG.bins.length>0,go:()=>{if(typeof openCfg==="function"){openCfg();setTimeout(()=>{const l=$("#cfbl");if(l)l.scrollIntoView({block:"center"})},350)}}},
  {k:"eq",t:"Comparte la organización con tu equipo",d:"Todos los móviles suman en la misma liga e informe.",ok:nube,go:()=>{if(typeof openOnb==="function"){openOnb();if(typeof obGo==="function")obGo(2)}}},
  {k:"carp",t:"Mira qué os falta para una auditoría",d:"La carpeta se llena sola con lo que anotáis.",ok:!!S.get("ep_carp",0),go:()=>{if(typeof cpIr==="function")cpIr()}},
@@ -92,7 +93,7 @@ function arrRender(){let b=$("#arr");const h=$("#kpis")||$("#p1 .hhead");if(!h)r
  b.innerHTML=`<div class="arrh"><div><h2 id="arrt">Primeros pasos</h2><p>${hechos} de ${P.length} hechos · en unos minutos la app queda lista para tu organización.</p></div>
   <button type="button" class="arrx">Ocultar</button></div>
   <div class="arrbar" role="progressbar" aria-label="Primeros pasos" aria-valuemin="0" aria-valuemax="${P.length}" aria-valuenow="${hechos}"><i style="width:${hechos/P.length*100}%"></i></div>
-  <ol class="arrl" id="arrl">${P.map((p,i)=>`<li class="${p.ok?"ok":i===P.findIndex(q=>!q.ok)?"next":""}"><button type="button" data-a="${i}"${p.ok?' aria-disabled="true"':""}><span class="arrn" aria-hidden="true">${p.ok?"✓":i+1}</span><span class="arrtx"><b>${esc(p.t)}</b><small>${p.ok?"Hecho":esc(p.d)}</small></span>${p.ok?"":'<span class="arrgo" aria-hidden="true">→</span>'}</button></li>`).join("")}</ol>
+  <ol class="arrl${P.length===6?" seis":""}" id="arrl">${P.map((p,i)=>`<li class="${p.ok?"ok":i===P.findIndex(q=>!q.ok)?"next":""}"><button type="button" data-a="${i}"${p.ok?' aria-disabled="true"':""}><span class="arrn" aria-hidden="true">${p.ok?"✓":i+1}</span><span class="arrtx"><b>${esc(p.t)}</b><small>${p.ok?"Hecho":esc(p.d)}</small></span>${p.ok?"":'<span class="arrgo" aria-hidden="true">→</span>'}</button></li>`).join("")}</ol>
   <button type="button" class="arrmas" aria-controls="arrl" aria-expanded="${ARR.open?"true":"false"}">${ARR.open?"Ver solo el siguiente paso":"Ver los "+P.length+" pasos"}</button>`;
  b.classList.toggle("open",!!ARR.open);
  b.querySelector(".arrmas").onclick=()=>{ARR.open=!ARR.open;arrRender();const m=$("#arr .arrmas");if(m)m.focus()};

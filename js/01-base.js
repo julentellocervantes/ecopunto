@@ -81,7 +81,7 @@ function defCfg(k){const p=PRE[k];return{v:1,tp:k,nombre:"",tag:p.tag,gL:p.gL,gP
 function fixCfg(c){const d=defCfg("emp");if(!c||typeof c!=="object")return d;
  const o=d,str=(v,n,df)=>typeof v==="string"?v.trim().slice(0,n):df;
  o.nombre=str(c.nombre,80,"");o.tag=str(c.tag,12,d.tag);o.gL=str(c.gL,20,"")||d.gL;o.gP=str(c.gP,24,"")||d.gP;o.lu=str(c.lu,60,"")||d.lu;o.base=str(c.base,300,"");
- ["zonas","grupos"].forEach(k=>{const a=(Array.isArray(c[k])?c[k]:[]).map(s=>String(s).trim().slice(0,60)).filter(Boolean).slice(0,40);if(a.length)o[k]=[...new Set(a)]});
+ ["zonas","grupos"].forEach(k=>{const a=(Array.isArray(c[k])?c[k]:[]).map(s=>String(s).trim().slice(0,80)).filter(Boolean).slice(0,60);if(a.length)o[k]=[...new Set(a)]});
  o.off=(Array.isArray(c.off)?c.off:[]).filter(k=>T[k]);if(o.off.length>=Object.keys(T).length-5)o.off=[];
  o.ex=(Array.isArray(c.ex)?c.ex:[]).filter(k=>["metal","madera","aceite","textil","voluminosos","animal","neumaticos","sanitario","escombros"].includes(k));o.sec=typeof c.sec==="string"&&/^[a-z]{1,12}$/.test(c.sec)?c.sec:"";o.neg=typeof c.neg==="string"&&/^[a-z]{1,16}$/.test(c.neg)?c.neg:"";o.dias=[5,6,7].includes(+c.dias)?+c.dias:0;
  if(c.tx&&typeof c.tx==="object"){o.tx={};Object.keys(c.tx).forEach(k=>{if(!T[k]||!c.tx[k])return;const x={};["cont","r"].forEach(f=>{if(typeof c.tx[k][f]==="string"&&c.tx[k][f].trim())x[f]=c.tx[k][f].trim().slice(0,60)});if(Object.keys(x).length)o.tx[k]=x})}
@@ -102,6 +102,11 @@ const EXTRA=["metal","madera","aceite","textil","voluminosos","animal","neumatic
 const extOn=c=>[...new Set((Array.isArray(c.ex)?c.ex:[]).concat(c===CFG?S.get("ep_ext",[])||[]:[]))].filter(k=>EXTRA.includes(k));
 const tipoOn=(c,k)=>EXTRA.includes(k)?extOn(c).includes(k):!c.off.includes(k);
 let ZONAS=CFG.zonas.slice(),CLASES=CFG.grupos.slice();
+/* v50 · Con varias sedes, al anotar solo se ofrecen las zonas de la sede en la que se está: lo decide 63-cada-sede.js.
+   zonasV: las que se ofrecen · zonaC: nombre corto, dentro de su sede · zonaL: nombre completo, fuera de ella */
+let zonasV=()=>ZONAS,zonaC=z=>z,zonaL=z=>z,sdNom=()=>"";
+/* El nombre de la organización, también mientras se pinta una sola de sus sedes */
+let orgNom=()=>typeof ORG!=="undefined"&&ORG?ORG.name:CFG.nombre;
 /* ---------- Impacto climático: kg de CO2 equivalente evitados por cada kg ----------
    Factores de reciclaje de EPA WARM v16 (dic. 2023), pasados de t CO2e/tonelada corta a kg/kg (÷0,907).
    Los marcados como estimación no tienen factor directo. Se pueden cambiar en Ajustes. */

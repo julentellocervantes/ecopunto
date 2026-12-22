@@ -117,7 +117,7 @@ const dirMes=()=>new Date().getDate()<=7&&!dirIn(dirWin("mes").a,Date.now()).len
  [mk("box wide dirtop","Resumen para dirección","dirsum"),mk("box wide","Tendencia de 12 meses","dirtr"),mk("box","Qué hacer ahora","diracc"),
   mk("box wide",GP||"Departamentos","dirgr"),mk("box","Coste y retorno","dircost"),mk("box","Cumplimiento","dircum"),mk("box","Calidad de los datos","dircal")].reverse().forEach(x=>dash.prepend(x))})();
 function dirKpis(d){const c=d.c,p=d.pr,biz=dirBiz(),per=BIZ.pers>0;
- const K=[["Residuos gestionados",fmt(c.kg)+" kg",dirDelta(c.kg,p.kg,false,false,true),`${c.n} recogidas`],
+ const K=[["Residuos gestionados",fmt(c.kg)+" kg",dirDelta(c.kg,p.kg,false,false,true),c.n===1?"1 recogida":`${c.n} recogidas`],
   ["Tasa de separación",c.sep===null?"—":Math.round(c.sep)+" %",dirDelta(c.sep,p.sep,true),`objetivo ${biz.sepm} %`],
   ["CO2 evitado",fmt(c.co2)+" kg",dirDelta(c.co2,p.co2),"según los factores de Ajustes"],
   ["Ahorro estimado",dirEur(c.eur),dirDelta(c.eur,p.eur),"frente a tirarlo todo a resto"],

@@ -60,7 +60,7 @@ const obSalta=()=>obMini()&&$("#obgr").value.trim()===MINI.g&&$("#obz").value.tr
  b.onclick=function(){if(OB.st===2&&obSalta())return obGo(0);return b0.apply(this,arguments)}}
 /* La liga y los retos entre grupos no tienen sentido con uno solo */
 function unSolo(){document.body.classList.toggle("unsolo",CLASES.length<2);
- [["#rc",CLASES],["#rz",ZONAS]].forEach(([s,L])=>{const i=$(s),f=i&&i.closest(".field");if(f)f.hidden=L.length<2})}
+ [["#rc",CLASES],["#rz",zonasV()]].forEach(([s,L])=>{const i=$(s),f=i&&i.closest(".field");if(f)f.hidden=L.length<2})}
 {const h0=home;home=function(){unSolo();return h0.apply(this,arguments)};unSolo();$$(".qform").forEach(qSync);try{tbSoon(60)}catch(e){}}
 
 /* ---------- 3. Cumplimiento según el negocio (orientativo) ----------
