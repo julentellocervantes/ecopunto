@@ -281,6 +281,12 @@ video{background:#E9EDE7}
  .x3-chip[data-at="ring"] span{font-size:1.6rem}
 }
 @media (max-width:560px){.x3-hero .lead{font-size:1rem}}
+/* Móvil bajito: el texto de cada paso ocupa menos, para que la maqueta se siga viendo */
+@media (max-width:899px) and (max-height:650px){
+ .x3.con3 .x3-act:not(.x3-hero) .x3-txt{padding:17px 17px 9px;border-radius:18px}
+ .x3.con3 .x3-act:not(.x3-hero) h3{font-size:clamp(1.9rem,8.8vw,2.5rem);margin-bottom:9px}
+ .x3.con3 .x3-act:not(.x3-hero) p{font-size:.97rem;line-height:1.42;margin-bottom:9px}
+}
 
 /* ---------- Profundidad común de las tarjetas (web/profundidad.js) ----------
    --in: 1 = todavía al fondo e inclinada, 0 = en su sitio. --rx/--ry: inclinación hacia el ratón.
@@ -477,7 +483,7 @@ html{touch-action:manipulation}
    el lienzo va detrás de las tarjetas y la tarjeta es el frente del contenedor. Sin 3D se queda la tapa dibujada */
 .sects{background:var(--paper);padding:clamp(48px,6vw,88px) var(--pad) 0;border-bottom:3px solid var(--ink)}
 .sects>*{max-width:var(--max);margin-left:auto;margin-right:auto}
-.sects h2{font-size:clamp(2rem,3.6vw,3.2rem);max-width:none;position:relative;z-index:1}
+.sects h2{font-size:clamp(2rem,3.6vw,3.2rem);max-width:var(--max);position:relative;z-index:1}
 .sects-w{position:relative;margin-top:clamp(34px,4vw,56px)}
 .sects ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1.2vw,18px)}
 .sects li{display:flex}

@@ -120,7 +120,7 @@ function vitrina3(host,monta,antes="600px"){if(!host||!gl3())return null;
  const empieza=()=>{if(ini)return;ini=true;listo3().then(L=>{
    R=new L.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});R.setPixelRatio(Math.min(devicePixelRatio||1,tac?1.75:2));
    R.outputColorSpace=L.SRGBColorSpace;R.toneMapping=L.NeutralToneMapping;R.shadowMap.enabled=true;R.setClearColor(0,0);
-   E=monta(P3(L),L,{host,RM});host.appendChild(R.domElement);talla();ritmo=ritmo3(R,talla);
+   E=monta(P3(L),L,{host,RM,dale});host.appendChild(R.domElement);talla();ritmo=ritmo3(R,talla);
    return R.compileAsync(E.S,E.cam)}).then(()=>{host.classList.add("on");dale()}).catch(e=>{console.warn(e);host.classList.add("no");E=null;host.dispatchEvent(new Event("sin3d"))})};
  if("ResizeObserver" in window)new ResizeObserver(talla).observe(host);else addEventListener("resize",talla);
  document.addEventListener("visibilitychange",()=>dale());
@@ -165,7 +165,7 @@ function luz3(L,S,w,h,d,tam=2048){S.add(new L.HemisphereLight(0xffffff,0xb9b09a,
  const P=document.getElementById("cp"),Sd=document.getElementById("cs"),num=(x,m)=>Math.min(m,Math.max(1,Math.round(+x.value||1)));
  caja.classList.add("tres");host.addEventListener("sin3d",()=>caja.classList.remove("tres"));
  const COL=["#1F5FAF","#2B8150","#7B4A26","#C23A2C","#5E6366","#F2C21F"],PASO=3.1,MAX=14;
- vitrina3(host,(K,L,{RM})=>{const S=new L.Scene(),cam=new L.PerspectiveCamera(20,1,1,400),luz=luz3(L,S,20,12,90),AZ=17*Math.PI/180,EL=13*Math.PI/180;
+ vitrina3(host,(K,L,{RM,dale})=>{const S=new L.Scene(),cam=new L.PerspectiveCamera(20,1,1,400),luz=luz3(L,S,20,12,90),AZ=17*Math.PI/180,EL=13*Math.PI/180;
   const suelo=new L.Mesh(new L.PlaneGeometry(300,60),new L.ShadowMaterial({opacity:.2,depthWrite:false}));suelo.rotation.x=-Math.PI/2;suelo.receiveShadow=true;S.add(suelo);
   /* la calle, larga para que siga por los dos lados, y un árbol en cada hueco */
   {const m=new K.Molde(.045);m.caja(150,.1,2.5,"#DDE2DA",0,-.1,-.35,{raya:false});m.caja(150,.06,2.7,"#33373C",0,-.1,2.3,{raya:false});m.caja(150,.12,.2,"#F4F6F2",0,-.1,.98,{raya:false});m.caja(150,.12,.2,"#F4F6F2",0,-.1,3.65,{raya:false});
@@ -187,7 +187,7 @@ function luz3(L,S,w,h,d,tam=2048){S.add(new L.HemisphereLight(0xffffff,0xb9b09a,
     /* el primero en medio y los demás, a un lado y a otro */
     const j=n%2?(i%2?-(i+1)/2:i/2):(i%2?-(i+1)/2+.5:i/2+.5);e.tx=j*PASO});
    alto=Math.max(...E.filter(e=>e.vivo).map(e=>e.n))*.6+1.15;const caben=Math.min(n,W<520?3:W<800?5:8);tw=caben*PASO+(n>1?2.4:.6);th=alto+2.1;ax=n%2?PASO/2:0;if(n!==N){N=n}ya=true};
-  [P,Sd].forEach(q=>q.addEventListener("input",()=>mide()));
+  [P,Sd].forEach(q=>q.addEventListener("input",()=>{mide();dale()}));
   return{S,cam,talla(w,h){W=w;H=h;mide()},
    dibuja(t,dt,q){if(!ya)mide();const f=q?1:1-Math.exp(-dt*5);vW+=(tw-vW)*f;vH+=(th-vH)*f;
     const u=Math.min(W/vW,H/vH),d=H/(u*2*Math.tan(10*Math.PI/180)),cy=H/u/2-1.55;cam.aspect=W/H;cam.updateProjectionMatrix();cam.position.set(Math.sin(AZ)*Math.cos(EL)*d,cy+Math.sin(EL)*d,.6+Math.cos(AZ)*Math.cos(EL)*d);cam.lookAt(0,cy,.6);

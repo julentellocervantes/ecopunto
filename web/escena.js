@@ -151,7 +151,7 @@ function build(L,G3){
   const i=Math.min(N-1,Math.floor(P));bg.copy(cols[i]).lerp(cols[i+1],ss(.3,.7,P-i));S.fog.color.copy(bg);ground.material.opacity=mix(.2,.12,ss(4,5,P));
   /* Edificio: se monta al cargar, se abre por plantas, se retira para que pase el camión y se queda al fondo */
   floors.forEach((g,j)=>{g.position.y=j*mix(FA,FE,e)+(RM?0:(1-back(cl((ti-.15-j*.22)/.95)))*10);g.rotation.y=e*(j-1)*.07});
-  const be=mix(mix(1,.74,k3),.4,k4)*(1-k5);bld.visible=be>.01;bld.scale.setScalar(Math.max(.001,be));bld.position.set(mix(mix(0,.6,k3),.1,k4),0,mix(mix(0,-5.6,k3),-9.5,k4));bld.rotation.y=-k4*.25;
+  const be=mix(mix(1,.64,k3),.4,k4)*(1-k5);bld.visible=be>.01;bld.scale.setScalar(Math.max(.001,be));bld.position.set(mix(mix(0,2.9,k3),.1,k4),0,mix(mix(0,-5,k3),-9.5,k4));bld.rotation.y=-k4*.25;
   const ro=ss(1.35,2,P)*sale(2.1,2.4);
   bins.forEach(o=>{const sc=RM?1:back(cl((ti-1-o.k*.025)/.5)),pulse=o.b.st==="due"?1+.16*Math.sin(t*5)*vivo:1;o.G.scale.setScalar(Math.max(.001,sc*TB));
    o.ab+=((o.va>0?1:0)-o.ab)*(1-Math.exp(-dt*(o.va>0?16:6)));o.va-=dt;o.G.abre(o.ab*.8);
