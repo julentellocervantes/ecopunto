@@ -161,7 +161,7 @@ function dirCumView(){const b=$("#dircum");if(!b)return;const C=dirCumple();
  ${typeof negNotas==="function"?negNotas():""}
  <p class="hint">Orientativo, según la Ley 7/2022 de residuos. No sustituye el asesoramiento de vuestro gestor o de la administración.</p>`}
 function dirCalView(d){const b=$("#dircal");if(!b)return;const q=dirCalidad(d);
- b.innerHTML=`<div class="dircal"><b class="n${q.nota}">${q.nota}</b><div><p><b>${q.s}/100</b></p><p class="dirnt">cuanto mejor es la nota, más fiable es el informe.</p><ul><li>${q.pes} % de los kilos pesados con báscula</li><li>Recogidas en ${q.dias} de ~${q.lab} días laborables</li><li>${q.grp} de ${q.G} ${esc(GP.toLowerCase())} anotan</li></ul></div></div>`}
+ b.innerHTML=`<div class="dircal"><b class="n${q.nota}">${q.nota}</b><div><p><b>${q.s}/100</b></p><p class="dirnt">cuanto mejor es la nota, más fiable es el informe.</p><ul><li>${q.pes} % de los kilos pesados con báscula</li><li>${q.dias>q.lab?`Recogidas en ${q.dias} días`:`Recogidas en ${q.dias} de ~${q.lab} días laborables`}</li><li>${q.grp} de ${q.G} ${esc(GP.toLowerCase())} anotan</li></ul></div></div>`}
 {const sv=setView;setView=function(v){sv.apply(this,arguments);try{S.set("ep_bv",v);if(v==="dir")dirView();if(curTab===3&&location.hash.indexOf("#resultados")===0)history.replaceState(history.state,"","#resultados"+(v&&v!=="res"?"/"+v:""))}catch(e){}}}
 {const p0=panel;panel=function(){const r=p0.apply(this,arguments);try{if($("#p4").dataset.v==="dir")dirView()}catch(e){}return r}}
 /* Balance recuerda la última vista y abre la que diga el enlace (#resultados/esg) */
@@ -196,7 +196,7 @@ function dirCsvGrupos(){const now=new Date(),ms=[];for(let i=11;i>=0;i--)ms.push
 const WNEW={dir:["Resumen para dirección","📄","Abrir","Los indicadores del mes frente al anterior, en una tarjeta."],
  valor:["Lo que EcoPunto os ha dado","🏅","","Recogidas, CO2 evitado, ahorro y tiempo ahorrado este mes."],
  tend:["Tendencia","🌱","12 meses","Los kilos de los últimos 6 meses, separados y resto."],
- cumple:["Cumplimiento","🔒","Ver","Fracciones al día y residuos peligrosos pendientes de entregar."],
+ cumple:["Carpeta de auditoría","🔒","Ver","Lo que tenéis listo para una auditoría y lo que falta."],
  cal:["Calidad de los datos","✓","Ver","Qué fiable es el informe: kilos pesados, días con datos y participación."]};
 const WDESC={find:"Busca dónde va cualquier residuo o hazle una foto.",meta:"El objetivo de kilos del mes y cómo vais.",quick:"Anota una recogida sin salir de Inicio.",liga:"Clasificación de "+(typeof GP==="string"?GP.toLowerCase():"grupos")+" del mes.",
  part:"Cuántos "+(typeof GP==="string"?GP.toLowerCase():"grupos")+" han anotado este mes.",last:"Las últimas recogidas anotadas.",aten:"Lo que conviene revisar hoy.",reco:"Qué contenedores toca vaciar y cuáles van con retraso.",

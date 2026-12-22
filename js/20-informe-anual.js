@@ -103,7 +103,7 @@ function anPDF(y){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>an
  tbl([["Residuo",58],["kg CO2e/kg",26,1],["Fuente",94]],Object.keys(FAC0).filter(k=>k==="reuso"||D.bt[k]).map(k=>[FNAME(k),String(FAC[k]).replace(".",","),FNOTE[k]||""]));
  P("Las cifras son estimaciones para informar y comparar. No sustituyen a los documentos de identificación de residuos de los gestores autorizados.");
  const N=d.getNumberOfPages();for(let i=2;i<=N;i++){d.setPage(i);fl([22,163,74]);d.rect(M,287,CW,.5,"F");tx(("EcoPunto · Informe anual "+y+" · "+ON).slice(0,90),M,292,8,0,[100,116,106]);tx("Página "+i+" de "+N,W-M,292,8,0,[100,116,106],"right")}
- d.save(`ecopunto-informe-anual-${y}.pdf`);toast("✓ Informe anual descargado")}
+ saveFile(`ecopunto-informe-anual-${y}.pdf`,d.output("blob"))}
 
 /* ---------- Botones en Balance → Informe ---------- */
 (function(){const w=$("#dpdf");if(!w||$("#anr"))return;const box=w.closest(".wide");const ys=[...new Set(recs.map(r=>new Date(r.ts).getFullYear()).concat([new Date().getFullYear()]))].sort((a,b)=>b-a);

@@ -70,16 +70,17 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&ENF.bar&&ENF.bar.classList.c
    v22 · Primeros pasos
    Una organización recién creada veía los indicadores a cero (y «previsión 0 %» en rojo).
    Ahora el Inicio enseña una lista de puesta en marcha con 5 pasos que se marcan solos:
-   primera recogida, objetivo del mes, contenedores con QR, compartir con el equipo y primer informe.
+   primera recogida, contenedores con QR, compartir con el equipo, carpeta de auditoría y primer informe.
+   (v50: el objetivo del mes ya lo deja puesto el alta.)
    Desaparece al completarla o con «Ocultar». No sale con los datos de demostración.
    ===================================================================== */
 const ARR={open:false,off:()=>!!S.get("ep_arr_off",false),rep:()=>!!S.get("ep_rep1",false)};
 function arrReal(){return recs.filter(r=>String(r.id)[0]!=="s")}
 function arrPasos(){const nube=typeof cloud==="function"&&cloud();return[
  {k:"rec",t:"Anota tu primera recogida",d:"Elige el tipo, escribe los kilos y guarda.",ok:arrReal().length>0,go:()=>{const w=$('#wg>.w[data-w="quick"]');if(w){w.scrollIntoView({block:"center",behavior:"smooth"});const i=w.querySelector(".qkg");if(i)setTimeout(()=>i.focus({preventScroll:true}),350)}else tab(1)}},
- {k:"meta",t:"Fija el objetivo de kilos del mes",d:"Con él se calculan la previsión y el avance.",ok:nube||S.get("ep_goal",null)!==null,go:()=>{tab(3);setView("res");setTimeout(()=>{const g=$("#goal");if(g){g.focus();g.select&&g.select()}},400)}},
  {k:"qr",t:"Da de alta los contenedores e imprime sus QR",d:"Escaneando el QR se anota en dos toques.",ok:CFG.bins&&CFG.bins.length>0,go:()=>{if(typeof openCfg==="function"){openCfg();setTimeout(()=>{const l=$("#cfbl");if(l)l.scrollIntoView({block:"center"})},350)}}},
  {k:"eq",t:"Comparte la organización con tu equipo",d:"Todos los móviles suman en la misma liga e informe.",ok:nube,go:()=>{if(typeof openOnb==="function"){openOnb();if(typeof obGo==="function")obGo(2)}}},
+ {k:"carp",t:"Mira qué os falta para una auditoría",d:"La carpeta se llena sola con lo que anotáis.",ok:!!S.get("ep_carp",0),go:()=>{if(typeof cpIr==="function")cpIr()}},
  {k:"inf",t:"Descarga tu primer informe",d:"Listo para dirección o una auditoría.",ok:ARR.rep(),go:()=>{tab(3);setView("inf")}}]}
 function arrRender(){let b=$("#arr");const h=$("#kpis")||$("#p1 .hhead");if(!h)return;
  const P=arrPasos(),hechos=P.filter(p=>p.ok).length,demo=recs.some(r=>String(r.id)[0]==="s");

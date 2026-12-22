@@ -9,6 +9,8 @@
 .ordcap2{font:600 .78rem/1 var(--sans);color:var(--dim);text-transform:none;letter-spacing:0}
 /* Enlace dentro de un texto */
 .lnk{all:unset;cursor:pointer;font-weight:800;text-decoration:underline;text-underline-offset:2px;color:var(--ink)}
+/* v50 · «all:unset» anulaba el atributo hidden: en el alta salía siempre «Por ahora, solo en este dispositivo» */
+.lnk[hidden]{display:none}
 .lnk:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
 /* Al alargarse para tapar huecos, el contenido se reparte en vez de quedarse arriba */
 @media (min-width:900px){#p4 .dash>.ringwrap{justify-content:center!important}

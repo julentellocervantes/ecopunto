@@ -27,7 +27,7 @@ const PLAN_INC=[
  ["Piloto automático, liga y retos por departamento",1,0,1,1],
  ["Panel de administración e historial de cambios",0,0,1,1],
  ["Resumen para dirección con coste, retorno y tendencia",1,0,1,1],
- ["Control de cumplimiento (Ley 7/2022) y calidad de los datos",0,0,1,1],
+ ["Carpeta de auditoría y cumplimiento (Ley 7/2022)",0,0,1,1],
  ["Soporte por email",1,1,1,1],
  ["Ayuda con la puesta en marcha",1,0,0,1],
  ["Formación para el equipo de cada sede",0,0,0,1],
@@ -87,7 +87,7 @@ function planAbre(re){const p=planGet(),pl=PLANES[p.id],col=PLAN_COL[p.id],av=pl
  <p class="wsub">${esc(pl.win)}</p>${lim}
  ${av.map(a=>`<p class="plav">${esc(a)}</p>`).join("")}
  ${planGancho(p)}
- ${p.id==="piloto"||av.length?`<p class="plsg"><span>Por lo que usáis, os encaja el plan</span> <b>${esc(PLANES[sg].n)}</b> · <span>${esc(planPrecio(PLANES[sg]))}</span></p>`:""}
+ ${p.id==="piloto"||av.length?`<p class="plsg"><span>Por lo que usáis, os encaja el plan</span> <b>${esc(PLANES[sg].n)}</b> · <span>${esc(planPrecio(PLANES[sg]))}</span><small>${typeof planMotivo==="function"?esc(planMotivo()[1]):""}</small></p>`:""}
  <div id="pgslot"></div>
  ${no.length?`<h4 class="v9h plnoh">Lo que desbloqueáis con ${esc(PLANES[upg].n)}</h4><ul class="plno">${no.map(r=>`<li${r[ucol]?"":` class="plcorp"`}>${xic("lock")}<span><b>${esc(r[0])}</b>${PLAN_BEN[r[0]]?`<small>${esc(PLAN_BEN[r[0]])}</small>`:""}</span>${r[ucol]?"":`<em>Corporativo</em>`}</li>`).join("")}</ul>`:""}
  <h4 class="v9h">Ya incluido en vuestro plan</h4><ul class="plinc">${inc.map(r=>`<li>${esc(r[0])}</li>`).join("")}</ul>
@@ -110,7 +110,7 @@ const PLAN_BEN={
  "Equipos y RAEE con certificado de borrado":"Cada ordenador y móvil con su destino y su certificado: cero sustos con los datos.",
  "Panel de administración e historial de cambios":"Quién anotó qué y cuándo, y permisos por persona.",
  "Resumen para dirección con coste, retorno y tendencia":"Lo que ahorráis y cómo vais, en una pantalla para dirección.",
- "Control de cumplimiento (Ley 7/2022) y calidad de los datos":"Sabed si cumplís la ley antes de que os lo pregunten.",
+ "Carpeta de auditoría y cumplimiento (Ley 7/2022)":"Todo lo que os puede pedir un inspector o un auditor, en una descarga.",
  "Piloto automático, liga y retos por departamento":"El equipo compite por reciclar mejor, sin que tengáis que empujar.",
  "Formación para el equipo de cada sede":"Sesiones para que cada sede lo use bien desde el primer día.",
  "Contrato de encargo de tratamiento (RGPD)":"El contrato que pide vuestro departamento legal, ya preparado."};
@@ -118,8 +118,8 @@ const PLAN_BEN={
 function planGancho(p){if(p.src==="pago"&&p.id!=="esencial")return"";let t="",d="";
  if(p.id==="piloto"){const k=planPiloto(p);
   if(k.acabado){t="Vuestro piloto ha terminado";d="Todo lo que habéis anotado sigue guardado. Elegid un plan y recuperáis todo al momento, más lo que el piloto no traía."}
-  else{t=k.quedan<=1?"Último día de piloto":`Os quedan ${k.quedan} días de piloto`;d="Contratad hoy y seguid sin cortes: no perdéis nada y desbloqueáis el informe ESG, los equipos y RAEE y el control de la Ley 7/2022."}}
- else if(p.id==="esencial"){t=`Pasad a Empresa por ${PLANES.empresa.p-PLANES.esencial.p} € más al mes`;d="El informe ESG del año sale solo, con hasta 5 sedes comparadas, equipos y RAEE y el control de la Ley 7/2022."}
+  else{t=k.quedan<=1?"Último día de piloto":`Os quedan ${k.quedan} días de piloto`;d="Contratad hoy y seguid sin cortes: no perdéis nada y desbloqueáis la carpeta de auditoría, el informe ESG y los equipos y RAEE."}}
+ else if(p.id==="esencial"){t=`Pasad a Empresa por ${PLANES.empresa.p-PLANES.esencial.p} € más al mes`;d="El informe ESG del año sale solo, con hasta 5 sedes comparadas, y descargáis la carpeta de auditoría."}
  else return"";
  return`<div class="plup${p.id==="piloto"&&planPiloto(p).acabado?" fin":""}"><div><p class="plupt">${esc(t)}</p><p class="plupd">${esc(d)}</p></div><button type="button" class="btn" id="plupcta">Ver planes y precios</button></div>`}
 

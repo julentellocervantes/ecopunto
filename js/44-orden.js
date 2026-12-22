@@ -14,8 +14,8 @@ function ordScore(L,r,C,RW,orig){let area=0,bot=0;const pb={};
  L.forEach(it=>{const q=r.res.get(it.k);if(!q)return;area+=it.w*it.h;const b=q[2]+it.h;pb[q[0]]=Math.max(pb[q[0]]||0,b);bot=Math.max(bot,b)});
  const tot=Object.keys(pb).reduce((s,p)=>s+pb[p]*C,0),holes=tot-area;
  /* cada puesto que se aleja de su orden lógico cuesta un poco: lo importante sigue arriba */
- const mv=L.reduce((s,it,i)=>s+Math.abs(i-orig.get(it.k)),0);
- return (RW?r.n*1e5:0)+holes+mv*3}
+ const mv=L.reduce((s,it,i)=>s+Math.abs(i-orig.get(it.k))*(it.e&&it.e.dataset&&it.e.dataset.fijo?1e4:3),0);/* v50 · data-fijo: no se mueve de su puesto */
+ return (RW?r.n*1e5:0)+holes+mv}
 {const tp0=tbPlace;tbPlace=function(L,C,RW,P,pri){
  const mine=L.some(it=>P&&P[it.k]);
  if(pri||mine||C<2||L.length<3||L.length>14)return ordFill(L,tp0(L,C,RW,P,pri),C,RW);

@@ -4,7 +4,15 @@ const cloud=()=>!!(sb&&ORG);
 const sbCfg=()=>{const c=S.get("ep_sb",null);return c&&c.url&&c.key?c:{url:SB_URL,key:SB_KEY}};
 const Q=()=>S.get("ep_q",[]),setQ=q=>S.set("ep_q",q);
 const saveLocal=()=>{if(!cloud())S.set("ep_recs",recs)};
-const errMsg=e=>(e&&(e.message||e.error_description))||"Error desconocido";
+/* v50 · Los errores de la cuenta llegan del servidor en inglés: se explican en castellano */
+const ERR_ES=[[/email_address_not_authorized|email.{0,80}not authorized/i,"Ahora mismo no podemos mandar el correo de confirmación a esa dirección."],
+ [/over_email_send_rate_limit|email rate limit|too many requests/i,"Se han pedido varias cuentas seguidas. Prueba dentro de una hora."],
+ [/invalid login credentials/i,"El correo o la contraseña no coinciden."],
+ [/email not confirmed/i,"Falta confirmar la cuenta: abre el enlace del correo que te enviamos."],
+ [/already registered|already been registered/i,"Ya hay una cuenta con ese correo. Entra con su contraseña."],
+ [/password should|weak_password|weak password/i,"Esa contraseña es fácil de adivinar. Prueba con otra más larga."],
+ [/failed to fetch|networkerror|load failed/i,"No hay conexión con el servidor. Prueba otra vez en un momento."]];
+const errMsg=e=>{if(!e)return"Error desconocido";const t=(e.code||"")+" "+(e.message||e.error_description||""),x=ERR_ES.find(r=>r[0].test(t));return x?x[1]:e.message||e.error_description||"Error desconocido"};
 const isNet=e=>!e||!e.code||/fetch|network|Failed/i.test(e.message||"");
 function sbInit(){const c=sbCfg();sb=null;try{if(c.url&&c.key&&window.supabase)sb=supabase.createClient(c.url,c.key,{auth:{persistSession:true,storageKey:"ep_auth"}})}catch(e){sb=null}
  if(sb)sb.auth.onAuthStateChange(()=>setTimeout(()=>{if(ORG)connect(ORG.code,true);else orgUI()},0))}
