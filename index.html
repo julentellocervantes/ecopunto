@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EcoPunto"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="format-detection" content="telephone=no">
-<meta name="description" content="EcoPunto: reciclaje medido para centros educativos, empresas y oficinas. Dónde va cada residuo, kilos por contenedor con QR, liga entre departamentos, CO2 evitado e informe PDF.">
+<meta name="description" content="EcoPunto: el registro de residuos de vuestra empresa. Kilos por contenedor con QR, entregas al gestor, código LER y la carpeta lista para la inspección o la ISO 14001.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="EcoPunto · reciclaje medido">
-<meta property="og:description" content="Dónde va cada residuo, kilos por contenedor con QR, liga entre departamentos, CO2 evitado e informe PDF. Para centros educativos, empresas y oficinas.">
-<meta property="og:image" content="https://julentellocervantes.github.io/ecopunto/icons/og.jpg">
+<meta property="og:title" content="EcoPunto · el registro de residuos de vuestra empresa">
+<meta property="og:description" content="EcoPunto: el registro de residuos de vuestra empresa. Kilos por contenedor con QR, entregas al gestor, código LER y la carpeta lista para la inspección o la ISO 14001.">
+<meta property="og:image" content="https://julentellocervantes.github.io/ecopunto/icons/og.jpg?v=50">
 <meta property="og:url" content="https://julentellocervantes.github.io/ecopunto/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#EEF2ED">
@@ -43,6 +43,7 @@
 <link rel="stylesheet" href="css/empresas.css">
 <link rel="stylesheet" href="css/arreglos.css">
 <link rel="stylesheet" href="css/comercios.css">
+<link rel="stylesheet" href="css/carpeta.css">
 <link rel="stylesheet" href="css/simplificar.css">
 
 <style>
@@ -53,7 +54,7 @@
 <noscript><p class="nojs"><b>EcoPunto necesita JavaScript.</b> Actívalo en los ajustes del navegador para clasificar residuos, anotar recogidas y ver el balance.</p></noscript>
 <script>(function(){try{var c=JSON.parse(localStorage.getItem("ep_space")||"null"),k=(!c||c==="main")?"ep_th":c+":ep_th",t=JSON.parse(localStorage.getItem(k)||"null");if(t==="medianoche")t="noche";if(!t||!/^(clarita|noche|bosque|oceano|atardecer|lavanda|lima|contraste)$/.test(t))t="clarita";var h=document.documentElement;h.setAttribute("data-th",t);if(!/^(noche|lima)$/.test(t))h.setAttribute("data-theme","light")}catch(e){}})();</script>
 <div class="intro" id="intro" role="button" tabindex="0"><div class="intro-c"><svg class="bm lgm" viewBox="0 0 48 48" aria-hidden="true"><rect class="lb" x="1.5" y="1.5" width="45" height="45" rx="13"/><g class="lr"><path class="la la0" d="M27.4 10.4A14 14 0 0 1 37.5 27.9"/><path class="lh la0" d="M33.8 26.8L36.3 31.9L41.1 28.9z"/><path class="la la1" d="M34.1 33.7A14 14 0 0 1 13.9 33.7"/><path class="lh la1" d="M16.7 31.1L11.0 30.7L11.2 36.4z"/><path class="la la2" d="M10.5 27.9A14 14 0 0 1 20.6 10.4"/><path class="lh la2" d="M21.5 14.1L24.7 9.4L19.7 6.7z"/></g><circle class="ld" cx="24" cy="24" r="5"/></svg><p class="intro-w"><span>Eco</span>Punto</p><p class="intro-o" id="introo"></p><p class="intro-t">Toca para entrar</p></div><p class="intro-f">Rostyslav Dariichuk y Julen Tello</p></div>
-<script>(function(){try{if(sessionStorage.getItem("ep_intro")||/[?&](t|o|org|cfg|scan|demo)=/.test(location.search))document.getElementById("intro").remove();else{var c=JSON.parse(localStorage.getItem("ep_space")||"null"),n="",k=(!c||c==="main")?"ep_cfg":c+":ep_cfg",f=JSON.parse(localStorage.getItem(k)||"null");if(f&&f.tp!=="per")n=f.nombre||"";document.getElementById("introo").textContent=n;document.documentElement.classList.add("introon")}}catch(e){}})();</script>
+<script>(function(){try{if(sessionStorage.getItem("ep_intro")||sessionStorage.getItem("ep_skip")||/[?&](t|o|org|cfg|scan|demo|alta|entrar)=/.test(location.search)||/[#&](access_token|error)=/.test(location.hash))document.getElementById("intro").remove();else{var c=JSON.parse(localStorage.getItem("ep_space")||"null"),n="",k=(!c||c==="main")?"ep_cfg":c+":ep_cfg",f=JSON.parse(localStorage.getItem(k)||"null");if(f&&f.tp!=="per")n=f.nombre||"";document.getElementById("introo").textContent=n;document.documentElement.classList.add("introon")}}catch(e){}})();</script>
 
 <canvas id="rain" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="lqs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".25" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient><clipPath id="gclip"><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z"/></clipPath></defs></svg>
@@ -104,9 +105,9 @@
 <div class="field" id="rre" style="display:none"><span class="lb">Destino de la electrónica</span><div class="seg" id="rseg"></div></div>
 <div class="field"><label for="rk">2. Kilos</label><div class="kgrow"><button type="button" class="kb" id="km" aria-label="Quitar medio kilo">−</button><input id="rk" type="text" inputmode="decimal" placeholder="Ejemplo: 2,5" autocomplete="off"><button type="button" class="kb" id="kp" aria-label="Añadir medio kilo">+</button></div></div>
 <details class="est" id="rest"><summary>¿Sin báscula? Calcula por bolsas o cubos</summary><p class="note">Cálculo aproximado según el residuo y el tamaño del recipiente. Se guarda marcado como estimado.</p><div class="field"><span class="lb">Recipiente</span><div class="seg seg3" id="erc"></div></div><div class="field"><span class="lb">¿Cómo de lleno?</span><div class="seg seg4" id="efl"></div></div><div class="qrow" style="margin-top:0"><span>¿Cuántos?</span><div class="cnt"><button type="button" class="kb" id="enm" aria-label="Uno menos">−</button><output id="enn">1</output><button type="button" class="kb" id="enp" aria-label="Uno más">+</button></div></div></details>
-<div class="field org-only fB"><span class="lb" id="rcl">3. Clase</span><div class="seg seg3" id="rc"></div></div>
-<div class="field org-only fB"><span class="lb">4. Zona</span><div class="seg" id="rz"></div></div>
-<div class="field rfch"><span class="lb" id="rdtL">Fecha</span><div class="rfrow"><div class="seg" id="rdt"></div><input id="rdd" type="date" aria-label="Fecha de la recogida" hidden></div><p class="rfnote" id="rdn" hidden></p></div>
+<div class="fBB"><div class="field org-only"><span class="lb" id="rcl">3. Clase</span><div class="seg seg3" id="rc"></div></div>
+<div class="field org-only"><span class="lb">4. Zona</span><div class="seg" id="rz"></div></div>
+<div class="field rfch"><span class="lb" id="rdtL">Fecha</span><div class="rfrow"><div class="seg" id="rdt"></div><input id="rdd" type="date" aria-label="Fecha de la recogida" hidden></div><p class="rfnote" id="rdn" hidden></p></div></div>
 <p class="err" id="rerr" role="alert"></p>
 <button class="btn" id="radd" type="button">Guardar recogida</button>
 </div>
@@ -148,9 +149,9 @@
 <div class="box wide" data-s="res"><h3>Impacto climático</h3><div id="co2b"></div></div>
 <div class="box" data-s="res"><h3>Kilos por tipo</h3><div id="bt"></div></div>
 <div class="box org-only" data-s="res"><h3>Kilos por zona</h3><div id="bz"></div></div>
-<div class="box wide" data-s="res"><h3>Evolución mes a mes</h3><div id="bm"></div></div>
+<div class="box" data-s="res"><h3>Evolución mes a mes</h3><div id="bm"></div></div>
 <div class="wide org-only" data-s="res"><button class="btn" id="tor" type="button">Preparar el informe PDF</button></div>
-<div class="box org-only" data-s="cla"><h3 id="lgh">Liga de clases</h3><div id="lg"></div></div>
+<div class="box wide org-only" data-s="cla"><h3 id="lgh">Liga de clases</h3><div id="lg"></div></div>
 <div class="box org-only" data-s="cla"><h3 id="hcc">CO2 evitado por clase</h3><div id="bc2"></div></div>
 <div class="box wide" data-s="inf"><h3>Últimos registros</h3><div id="rl"></div></div>
 <div class="wide" data-s="inf"><button class="btn ghost" id="dm" type="button" hidden>Quitar datos de demostración</button></div>
@@ -163,7 +164,7 @@
 <div class="field"><label for="gg">Gestor autorizado</label><input id="gg" type="text" autocomplete="organization" placeholder="Nombre de la empresa gestora"></div>
 <div class="field"><label for="go">Observaciones (opcional)</label><input id="go" type="text" autocomplete="off"></div>
 <p class="err" id="gerr" role="alert"></p><button class="btn" id="gadd" type="button">Registrar entrega</button></div>
-<div class="box" data-s="ges"><h3>Archivo de entregas</h3><div id="gsum"></div><div id="gl"></div><button class="btn ghost" id="gcsv" type="button" style="margin-top:12px">Descargar CSV para auditoría</button></div>
+<div class="box wide" data-s="ges"><h3>Archivo de entregas</h3><div id="gsum"></div><div id="gl"></div><button class="btn ghost" id="gcsv" type="button" style="margin-top:12px">Descargar CSV para auditoría</button></div>
 <div class="box" data-s="ges"><h3>Cifras de la empresa</h3><div class="field"><label for="bpers">Personas en la organización</label><input id="bpers" type="number" min="0" inputmode="numeric" placeholder="Ejemplo: 45"></div>
 <div class="f2"><div class="field"><label for="btasa">€ por kg que no va al resto</label><input id="btasa" type="text" inputmode="decimal"></div><div class="field"><label for="breu">€ por kg de equipo reutilizado</label><input id="breu" type="text" inputmode="decimal"></div></div>
 <p class="hint" style="margin:0">Estimación: lo reciclado no paga la tasa de vertedero del resto (≈ 0,10 €/kg) y reutilizar un equipo evita comprar otro (≈ 60 €/kg). Cámbialo con tus cifras reales.</p><div id="bizk"></div></div>
@@ -194,12 +195,12 @@
 <div class="field" style="margin-top:10px"><label for="sbu">URL del proyecto</label><input id="sbu" type="url" autocomplete="off" spellcheck="false" placeholder="https://xxxx.supabase.co"></div>
 <div class="field"><label for="sbk">Clave pública (publishable / anon)</label><input id="sbk" type="text" autocomplete="off" spellcheck="false" placeholder="sb_publishable_..."></div>
 <button class="btn ghost" id="sbs" type="button">Guardar conexión</button><p class="note">Solo hace falta una vez por dispositivo, o nunca si ya viene puesta en el archivo.</p></details>
-<details id="adm"><summary>Responsables (profesorado, coordinación)</summary>
-<div id="admout" style="margin-top:10px"><div class="field"><label for="ae">Email</label><input id="ae" type="email" autocomplete="username"></div><div class="field"><label for="ap">Contraseña</label><input id="ap" type="password" autocomplete="current-password" minlength="8"></div><div class="row2"><button class="btn" id="ali" type="button">Entrar</button><button class="btn ghost" id="asu" type="button">Crear cuenta</button></div></div>
+<details id="adm"><summary>Responsables</summary>
+<div id="admout" style="margin-top:10px"><div class="field"><label for="ae">Email</label><input id="ae" type="email" autocomplete="username"></div><div class="field"><label for="ap">Contraseña</label><input id="ap" type="password" autocomplete="current-password" minlength="8"></div><div class="row2"><button class="btn" id="ali" type="button">Entrar</button><button class="btn ghost" id="asu" type="button">Crear cuenta</button></div><button class="lnk" id="aol" type="button">He olvidado la contraseña</button></div>
 <div id="admin" hidden style="margin-top:10px"><p class="note" id="admwho"></p><a class="btn" id="admpanel" href="admin.html" style="margin:8px 0 12px">Abrir el panel de administración</a>
 <div id="admjoin" hidden class="field" style="margin-top:10px"><label for="aac">Código de responsable</label><div class="row2"><input id="aac" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"><button class="btn" id="aaj" type="button" style="margin:0;max-width:150px">Unirme</button></div><p class="note">Te lo da otro responsable de esta organización.</p></div>
 <div id="admcfg"><p class="lb" id="admh" style="margin:12px 0 8px;font-weight:800"></p>
-<div class="field"><label for="on">Nombre</label><input id="on" type="text" maxlength="120" autocomplete="off" placeholder="IES Ejemplo, Oficina Central..."></div>
+<div class="field"><label for="on">Nombre</label><input id="on" type="text" maxlength="120" autocomplete="off" placeholder="Ejemplo: Hotel Mirador, Oficina Central"></div>
 <div class="field"><span class="lb">Tipo</span><div class="seg" id="okd"></div></div>
 <div class="row2"><div class="field"><label for="ogl">Cada grupo se llama</label><input id="ogl" type="text" maxlength="40" placeholder="Clase"></div><div class="field"><label for="ogp">En plural</label><input id="ogp" type="text" maxlength="40" placeholder="Clases"></div></div>
 <div class="field"><label for="og">Grupos (uno por línea)</label><textarea id="og" rows="5"></textarea></div>
@@ -252,7 +253,7 @@
 <div class="okb" id="cfimp" hidden>Has abierto una configuración compartida. Revísala y pulsa <b>Guardar configuración</b> para usarla en este dispositivo.</div>
 <div class="box"><h3>1. Organización</h3>
 <div class="field" hidden><span class="lb">Tipo</span><div class="seg seg3" id="cftp"></div></div>
-<div class="field"><label for="cfn">Nombre</label><input id="cfn" type="text" placeholder="Ejemplo: IES Las Encinas o Oficinas Norte" autocomplete="off"></div>
+<div class="field"><label for="cfn">Nombre</label><input id="cfn" type="text" placeholder="Ejemplo: Hotel Mirador, Oficinas Norte" autocomplete="off"></div>
 <div class="bf"><div class="field"><label for="cftg">Etiqueta corta (junto al logo)</label><input id="cftg" type="text" maxlength="12" autocomplete="off"></div>
 <div class="field"><label for="cfgl">Cómo llamáis a cada grupo</label><input id="cfgl" type="text" maxlength="20" placeholder="Clase, Departamento, Equipo…" autocomplete="off"></div></div>
 <div class="bf"><div class="field" style="margin:0"><label for="cfgp">En plural</label><input id="cfgp" type="text" maxlength="24" autocomplete="off"></div>
@@ -263,6 +264,8 @@
 <div class="box"><h3>2. Zonas</h3><label for="cfz">Una por línea</label><textarea id="cfz"></textarea></div>
 <div class="box"><h3 id="cfgh">3. Grupos</h3><label for="cfg2" id="cfg2l">Uno por línea</label><textarea id="cfg2"></textarea></div>
 <div class="box"><h3>4. Tipos de residuo</h3><p class="hint" style="margin:0 0 10px">Marca los que recogéis. Abre cada uno para cambiar dónde va, quién lo vacía y cuánto pesa lleno.</p><div class="tl" id="cfty"></div>
+<h4 class="cflh">Con su código LER</h4><p class="hint" style="margin:0 0 10px">Para talleres, imprentas, industria y quien tenga que enseñar cada residuo por separado. De los peligrosos, la app cuenta los seis meses.</p><div class="tl" id="cftl"></div>
+<div class="cfmas" id="cfmas"></div>
 <div class="field" style="margin:14px 0 0"><label for="cfdias">Días que abrís</label><select id="cfdias"><option value="0">Automático (según los registros)</option><option value="5">De lunes a viernes</option><option value="6">De lunes a sábado</option><option value="7">Todos los días</option></select><p class="hint" style="margin:6px 0 0">Los días cerrados no cuentan para los avisos de recogida atrasada.</p></div></div>
 <div class="box"><h3>5. Impacto climático (CO2)</h3><p class="hint" style="margin:0 0 10px">Kilos de CO2 evitados por cada kilo recogido. Vienen de EPA WARM v16 o son estimaciones prudentes. Cámbialos solo si vuestro gestor de residuos os da cifras propias. Un campo vacío vuelve al valor por defecto.</p><div class="facs" id="cffac"></div></div>
 <div class="box bins"><h3>6. Contenedores con QR</h3>
@@ -290,10 +293,10 @@
 <ol class="obst" aria-label="Pasos"><li class="on">Organización</li><li>Grupos y zonas</li><li>Compartir</li></ol>
 <div class="box" data-ob="0">
 <div class="field" hidden><span class="lb">¿Qué sois?</span><div class="seg seg3" id="obtp"></div></div>
-<div class="field"><label for="obn">Nombre</label><input id="obn" type="text" maxlength="80" autocomplete="organization" placeholder="Ejemplo: Oficinas Norte"></div>
+<div class="field"><label for="obn">Nombre</label><input id="obn" type="text" maxlength="80" autocomplete="organization" placeholder="El de vuestra empresa o local"></div>
 <div class="field"><span class="lb">¿A qué os dedicáis?</span><div class="seg obsec" id="obsec"></div><div class="obneg" id="obnegw" hidden><label for="obneg">¿Qué tipo de negocio?</label><select id="obneg"></select></div><p class="hint" id="obsech" aria-live="polite" style="margin:6px 0 0">Prepara los tipos de residuo, los grupos y el objetivo para vosotros.</p></div>
 <div class="field"><span class="lb">Logo (opcional)</span><div class="lgrow"><span class="lgp" id="oblgp">Sin logo</span><label class="btn ghost lgb" for="oblg">Subir logo</label><input id="oblg" type="file" accept="image/png,image/jpeg,image/webp" class="vh"></div></div>
-<div class="bf"><div class="field" style="margin:0"><label for="obpe">Personas en la plantilla</label><input id="obpe" type="number" min="1" max="99999" inputmode="numeric" placeholder="Ejemplo: 45"></div><div class="field" style="margin:0"><label for="obg">Objetivo de kilos al mes</label><input id="obg" type="number" min="1" inputmode="numeric" value="60"></div></div>
+<div class="bf bf3"><div class="field" style="margin:0"><label for="obpe">Personas en la plantilla</label><input id="obpe" type="number" min="1" max="99999" inputmode="numeric" placeholder="Ejemplo: 45"></div><div class="field" style="margin:0"><label for="obns">Sedes o locales</label><input id="obns" type="number" min="1" max="999" inputmode="numeric" value="1"></div><div class="field" style="margin:0"><label for="obg">Objetivo de kilos al mes</label><input id="obg" type="number" min="1" inputmode="numeric" value="60"></div></div>
 <p class="hint" id="obmini" hidden style="margin:10px 0 0">Como sois pocos, al anotar no os pediremos departamento ni zona.</p>
 <p class="hint" id="obgh" aria-live="polite" style="margin:10px 0 0">Con las personas calculamos los kilos por persona. Todo se puede cambiar después en Ajustes.</p>
 </div>
@@ -305,6 +308,7 @@
 </div>
 <div class="box" data-ob="2" hidden>
 <p style="margin:0 0 10px">Para que todos los móviles sumen en la misma liga y el mismo informe, crea la organización compartida. Tú quedas como responsable: solo tú (y quien invites) puede borrar registros o cambiar la configuración.</p>
+<div id="obesp" class="obesp" hidden><h3>Revisa tu correo</h3><p><span>Te hemos enviado un enlace a</span> <b id="obespe" data-noi18n></b><span>. Al abrirlo, la organización se crea sola y podrás invitar al equipo.</span></p><p>Mientras tanto, anota en este dispositivo: esos registros se podrán subir después.</p></div>
 <div id="obsb"><div class="field"><label for="obe">Tu email</label><input id="obe" type="email" autocomplete="username"></div>
 <div class="field"><label for="obp">Contraseña (8 caracteres o más)</label><input id="obp" type="password" autocomplete="new-password" minlength="8"></div>
 <button class="btn" id="obcr" type="button">Crear la organización compartida</button>
@@ -320,9 +324,10 @@
 <div class="wl" id="wl" role="dialog" aria-modal="true" aria-labelledby="wt">
 <div class="wc">
 <div class="wdots" aria-hidden="true"><i style="--b:var(--azul)"></i><i style="--b:var(--amar)"></i><i style="--b:var(--verde)"></i><i style="--b:var(--marron)"></i><i style="--b:var(--gris)"></i></div>
-<h1 class="wt" id="wt"><span class="e">Eco</span><span>Punto</span><span class="w2"></span></h1>
-<p class="wtag">Reciclaje medido para tu empresa u oficina: dónde va cada cosa, cuántos kilos se recogen, qué pasa con cada equipo y cuánto CO2 os ahorráis entre todos.</p>
+<h1 class="wt" id="wt" data-noi18n><span class="e">Eco</span><span>Punto</span><span class="w2"></span></h1>
+<p class="wtag">EcoPunto anota lo que separáis y lo que se lleva el gestor, y lo guarda en una carpeta lista para la inspección, la auditoría o el cliente que pregunta.</p>
 <button class="btn" id="enter2" type="button">Empezar con mi organización</button>
+<button class="btn ghost" id="wcu" type="button">Ya tenemos cuenta</button>
 <button class="btn ghost" id="wdemo" type="button">Ver una demo con datos de ejemplo</button>
 <button class="lnk" id="enter" type="button">Solo quiero saber dónde va cada cosa</button>
 </div>
@@ -387,6 +392,14 @@
 <script src="js/56-subir.js"></script>
 <script src="js/57-arreglos.js"></script>
 <script src="js/58-comercios.js"></script>
+<script src="js/59-carpeta.js"></script>
+<script src="js/60-decidir.js"></script>
+<script src="js/61-cuenta.js"></script>
+<script src="js/62-quien-anota.js"></script>
+<script src="js/63-cada-sede.js"></script>
+<script src="js/64-residuos-ler.js"></script>
+<script src="js/65-etiquetas-rp.js"></script>
+<script src="js/66-mismos-ajustes.js"></script>
 <script src="js/22-idiomas.js"></script>
 </body>
 </html>

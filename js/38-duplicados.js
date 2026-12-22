@@ -18,7 +18,7 @@ function dupCierra(){const d=$("#rdup");if(d)d.hidden=true}
  add=function(){if(ok){ok=false;dupCierra();return add0.apply(this,arguments)}
   const r=dupBusca();if(!r){dupCierra();return add0.apply(this,arguments)}
   const min=Math.round((Date.now()-r.ts)/6e4),quien=cloud()&&!String(r.id).startsWith("q")?" (puede que la anotara otra persona)":"";
-  $("#rdupt").textContent=`${min<1?"Hace un momento":"Hace "+min+" min"} ya se anotó lo mismo: ${fmt(r.kg)} kg de ${T[r.tipo].n.toLowerCase()} · ${r.clase} · ${r.zona}${quien}. ¿Es otra recogida?`;
+  $("#rdupt").textContent=`${min<1?"Hace un momento":"Hace "+min+" min"} ya se anotó lo mismo: ${fmt(r.kg)} kg de ${T[r.tipo].n.toLowerCase()} · ${r.clase} · ${zonaL(r.zona)}${quien}. ¿Es otra recogida?`;
   box.hidden=false;try{box.scrollIntoView({block:"nearest",behavior:calm?"auto":"smooth"})}catch(e){}$("#rdupsi").focus({preventScroll:true})};
  $("#radd").onclick=add;
  // Intro en «Kilos»: la pregunta pasa el foco a «Guardar otra» y, sin preventDefault, el mismo Intro

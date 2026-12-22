@@ -53,7 +53,7 @@ function qSave(){const i=$("#qkg"),raw=i.value.trim().replace(",","."),kg=parseF
  i.classList.remove("bad");i.value="";const t=WQK.t,it={id:rid(),ts:Date.now(),clase:R.c,zona:R.z,tipo:t,kg,reuse:false,est:false};fx($("#qsv"));
  if(cloud()){cloudAdd(it);return}recs.unshift(it);saveLocal();rsum();home();const c=co2(it);toast("✓ Guardado: "+fmt(kg)+" kg de "+T[t].n.toLowerCase()+(c>0?" · "+fmt(c)+" kg CO2 evitados":""))}
 /* Últimas recogidas */
-function wLast(){const b=$("#w-last");if(!b)return;b.innerHTML=recs.slice(0,5).map(r=>`<div class="rec"><span aria-hidden="true">${T[r.tipo].e}</span><span>${esc(T[r.tipo].n)}<small>${(esc(r.clase)+" · "+esc(r.zona)+" · ")}${ago(r.ts)}</small></span><b>${r.est?"≈ ":""}${fmt(r.kg)} kg</b></div>`).join("")||`<p class="wempty">Aún no hay nada anotado. Usa <b>Anotar rápido</b> cuando vacíes una papelera.</p>`}
+function wLast(){const b=$("#w-last");if(!b)return;b.innerHTML=recs.slice(0,5).map(r=>`<div class="rec"><span aria-hidden="true">${T[r.tipo].e}</span><span>${esc(T[r.tipo].n)}<small>${(esc(r.clase)+" · "+esc(zonaL(r.zona))+" · ")}${ago(r.ts)}</small></span><b>${r.est?"≈ ":""}${fmt(r.kg)} kg</b></div>`).join("")||`<p class="wempty">Aún no hay nada anotado. Usa <b>Anotar rápido</b> cuando vacíes una papelera.</p>`}
 /* Semana a semana (8 semanas) */
 /* Consejo */
 function wTip(next){const ids=TON.length?TON:Object.keys(T),t=T[ids[(Math.floor(Date.now()/DAY)+TIPI)%ids.length]],p=$("#htip");p.innerHTML=`<span class="wtc" style="--c:${t.c}" aria-hidden="true">${t.e}</span><span><b>${esc(t.n)}</b>${esc(t.t)}</span>`;if(next&&!calm){p.classList.remove("flip");void p.offsetWidth;p.classList.add("flip")}}
@@ -69,7 +69,7 @@ const invUrl=()=>(defBase()||location.href.split(/[?#]/)[0])+"?org="+ORG.code;
 function wAten(s){const b=$("#w-aten");if(!b)return;const L=[],now=Date.now(),n=new Date(),dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();
  const pw=INV.filter(it=>needW(it)&&!it.bor&&!it.sal).length;if(pw)L.push(["⚠️",`${pw} ${pw===1?"equipo espera":"equipos esperan"} el borrado de datos`,"inv"]);
  if(cloud()){const q=Q().filter(x=>x.code===ORG.code).length;if(q)L.push(["⬆️",`${q} ${q===1?"registro":"registros"} sin enviar: se mandarán al volver la conexión`,""])}
- if(recs.length){const lz={};recs.forEach(r=>lz[r.zona]=Math.max(lz[r.zona]||0,r.ts));const idle=ZONAS.filter(z=>!lz[z]||now-lz[z]>14*DAY);idle.slice(0,3).forEach(z=>L.push(["🗑️",`${z}: sin recogidas en 2 semanas`,"anotar"]));if(idle.length>3)L.push(["🗑️",`Y ${idle.length-3} zonas más sin recogidas recientes`,"anotar"])}
+ if(recs.length){const lz={};recs.forEach(r=>lz[r.zona]=Math.max(lz[r.zona]||0,r.ts));const idle=ZONAS.filter(z=>!lz[z]||now-lz[z]>14*DAY);idle.slice(0,3).forEach(z=>L.push(["🗑️",`${zonaL(z)}: sin recogidas en 2 semanas`,"anotar"]));if(idle.length>3)L.push(["🗑️",`Y ${idle.length-3} zonas más sin recogidas recientes`,"anotar"])}
  if(n.getDate()>7&&s.mes<goal*(n.getDate()/dim)*.6)L.push(["🎯",`Vais por detrás del ritmo: ${fmt(s.mes)} de ${fmt(goal)} kg`,"bal"]);
  if(s.demo&&!cloud())L.push(["📄","Hay datos de demostración mezclados","demo"]);
  if(!cloud()&&sb)L.push(["🔗","Los datos solo están en este dispositivo","share"]);
@@ -127,11 +127,13 @@ function spGo(id,el,skip){const x=SP.list.find(y=>y.id===id);if(!x)return;SP.go(
  spWipe(spCol(x),spInfo(x).n,el,()=>{location.hash="";location.reload()})}
 function spNew(el){const ex=SP.list.find(x=>x.k==="org"&&!SP.peek(x.id,"ep_cfg")&&!SP.peek(x.id,"ep_org")&&x.id!=="demo"),id=ex?ex.id:SP.newId();if(!ex)SP.add({id,k:"org",n:"Nueva organización"});spGo(id,el,"onb")}
 async function spJoin(){const code=$("#spjc").value.trim().toUpperCase();if(!code)return;if(!sb){toast("Esta copia de la app no tiene servidor para compartir datos");return}
- const {data,error}=await sb.rpc("ep_org",{p_code:code});if(error){toast(errMsg(error));return}
+ const {data,error}=await sb.rpc("ep_org",{p_code:code});if(error){toast(errMsg(error));return}spEntra(data,$("#spjb"))}
+/* Pone una organización compartida en su propio espacio y entra en ella */
+function spEntra(data,el,modo,mas){
  let x=SP.list.find(y=>y.k==="org"&&String(SP.peek(y.id,"ep_org")||"").toUpperCase()===data.code);
  if(!x){const ex=SP.list.find(y=>y.k==="org"&&!SP.peek(y.id,"ep_cfg")&&!SP.peek(y.id,"ep_org")&&y.id!=="demo");x=ex||SP.add({id:SP.newId(),k:"org",n:data.name});
-  const c=defCfg({centro:"edu",empresa:"emp",oficina:"emp"}[data.kind]||"otr");c.nombre=data.name;SP.put(x.id,"ep_cfg",c);SP.put(x.id,"ep_org",data.code);SP.put(x.id,"ep_meta",{centro:data.name,autores:""})}
- S.set("ep_orgc_"+data.code,Object.assign({},data,{admin_code:null}));SP.name(x.id,data.name);spGo(x.id,$("#spjb"),"join:"+data.code)}
+  const c=defCfg({centro:"edu",empresa:"emp",oficina:"emp"}[data.kind]||"otr");c.nombre=data.name;if(mas){Object.assign(c,mas.cfg);SP.put(x.id,"ep_biz",mas.biz)}SP.put(x.id,"ep_cfg",c);SP.put(x.id,"ep_org",data.code);SP.put(x.id,"ep_meta",{centro:data.name,autores:""})}
+ S.set("ep_orgc_"+data.code,Object.assign({},data,{admin_code:null}));SP.name(x.id,data.name);spGo(x.id,el,(modo||"join")+":"+data.code)}
 
 $$(".brand").forEach(b=>b.onclick=()=>openSpm(b));
 $("#spdel").onclick=async e=>{const b=e.currentTarget;if(!b.dataset.sure){if(!(await askPin("Escribe el PIN para quitar este espacio.")))return;b.dataset.sure=1;b.textContent="Pulsa otra vez: se borran sus datos de este dispositivo";return}

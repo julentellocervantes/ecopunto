@@ -40,37 +40,44 @@ function anData(y){const a=new Date(y,0,1).getTime(),b=new Date(y+1,0,1).getTime
  const ges=(typeof GES!=="undefined"?GES:[]).filter(g=>g.f&&+g.f.slice(0,4)===y);
  const inv=(typeof INV!=="undefined"?INV:[]).filter(it=>it.sal&&it.sal.fecha&&new Date(it.sal.fecha).getFullYear()===y);
  const pers=XS.sedes.reduce((t,s)=>t+(s.p||0),0)||(BIZ&&BIZ.pers)||0;
- return{y,L,tot,rest,div:tot-rest,reu,co2:c,n:L.length,prev:sum(P),prevN:P.length,bt:by(L,r=>r.tipo),bz:by(L,r=>r.zona),bc:by(L,r=>r.clase),bs:XS.sedes.length?sedeStats(L):[],mon,ges,inv,pers,est:sum(L.filter(r=>r.est)),demo:L.some(r=>String(r.id)[0]==="s")}}
+ return{y,L,tot,rest,div:tot-rest,reu,co2:c,n:L.length,prev:sum(P),prevN:P.length,prevD:P.length&&!compOk(new Date(y-1,0,1).getTime(),a)?recDesde():0,bt:by(L,r=>r.tipo),bz:by(L,r=>r.zona),bc:by(L,r=>r.clase),bs:XS.sedes.length?sedeStats(L):[],mon,ges,inv,pers,est:sum(L.filter(r=>r.est)),demo:L.some(r=>String(r.id)[0]==="s")}}
+/* v50 · Los indicadores GRI salen del destino de cada residuo, igual que en ESG: un trapo con aceite que se incinera va aparte
+   del resto, pero se elimina. Con dos criterios, el informe y la memoria daban cifras distintas */
+const anGri=y=>{const E=v9Esg(String(y)),h=E.rows.filter(r=>r.haz),s=A=>A.reduce((t,r)=>t+r.kg,0);return{div:E.div,eli:E.by.eli,haz:E.haz,hd:s(h.filter(r=>r.dst!=="eli")),he:s(h.filter(r=>r.dst==="eli"))}};
+const AN_DST={rec:"Reciclaje",val:"Valorización",eli:"Eliminación"},anDst=(k,reu)=>k==="electronica"&&reu?"Reutilización y reciclaje":AN_DST[(ESG[k]||["",0,"eli"])[2]];
 const orgName=()=>(cloud()?ORG.name:(meta.centro||CFG.nombre))||"Organización";
 const pctS=v=>isFinite(v)?Math.round(v*100)+" %":"—";
 
-function anXLSX(y){const D=anData(y),H=r=>r,ty=Object.keys(D.bt).sort((a,b)=>D.bt[b].kg-D.bt[a].kg);
+function anXLSX(y){const D=anData(y),G=anGri(y),H=r=>r,ty=Object.keys(D.bt).sort((a,b)=>D.bt[b].kg-D.bt[a].kg);
  const sh=[];
  sh.push({n:"Resumen",w:[46,18,40],h:[2],rows:[[{v:`Informe anual de residuos ${y} · ${orgName()}`,s:4}],[`Generado con EcoPunto el ${new Date().toLocaleDateString("es-ES")}${D.demo?" · incluye datos de ejemplo":""}`],["Indicador","Valor","Notas"],
-  ["Residuos generados (kg)",D.tot,"GRI 306-3"],["No destinados a eliminación: separados para reciclaje o reutilización (kg)",D.div,"GRI 306-4"],["Destinados a eliminación: resto (kg)",D.rest,"GRI 306-5"],["Tasa de separación",{v:D.tot?D.div/D.tot:0,s:3},"Kilos que no van al resto"],
+  ["Residuos generados (kg)",D.tot,"GRI 306-3"],...(G.haz?[["Residuos peligrosos (kg)",G.haz,"GRI 306-3"]]:[]),["No destinados a eliminación: reciclaje, reutilización y otras valorizaciones (kg)",G.div,"GRI 306-4"],...(G.haz?[["Peligrosos no destinados a eliminación (kg)",G.hd,"GRI 306-4"]]:[]),["Destinados a eliminación (kg)",G.eli,"GRI 306-5"],...(G.haz?[["Peligrosos destinados a eliminación (kg)",G.he,"GRI 306-5"]]:[]),["Tasa de separación",{v:D.tot?D.div/D.tot:0,s:3},"Kilos que no van al resto"],
   ["Electrónica reutilizada o reparada (kg)",D.reu,""],["CO2e evitado (kg)",D.co2,"Factores EPA WARM v16 (ver hoja Factores CO2)"],["Recogidas anotadas",D.n,""],["Kilos estimados sin báscula",D.est,"Calculados por bolsas o cubos"],
-  ["Personas",D.pers||"","Suma de personas de las sedes o cifra de la empresa"],["Kg por persona",D.pers?D.tot/D.pers:"",""],["Año anterior (kg)",D.prev,""],["Variación frente al año anterior",D.prev?{v:(D.tot-D.prev)/D.prev,s:3}:"",""],
+  ["Personas",D.pers||"","Suma de personas de las sedes o cifra de la empresa"],["Kg por persona",D.pers?D.tot/D.pers:"",""],["Año anterior (kg)",D.prev,D.prevD?"Se empezó a anotar el "+new Date(D.prevD).toLocaleDateString("es-ES"):""],["Variación frente al año anterior",D.prev&&!D.prevD?{v:(D.tot-D.prev)/D.prev,s:3}:"",D.prevD?"El año anterior no está completo: no se compara":""],
   ["Entregas a gestor autorizado",D.ges.length,`${fmt(D.ges.reduce((t,g)=>t+g.kg,0))} kg`],["Equipos con salida registrada",D.inv.length,""]]});
  sh.push({n:"Por mes",w:[14,14,14,16,14],h:[0],rows:[["Mes","Kg","Kg separados","CO2e evitado (kg)","Recogidas"],...D.mon.map((m,i)=>[cap(new Date(y,i,1).toLocaleDateString("es-ES",{month:"long"})),m.kg,m.sep,m.co2,m.n]),[{v:"Total",s:1},D.tot,D.div,D.co2,D.n]]});
- sh.push({n:"Por tipo",w:[28,12,12,16,18,40],h:[0],rows:[["Residuo","Kg","% del total","CO2e evitado (kg)","Destino","Factor (kg CO2e/kg)"],...ty.map(k=>[T[k].n,D.bt[k].kg,{v:D.tot?D.bt[k].kg/D.tot:0,s:3},D.bt[k].co2,k==="resto"?"Eliminación":"Reciclaje o reutilización",FAC[k]||0])]});
+ sh.push({n:"Por tipo",w:[28,14,12,12,24,18,22],h:[0],rows:[["Residuo","Código LER","Kg","% del total","Destino","CO2e evitado (kg)","Factor (kg CO2e/kg)"],...ty.map(k=>[T[k].n,anTLer(k,y),D.bt[k].kg,{v:D.tot?D.bt[k].kg/D.tot:0,s:3},anDst(k,D.reu),D.bt[k].co2,FAC[k]||0])]});
  if(D.bs.length)sh.push({n:"Por sede",w:[24,18,12,14,14,16,12,14],h:[0],rows:[["Sede","Ciudad","Personas","Kg","Kg por persona","CO2e evitado (kg)","Separado","Recogidas"],...D.bs.map(x=>[x.s.n,x.s.c||"",x.s.p||"",x.kg,x.kgp===null?"":x.kgp,x.co2,{v:x.sep/100,s:3},x.n])]});
  sh.push({n:"Por "+GL.toLowerCase(),w:[28,12,16,12],h:[0],rows:[[GL,"Kg","CO2e evitado (kg)","Recogidas"],...Object.entries(D.bc).sort((a,b)=>b[1].kg-a[1].kg).map(([k,v])=>[k,v.kg,v.co2,v.n])]});
  sh.push({n:"Por zona",w:[28,20,12,12],h:[0],rows:[["Zona","Sede","Kg","Recogidas"],...Object.entries(D.bz).sort((a,b)=>b[1].kg-a[1].kg).map(([k,v])=>[k,(sedeOf(k)||{}).n||"",v.kg,v.n])]});
- sh.push({n:"Entregas a gestor",w:[12,24,14,10,30,18,36],h:[0],rows:[["Fecha","Residuo","Código LER","Kg","Gestor","Documento","Observaciones"],...D.ges.map(g=>[g.f,T[g.t]?T[g.t].n:g.t,g.l||"",g.kg,g.g,g.n||"",g.o||""])]});
+ sh.push({n:"Entregas a gestor",w:[12,24,14,10,30,18,36],h:[0],rows:[["Fecha","Residuo","Código LER","Kg","Gestor","Documento","Observaciones"],...D.ges.map(g=>[g.f,T[g.t]?T[g.t].n:g.t,anLer(g),g.kg,g.g,g.n||"",g.o||""])]});
  sh.push({n:"Equipos",w:[22,26,18,14,24,14],h:[0],rows:[["Equipo","Modelo","N.º de serie","Salida","Destino","Kg"],...D.inv.map(it=>[devOf(it.tipo)[1].replace(/^\S+\s/,""),it.mod||"",it.ser||"",it.sal.fecha||"",lab(SALS,it.sal.dest)+(it.sal.ent?" · "+it.sal.ent:""),+it.kg||""])]});
  sh.push({n:"Registros",w:[18,24,22,22,22,10,10,10],h:[0],rows:[["Fecha y hora","Residuo",GL,"Zona","Sede","Kg","Estimado","Reutilizado"],...D.L.slice().sort((a,b)=>a.ts-b.ts).map(r=>[new Date(r.ts).toLocaleString("es-ES"),T[r.tipo].n,r.clase||"",r.zona||"",(sedeOf(r.zona)||{}).n||"",r.kg,r.est?"Sí":"",r.reuse?"Sí":""])]});
  sh.push({n:"Factores CO2",w:[36,14,80],h:[0],rows:[["Residuo","kg CO2e por kg","Fuente"],...Object.keys(FAC0).map(k=>[FNAME(k),FAC[k],FNOTE[k]||""])]});
  dlBlob(xlsx(sh),`ecopunto-informe-anual-${y}.xlsx`);toast("✓ Excel descargado")}
 
+/* v50 · código LER de una entrega: el que pone el documento o, si no lo pone, el habitual de ese residuo */
+const anTLer=(k,y)=>esgLer(k,new Date(+y+1,0,1).getTime());
+const anLer=g=>lerCod(g.l)||g.l||cpLer(g.t,new Date(g.f).getTime());
 function anPDF(y){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>anPDF(y));return}
- const D=anData(y),d=new J({unit:"mm",format:"a4"}),W=210,M=16,CW=178,ON=orgName();let yy=0;
+ const D=anData(y),G=anGri(y),d=new J({unit:"mm",format:"a4"}),W=210,M=16,CW=178,ON=orgName();let yy=0;
  const tx=(t,x,y,sz,b,c,al)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz);d.setTextColor(...(c||[20,30,24]));d.text(String(t),x,y,al?{align:al}:undefined)};
  const fl=c=>d.setFillColor(...c),chk=h=>{if(yy+h>276){d.addPage();yy=22;return true}return false};
  /* v22: título junto a lo que va debajo; tablas cortas enteras y cabecera repetida en las largas */
  const H=(t,sig=24)=>{chk(16+sig);yy+=6;tx(t,M,yy,14,1,[17,20,18]);fl([22,163,74]);d.rect(M,yy+2.2,16,1.3,"F");fl([226,230,226]);d.rect(M+16,yy+2.6,CW-16,.5,"F");yy+=10};
  const P=t=>{d.setFont("helvetica","normal");d.setFontSize(10);const l=d.splitTextToSize(t,CW);chk(l.length*5+2);d.setTextColor(50,62,56);d.text(l,M,yy);yy+=l.length*4.8+2};
  const tbl=(cols,rows)=>{chk(rows.length<=10?16+rows.length*6.4:16+3*6.4);
-  const head=()=>{fl([17,20,18]);d.roundedRect(M,yy-4.6,CW,7.4,1.5,1.5,"F");let x=M+2;cols.forEach(c=>{tx(c[0],c[2]?x+c[1]-4:x,yy,8.5,1,[255,255,255],c[2]?"right":0);x+=c[1]});yy+=6};head();
+  const head=()=>{fl([17,20,18]);d.roundedRect(M,yy-4.6,CW,7.4,1.5,1.5,"F");let x=M+2;cols.forEach(c=>{tx(c[0],c[2]?x+c[1]-4:x,yy,8.5,1,[255,255,255],c[2]?"right":0);x+=c[1]});yy+=7.2};head();
   /* v23: el texto largo de una celda pasa a la línea siguiente (hasta 3) en vez de cortarse */
   rows.forEach((r,i)=>{d.setFont("helvetica","normal");d.setFontSize(8.5);const L=r.map((v,j)=>d.splitTextToSize(String(v),cols[j][1]-4).slice(0,3)),n=Math.max(1,...L.map(l=>l.length)),rh=6.4+(n-1)*3.8;
    if(chk(rh+.6))head();if(i%2){fl([244,246,243]);d.rect(M,yy-4.4,CW,rh,"F")}let x=M+2;L.forEach((l,j)=>{const c=cols[j];l.forEach((s,k)=>tx(s,c[2]?x+c[1]-4:x,yy+k*3.8,8.5,0,[30,40,34],c[2]?"right":0));x+=c[1]});yy+=rh});yy+=3};
@@ -82,28 +89,32 @@ function anPDF(y){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>an
  yy=114;const K=[[fmt(D.tot),"kg de residuos"],[pctS(D.tot?D.div/D.tot:NaN),"separado del resto"],[fmt(D.co2),"kg CO2e evitados"],[D.pers?fmt(D.tot/D.pers):"—","kg por persona"]];
  K.forEach((k,i)=>{const x=M+i*(CW/4);fl([244,246,243]);d.roundedRect(x,yy,CW/4-4,30,3,3,"F");tx(k[0],x+5,yy+14,17,1,[17,20,18]);tx(k[1],x+5,yy+23,8.5,0,[80,94,86])});yy+=42;
  H("Resumen");
- const vt=D.prev?(D.tot-D.prev)/D.prev:null;
- P(`Durante ${y}, ${ON} registró ${fmt(D.tot)} kg de residuos en ${D.n} recogidas. El ${pctS(D.tot?D.div/D.tot:NaN)} se separó para reciclaje o reutilización y no fue a eliminación. Se evitaron unos ${fmt(D.co2)} kg de CO2 equivalente${D.reu?`, ${fmt(D.reu*FAC.reuso)} kg de ellos gracias a ${fmt(D.reu)} kg de electrónica reutilizada o reparada`:""}.`+(vt!==null?` Frente a ${y-1} (${fmt(D.prev)} kg), la cantidad registrada ${vt>=0?"sube":"baja"} un ${Math.abs(Math.round(vt*100))} %.`:""));
+ const vt=D.prev&&!D.prevD?(D.tot-D.prev)/D.prev:null;
+ const ps=pctS(D.tot?D.div/D.tot:NaN),pe=pctS(D.tot?G.div/D.tot:NaN);
+ /* cada frase se traduce por separado y luego se juntan */
+ P([`Durante ${y}, ${ON} registró ${fmt(D.tot)} kg de residuos en ${D.n} recogidas.`,ps===pe?`El ${ps} se separó del resto y no fue a eliminación.`:`El ${ps} se separó del resto y el ${pe} no fue a eliminación.`,
+  D.reu?`Se evitaron unos ${fmt(D.co2)} kg de CO2 equivalente, ${fmt(D.reu*FAC.reuso)} kg de ellos gracias a ${fmt(D.reu)} kg de electrónica reutilizada o reparada.`:`Se evitaron unos ${fmt(D.co2)} kg de CO2 equivalente.`,
+  vt!==null?`Frente a ${y-1} (${fmt(D.prev)} kg), la cantidad registrada ${vt>=0?"sube":"baja"} un ${Math.abs(Math.round(vt*100))} %.`:D.prevD?`En ${y-1} se empezó a anotar el ${new Date(D.prevD).toLocaleDateString("es-ES")}, así que los dos años no se comparan.`:""].filter(Boolean).map(cpTr).join(" "));
  if(D.est)P(`${fmt(D.est)} kg (${pctS(D.est/D.tot)}) se estimaron sin báscula, por bolsas o cubos.`);
  H("Indicadores GRI 306 (2020)");
- tbl([["Indicador",120],["kg",58,1]],[["306-3 Residuos generados",fmt(D.tot)],["306-4 Residuos no destinados a eliminación (reciclaje y reutilización)",fmt(D.div)],["  de ellos, preparación para la reutilización (electrónica)",fmt(D.reu)],["306-5 Residuos destinados a eliminación (resto)",fmt(D.rest)]]);
+ tbl([["Indicador",120],["kg",58,1]],[["306-3 Residuos generados",fmt(D.tot)],...(G.haz?[["  de ellos, peligrosos",fmt(G.haz)]]:[]),["306-4 Residuos no destinados a eliminación",fmt(G.div)],...(G.haz?[["  de ellos, peligrosos",fmt(G.hd)]]:[]),["  de ellos, preparación para la reutilización (electrónica)",fmt(D.reu)],["306-5 Residuos destinados a eliminación",fmt(G.eli)],...(G.haz?[["  de ellos, peligrosos",fmt(G.he)]]:[])]);
  H("Por tipo de residuo");
  const ty=Object.keys(D.bt).sort((a,b)=>D.bt[b].kg-D.bt[a].kg);
- tbl([["Residuo",70],["kg",30,1],["% total",26,1],["CO2e evitado (kg)",52,1]],ty.map(k=>[T[k].n,fmt(D.bt[k].kg),pctS(D.tot?D.bt[k].kg/D.tot:NaN),fmt(D.bt[k].co2)]));
+ tbl([["Residuo",56],["LER",24],["kg",24,1],["% total",20,1],["Destino",28],["CO2e (kg)",26,1]],ty.map(k=>[T[k].n,anTLer(k,y),fmt(D.bt[k].kg),pctS(D.tot?D.bt[k].kg/D.tot:NaN),anDst(k,D.reu),fmt(D.bt[k].co2)]));
  H("Evolución mes a mes",56);
  {const mx=Math.max(1,...D.mon.map(m=>m.kg)),bw=CW/12,h=40,base=yy+h;D.mon.forEach((m,i)=>{const bh=m.kg/mx*h,x=M+i*bw+2;fl([244,246,243]);d.rect(x,yy,bw-4,h,"F");fl([210,216,211]);d.rect(x,base-.3,bw-4,.6,"F");fl([22,163,74]);if(bh>0)d.rect(x,base-bh,bw-4,bh,"F");
   const sp=m.kg?m.sep/m.kg:0;tx(MES[i],x+(bw-4)/2,base+5,7.5,0,[80,94,86],"center");if(m.kg)tx(fmt(m.kg),x+(bw-4)/2,base-bh-1.5,6.5,1,[30,40,34],"center")});yy=base+12}
  if(D.bs.length){H("Comparación de sedes");tbl([["Sede",46],["Personas",22,1],["kg",24,1],["kg/persona",26,1],["Separado",26,1],["CO2e (kg)",34,1]],D.bs.map(x=>[x.s.n,x.s.p||"—",fmt(x.kg),x.kgp===null?"—":fmt(x.kgp),x.kg?Math.round(x.sep)+" %":"—",fmt(x.co2)]))}
  H(GP);tbl([[GL,90],["kg",40,1],["CO2e evitado (kg)",48,1]],Object.entries(D.bc).sort((a,b)=>b[1].kg-a[1].kg).slice(0,20).map(([k,v])=>[k,fmt(v.kg),fmt(v.co2)]));
- xsLoad();const RY=XS.retos.filter(r=>+r.d1.slice(0,4)===y);if(RY.length){H("Retos entre "+GP.toLowerCase());tbl([["Reto",70],["Fechas",46],["Ganador",62]],RY.map(r=>{const w=retScore(r)[0];return[r.n,new Date(dms(r.d0)).toLocaleDateString("es-ES")+" - "+new Date(dms(r.d1)).toLocaleDateString("es-ES"),w&&w.v>0?w.g+" ("+rUnit(r,w.v)+")":"—"]}))}
- H("Entregas a gestor autorizado");if(D.ges.length)tbl([["Fecha",22],["Residuo",36],["LER",22],["kg",18,1],["Gestor",46],["Documento",34]],D.ges.map(g=>[new Date(g.f).toLocaleDateString("es-ES"),T[g.t]?T[g.t].n:g.t,g.l||"",fmt(g.kg),g.g,g.n||""]));else P("No hay entregas a gestor registradas este año.");
+ xsLoad();const RY=XS.retos.filter(r=>{const w=+r.d1.slice(0,4)===y&&retScore(r)[0];return w&&w.v>0});if(RY.length){H("Retos entre "+GP.toLowerCase());tbl([["Reto",70],["Fechas",46],["Ganador",62]],RY.map(r=>{const w=retScore(r)[0];return[r.n,new Date(dms(r.d0)).toLocaleDateString("es-ES")+" - "+new Date(dms(r.d1)).toLocaleDateString("es-ES"),w&&w.v>0?w.g+" ("+rUnit(r,w.v)+")":"—"]}))}
+ H("Entregas a gestor autorizado");if(D.ges.length)tbl([["Fecha",22],["Residuo",36],["LER",22],["kg",18,1],["Gestor",46],["Documento",34]],D.ges.slice().sort((a,b)=>String(a.f).localeCompare(String(b.f))).map(g=>[new Date(g.f).toLocaleDateString("es-ES"),T[g.t]?T[g.t].n:g.t,anLer(g),fmt(g.kg),g.g,g.n||""]));else P("No hay entregas a gestor registradas este año.");
  if(D.inv.length){H("Equipos dados de salida");tbl([["Equipo",44],["Modelo",50],["Destino",56],["Fecha",28]],D.inv.map(it=>[devOf(it.tipo)[1].replace(/^\S+\s/,""),it.mod||"",lab(SALS,it.sal.dest),new Date(it.sal.fecha).toLocaleDateString("es-ES")]))}
  H("Metodología");
  P("Los kilos proceden de las recogidas anotadas en EcoPunto (con báscula o estimadas por recipiente). El CO2 equivalente evitado se calcula multiplicando los kilos de cada residuo por su factor de reciclaje del modelo WARM v16 de la Agencia de Protección Ambiental de EE. UU. (EPA, diciembre de 2023), pasado a kg de CO2e por kg. La electrónica reutilizada usa una estimación prudente propia. Los factores de esta organización:");
  tbl([["Residuo",58],["kg CO2e/kg",26,1],["Fuente",94]],Object.keys(FAC0).filter(k=>k==="reuso"||D.bt[k]).map(k=>[FNAME(k),String(FAC[k]).replace(".",","),FNOTE[k]||""]));
  P("Las cifras son estimaciones para informar y comparar. No sustituyen a los documentos de identificación de residuos de los gestores autorizados.");
  const N=d.getNumberOfPages();for(let i=2;i<=N;i++){d.setPage(i);fl([22,163,74]);d.rect(M,287,CW,.5,"F");tx(("EcoPunto · Informe anual "+y+" · "+ON).slice(0,90),M,292,8,0,[100,116,106]);tx("Página "+i+" de "+N,W-M,292,8,0,[100,116,106],"right")}
- d.save(`ecopunto-informe-anual-${y}.pdf`);toast("✓ Informe anual descargado")}
+ saveFile(`ecopunto-informe-anual-${y}.pdf`,d.output("blob"))}
 
 /* ---------- Botones en Balance → Informe ---------- */
 (function(){const w=$("#dpdf");if(!w||$("#anr"))return;const box=w.closest(".wide");const ys=[...new Set(recs.map(r=>new Date(r.ts).getFullYear()).concat([new Date().getFullYear()]))].sort((a,b)=>b-a);

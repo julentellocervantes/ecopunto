@@ -13,6 +13,7 @@
 @media (max-width:899px){
 /* --- Barra inferior: 5 huecos --- */
 .tabbar{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:400px){html[lang=eu] .tabbar button{font-size:.7rem;letter-spacing:-.01em}html[lang=eu] .tabbar button span{padding-inline:2px}}/* «Erregistratu» no cabía */
 .tabbar .ind{width:calc((100% - 24px)/5);left:calc(8px + var(--i,0) * ((100% - 24px)/5 + 2px))}
 :root.mvon .tabbar .ind{opacity:0}
 .tbmas{display:flex}
@@ -32,7 +33,9 @@ header .tools #hav .xic{width:22px;height:22px}
 /* --- Pestañas internas (Resumen, Departamentos…): rejilla sin cortes ni desplazamiento --- */
 .pane>.subtabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;overflow:visible;border-radius:var(--r4);position:sticky;top:0;z-index:6}
 .pane>.subtabs button{white-space:normal;line-height:1.15;min-height:42px;padding:6px 8px;text-align:center;overflow-wrap:anywhere;hyphens:auto}
-@media (max-width:599px){.pane>.subtabs:has(>button:nth-child(5)){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}.pane>.subtabs button{font-size:.8rem;padding:6px 4px}}
+@media (max-width:599px){.pane>.subtabs:has(>button:nth-child(5)){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}.pane>.subtabs button{font-size:.8rem;padding:6px 4px}
+/* v50 · Las siete vistas de Balance, en dos filas y sin dejar «ESG» sola en una tercera */
+#p4>.subtabs{display:flex;flex-wrap:wrap;gap:2px}#p4>.subtabs button{flex:1 1 auto;min-height:40px;padding:6px 7px;hyphens:none;white-space:nowrap}}
 
 /* --- La hoja «Más» y el botón flotante no se pisan --- */
 :root.mvon #fab,body:has(#sheet:not([hidden])) #fab,body:has(.v9pal) #fab,body:has(.kio) #fab{opacity:0;pointer-events:none;transform:translateY(30px) scale(.8)}
@@ -61,7 +64,7 @@ main>.demob button{min-height:36px;padding:6px 10px;font-size:.76rem;line-height
 .mvbody{overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 18px;scrollbar-width:none}
 .mvbody::-webkit-scrollbar{display:none}
 .mvtl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-@media (max-width:380px){.mvtl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:480px){.mvtl{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mvt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;min-height:92px;padding:12px 4px 10px;border:2px solid var(--ink);border-radius:var(--r4);background:var(--field,#f3f3f0);color:var(--ink);font:800 .8rem/1.15 var(--sans);text-align:center;cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .2s,background-color .2s}
 .mvt .xic{width:30px;height:30px;padding:7px;box-sizing:content-box;border-radius:var(--r3);background:var(--paper);color:var(--verde,#1E8A4C);border:2px solid var(--ink)}
 .mvt:active{transform:translateY(3px) scale(.96);box-shadow:0 0 0 var(--ink)}
@@ -104,4 +107,3 @@ main>.demob button{min-height:36px;padding:6px 10px;font-size:.76rem;line-height
 .mvov.on .orls>*{animation:mvin .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--d,0) * 28ms + 80ms)}
 @media (prefers-reduced-motion:reduce){.orls>*{animation:none!important}}
 :root[data-calm] .orls>*{animation:none!important}
-.orls .spj[hidden]{display:none}

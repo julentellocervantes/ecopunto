@@ -1,6 +1,7 @@
 /* ---------- 1. Clasificar ---------- */
 const q=$("#q");
-EJ.forEach(x=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=x;b.onclick=()=>{q.value=x;show();toRes()};$("#ex").appendChild(b)});
+function ejPinta(){ejSet();$("#ex").replaceChildren(...EJ.map(x=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=x;b.onclick=()=>{q.value=x;show();toRes()};return b}))}
+ejPinta();
 let FORCE=null;const toRes=()=>$("#out").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"});
 let PHOTO=null;/* {url,obj,conf,via,alt} si el resultado viene de una foto */
 function card(id,extra){const t=CAT[id];return `<div class="box res" style="--c:${t.c};--tc:${tc(t.c)}">${extra||""}<span class="tag">${esc(t.cont.toUpperCase())}</span><h2>${t.e} ${esc(t.n)}</h2><dl class="kv"><dt>Destino</dt><dd>${esc(t.d)}</dd><dt>Vaciado</dt><dd>${esc(t.f)}</dd><dt>Responsable</dt><dd>${esc(t.r)}</dd></dl><div class="tip" id="tp"></div></div>`}

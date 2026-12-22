@@ -9,7 +9,15 @@ const sb=window.supabase?supabase.createClient(cfg.url,cfg.key,{auth:{persistSes
 const base=location.href.split(/[?#]/)[0].replace(/admin\.html$/,"");
 const fdt=s=>s?new Date(s).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
 const fmt=n=>(Math.round((+n||0)*10)/10).toLocaleString("es-ES");
-const errMsg=e=>(e&&(e.message||e.error_description))||"Error desconocido";
+/* v50 · Los errores de la cuenta llegan del servidor en inglés: se explican en castellano */
+const ERR_ES=[[/email_address_not_authorized|email.{0,80}not authorized/i,"Ahora mismo no podemos mandar el correo de confirmación a esa dirección."],
+ [/over_email_send_rate_limit|email rate limit|too many requests/i,"Se han pedido varias cuentas seguidas. Prueba dentro de una hora."],
+ [/invalid login credentials/i,"El correo o la contraseña no coinciden."],
+ [/email not confirmed/i,"Falta confirmar la cuenta: abre el enlace del correo que te enviamos."],
+ [/already registered|already been registered/i,"Ya hay una cuenta con ese correo. Entra con su contraseña."],
+ [/password should|weak_password|weak password/i,"Esa contraseña es fácil de adivinar. Prueba con otra más larga."],
+ [/failed to fetch|networkerror|load failed/i,"No hay conexión con el servidor. Prueba otra vez en un momento."]];
+const errMsg=e=>{if(!e)return"Error desconocido";const t=(e.code||"")+" "+(e.message||e.error_description||""),x=ERR_ES.find(r=>r[0].test(t));return x?x[1]:e.message||e.error_description||"Error desconocido"};
 let T=null;const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(T);T=setTimeout(()=>t.classList.remove("on"),3200)};
 const show=id=>["login","noorg","panel"].forEach(x=>$("#"+x).hidden=x!==id);
 const ACT={registro_borrado:["Registro borrado","bad"],equipo_alta:["Equipo dado de alta","ok"],equipo_borrado_datos:["Borrado de datos certificado","ok"],

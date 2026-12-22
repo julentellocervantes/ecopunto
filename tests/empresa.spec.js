@@ -13,11 +13,20 @@ test("crear sedes y compararlas en Balance", async ({ page }) => {
   await page.fill("#sdp0", "20");
   await page.click("#sdadd");
   await page.fill("#sdn1", "Bilbao");
-  await page.locator('#sdl .sdc[data-i="1"] [data-z="Almacén"]').check();
   await page.click("#sdok");
   await expect.poll(() => page.evaluate(() => XS.sedes.map(s => s.n).join(","))).toBe("Madrid,Bilbao");
-  expect(await page.evaluate(() => XS.sedes[0].z.includes("Almacén"))).toBe(false);
+  // la primera se queda con las zonas de siempre y la segunda nace con las suyas
+  expect(await page.evaluate(() => XS.sedes.map(s => s.z.join()))).toEqual(["Planta baja,Planta 1,Almacén", "Planta baja · Bilbao,Planta 1 · Bilbao,Almacén · Bilbao"]);
+  expect(await page.evaluate(() => ZONAS.length)).toBe(6);
   await expect(page.locator("#sedb .sdrow")).toHaveCount(2);
+  // una zona que cambia de sede: se quita de una y se le da a la otra, sin perder lo anotado en ella
+  await page.click("#sedcfg");
+  await page.locator("#sdl .sdc").nth(0).locator("summary").click();
+  await page.locator('#sdl .sdc').nth(0).locator('[data-zq="Almacén"]').click();
+  await page.locator('.sdsin [data-zs="Almacén"]').selectOption({ label: "Bilbao" });
+  await page.click("#sdok");
+  await expect.poll(() => page.evaluate(() => XS.sedes[1].z.includes("Almacén") && !XS.sedes[0].z.includes("Almacén"))).toBe(true);
+  expect(await page.evaluate(() => ZONAS.length)).toBe(6);
   await sinErrores(err);
 });
 

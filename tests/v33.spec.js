@@ -25,9 +25,11 @@ test.describe("atajos (ordenador)", () => {
     await page.locator("#q").blur();
     await page.keyboard.press("h");
     await expect(page.getByRole("dialog", { name: "Historial de registros" })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => curTab)).toBe(3); // H también lleva a Balance
     // Con una ventana abierta no actúan
     await page.locator("#hisq").blur();
     await page.keyboard.press("2");
+    await page.waitForTimeout(200);
     expect(await page.evaluate(() => curTab)).toBe(3);
     await page.keyboard.press("Escape");
     await page.keyboard.press("?");

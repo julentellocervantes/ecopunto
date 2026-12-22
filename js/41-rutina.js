@@ -18,12 +18,12 @@ function cuPinta(){const w=$("#cuw");const r=comoUltima();if(!w)return;
  if(!r||!TON.includes(r.tipo)){w.hidden=true;return}
  const otro=r.tipo!==R.t||(CLASES.length>1&&r.clase!==R.c)||(ZONAS.length>1&&r.zona!==R.z);
  w.hidden=!otro;const b=w.querySelector("button");
- b.innerHTML=`<span aria-hidden="true">↻</span> Como la última: <b>${esc(T[r.tipo].n)}</b>${CLASES.length>1?" · "+esc(r.clase):""}${ZONAS.length>1?" · "+esc(r.zona):""}`}
+ b.innerHTML=`<span aria-hidden="true">↻</span><span>Como la última: <b>${esc(T[r.tipo].n)}</b>${CLASES.length>1?" · "+esc(r.clase):""}${ZONAS.length>1?" · "+esc(zonaL(r.zona)):""}</span>`}
 function cuAplica(){const r=comoUltima();if(!r)return;const pick=(sel,i)=>{const b=$$(sel+" button")[i];if(b&&b.getAttribute("aria-checked")!=="true")b.click()};
- pick("#rt",TON.indexOf(r.tipo));if(CLASES.includes(r.clase))pick("#rc",CLASES.indexOf(r.clase));if(ZONAS.includes(r.zona))pick("#rz",ZONAS.indexOf(r.zona));
+ pick("#rt",TON.indexOf(r.tipo));if(CLASES.includes(r.clase))pick("#rc",CLASES.indexOf(r.clase));{const Z=zonasV();if(Z.includes(r.zona))pick("#rz",Z.indexOf(r.zona))}
  if(r.tipo==="electronica")pick("#rseg",r.reuse?0:1);
  const k=$("#rk");if(k){k.placeholder="La última vez: "+fmt(r.kg)+" kg";k.focus()}cuPinta()}
 {const f=$("#rt")&&$("#rt").closest(".field");if(f){const w=document.createElement("div");w.id="cuw";w.className="cuw";w.hidden=true;
- w.innerHTML='<button type="button" class="chip cub"></button>';f.before(w);w.querySelector("button").onclick=cuAplica;
+ w.innerHTML='<button type="button" class="chip cub"></button>';f.before(w);w.querySelector("button").onclick=()=>cuAplica();
  $("#p3").addEventListener("click",e=>{if(e.target.closest("#rt,#rc,#rz"))setTimeout(cuPinta,0)});
  const rs=rsum;rsum=function(){const x=rs.apply(this,arguments);try{cuPinta()}catch(e){}return x};cuPinta()}}

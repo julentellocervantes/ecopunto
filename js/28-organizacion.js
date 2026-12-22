@@ -19,7 +19,7 @@ function orTiles(){const T=[],c=typeof cloud==="function"&&cloud();
  T.push(["orcfg","Configurar",()=>openCfg()]);
  if(typeof mapOpen==="function")T.push(["map","Mapa del edificio",()=>mapOpen()]);
  if(typeof kioOpen==="function")T.push(["mvtv","Modo pantalla",kioOpen]);
- if(c&&ORG&&ORG.is_admin)T.push(["orpanel","Panel de administración",()=>{location.href="admin.html?org="+encodeURIComponent(ORG.code)}]);
+ if(c&&ORG&&ORG.is_admin)T.push(["orpanel","Panel de control",()=>{location.href="admin.html?org="+encodeURIComponent(ORG.code)}]);
  return T}
 async function orInvite(){const code=ORG.code,url=new URL("?org="+encodeURIComponent(code),location.href.split(/[?#]/)[0]).href,
  text=`Únete a ${ORG.name} en EcoPunto con el código ${code}`;

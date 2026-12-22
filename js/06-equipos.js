@@ -12,9 +12,9 @@ $("#dedad").oninput=e=>{D.edad=+e.target.value;dr()};dr();
 
 const R={t:TON.includes("papel")?"papel":TON[0],c:CLASES.includes(S.get("ep_rc",""))?S.get("ep_rc",""):CLASES[0],z:ZONAS.includes(S.get("ep_rz",""))?S.get("ep_rz",""):ZONAS[0]};
 seg("#rt",TON.map(k=>[k,T[k].e+" "+T[k].n]),R.t,v=>{R.t=v;$("#rre").style.display=v==="electronica"?"block":"none";if(estOn)eCalc()});
-function buildRegSegs(){if(!CLASES.includes(R.c))R.c=CLASES[0];if(!ZONAS.includes(R.z))R.z=ZONAS[0];
+function buildRegSegs(){const Z=zonasV();if(!CLASES.includes(R.c))R.c=CLASES[0];if(!Z.includes(R.z))R.z=Z[0];
  seg("#rc",CLASES.map(c=>[c,c]),R.c,v=>{R.c=v;S.set("ep_rc",v)});
- seg("#rz",ZONAS.map(z=>[z,z]),R.z,v=>{R.z=v;S.set("ep_rz",v)})}
+ seg("#rz",Z.map(z=>[z,zonaC(z)]),R.z,v=>{R.z=v;S.set("ep_rz",v)})}
 buildRegSegs();
 const kgStep=d=>{const k=$("#rk"),v=parseFloat(k.value.trim().replace(",","."));k.value=String(Math.max(.5,Math.round(((isNaN(v)?0:v)+d)*10)/10)).replace(".",",");k.classList.remove("bad");$("#rerr").textContent=""};
 $("#km").onclick=()=>kgStep(-.5);$("#kp").onclick=()=>kgStep(.5);
@@ -44,7 +44,7 @@ function invForm(p){p=p||{};$("#itipo").innerHTML=opt(DEV.map(d=>[d[0],d[1]]),p.
 function eView(v){$$("#p2 .subtabs button").forEach(b=>{const o=b.dataset.e===v;b.classList.toggle("on",o);b.setAttribute("aria-pressed",String(o))});$$("#p2 [data-ev]").forEach(d=>d.hidden=d.dataset.ev!==v);if(v==="inv")invRender()}
 $$("#p2 .subtabs button").forEach(b=>b.onclick=()=>eView(b.dataset.e));
 function itHTML(it){const d=devOf(it.tipo),[st,c]=invSt(it),w=needW(it),k=esc(it.id);
- let h=`<details class="inv" data-id="${k}"><summary><span class="code">${esc(it.cod)}</span><span class="nm">${esc(d[1])}${it.mod?" · "+esc(it.mod):""}</span><span class="tag" style="--c:${c}">${st}</span></summary><dl class="kv"><dt>N.º serie</dt><dd>${esc(it.ser||"-")}</dd><dt>${esc(GL)}</dt><dd>${esc(it.grupo)}</dd><dt>Zona</dt><dd>${esc(it.zona)}</dd><dt>Entrada</dt><dd>${fd(it.ts)}</dd><dt>Peso</dt><dd>${it.kg?fmt(it.kg)+" kg":"-"}</dd><dt>Recomendación</dt><dd>${esc(it.dec)}</dd><dt>Datos</dt><dd>${w?(d[2]==2?"Guarda datos: necesita borrado seguro":"Guarda configuración: necesita restablecimiento"):"No guarda datos"}</dd>`;
+ let h=`<details class="inv" data-id="${k}"><summary><span class="code">${esc(it.cod)}</span><span class="nm">${esc(d[1])}${it.mod?" · "+esc(it.mod):""}</span><span class="tag" style="--c:${c}">${st}</span></summary><dl class="kv"><dt>N.º serie</dt><dd>${esc(it.ser||"-")}</dd><dt>${esc(GL)}</dt><dd>${esc(it.grupo)}</dd><dt>Zona</dt><dd>${esc(zonaL(it.zona))}</dd><dt>Entrada</dt><dd>${fd(it.ts)}</dd><dt>Peso</dt><dd>${it.kg?fmt(it.kg)+" kg":"-"}</dd><dt>Recomendación</dt><dd>${esc(it.dec)}</dd><dt>Datos</dt><dd>${w?(d[2]==2?"Guarda datos: necesita borrado seguro":"Guarda configuración: necesita restablecimiento"):"No guarda datos"}</dd>`;
  if(it.bor)h+=`<dt>Borrado</dt><dd>${esc(lab(METS,it.bor.met))} · ${fdi(it.bor.fecha)} · ${esc(it.bor.resp)}</dd>`;
  if(it.sal)h+=`<dt>Salida</dt><dd>${esc(lab(SALS,it.sal.dest))}${it.sal.ent?" · "+esc(it.sal.ent):""} · ${fdi(it.sal.fecha)}</dd>`;
  h+="</dl>";
@@ -81,7 +81,7 @@ function cert(it){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>ce
  let y=58;const H=t=>{y+=3;d.setFillColor(16,185,129);d.rect(M,y-4.6,1.8,6.6,"F");tx(t,M+4.5,y,12,1,[31,26,20]);y+=9};
  const row=(k,v)=>{tx(k,M,y,9,1,[80,100,92]);const l=d.splitTextToSize(cl(v),118);d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(20,40,32);d.text(l,M+56,y);y+=Math.max(7,l.length*5+2)};
  const P=t=>{const l=d.splitTextToSize(cl(t),W-2*M);d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(50,70,62);d.text(l,M,y);y+=l.length*4.8+3};
- H("1. Equipo");row("Tipo",dv[1]);row("Marca y modelo",it.mod||"-");row("N.º de serie o etiqueta",it.ser||"-");row("Procedencia",it.grupo+" · "+it.zona);row("Fecha de entrada",fd(it.ts));
+ H("1. Equipo");row("Tipo",dv[1]);row("Marca y modelo",it.mod||"-");row("N.º de serie o etiqueta",it.ser||"-");row("Procedencia",it.grupo+" · "+zonaL(it.zona));row("Fecha de entrada",fd(it.ts));
  H("2. Borrado");row("Método",lab(METS,b.met));row("Herramienta o procedimiento",b.herr||"-");row("Fecha del borrado",fdi(b.fecha));row("Responsable",b.resp);row("Verificado por",b.ver||"-");row("Resultado","Comprobado: no quedan datos accesibles en el equipo.");
  H("3. Declaración");
  P("La persona responsable declara que el equipo identificado arriba se ha sometido al procedimiento indicado, según las categorías de la guía NIST SP 800-88 Rev. 1 (Clear, Purge y Destroy), y que se ha comprobado que la información que contenía no puede recuperarse con los medios propios de ese método.");

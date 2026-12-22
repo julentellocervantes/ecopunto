@@ -21,16 +21,16 @@ function proSeg(){}
 {const al0=applyLabels;applyLabels=function(){al0.apply(this,arguments);const h0=$("#h0");
  if(h0&&proOn()&&(!CFG.lu||PRO_LU.includes(CFG.lu)))h0.textContent="Panel de residuos"}}
 {const ho0=home;home=function(){const r=ho0.apply(this,arguments);if(proOn()){const hg=$("#hg");
- if(hg){const loc={en:"en-GB",ca:"ca-ES",eu:"eu-ES"}[typeof LANG==="string"?LANG:"es"]||"es-ES",d=new Date().toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long"});hg.textContent=(CFG.nombre?CFG.nombre+" · ":"")+d.charAt(0).toUpperCase()+d.slice(1)}}return r}}
+ if(hg){const loc={en:"en-GB",ca:"ca-ES"}[typeof LANG==="string"?LANG:"es"]||"es-ES",d=new Date().toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long"});hg.textContent=(CFG.nombre?CFG.nombre+" · ":"")+d.charAt(0).toUpperCase()+d.slice(1)}}return r}}
 
 /* ---------- Franja «Indicadores clave» bajo el titular (solo en estilo profesional) ---------- */
 function kpiCalc(){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),M0=new Date(y,m,1).getTime(),P0=new Date(y,m-1,1).getTime(),
  el=n.getTime()-M0,P1=Math.min(M0,P0+el),
- cur=recs.filter(r=>r.ts>=M0),prv=recs.filter(r=>r.ts>=P0&&r.ts<P1),
+ cur=recs.filter(r=>r.ts>=M0),cmp=compOk(P0,P1),prv=cmp?recs.filter(r=>r.ts>=P0&&r.ts<P1):[],
  kg=L=>L.reduce((a,r)=>a+r.kg,0),sep=L=>{const t=kg(L);return t?(t-kg(L.filter(r=>r.tipo==="resto")))/t*100:null},
  c=stats(cur),p=stats(prv),b=bizCalc(cur),dim=new Date(y,m+1,0).getDate(),day=n.getDate(),
  fc=day?kg(cur)/day*dim:0,fcv=typeof v9Fcast==="function"?v9Fcast():null;
- return{kg:kg(cur),kgP:kg(prv),sep:sep(cur),sepP:sep(prv),co2:c.co2,co2P:p.co2,eur:b.eur,eurP:bizCalc(prv).eur,
+ return{cmp,kg:kg(cur),kgP:kg(prv),sep:sep(cur),sepP:sep(prv),co2:c.co2,co2P:p.co2,eur:b.eur,eurP:bizCalc(prv).eur,
   pers:BIZ.pers>0?BIZ.pers:0,fc:fcv?fcv.proj:fc,fce:fcv?fcv.early:day<3,goal,n:cur.length,grp:new Set(cur.map(r=>r.clase).filter(Boolean)).size}}
 function kpiDelta(a,b,pts){if(b===null||b===undefined||a===null)return"";if(pts){const d=a-b;if(Math.abs(d)<.5)return`<em class="kpd eq">= igual</em>`;
   return`<em class="kpd ${d>0?"up":"dn"}">${d>0?"▲":"▼"} ${fmt(Math.abs(d))} pts</em>`}
@@ -45,7 +45,7 @@ function kpiRender(){const b=$("#kpis");if(!b)return;if(!proOn()){b.innerHTML=""
   k.pers?["Kilos por persona",fmt(k.kg/k.pers)+" kg",kpiDelta(k.kg/k.pers,k.kgP/k.pers),`${k.pers} personas`]:["Ahorro estimado",eur(k.eur),kpiDelta(k.eur,k.eurP),"frente a tirarlo todo a resto"],
   ["Objetivo del mes",pct+" %",k.kg>0&&!k.fce?`<em class="kpd ${fpct>=100?"up":"dn"}">previsión ${fpct} %</em>`:`<em class="kpd eq">${k.kg>0?"previsión en unos días":"aún sin registros"}</em>`,`${fmt(k.kg)} de ${fmt(k.goal)} kg`],
   ["Participación",typeof CLASES!=="undefined"&&CLASES.length?`${Math.min(k.grp,CLASES.length)} <span class="kpof">/ ${CLASES.length}</span>`:String(k.grp),"",`${(typeof GP==="string"?GP:"grupos").toLowerCase()} han anotado este mes`]].filter(t=>t[0]!=="Participación"||typeof CLASES==="undefined"||CLASES.length!==1);/* v49 · con un solo grupo no dice nada */
- b.innerHTML=`<h2 class="vh">Indicadores clave</h2><p class="kpcap">Del 1 al ${n.getDate()} de ${n.toLocaleDateString("es-ES",{month:"long"})}, comparado con los mismos días del mes anterior.</p><div class="kpg">${T.map(t=>`<button type="button" class="kpt" title="${esc(t[3])}"><small>${esc(t[0])}</small><b>${t[1]}</b>${t[2]}</button>`).join("")}</div>`;
+ b.innerHTML=`<h2 class="vh">Indicadores clave</h2><p class="kpcap">${n.getDate()===1?"Hoy empieza el mes.":`Del 1 al ${n.getDate()} de ${n.toLocaleDateString("es-ES",{month:"long"})}${k.cmp?", comparado con los mismos días del mes anterior.":"."}`}</p><div class="kpg">${T.map(t=>`<button type="button" class="kpt" title="${esc(t[3])}"><small>${esc(t[0])}</small><b>${t[1]}</b>${t[2]}</button>`).join("")}</div>`;
  b.querySelectorAll(".kpt").forEach(x=>x.onclick=()=>tab(3));kpiCount(b)}
 /* v20 · Al abrir la app las cifras de los indicadores suben desde cero (menos de un segundo).
    Solo en los primeros segundos (luego se repintan sin animar), y nunca con movimiento reducido o modo calma.

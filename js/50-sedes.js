@@ -11,7 +11,7 @@ const SED_RK=[["sep","Separación"],["kgp","Kilos por persona"],["dias","Días c
 let SEDRK=S.get("ep_sedrk","sep");if(!SED_RK.some(r=>r[0]===SEDRK))SEDRK="sep";
 /* Periodo anterior de la misma duración (los mismos días) */
 function sedPrev(a,z){const fin=Math.min(z,Date.now()),d=fin-a;if(z!==Infinity&&z<=Date.now())return[a-(z-a),a];return[a-d,a]}
-function sedRanking(k,a,z){k=k||SEDRK;const L=recs.filter(r=>r.ts>=a&&r.ts<z),[pa,pz]=sedPrev(a,z),P=recs.filter(r=>r.ts>=pa&&r.ts<pz);
+function sedRanking(k,a,z){k=k||SEDRK;const L=recs.filter(r=>r.ts>=a&&r.ts<z),[pa,pz]=sedPrev(a,z),P=compOk(pa,pz)?recs.filter(r=>r.ts>=pa&&r.ts<pz):[];
  const val=x=>k==="kgp"?(x.kgp===null?-1:x.kgp):k==="kg"?x.kg:k==="dias"?x.dias:(x.kg?x.sep:-1);
  const ord=St=>St.filter(x=>x.s.id).sort((p,q)=>val(q)-val(p));
  const now=ord(sedeStats(L)),ant=ord(sedeStats(P)).filter(x=>x.kg>0);
@@ -24,7 +24,7 @@ function sedAlertas(){try{xsLoad()}catch(e){return[]}if(XS.sedes.length<2)return
  XS.sedes.forEach(s=>{const mine=recs.filter(r=>sedeOf(r.zona)===s);if(!mine.length)return;const last=Math.max(...mine.map(r=>r.ts)),dd=Math.floor((now-last)/DAY);
   const x=S30.find(y=>y.s.id===s.id),p=SP.find(y=>y.s.id===s.id);
   if(dd>=7)A.push({id:"sd:"+s.id+":idle:"+Math.floor(last/DAY),s,k:"idle",t:s.n,d:`Lleva ${dd} días sin registrar recogidas`});
-  if(x&&x.kg>=20&&x.sep<obj)A.push({id:"sd:"+s.id+":sep:"+Math.floor(now/(7*DAY)),s,k:"sep",t:s.n,d:`Separa el ${Math.round(x.sep)} %, por debajo del objetivo (${obj} %)`});
+  if(x&&x.kg>=20&&Math.round(x.sep)<obj)A.push({id:"sd:"+s.id+":sep:"+Math.floor(now/(7*DAY)),s,k:"sep",t:s.n,d:`En los últimos 30 días separa el ${Math.round(x.sep)} %, por debajo del objetivo (${obj} %)`});
   if(x&&p&&p.kg>=20&&x.kg<p.kg*0.6)A.push({id:"sd:"+s.id+":caida:"+Math.floor(now/(7*DAY)),s,k:"caida",t:s.n,d:`Ha registrado un ${Math.round((1-x.kg/p.kg)*100)} % menos de kilos que en los 30 días anteriores`})});
  return A}
 function sedCsv(){const [a,z]=perRange(SEDP),St=sedeStats(recs.filter(r=>r.ts>=a&&r.ts<z)),per=(SPER.find(p=>p[0]===SEDP)||[,""])[1];
@@ -37,9 +37,9 @@ function sedExtra(){const box=$("#sedb");if(!box||!XS.sedes.length||$("#sedrk"))
  const [a,z]=perRange(SEDP),R=sedRanking(SEDRK,a,z),Al=sedAlertas(),cmp=box.querySelector(".sdcmp");
  const w=document.createElement("div");w.id="sedrk";w.className="sedrk";
  w.innerHTML=`<div class="sdtop"><h4 class="v9h">Ranking de sedes</h4><label for="sedrks" class="vh">Ordenar por</label><select id="sedrks">${SED_RK.map(([k,l])=>`<option value="${k}"${k===SEDRK?" selected":""}>${l}</option>`).join("")}</select></div>
- <ol class="sdrk">${R.map(r=>{const mv=r.ant===null?"":r.ant>r.pos?`<span class="up" title="Antes ${r.ant}.º">▲ ${r.ant-r.pos}</span>`:r.ant<r.pos?`<span class="dn" title="Antes ${r.ant}.º">▼ ${r.pos-r.ant}</span>`:`<span class="eq" title="Igual que antes">=</span>`;
+ <ol class="sdrk">${R.map(r=>{const mv=r.ant===null?"":r.ant>r.pos?`<span class="up" title="Antes ${r.ant}.º">▲ ${r.ant-r.pos}</span>`:r.ant<r.pos?`<span class="dn" title="Antes ${r.ant}.º">▼ ${r.pos-r.ant}</span>`:`<span class="ig" title="Igual que antes">=</span>`;
   return`<li><span class="pos">${r.pos}</span><b>${esc(r.x.s.n)}</b><span class="val">${sedFmt(SEDRK,r.v)}</span>${mv}</li>`}).join("")}</ol>
- <p class="foot">Las flechas comparan con el periodo anterior de la misma duración.</p>
+ ${R.some(r=>r.ant!==null)?`<p class="foot">Las flechas comparan con el periodo anterior de la misma duración.</p>`:""}
  <h4 class="v9h">Alertas por sede</h4>${Al.length?`<ul class="sdal">${Al.map(x=>`<li class="sa-${x.k}"><b>${esc(x.t)}</b> <span>${esc(x.d)}</span></li>`).join("")}</ul>`:`<p class="wsub wok">✓ Ninguna sede tiene alertas en los últimos 30 días.</p>`}
  <div class="v9row"><button type="button" class="btn ghost" id="sedcsv">Descargar CSV</button><button type="button" class="btn ghost" id="sedcp">Copiar para el comité</button></div>`;
  if(cmp)cmp.before(w);else box.appendChild(w);

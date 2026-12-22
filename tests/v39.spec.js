@@ -11,8 +11,10 @@ test("una organización nueva empieza en el piloto gratuito y ve los días que l
   await expect(page.locator("#plaj")).toContainText("Quedan 30 días");
   await page.click("#plaj");
   await expect(page.locator("#pldlg")).toContainText("Día 1 de 30");
-  await expect(page.locator("#pldlg .plinc li")).toHaveCount(8);
-  await expect(page.locator("#pldlg .plno li")).toHaveCount(6);
+  // desde la v50 el contrato de datos (RGPD) va también con el piloto: lo pide la ley para cualquier cliente
+  await expect(page.locator("#pldlg .plinc li")).toHaveCount(9);
+  await expect(page.locator("#pldlg .plinc")).toContainText("Contrato de encargo de tratamiento (RGPD)");
+  await expect(page.locator("#pldlg .plno li")).toHaveCount(5);
   await expect(page.locator('#pldlg a[href$="#planes"]')).toBeVisible();
   await sinErrores(err);
 });

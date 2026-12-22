@@ -15,7 +15,10 @@ test("en el piloto, ESG, equipos, cumplimiento, informe anual y panel se activan
   await expect(page.locator('#p4 .box[data-s="esg"]')).toBeHidden();
   await page.evaluate(() => setView("dir"));
   await expect(page.locator("#dirsum")).toBeVisible();
-  await expect(page.locator("#dircum")).toBeHidden();
+  // v50 · La carpeta de auditoría se ve también en el piloto: lo que se activa al contratar es descargarla
+  await expect(page.locator("#dircum [data-cp]").first()).toBeVisible();
+  await expect(page.locator("#dircum .cpno")).toContainText("Empresa");
+  await expect(page.locator("#dircum .cpdet")).toHaveCount(0);
   await page.evaluate(() => setView("res"));
   await expect(page.locator("#p4 .dash")).toBeVisible();
   await page.evaluate(() => tab(2));

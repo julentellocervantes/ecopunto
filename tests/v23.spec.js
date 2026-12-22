@@ -60,20 +60,22 @@ test("los primeros pasos llevan a su sitio", async ({ page }) => {
   await abrirEmpresa(page);
   await todosLosPasos(page);
   const paso = i => page.locator("#arr .arrl li button").nth(i);
-  // 2: objetivo del mes → Balance, con el campo enfocado
-  await paso(1).click();
-  await expect(page.locator("#goal")).toBeFocused();
+  // 4: carpeta de auditoría → Balance › Para dirección, y el paso queda hecho al verla (v50; el objetivo lo pone el alta)
+  await paso(3).click();
+  await expect.poll(() => page.evaluate(() => document.getElementById("p4").dataset.v)).toBe("dir");
+  await expect(page.locator("#dircum [data-cp]").first()).toBeVisible();
   // 5: primer informe → Balance › Informe
   await page.evaluate(() => go(0));
   await todosLosPasos(page);
   await paso(4).click();
   await expect.poll(() => page.evaluate(() => document.getElementById("p4").dataset.v)).toBe("inf");
-  // Al fijar el objetivo, el paso 2 queda hecho
+  // El objetivo del mes se sigue pudiendo cambiar en Balance
   await page.evaluate(() => setView("res"));
   await page.fill("#goal", "80");
   await page.locator("#goal").dispatchEvent("change");
+  expect(await page.evaluate(() => goal)).toBe(80);
   await page.evaluate(() => go(0));
-  await expect(page.locator("#arr .arrl li").nth(1)).toHaveClass(/ok/);
+  await expect(page.locator("#arr .arrl li").nth(3)).toHaveClass(/ok/);
   await sinErrores(err);
 });
 
@@ -95,12 +97,12 @@ test("el asistente de compartir se cierra con Escape y devuelve el foco", async 
   const err = vigilar(page);
   await abrirEmpresa(page);
   await todosLosPasos(page);
-  const paso4 = page.locator("#arr .arrl li button").nth(3);
-  await paso4.click();
+  const compartir = page.locator("#arr .arrl li button").nth(2);
+  await compartir.click();
   await expect(page.locator("#onb")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator("#onb")).toBeHidden();
-  await expect(paso4).toBeFocused();
+  await expect(compartir).toBeFocused();
   await sinErrores(err);
 });
 

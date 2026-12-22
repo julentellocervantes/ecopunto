@@ -1,0 +1,214 @@
+/* =====================================================================
+   v50 · Carpeta de auditoría y ayudas para decidir (js/59-carpeta.js, js/60-decidir.js)
+   ===================================================================== */
+.cpint{margin:0 0 12px;color:var(--dim)}
+.cpq{margin:0 0 14px;padding:12px 14px;border-radius:var(--r2,10px);border:1.5px solid var(--ac,#2B8150);background:color-mix(in srgb,var(--ac,#2B8150) 7%,var(--paper))}
+.cpq p{margin:0 0 8px;font-weight:800}
+.cpq>div{display:flex;flex-wrap:wrap;gap:8px}
+.cptop{display:flex;align-items:center;gap:16px;margin:0 0 12px}
+.cptop>div{flex:1;min-width:0;display:grid;gap:6px}
+.cpn{flex:none;margin:0;font-weight:700;color:var(--dim);white-space:nowrap}
+.cpn b{font:400 2.6rem/1 var(--disp);color:var(--ink)}
+.cpfr{margin:0;font-weight:800}
+.cpau{margin:0;font-size:.9rem;font-weight:700;color:#A4530F}
+.cptop .sbar{display:block;height:10px;border-radius:99px;overflow:hidden;background:var(--field);border:1px solid var(--hair,var(--line))}
+.cptop .sbar i{display:block;height:100%;width:calc(var(--p)*100%);background:var(--ac,#2B8150)}
+.cpl{list-style:none;margin:0 0 14px;padding:0}
+.cpl li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--hair,var(--line))}
+.cpl li:last-child{border-bottom:1px solid var(--hair,var(--line))}
+.cpi{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:800;font-size:.85rem;color:#fff;background:var(--ac,#2B8150)}
+.cp-ojo .cpi{background:#E3B53C;color:#1F1A14}.cp-falta .cpi{background:var(--rojo,#C23A2C)}.cp-na .cpi{background:var(--field);color:var(--dim)}
+.cpt{flex:1;min-width:0;display:grid;gap:1px}
+.cpt b{line-height:1.3}
+.cpt small{font-size:.88rem;line-height:1.4;color:var(--dim)}
+.cpl li>button{flex:none}
+.cpl li>.lnk{min-height:40px;padding:0 6px;font-weight:700}
+.cpbt{display:flex;flex-wrap:wrap;gap:8px}
+.cpbt .btn{flex:1 1 13rem;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.cpbt .xic{width:20px;height:20px}
+.cpno{margin:10px 0 0;font-weight:600}
+.cpno .lnk{padding:0;font-weight:800;text-decoration:underline;text-underline-offset:2px}
+.cpdet{margin:12px 0 0}
+.cpdet summary{cursor:pointer;font-weight:800;padding:6px 0}
+.cpqs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 0}
+.cpqs label{margin:0;font-weight:700}
+.cpqs select{width:auto;min-height:42px}
+#dircum>.hint{margin:10px 0 0}
+/* Diálogos */
+.cpg,.cpm{margin:0 0 12px;padding:10px 12px 12px;border:1px solid var(--hair,var(--line));border-radius:var(--r2,10px);min-width:0}
+.cpg legend,.cpm legend{padding:0 6px;font-weight:800}
+.cpg .field{margin-bottom:8px}
+.cpck{display:flex;align-items:flex-start;gap:10px;margin:0;padding:7px 0;font-weight:500;line-height:1.4;cursor:pointer}
+.cpck input[type=checkbox]{flex:none;width:22px;height:22px;min-height:0;padding:0;margin:0;accent-color:var(--ac,#2B8150)}
+.cpdw{margin:0 0 12px;padding:10px 12px;border-left:4px solid var(--ac,#2B8150);background:color-mix(in srgb,var(--ac,#2B8150) 7%,var(--paper));border-radius:0 var(--r2,10px) var(--r2,10px) 0;font-weight:600}
+.cpdocs{max-height:46vh;overflow:auto;margin:0 0 12px}
+.cpf{list-style:none;margin:0 0 14px;padding:0}
+.cpf li{display:flex;align-items:center;gap:14px;padding:8px 0;border-top:1px solid var(--hair,var(--line))}
+.cpf time{flex:none;width:52px;padding:4px 0;display:grid;justify-items:center;border-radius:var(--r2,10px);background:var(--field)}
+.cpf time b{font:400 1.4rem/1 var(--disp)}
+.cpf time span{font-size:.74rem;font-weight:700;color:var(--dim)}
+.cpf small{color:var(--dim)}
+/* Fin del piloto: su aviso ocupa el sitio de «Primeros pasos» */
+body.pilfin #arr{display:none}
+/* Avisos de Inicio (final del piloto, correo sin confirmar, cierre de mes): el texto a un lado, los botones al otro y la × arriba */
+.cierre{position:relative;padding-right:56px}
+.cierre>div:first-child{flex:1 1 20rem}
+.cierreb .btn{width:auto;flex:1 1 auto;padding-left:18px;padding-right:18px}
+.cierre .x{position:absolute;top:8px;right:8px}
+body.pilfin #cierre{display:none}
+/* «Tu plan» */
+.plsg small{display:block;margin-top:2px;color:var(--dim);font-size:.88rem}
+.plupb{display:flex;flex-wrap:wrap;gap:8px}
+.plup .plupb #plinf{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.75);box-shadow:none}
+/* Ejemplos de lo que el piloto no trae */
+.plej{max-width:560px;margin:6px 0 2px;padding:10px 14px 12px;border:1px dashed var(--hair,var(--line));border-radius:var(--r2,10px);background:color-mix(in srgb,var(--field) 55%,var(--paper))}
+.plejt{margin:0 0 4px;font-size:.8rem;font-weight:800;color:var(--dim)}
+.plej table{width:100%;border-collapse:collapse;font-size:.92rem}
+.plej th,.plej td{padding:6px 0;border-top:1px solid var(--hair,var(--line));text-align:left;font-weight:500}
+.plej td{text-align:right;font-weight:800}
+@media(max-width:560px){.cpl li{flex-wrap:wrap;row-gap:6px}.cpl li .cpt{flex:1 1 calc(100% - 40px)}.cpl li>button{margin:0 0 0 38px}.cpl li>.lnk{padding:0}.cpn b{font-size:2.2rem}.plnota.plbq{flex-direction:column;padding:18px}}
+/* «= igual» heredaba la caja de las equivalencias (.eq): es una línea, como las subidas y bajadas */
+.kpd.eq{background:none;border:0;padding:0;border-radius:0}
+/* La cuenta: entrar, contraseña nueva e invitar al equipo */
+.cuf{margin:0;padding:14px 0 0;border-top:1px solid var(--hair,var(--line))}
+.cuf+.cuf{margin-top:18px}
+.cuf h4{margin:0 0 4px;font-size:1.08rem;line-height:1.3}
+.cuj{padding:0;margin-top:8px}
+.cuj input{margin:0}
+.cuj input::placeholder{text-transform:none;letter-spacing:0}
+#cuo{margin-top:10px}
+.obesp h3{margin:0 0 8px;font-size:1.3rem;line-height:1.2}
+.obesp p{margin:0 0 10px;line-height:1.5}
+.obesp p:last-child{margin:0}
+.cuf .err:empty,#cuf3 .err:empty,#cuf4 .err:empty{display:none}
+.cul{display:grid;gap:8px}
+.culs{display:flex;align-items:center;gap:20px;margin:12px 0 16px}
+.cuqr{flex:none;width:132px;padding:8px;background:#fff;border:1px solid var(--hair,var(--line));border-radius:var(--r2,10px)}
+.cuqr svg{display:block;width:100%;height:auto}
+.cucod{display:block;margin:2px 0 6px;font:400 2.7rem/1 var(--disp);letter-spacing:.08em}
+.obnav[hidden]{display:none}
+#obl.btn{margin-top:14px}
+.eqnota #eqentra{margin-left:6px}
+/* Quien anota ve lo suyo (js/62-quien-anota.js) */
+.equipo :is(#plside,#plaj,#sbsub),.equipo #p4 .subtabs button:not([data-v="res"],[data-v="cla"]),#wg>.w[data-sin]{display:none!important}
+.qapie{margin:18px 0 0;color:var(--dim);font-size:.92rem;line-height:1.5}
+.sinrae :is(.tabbar,.sidenav) button[data-t="2"]{display:none}
+.sinrae .tabbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sinrae .tabbar .ind{width:calc((100% - 22px)/4);left:calc(8px + var(--i,0)*((100% - 22px)/4 + 2px))}
+.sinrae .tabbar[data-i="3"] .ind{left:calc(8px + 2*((100% - 22px)/4 + 2px))}
+/* Gestores y Sedes */
+#gform #gimpbtn{width:100%;background:#1F5FAF;color:#fff}
+#gcucsv,#sedb .empty+.btn{margin-top:12px}
+#gform #itmnota{margin-bottom:12px}
+
+/* ---------- v50 · Cada sede, lo suyo ---------- */
+/* Alta: personas, sedes y objetivo en una fila */
+@media(min-width:620px){.bf.bf3{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:619.98px){.bf.bf3>:last-child{grid-column:1/-1}}
+.bf.bf3{align-items:end}
+/* Crear las sedes: una ficha por local, con lo mínimo a la vista */
+.sdf{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.5fr);gap:0 12px}
+.sdf .field{margin-bottom:8px}
+.sdpie{display:flex;align-items:baseline;gap:16px}
+.sdpie .sdzs{flex:1;min-width:0}
+.sdpie .sddel{margin:0;padding:6px 0;min-height:0;font-size:.92rem}
+/* el botón de guardar, siempre a la vista: con cinco sedes quedaba fuera de la pantalla */
+.xdlg:has(#sdl) .mpdi{display:block}
+.xdlg:has(#sdl) .btn{width:100%}
+.sdfin{position:sticky;bottom:-24px;z-index:1;margin:8px 0 -24px;padding:8px 0 24px;background:var(--paper)}
+.sdfin .err:empty{display:none}
+/* la meta que aquí no se puede cambiar ya se lee al lado: «290 de 833 kg» */
+#goal[readonly],label[for="goal"]:has(+#goal[readonly]){display:none}
+/* seis primeros pasos: dos filas de tres */
+@media (min-width:701px){.arrl.seis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sdzs summary{cursor:pointer;font-size:.92rem;color:var(--dim);padding:6px 0}
+.sdzs summary>span:first-child{font-weight:700;color:var(--ink)}
+.sdzs ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px;padding:0}
+.sdzs li{display:flex;align-items:center;gap:2px;padding:0 2px 0 12px;border:1px solid var(--hair,var(--line));border-radius:var(--r2,10px);background:var(--paper)}
+.sdzs li .x{margin:0;border:0;background:none;min-width:40px;min-height:40px}
+.sdza{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.sdza input{flex:1;min-width:0;max-width:22rem}
+.sdza .wmini{margin:0}
+.sdsin{margin:4px 0 12px}
+.sdsin .field{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;margin:0 0 8px}
+.sdsin label{margin:0}
+/* Balance: de qué sede son las cifras. Va pegado a las pestañas porque manda sobre todas */
+.sdver{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.sdver[hidden]{display:none}
+.sdver label{margin:0;font-weight:700}
+.sdver select{width:auto;min-width:min(260px,60vw)}
+#p4.sdsolo .dircfg{display:none}
+/* Anotar: dónde estoy, antes de qué he recogido */
+.sdme{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin:0 0 4px}
+.sdme b{font-size:1.1rem}
+.sdme .lnk{margin:0 0 0 4px}
+.qsel.con3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.qsel.con3 .qsdw{order:-1}
+@media(max-width:560px){.qsel.con3{grid-template-columns:repeat(2,minmax(0,1fr))}.qsel.con3 .qsdw{grid-column:1/-1}}
+/* Enlaces de las sedes */
+.sden{list-style:none;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.sden li{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid var(--hair,var(--line));border-radius:var(--r2,10px)}
+.sden li b{display:block;font-size:1.15rem;margin-bottom:8px}
+.sden .cuqr{width:104px;padding:6px}
+.sdenb{display:grid;gap:6px;justify-items:start}
+.sdenb .wmini,.sdacc .wmini{margin:0}
+.sdacc{display:flex;flex-wrap:wrap;gap:8px}
+/* El cartel: un A4 por sede para pegar junto a los cubos */
+@media print{
+ #printv.carteles{display:block!important}
+ .cart{box-sizing:border-box;height:279mm;display:flex;flex-direction:column;align-items:center;text-align:center;padding:12mm 10mm;border:1.2mm solid #1F1A14;border-radius:6mm;break-after:page;color:#1F1A14}
+ .cart:last-child{break-after:auto}
+ .cart header{display:flex;align-items:center;justify-content:center;gap:6mm;min-height:18mm}
+ .cart header img{max-height:18mm;max-width:50mm;object-fit:contain}
+ .cart header b{font:700 24pt/1.1 "EP Texto",system-ui,sans-serif}
+ .cart header small{display:block;margin-top:1.5mm;font:400 13pt/1.2 "EP Texto",system-ui,sans-serif}
+ .cart h1{font:900 46pt/1 "EP Stencil",Impact,sans-serif;margin:8mm 0 8mm;color:#1F1A14;text-wrap:balance}
+ .cartq,.cartq svg{width:104mm;height:104mm;display:block}
+ .cart ol{margin:9mm 0 0;padding:0 0 0 9mm;text-align:left;font:400 17pt/1.55 "EP Texto",system-ui,sans-serif}
+ .cart footer{margin-top:auto;font:400 12pt/1.4 "EP Texto",system-ui,sans-serif}
+ .cart footer b{font-weight:700;letter-spacing:.08em}
+}
+
+/* v50 · Residuos por su código LER */
+.cflh{margin:18px 0 4px;font:800 1rem/1.2 var(--sans)}
+.cfle{margin-left:auto;font:600 .8rem var(--sans);color:var(--dim);white-space:nowrap}
+.tl summary>span{min-width:0}
+.cfmas{margin-top:14px}
+.cfmr ul{list-style:none;margin:8px 0 0;padding:0;border:2px solid var(--hair);border-radius:var(--r2);background:var(--field);overflow:hidden}
+.cfmr li+li{border-top:1px solid var(--hair)}
+.cfmr li button{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;width:100%;min-height:44px;padding:9px 12px;border:0;background:none;color:var(--ink);font:400 .92rem/1.35 var(--sans);text-align:left;cursor:pointer}
+.cfmr li button:hover,.cfmr li button:focus-visible{background:var(--paper)}
+.cfmr em{font:700 .76rem var(--sans);color:var(--rojo,#C23A2C)}
+.cfme{margin-top:10px;padding:12px;border:2px solid var(--hair);border-radius:var(--r2);background:var(--field)}
+.cfme>p{margin:0 0 8px}
+.cfmb{display:flex;flex-wrap:wrap;gap:8px}
+.cfmb .btn{margin:0;flex:1 1 180px}
+.glerh.ojo{color:var(--ink);font-weight:600}
+.etq-cab small{display:block;margin-top:1.2mm;font:700 9.5pt/1.1 "EP Texto",system-ui,sans-serif;letter-spacing:.01em;text-transform:none}
+.gcut td small{display:block;margin-top:2px;font-weight:600;color:var(--dim)}
+.cff0{grid-column:1/-1}.cff0>summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+/* En el móvil, los residuos de dos en dos: con quince, una columna empujaba los kilos fuera de la pantalla */
+@media (max-width:560px){#rt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#rt button{min-width:0}.cfme .f2{grid-template-columns:minmax(0,1fr)}.cfmr li button{grid-template-columns:minmax(0,1fr) auto}.cfmr li button span{grid-column:1/-1}}
+
+/* ---------- Etiquetas de residuos peligrosos (js/65-etiquetas-rp.js; la etiqueta en sí lleva su estilo en js/etiqueta-rp.js) ---------- */
+.rpl{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--hair);border-radius:var(--r2)}
+.rpl>li{padding:4px 12px 6px}.rpl>li+li{border-top:1px solid var(--hair)}
+.rpc{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;cursor:pointer}.rpc small{margin-left:auto;color:var(--dim);font-weight:600;white-space:nowrap}
+.rpl label{margin:0}.rpl input[type=checkbox]{flex:none;width:22px;height:22px;min-height:0;padding:0;margin:0;accent-color:var(--verde,#2B8150)}
+.rpl summary{margin-left:32px;padding:2px 0 6px;font-size:.9rem;color:var(--dim);cursor:pointer}.rpl summary b{color:var(--ink)}
+.rph{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:0 14px;margin:4px 0 8px 32px}
+.rph label{display:flex;align-items:center;gap:9px;min-height:44px;font-weight:400;font-size:.92rem;line-height:1.25;cursor:pointer}.rph label b{flex:none;min-width:3em;font-weight:700}
+.rpl .field{margin:6px 0 4px 32px;max-width:320px}
+.rpv{margin:16px 0 0}.rpv:empty{display:none}
+@media (max-width:560px){.rph,.rpl .field{margin-left:0}.rph{grid-template-columns:minmax(0,1fr)}}
+
+/* Varias empresas con una cuenta: cómo va la carpeta de cada una, en el menú del logo */
+.spr small.spcp{color:var(--ink);font-weight:700}
+.spr small.spcp::before{content:"";display:inline-block;width:.62em;height:.62em;border-radius:50%;background:#15803d;margin-right:.45em}
+.spr small.spcp.ojo::before{background:#b45309}
+#obya{margin:0 0 14px;overflow-wrap:anywhere}
+/* Cuadre con el gestor: ajustar las estimaciones */
+.gcuaj{margin:14px 0 4px;padding:14px 16px;border-left:4px solid var(--verde,#2B8150);background:var(--field);border-radius:var(--r2)}
+.gcuaj h4{margin:0 0 4px;font:800 1rem/1.3 var(--sans)}.gcuaj p{margin:0}
+.gcuaj ul{list-style:none;margin:8px 0 12px;padding:0}.gcuaj li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--hair)}
+.gcuaj .btn{margin:0}.gcuaj .hint{margin-top:8px}

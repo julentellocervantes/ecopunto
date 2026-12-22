@@ -45,6 +45,9 @@ function enfShow(rec){let b=ENF.bar;
   (!puede?`<small>Si es un error, pide a un responsable que lo borre en Balance.</small>`:"")+`</span>`+
   (puede?`<button type="button" data-u="1" class="euu">Deshacer</button>`:"")+`<button type="button" class="eux" aria-label="Cerrar aviso">×</button>`;
  b.classList.add("on");clearTimeout(ENF.h);ENF.h=setTimeout(enfHide,m!==null?14000:8000)}
+/* v50 · En la organización compartida, la barra «✓ Guardado» ya lo dice: no se tapa con otro aviso igual. Devuelve si está a la vista */
+function enfNube(ok){const b=ENF.bar;if(!b||!b.classList.contains("on"))return false;
+ if(!ok&&!b.querySelector(".eusin"))b.querySelector(".eut").insertAdjacentHTML("beforeend",'<small class="eusin">Sin conexión: se enviará al volver.</small>');return true}
 function enfHide(){clearTimeout(ENF.h);if(ENF.bar)ENF.bar.classList.remove("on");ENF.cur=null}
 
 async function enfUndo(){const rec=ENF.cur;enfHide();if(!rec)return;
@@ -70,25 +73,27 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&ENF.bar&&ENF.bar.classList.c
    v22 · Primeros pasos
    Una organización recién creada veía los indicadores a cero (y «previsión 0 %» en rojo).
    Ahora el Inicio enseña una lista de puesta en marcha con 5 pasos que se marcan solos:
-   primera recogida, objetivo del mes, contenedores con QR, compartir con el equipo y primer informe.
+   primera recogida, contenedores con QR, compartir con el equipo, carpeta de auditoría y primer informe.
+   (v50: el objetivo del mes ya lo deja puesto el alta.)
    Desaparece al completarla o con «Ocultar». No sale con los datos de demostración.
    ===================================================================== */
 const ARR={open:false,off:()=>!!S.get("ep_arr_off",false),rep:()=>!!S.get("ep_rep1",false)};
 function arrReal(){return recs.filter(r=>String(r.id)[0]!=="s")}
 function arrPasos(){const nube=typeof cloud==="function"&&cloud();return[
  {k:"rec",t:"Anota tu primera recogida",d:"Elige el tipo, escribe los kilos y guarda.",ok:arrReal().length>0,go:()=>{const w=$('#wg>.w[data-w="quick"]');if(w){w.scrollIntoView({block:"center",behavior:"smooth"});const i=w.querySelector(".qkg");if(i)setTimeout(()=>i.focus({preventScroll:true}),350)}else tab(1)}},
- {k:"meta",t:"Fija el objetivo de kilos del mes",d:"Con él se calculan la previsión y el avance.",ok:nube||S.get("ep_goal",null)!==null,go:()=>{tab(3);setView("res");setTimeout(()=>{const g=$("#goal");if(g){g.focus();g.select&&g.select()}},400)}},
+ ...(+BIZ.nsed>1&&(!nube||ORG.is_admin)?[{k:"sed",t:"Crea vuestras sedes",d:"Cada una con sus zonas, su enlace y su QR.",ok:XS.sedes.length>1,go:()=>sedesEdit()}]:[]),
  {k:"qr",t:"Da de alta los contenedores e imprime sus QR",d:"Escaneando el QR se anota en dos toques.",ok:CFG.bins&&CFG.bins.length>0,go:()=>{if(typeof openCfg==="function"){openCfg();setTimeout(()=>{const l=$("#cfbl");if(l)l.scrollIntoView({block:"center"})},350)}}},
  {k:"eq",t:"Comparte la organización con tu equipo",d:"Todos los móviles suman en la misma liga e informe.",ok:nube,go:()=>{if(typeof openOnb==="function"){openOnb();if(typeof obGo==="function")obGo(2)}}},
+ {k:"carp",t:"Mira qué os falta para una auditoría",d:"La carpeta se llena sola con lo que anotáis.",ok:!!S.get("ep_carp",0),go:()=>{if(typeof cpIr==="function")cpIr()}},
  {k:"inf",t:"Descarga tu primer informe",d:"Listo para dirección o una auditoría.",ok:ARR.rep(),go:()=>{tab(3);setView("inf")}}]}
 function arrRender(){let b=$("#arr");const h=$("#kpis")||$("#p1 .hhead");if(!h)return;
  const P=arrPasos(),hechos=P.filter(p=>p.ok).length,demo=recs.some(r=>String(r.id)[0]==="s");
- if(ARR.off()||demo||hechos===P.length){if(b)b.remove();return}
+ if(ARR.off()||demo||hechos===P.length||esEquipo()){if(b)b.remove();return}
  if(!b){b=document.createElement("section");b.id="arr";b.className="arr";b.setAttribute("aria-labelledby","arrt");(($("#kpis"))||h).before(b)}
  b.innerHTML=`<div class="arrh"><div><h2 id="arrt">Primeros pasos</h2><p>${hechos} de ${P.length} hechos · en unos minutos la app queda lista para tu organización.</p></div>
   <button type="button" class="arrx">Ocultar</button></div>
   <div class="arrbar" role="progressbar" aria-label="Primeros pasos" aria-valuemin="0" aria-valuemax="${P.length}" aria-valuenow="${hechos}"><i style="width:${hechos/P.length*100}%"></i></div>
-  <ol class="arrl" id="arrl">${P.map((p,i)=>`<li class="${p.ok?"ok":i===P.findIndex(q=>!q.ok)?"next":""}"><button type="button" data-a="${i}"${p.ok?' aria-disabled="true"':""}><span class="arrn" aria-hidden="true">${p.ok?"✓":i+1}</span><span class="arrtx"><b>${esc(p.t)}</b><small>${p.ok?"Hecho":esc(p.d)}</small></span>${p.ok?"":'<span class="arrgo" aria-hidden="true">→</span>'}</button></li>`).join("")}</ol>
+  <ol class="arrl${P.length===6?" seis":""}" id="arrl">${P.map((p,i)=>`<li class="${p.ok?"ok":i===P.findIndex(q=>!q.ok)?"next":""}"><button type="button" data-a="${i}"${p.ok?' aria-disabled="true"':""}><span class="arrn" aria-hidden="true">${p.ok?"✓":i+1}</span><span class="arrtx"><b>${esc(p.t)}</b><small>${p.ok?"Hecho":esc(p.d)}</small></span>${p.ok?"":'<span class="arrgo" aria-hidden="true">→</span>'}</button></li>`).join("")}</ol>
   <button type="button" class="arrmas" aria-controls="arrl" aria-expanded="${ARR.open?"true":"false"}">${ARR.open?"Ver solo el siguiente paso":"Ver los "+P.length+" pasos"}</button>`;
  b.classList.toggle("open",!!ARR.open);
  b.querySelector(".arrmas").onclick=()=>{ARR.open=!ARR.open;arrRender();const m=$("#arr .arrmas");if(m)m.focus()};

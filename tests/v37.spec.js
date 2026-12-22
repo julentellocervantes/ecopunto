@@ -7,6 +7,7 @@ test("los kilos se entienden con unidades y en gramos, y no entran letras", asyn
   await abrirEmpresa(page);
   await page.evaluate(() => tab(1));
   expect(await page.evaluate(() => [kgLee("2,5 kg"), kgLee("2.5kg"), kgLee("500 g"), kgLee("3 kilos"), kgLee("abc")])).toEqual([2.5, 2.5, 0.5, 3, null]);
+  await expect(page.locator("#rk")).toBeVisible(); // el cambio de pestaña es animado: antes de escribir, que haya llegado
   await page.locator("#rk").pressSequentially("x7y");
   await expect(page.locator("#rk")).toHaveValue("7");
   await page.fill("#rk", "500 g");

@@ -8,6 +8,11 @@ jobs:
   pruebas:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Son más de 450 pruebas: se reparten entre tres máquinas a la vez
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,10 +22,12 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Comprobar la sintaxis de los scripts
         run: for f in js/*.js js/i18n/*.js web/*.js sw.js; do node --check "$f" || exit 1; done
-      - run: npx playwright test
+      - name: Comprobar que las páginas generadas de la web están al día
+        run: node scripts/sectores.js --comprobar
+      - run: npx playwright test --shard=${{ matrix.parte }}/3
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: resultados
+          name: resultados-${{ matrix.parte }}
           path: test-results/
           retention-days: 7

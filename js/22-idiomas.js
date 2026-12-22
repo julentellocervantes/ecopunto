@@ -12,7 +12,9 @@ let LANG=(function(){try{const v=localStorage.getItem("ep_lang");if(v&&LANGS.som
  const n=(navigator.languages||[navigator.language||"es"]).map(x=>String(x).toLowerCase());for(const x of n){if(/^ca\b/.test(x))return"ca";if(/^eu\b/.test(x))return"eu";if(/^es\b/.test(x))return"es";if(/^en\b/.test(x))return"en"}return"es"})();
 const I18N={D:new Map(),C:new Map(),ready:false};
 const MESC=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],MESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"],DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
-function i18nNames(l){const loc={en:"en-GB",ca:"ca-ES",eu:"eu-ES"}[l]||"es-ES",f=(o,d)=>{try{return new Intl.DateTimeFormat(loc,o).format(d)}catch(e){return""}};
+/* Chrome no trae los meses y días en euskera (Intl devuelve los del idioma del sistema): van escritos aquí */
+const I18N_EU={mc:["urt","ots","mar","api","mai","eka","uzt","abu","ira","urr","aza","abe"],ml:["urtarrila","otsaila","martxoa","apirila","maiatza","ekaina","uztaila","abuztua","iraila","urria","azaroa","abendua"],dw:["igandea","astelehena","asteartea","asteazkena","osteguna","ostirala","larunbata"]};
+function i18nNames(l){if(l==="eu")return I18N_EU;const loc={en:"en-GB",ca:"ca-ES"}[l]||"es-ES",f=(o,d)=>{try{return new Intl.DateTimeFormat(loc,o).format(d)}catch(e){return""}};
  return{mc:MESC.map((_,i)=>f({month:"short"},new Date(2026,i,15)).replace(".","")),ml:MESL.map((_,i)=>f({month:"long"},new Date(2026,i,15))),dw:DIAS.map((_,i)=>f({weekday:"long"},new Date(2026,1,1+i)))}}
 let I18NN=null;
 /* Busca la traducción de un texto. Devuelve null si no la hay. */
@@ -20,16 +22,20 @@ let I18NN=null;
 function i18nCap(o,t){return o&&t&&o.charAt(0)!==o.charAt(0).toLowerCase()?t.charAt(0).toUpperCase()+t.slice(1):t}
 function i18nLook(c){if(!c)return null;const D=I18N.D;if(D.has(c))return D.get(c);if(I18N.C.has(c))return I18N.C.get(c);let r=null;
  /* símbolos delante (✓, ▲…) o puntuación detrás (: . …) */
- let m=c.match(/^([✓▲▼⚠•→←+–—✦]+\s*|\d+\.\s+)(\S[\s\S]*)$/u);if(m){const t=i18nLook(m[2]);if(t!==null)r=m[1]+t}
+ let m=c.match(/^([✓▲▼⚠•→←+➕·–—✦]+\s*|\d+\.\s+)(\S[\s\S]*)$/u);if(m){const t=i18nLook(m[2]);if(t!==null)r=m[1]+t}
  if(r===null&&(m=c.match(/^([\s\S]*?\S)(\s*[:.…!]+)$/))){const t=i18nLook(m[1]);if(t!==null)r=t+m[2]}
  /* en mayúsculas */
  if(r===null&&c.length>2&&c===c.toUpperCase()&&/[A-ZÁÉÍÓÚÑ]{3}/.test(c)){const lo=c.toLowerCase(),t=i18nLook(lo.charAt(0).toUpperCase()+lo.slice(1))||i18nLook(lo);if(t!==null)r=t.toUpperCase()}
  /* números, meses, días y nombres propios de la organización como huecos */
  if(r===null){const K=i18nKey(c);if(K.k!==c){let t=D.get(K.k);if(t===undefined&&/^\{[mM]\}$/.test(K.k))t=K.k;
-  if(t!==undefined){let i=0,j=0,h=0;r=t.replace(/\{(\d+)\}/g,(_,n)=>K.v[+n]!==undefined?K.v[+n]:"").replace(/\{[mM]\}/g,()=>{const x0=K.mm[i++]||"",x=x0.toLowerCase(),a=MESL.indexOf(x),b=MESC.indexOf(x),t=a>=0?I18NN.ml[a]:b>=0?I18NN.mc[b]:x0;return i18nCap(x0,t)})
-   .replace(/\{w\}/g,()=>{const x0=K.ww[j++]||"",t=I18NN.dw[DIAS.indexOf(x0.toLowerCase())]||x0;return i18nCap(x0,t)}).replace(/\{s\}/g,()=>i18nName(K.ss[h++]||""))}}}
+  if(t!==undefined){let i=0,j=0,h=0;r=t.replace(/\{(\d+)\}/g,(_,n)=>K.v[+n]!==undefined?K.v[+n]:"").replace(/\{[mM]\}/g,()=>{const x0=K.mm[i++]||"",x=x0.toLowerCase().replace(/^sept$/,"sep"),a=MESL.indexOf(x),b=MESC.indexOf(x),t=a>=0?I18NN.ml[a]:b>=0?I18NN.mc[b]:x0;return i18nCap(x0,t)})
+   .replace(/\{w\}/g,()=>{const x0=K.ww[j++]||"",t=I18NN.dw[DIAS.indexOf(x0.toLowerCase())]||x0;return i18nCap(x0,t)}).replace(/\{s\}/g,()=>i18nName(K.ss[h++]||""));
+   /* en catalán, «d'abril» y «d'agost» */
+   if(LANG==="ca"&&K.mm.length)r=r.replace(/(?<![\p{L}])([Dd])e (?=(?:abril|agost|octubre)(?![\p{L}]))/gu,"$1'")}}}
  /* partes separadas por « · » o « — » */
  if(r===null&&/ · | — /.test(c)){let ch=false;const o=c.split(/( · | — )/).map(p=>{if(p===" · "||p===" — ")return p;const t=i18nLook(p);if(t!==null){ch=true;return t}return p});if(ch)r=o.join("")}
+ /* «Completar: Gestor autorizado»: la acción y la cosa, por separado */
+ if(r===null){const i=c.indexOf(": ");if(i>0){const a=i18nLook(c.slice(0,i)),b=a!==null?i18nLook(c.slice(i+2)):null;if(b!==null)r=a+": "+b}}
  /* avisos que empiezan con un texto fijo y siguen con un dato */
  if(r===null)for(const p of I18N_PRE){if(c.length>p.length&&c.startsWith(p)){const t=i18nLook(p.trim());if(t!==null){r=t+(/\s$/.test(p)?" ":"")+i18nList(c.slice(p.length));break}}}
  if(I18N.C.size>5000)I18N.C.clear();I18N.C.set(c,r);return r}
@@ -46,13 +52,13 @@ function i18nKey(c){const v=[],mm=[],ww=[],ss=[];let k=c;const re=i18nNamesRe();
  if(re)k=k.replace(re,x=>{ss.push(x);return"\u0001"});
  k=k.replace(/\d+(?:[.,]\d+)*/g,x=>{v.push(x);return"{"+(v.length-1)+"}"})
   .replace(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/gi,x=>{mm.push(x);return"{M}"})
-  .replace(/\b(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\b/g,x=>{mm.push(x);return"{m}"})
+  .replace(/(?<![\p{L}])(ene|feb|mar|abr|may|jun|jul|ago|sept?|oct|nov|dic)(?![\p{L}])/gu,x=>{mm.push(x);return"{m}"})
   .replace(/(?<![\p{L}])(lunes|martes|miércoles|jueves|viernes|sábado|domingo)(?![\p{L}])/giu,x=>{ww.push(x);return"{w}"}).replace(/\u0001/g,"{s}");
  return{k,v,mm,ww,ss}}
 /* "Orgánico 10,3 kg, Vidrio 5 kg" → cada parte por separado */
 function i18nList(s){const one=x=>{const t=i18nLook(x);if(t!==null)return t;const m=x.match(/^(.*?)( [\d.,]+ kg)$/);if(m){const u=i18nLook(m[1]);if(u!==null)return u+m[2]}return x};return s.split(", ").map(one).join(", ")}
 function i18nStr(s){if(!I18N.ready||typeof s!=="string")return s;const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);const t=i18nLook(m[2].replace(/\s+/g," "));return t===null?s:m[1]+t+m[3]}
-const I18N_PRE=["Ahora estás en «","✓ Creada «","✓ Conectado a ","✓ Guardado: ","Responsable quitado: ","No se pudo guardar un registro: ","Inventario: ","Mapa: ","Tema: ","Subiendo ","Borrar registro: ","Arrastra la luz o usa las flechas para mover: ","Recogemos ","Corregir registro: ","No se pudo corregir: ","Máximo ","Ejemplo: ","Espacio de ","Reparto por tipo: "];
+const I18N_PRE=["Ahora estás en «","✓ Creada «","✓ Conectado a ","✓ Guardado: ","Responsable quitado: ","No se pudo guardar un registro: ","Inventario: ","Mapa: ","Tema: ","Subiendo ","Borrar registro: ","Arrastra la luz o usa las flechas para mover: ","Recogemos ","Corregir registro: ","No se pudo corregir: ","Máximo ","Ejemplo: ","Espacio de ","Reparto por tipo: ","Kilos de los últimos 6 meses: ","Kilos de los últimos 12 meses: "];
 const I18N_SKIP="script,style,textarea,code,pre,[data-noi18n],.albtx,.wm,.intro-w,.tg,.spn,.brand .olg";
 const I18N_ATTR=["placeholder","aria-label","title","alt","aria-description"];
 const I18N_OUT=new WeakMap();
@@ -72,7 +78,12 @@ function i18nStart(){if(I18N.ready)return;const R=window.I18N_TEXTOS||[],col={en
   .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:I18N_ATTR});
  i18nDocs();
  /* Palabras de búsqueda en el idioma */
- const KW=(window.I18N_KW||{})[LANG];if(KW&&typeof buildKW==="function"){const add=()=>Object.entries(KW).forEach(([k,id])=>{if(CAT[id])KWX.push([norm(k),id])});const b0=buildKW;buildKW=function(){b0.apply(this,arguments);add()};add()}}
+ const KW=(window.I18N_KW||{})[LANG],KL=(window.I18N_KWL||{})[LANG]||{};if(KW&&typeof buildKW==="function"){
+  /* v50 · Las palabras de los residuos con código LER solo cuentan si la organización los usa, y entonces mandan: en un taller, «oil» es el de motor */
+  const add=()=>{const L=Object.keys(KL).filter(k=>TON.includes(KL[k])),ya=new Set(L);L.forEach(k=>KWX.push([norm(k),KL[k]]));Object.entries(KW).forEach(([k,id])=>{if(CAT[id]&&!ya.has(k))KWX.push([norm(k),id])})};
+  const b0=buildKW;buildKW=function(){b0.apply(this,arguments);add()};add()}}
+/* Un residuo añadido con la app abierta también es un nombre propio para las plantillas de frases */
+if(typeof lerEach==="function")lerEach(()=>{I18N_NR=null});
 /* PDF y Excel: los textos pasan por el diccionario antes de escribirse */
 function i18nDocs(){const tr=x=>Array.isArray(x)?x.map(tr):typeof x==="string"?i18nStr(x):x;
  const J=window.jspdf&&window.jspdf.jsPDF;if(J&&!J.__i18n){const W=function(...a){const d=new J(...a);const t0=d.text,s0=d.splitTextToSize;

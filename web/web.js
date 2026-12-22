@@ -1,4 +1,5 @@
-/* EcoPunto · web de presentación: portada viva con capturas reales, recorrido, maqueta 3D y formulario de contacto.
+/* EcoPunto · web de presentación: recorrido, vídeos, precios y formulario de contacto.
+   El comprobador «¿Qué os pide la ley?» está en ley.js.
    La solicitud se guarda en Supabase con la función ep_demo_request (supabase/v8_empresas.sql). */
 (function(){
  const SB_URL="https://dzznmsfskcuzsteofvnj.supabase.co",SB_KEY="sb_publishable_qRfbWDM6DjIav2M1Aa8QBQ_JHZQbzZK";
@@ -30,22 +31,23 @@
   try{const r=await fetch(SB_URL+"/rest/v1/rpc/ep_demo_request",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},body:JSON.stringify({p_data:d})});
    if(!r.ok)throw new Error(String(r.status));
    f.querySelectorAll("input,select,textarea").forEach(x=>x.disabled=true);b.hidden=true;ok.hidden=false;ok.textContent=tr("¡Recibido, {0}! Os escribiremos a {1} para preparar la presentación con vuestros datos.").replace("{0}",d.name.split(" ")[0]).replace("{1}",d.email);ok.setAttribute("tabindex","-1");ok.focus()}
-  catch(x){b.disabled=false;b.textContent="Enviar solicitud";err.textContent=tr("No se ha podido enviar ahora mismo. Vuelve a intentarlo en un rato.")}})
+  catch(x){b.disabled=false;b.textContent="Pedir la presentación";err.textContent=tr("No se ha podido enviar ahora mismo. Vuelve a intentarlo en un rato.")}})
 })();
 /* ---------- Precios: cambia aquí los importes (sin IVA, en euros) ---------- */
 const PRECIOS={esencial:29,empresa:79,mesesGratisAlAno:2};
 /* ---------- Pagos con tarjeta (v43): enlaces de pago de Stripe ----------
    Pega aquí los enlaces de Stripe (Payment Links, https://buy.stripe.com/…) de cada plan.
-   Mientras estén vacíos, los botones «Contratar ya con tarjeta» no se ven y todo va por el formulario.
+   Mientras estén vacíos o sean de prueba (test_), los botones «Contratar ya con tarjeta» no se ven: un enlace
+   de prueba rechaza las tarjetas de verdad. Para probarlos, abrid la web con ?pago=prueba.
    Los mismos enlaces van en js/53-pagos.js (la app). Pasos en docs/pagos-stripe.md. */
 const PAGOS={esencial:{mes:"https://buy.stripe.com/test_eVqaEW1yAeX4bX47QUd3i00",ano:"https://buy.stripe.com/test_eVqdR81yA3em8KSefid3i01"},empresa:{mes:"https://buy.stripe.com/test_9B6aEW5OQ9CK7GOb36d3i02",ano:"https://buy.stripe.com/test_00w7sK6SUbKSbX49Z2d3i03"}};
-(function(){const bs=[...document.querySelectorAll("[data-bill]")];if(!bs.length)return;
+(function(){const bs=[...document.querySelectorAll("[data-bill]")];if(!bs.length)return;const PRUEBA=new URLSearchParams(location.search).get("pago")==="prueba";
  const tr=s=>typeof i18nStr==="function"?i18nStr(s):s,eur=n=>n.toLocaleString(document.documentElement.lang||"es")+" €";
  const set=m=>{bs.forEach(b=>b.setAttribute("aria-checked",String(b.dataset.bill===m)));
   document.querySelectorAll("[data-pr]").forEach(e=>{const v=PRECIOS[e.dataset.pr];if(v==null)return;e.textContent=eur(m==="ano"?v*(12-PRECIOS.mesesGratisAlAno):v)});
   document.querySelectorAll("[data-per]").forEach(e=>e.textContent=tr(m==="ano"?"al año":"al mes"));
   /* Con pago anual, cada plan dice cuánto se ahorra */
-  document.querySelectorAll("[data-pay]").forEach(e=>{const u=(PAGOS[e.dataset.pay]||{})[m];e.hidden=!/^https:\/\//.test(u||"");if(!e.hidden)e.href=u});
+  document.querySelectorAll("[data-pay]").forEach(e=>{const u=(PAGOS[e.dataset.pay]||{})[m];e.hidden=!/^https:\/\//.test(u||"")||(/\/test_/.test(u)&&!PRUEBA);if(!e.hidden)e.href=u});
  document.querySelectorAll("[data-save]").forEach(e=>{const v=PRECIOS[e.dataset.save];e.hidden=m!=="ano"||v==null;if(!e.hidden)e.textContent=tr("Ahorráis {0} € al año").replace("{0}",(v*PRECIOS.mesesGratisAlAno).toLocaleString(document.documentElement.lang||"es"))})};
  bs.forEach(b=>{b.onclick=()=>set(b.dataset.bill);b.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();const o=bs[(bs.indexOf(b)+1)%bs.length];o.focus();set(o.dataset.bill)}}});
  set("mes")})();
@@ -99,19 +101,21 @@ if(typeof i18nPicker==="function"){const sel=i18nPicker(document.querySelector("
 (function(){const sel=document.getElementById("dpl");if(!sel)return;
  document.addEventListener("click",e=>{const a=e.target.closest("[data-plan]");if(!a)return;const v=a.dataset.plan;if([...sel.options].some(o=>o.value===v))sel.value=v});
  const h=new URLSearchParams(location.search).get("plan");if(h&&[...sel.options].some(o=>o.value===h))sel.value=h})();
-/* ---------- v40 · ¿Qué plan os encaja? ---------- */
-(function(){const P=document.getElementById("cp"),Sd=document.getElementById("cs");if(!P||!Sd)return;
+/* ---------- ¿Qué plan os encaja? Plan, precio por persona y horas que tiene que ahorrar para pagarse ---------- */
+(function(){const P=document.getElementById("cp"),Sd=document.getElementById("cs"),Hh=document.getElementById("chh"),He=document.getElementById("che");if(!P||!Sd)return;
  /* los textos se escriben en castellano y el traductor de la web los pasa al idioma elegido */
- const eur=n=>n.toLocaleString("es-ES",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+" €";
+ const nf=(n,d)=>n.toLocaleString("es-ES",{minimumFractionDigits:n%1&&d===2?2:0,maximumFractionDigits:d}),eur=n=>nf(n,2)+" €",el=id=>document.getElementById(id);
  const N={esencial:"Esencial",empresa:"Empresa",corporativo:"Corporativo"};
- const calc=()=>{const p=Math.max(1,Math.round(+P.value||1)),s=Math.max(1,Math.round(+Sd.value||1));
-  const k=s>5?"corporativo":(s>1||p>100)?"empresa":"esencial",m=PRECIOS[k];
-  document.getElementById("cpl").textContent=N[k];
-  const go=document.getElementById("cgo");go.dataset.plan=k;
-  if(m==null){document.getElementById("cpr").textContent="A medida";document.getElementById("cpp").textContent="Con más de 5 sedes os preparamos un presupuesto cerrado.";document.getElementById("can").textContent="";go.textContent="Pedir presupuesto";return}
-  const an=m*(12-PRECIOS.mesesGratisAlAno);
-  document.getElementById("cpr").textContent=eur(m)+" al mes";
-  document.getElementById("cpp").textContent=eur(Math.max(.01,Math.round(m/p*100)/100))+" por persona al mes";
-  document.getElementById("can").textContent="O "+eur(an)+" al año, con dos meses gratis";
-  go.textContent="Empezar con el piloto gratis"};
- P.addEventListener("input",calc);Sd.addEventListener("input",calc);calc();})();
+ const calc=()=>{const p=Math.max(1,Math.round(+P.value||1)),s=Math.max(1,Math.round(+Sd.value||1)),h=Math.max(0,+Hh.value||0),e=Math.max(0,+He.value||0);
+  const k=s>5?"corporativo":(s>1||p>100)?"empresa":"esencial",m=PRECIOS[k],go=el("cgo");
+  el("cpl").textContent=N[k];go.dataset.plan=k;
+  el("cho").textContent=h&&e?`Hoy: ${nf(h,1)} h × ${eur(e)} = ${eur(h*e)} al mes en papeles.`:"";
+  if(m==null){el("cpr").textContent="A medida";el("cpp").textContent="Con más de 5 sedes os preparamos un presupuesto cerrado.";el("can").textContent="";el("cpg").textContent="";go.textContent="Pedir presupuesto";go.removeAttribute("data-app");go.href="#contacto";return}
+  const an=m*(12-PRECIOS.mesesGratisAlAno),hh=e?Math.ceil(m/e*10)/10:0;
+  el("cpr").textContent=eur(m)+" al mes";
+  el("cpp").textContent=eur(Math.max(.01,Math.round(m/p*100)/100))+" por persona al mes";
+  el("can").textContent="O "+eur(an)+" al año, con dos meses gratis";
+  el("cpg").textContent=hh?`Se paga si os ahorra ${nf(hh,1)} h al mes.`:"";
+  if(!go.hasAttribute("data-app")){go.setAttribute("data-app","");go.href=typeof leyApp==="function"?leyApp(window.LEYQ):"../index.html?alta=1"}
+  go.textContent="Empezar gratis"};
+ [P,Sd,Hh,He].forEach(x=>x.addEventListener("input",calc));calc()})();

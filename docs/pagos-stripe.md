@@ -31,7 +31,7 @@ Pega los 4 enlaces y el del portal en:
 - `web/web.js` → `PAGOS` (botón «Contratar ya con tarjeta» de cada plan; sigue a mensual o anual).
 - `js/53-pagos.js` → `PAGOS_APP` (sección «Contratar ahora con tarjeta» de «Tu plan» y «Gestionar suscripción y facturas»).
 
-Mientras estén vacíos, no se ve ningún botón de pago y todo sigue por el formulario de contacto.
+Mientras estén vacíos, o si son de prueba (`https://buy.stripe.com/test_…`), nadie ve un botón de tarjeta: un enlace de prueba rechaza las tarjetas de verdad. En su lugar, la app y la web dejan pedir el plan con un formulario. Con enlaces reales, los botones aparecen solos.
 
 ## Cómo se asocia el pago a la organización
 
@@ -50,5 +50,7 @@ select public.ep_billing_set('CODIGO', 'sub_…', 'cus_…', 'empresa', 'active'
 - Si cancela, la app vuelve al piloto terminado: se ve todo, y lo que no entra en el piloto pide contratar.
 
 ## Probar sin cobrar
+
+Los botones con enlaces de prueba solo salen añadiendo `?pago=prueba` a la dirección: `…/ecopunto/?pago=prueba` en la app y `…/ecopunto/web/?pago=prueba#planes` en la web.
 
 Usa el modo de prueba de Stripe (enlaces `https://buy.stripe.com/test_…`, tarjeta `4242 4242 4242 4242`) y un endpoint de webhook de prueba con su propio `whsec_…`.

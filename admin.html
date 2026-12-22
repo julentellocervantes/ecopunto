@@ -13,7 +13,7 @@
 <header class="top">
   <a class="brand" href="./" title="Volver a la app">
     <svg class="lg" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#111412"/><circle cx="24" cy="24" r="6" fill="#22C55E"/><path d="M24 9a15 15 0 0 1 13 7.5M37.5 30A15 15 0 0 1 24 39M10.5 30A15 15 0 0 1 11 16.5" stroke="#E8ECE8" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg>
-    <span><b>Eco</b>Punto <small>Panel de administración</small></span>
+    <span><b data-noi18n>Eco</b><span data-noi18n>Punto</span> <small>Panel de administración</small></span>
   </a>
   <div class="who" id="who" hidden><span id="whoe"></span><button type="button" class="lnk" id="out">Cerrar sesión</button></div>
 </header>
@@ -27,6 +27,7 @@
     <label>Contraseña<input id="lp" type="password" autocomplete="current-password"></label>
     <button class="btn" id="lgo" type="button">Entrar</button>
     <p class="err" id="lerr" role="alert"></p>
+    <a class="hint" href="./?entrar=1">He olvidado la contraseña</a>
   </section>
 
   <section class="card" id="noorg" hidden>

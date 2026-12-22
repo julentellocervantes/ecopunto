@@ -17,7 +17,7 @@ test("importar un CSV del gestor: detecta columnas, toneladas y LER, y no duplic
   await expect(page.locator("#gimpok")).toHaveText("Añadir 2 entregas");
   await page.click("#gimpok");
   const ges = await page.evaluate(() => GES.map(g => [g.f, g.t, g.kg, g.n, g.g, g.l]));
-  expect(ges).toEqual([["2026-02-10", "electronica", 50, "DI-002", "RAEE Sur", "16 02 13"], ["2026-02-03", "papel", 120, "DI-001", "Recicla Norte", "20 01 01"]]);
+  expect(ges).toEqual([["2026-02-10", "electronica", 50, "DI-002", "RAEE Sur", "16 02 13*"], ["2026-02-03", "papel", 120, "DI-001", "Recicla Norte", "20 01 01"]]);
   // La misma importación otra vez: todo «ya estaba»
   await page.click("#gimpbtn");
   await page.setInputFiles("#gimpf", { name: "gestor.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
@@ -161,13 +161,17 @@ test("con «solo con cuenta», quien entra solo con el código no puede anotar",
 test("pagos: con enlaces de Stripe, «Tu plan» ofrece pagar con el código de la organización; el plan pagado llega del servidor", async ({ page }) => {
   const err = vigilar(page);
   await abrirEmpresa(page);
-  // Sin enlaces, no hay botones de pago
+  // Sin enlaces de verdad no se ofrece la tarjeta: el plan se pide desde el mismo sitio (v50)
   await page.evaluate(() => { for (const k of ["esencial", "empresa"]) PAGOS_APP[k] = { mes: "", ano: "" }; PAGOS_APP.portal = ""; planAbre(); });
-  await expect(page.locator("#pgw")).toHaveCount(0);
+  await expect(page.locator('#pgw a[href*="stripe.com"]')).toHaveCount(0);
+  await expect(page.locator('#pgw [data-pide="empresa:mes"]')).toHaveText("Contratar 79 €/mes");
+  // Un enlace de prueba rechaza las tarjetas de verdad: tampoco sale
+  await page.evaluate(() => { xDlgClose(true); PAGOS_APP.empresa.mes = "https://buy.stripe.com/test_empresa"; planAbre(); });
+  await expect(page.locator('#pgw a[href*="stripe.com"]')).toHaveCount(0);
   await page.evaluate(() => xDlgClose(true));
   await conServidor(page, { role: "responsable" });
-  await page.evaluate(() => { PAGOS_APP.empresa.mes = "https://buy.stripe.com/test_empresa"; PAGOS_APP.empresa.ano = "https://buy.stripe.com/test_empresa_ano"; PAGOS_APP.portal = "https://billing.stripe.com/p/login/test"; planAbre(); });
-  await expect(page.locator('#pgw [data-pg="empresa:mes"]')).toHaveAttribute("href", "https://buy.stripe.com/test_empresa?client_reference_id=ABC234");
+  await page.evaluate(() => { PAGOS_APP.empresa.mes = "https://buy.stripe.com/empresa"; PAGOS_APP.empresa.ano = "https://buy.stripe.com/empresa_ano"; PAGOS_APP.portal = "https://billing.stripe.com/p/login/test"; planAbre(); });
+  await expect(page.locator('#pgw [data-pg="empresa:mes"]')).toHaveAttribute("href", "https://buy.stripe.com/empresa?client_reference_id=ABC234");
   await expect(page.locator('#pgw [data-pg="empresa:ano"]')).toHaveText("790 €/año");
   await page.evaluate(() => xDlgClose(true));
   // El webhook ha guardado el plan: la app lo adopta y no deja cambiarlo a mano
@@ -190,9 +194,12 @@ test("pagos: con enlaces de Stripe, «Tu plan» ofrece pagar con el código de l
 });
 
 test("web: los botones de pago con tarjeta solo salen con enlace de Stripe y siguen al pago mensual o anual", async ({ page }) => {
+  // v50 · Con enlaces de prueba, los clientes no ven el botón; solo con ?pago=prueba
   await page.goto("/web/");
-  // Enlaces de Stripe configurados en web.js
+  await expect(page.locator('[data-pay="empresa"]')).toBeHidden();
+  await page.goto("/web/?pago=prueba");
   await expect(page.locator('[data-pay="empresa"]')).toHaveAttribute("href", /^https:\/\/buy\.stripe\.com\//);
+  await expect(page.locator('[data-pay="empresa"]')).toBeVisible();
   await page.evaluate(() => { PAGOS.esencial.mes = ""; PAGOS.esencial.ano = ""; });
   await page.click('[data-bill="ano"]');
   await expect(page.locator('[data-pay="esencial"]')).toBeHidden();
@@ -212,7 +219,8 @@ test("«Tu plan» anima a subir: aviso del piloto, Empresa destacado con el ahor
   await expect(page.locator("#pgw .pgrec .pgnom")).toHaveText("Empresa");
   await expect(page.locator("#pgw .pgrec")).toContainText("ahorráis 158 €");
   await expect(page.locator("#pldlg .plnoh")).toHaveText("Lo que desbloqueáis con Empresa");
-  await expect(page.locator("#pldlg .plno li.plcorp")).toHaveCount(2);
+  // solo de Corporativo: la formación en cada sede (el contrato de datos va con todos desde la v50)
+  await expect(page.locator("#pldlg .plno li.plcorp")).toHaveCount(1);
   await page.click("#plupcta");
   await expect(page.locator("#pgw")).toBeInViewport();
   await sinErrores(err);

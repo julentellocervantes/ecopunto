@@ -33,12 +33,12 @@ function fitModal(d){const ov=document.createElement("div");ov.className="fitm";
  const sm=d.querySelector("summary"),kids=[...d.childNodes].filter(n=>n!==sm);ov.innerHTML=`<div class="fitc"><div class="top"><h2>${esc(sm?sm.textContent:"")}</h2><button type="button" class="cl" aria-label="Cerrar">×</button></div><div class="fitb"></div></div>`;
  const b=ov.querySelector(".fitb");kids.forEach(n=>b.appendChild(n));document.body.appendChild(ov);
  const close=()=>{kids.forEach(n=>d.appendChild(n));d.open=false;ov.remove();document.removeEventListener("keydown",k)},k=e=>{if(e.key==="Escape")close()};
- ov.querySelector(".cl").onclick=close;ov.addEventListener("click",e=>{if(e.target===ov)close()});document.addEventListener("keydown",k);setTimeout(()=>{const f=b.querySelector("input,button,select");(f||ov.querySelector(".cl")).focus()},30)}
+ ov.querySelector(".cl").onclick=close;ov.addEventListener("click",e=>{if(e.target===ov)close()});document.addEventListener("keydown",k);setTimeout(()=>{if(ov.contains(document.activeElement))return;const f=b.querySelector("input,button,select");(f||ov.querySelector(".cl")).focus()},30)}
 /* ---------- Empresa: entregas a gestor autorizado ---------- */
 let GES=S.get("ep_ges",[]);if(!Array.isArray(GES))GES=[];
 const BIZ0={pers:0,tasa:0.1,reu:60};let BIZ=Object.assign({},BIZ0,S.get("ep_biz",{}));
 function gesInit(){if(!$("#gform")||$("#gform").dataset.ok)return;$("#gform").dataset.ok=1;
- $("#gt").innerHTML=GTON().map(k=>`<option value="${k}">${esc(T[k].n)}</option>`).join("");$("#gf").value=isoD();
+ $("#gt").innerHTML=gtOpts($("#gt").value);$("#gf").value=isoD();
  $("#gadd").onclick=()=>{const kg=parseFloat($("#gk").value.replace(",",".")),g=$("#gg").value.trim(),f=$("#gf").value,e=$("#gerr");
   if(!f||!(kg>0)||!g){e.textContent="Pon la fecha, los kilos y el nombre del gestor.";return}e.textContent="";
   GES.unshift({id:"g"+Date.now(),f,t:$("#gt").value,kg,g:g.slice(0,80),n:$("#gn").value.trim().slice(0,40),o:$("#go").value.trim().slice(0,120)});S.set("ep_gg",g);S.set("ep_ges",GES);
@@ -47,8 +47,12 @@ function gesInit(){if(!$("#gform")||$("#gform").dataset.ok)return;$("#gform").da
  $("#gcsv").onclick=()=>{const rows=[["Fecha","Residuo","Kg","Gestor","Documento","Observaciones"]].concat(GES.map(x=>[x.f,T[x.t]?T[x.t].n:x.t,String(x.kg).replace(".",","),x.g,x.n,x.o]));
   const csv="﻿"+rows.map(r=>r.map(csvQ).join(";")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="entregas-gestor.csv";a.click()};
  ["bpers","btasa","breu"].forEach(id=>{const el=$("#"+id),k={bpers:"pers",btasa:"tasa",breu:"reu"}[id];el.value=BIZ[k]||"";el.onchange=()=>{const v=parseFloat(el.value.replace(",","."));BIZ[k]=v>=0?v:BIZ0[k];S.set("ep_biz",BIZ);home();bizRender()}})}
-function gesRender(){gesInit();const l=$("#gl");if(!l)return;const tot={};GES.forEach(x=>tot[x.t]=(tot[x.t]||0)+x.kg);
- l.innerHTML=GES.map(x=>`<div class="rec"><span aria-hidden="true">${T[x.t]?T[x.t].e:"🗑️"}</span><span>${esc(T[x.t]?T[x.t].n:x.t)} · ${fmt(x.kg)} kg<small>${new Date(x.f).toLocaleDateString("es-ES")} · ${esc(x.g)}${x.n?" · doc. "+esc(x.n):""}</small></span><button type="button" class="x" data-gid="${esc(x.id)}" aria-label="Borrar entrega">×</button></div>`).join("")||'<p class="empty">Aún no hay entregas. Registra aquí cada retirada de un gestor autorizado (RAEE, tóner, pilas, químicos…) con su documento.</p>';
+/* v50 · Las entregas más recientes primero, y solo unas pocas a la vista: con un año de datos la lista ocupaba nueve pantallas */
+let GESV=false;const gesN=()=>innerWidth>=900?14:8;
+function gesRender(){gesInit();const l=$("#gl");if(!l)return;const tot={};GES.forEach(x=>tot[x.t]=(tot[x.t]||0)+x.kg);const GO=GES.slice().sort((a,b)=>String(b.f).localeCompare(String(a.f)));
+ l.innerHTML=GO.slice(0,GESV?1e6:gesN()).map(x=>`<div class="rec"><span aria-hidden="true">${T[x.t]?T[x.t].e:"🗑️"}</span><span>${esc(T[x.t]?T[x.t].n:x.t)} · ${fmt(x.kg)} kg<small>${new Date(x.f).toLocaleDateString("es-ES")} · ${esc(x.g)}${x.n?" · doc. "+esc(x.n):""}${x.s&&sdNom(x.s)?" · "+esc(sdNom(x.s)):""}</small></span><button type="button" class="x" data-gid="${esc(x.id)}" aria-label="Borrar entrega">×</button></div>`).join("")||'<p class="empty">Aún no hay entregas. Registra aquí cada retirada de un gestor autorizado (RAEE, tóner, pilas, químicos…) con su documento.</p>';
+ if(GO.length>gesN()){l.insertAdjacentHTML("beforeend",`<button type="button" class="btn ghost" id="glm">${GESV?"Ver solo las últimas":`Ver todas las entregas (${GO.length})`}</button>`);
+  $("#glm").onclick=()=>{GESV=!GESV;gesRender();try{tbSoon(30)}catch(e){}const b=$("#glm");if(b)b.focus({preventScroll:GESV})}}
  $$("#gl [data-gid]").forEach(b=>b.onclick=async()=>{if(!(await askPin("Escribe el PIN para borrar la entrega.")))return;GES=GES.filter(x=>x.id!==b.dataset.gid);S.set("ep_ges",GES);gesRender()});
  $("#gsum").innerHTML=Object.keys(tot).length?Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="gch" style="--c:${T[k]?T[k].c:"#777"}">${esc(T[k]?T[k].n:k)} <b>${fmt(v)} kg</b></span>`).join(""):"";bizRender()}
 function bizCalc(L){L=L||recs;const rec=L.filter(r=>r.tipo!=="resto").reduce((a,r)=>a+r.kg,0),reu=L.filter(r=>r.tipo==="electronica"&&r.reuse).reduce((a,r)=>a+r.kg,0);return{eur:rec*BIZ.tasa+reu*BIZ.reu,rec,reu}}
@@ -87,7 +91,8 @@ const tarde=(r,x)=>r.last>0&&(r.n>1||(r.ev<14&&r.el>r.ev*3))&&r.el>Math.max(r.ev
 const ritTipo=k=>ritmo(recs.filter(r=>r.tipo===k),FRQ[T[k].f]);
 /* Momento en que vencerá (para el aviso en segundo plano) */
 function vence(r,f){const n=f<7?diasAb():9;let t=r.last,q=r.ev*DAY;for(let i=0;i<800&&q>0;i++){const d=new Date(t),e=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime(),h=e-t;if(cierra(t,n)){t=e;continue}if(h>=q)return t+q;q-=h;t=e}return t}
-function wReco(){const b=$("#w-reco");if(!b)return;const now=Date.now(),L=TON.filter(k=>FRQ[T[k].f]).map(k=>{const R0=ritTipo(k),last=R0.last,due=last?vence(R0,FRQ[T[k].f]):0;return{k,last,due,d:!last?-999:tarde(R0)?Math.min(-1,Math.ceil((due-now)/DAY)):Math.max(0,Math.ceil((due-now)/DAY))}}).sort((a,b)=>a.d-b.d).slice(0,5);
+function wReco(){const b=$("#w-reco");if(!b)return;const now=Date.now(),A=TON.filter(k=>FRQ[T[k].f]).map(k=>{const R0=ritTipo(k),last=R0.last,due=last?vence(R0,FRQ[T[k].f]):0;return{k,last,due,d:!last?-999:tarde(R0)?Math.min(-1,Math.ceil((due-now)/DAY)):Math.max(0,Math.ceil((due-now)/DAY))}}),
+ L=(A.some(x=>x.last)?A.filter(x=>x.last):A).sort((a,b)=>a.d-b.d).slice(0,5);/* v50 · lo que no se genera (tóner en un restaurante) no sale en rojo como «Sin registros» */
  b.innerHTML=`<ul class="wrc">${L.map(x=>`<li style="--c:${T[x.k].c}"><span class="dot" aria-hidden="true">${T[x.k].e}</span><span><b>${esc(T[x.k].n)}</b><small>${esc(T[x.k].f)} · ${esc(T[x.k].r)}</small></span><em class="${x.d<0?"late":x.d===0?"today":""}">${!x.last?"Sin registros":x.d<0?"Atrasada "+(-x.d)+" d":x.d===0?"Hoy":x.d===1?"Mañana":"En "+x.d+" d"}</em></li>`).join("")}</ul>`}
 function wAhorro(){const b=$("#w-ahorro");if(!b)return;const n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),m=bizCalc(recs.filter(r=>r.ts>=M0)),t=bizCalc(),s=stats();
  b.innerHTML=`<div class="wn big">${Math.round(m.eur).toLocaleString("es-ES")}<small> € este mes</small></div><p class="wsub">${Math.round(t.eur).toLocaleString("es-ES")} € en total: residuos que no pagan como resto y equipos reutilizados en vez de comprados.</p>${BIZ.pers>0?`<p class="wsub"><b>${fmt(s.mes/BIZ.pers)} kg</b> por persona este mes</p>`:`<button type="button" class="wmini" id="wbz">Ajustar cifras de la empresa</button>`}`;
@@ -123,14 +128,16 @@ function qBuild(b){if(!b)return;if(!WQK||!TON.includes(WQK.t))WQK={t:TON.include
 /* v49 · Pesos orientativos para quien no tiene báscula: kilos por litro de 13-anotar-qr.js (o los calibrados en Ajustes).
    SUPOSICIÓN: un palé europeo pesa unos 25 kg y un neumático de coche, unos 8 kg y un saco de obra, unos 25 kg. */
 const QUN={madera:[["Palé",25]],neumaticos:[["Neumático",8]],escombros:[["Saco de obra",25]],aceite:[["Garrafa 5 L",4.5],["Bidón 25 L",22.5]],pilas:[],metal:[],electronica:[],toner:[],bombillas:[],quimicos:[],voluminosos:[],sanitario:[]};
-function qBolsas(t){return QUN[t]||[["Bolsa 30 L",30],["Saco 100 L",100],["Cubo 240 L",240]].map(([n,l])=>[n,r1(l*kgL(t))])}
+lerEach((k,d)=>{QUN[k]=d.u});
+/* v50 · Las unidades (un neumático, un filtro) también siguen lo que se ajuste en Ajustes o con los kilos del gestor */
+function qBolsas(t){const m=kgL(t)/(DENS[t]||.1);return QUN[t]?QUN[t].map(([n,k])=>[n,m===1?k:r1(k*m)]):[["Bolsa 30 L",30],["Saco 100 L",100],["Cubo 240 L",240]].map(([n,l])=>[n,r1(l*kgL(t))])}
 function qSync(b){const bg=b.querySelector(".qbg");if(bg){const B=typeof r1==="function"?qBolsas(WQK.t):[];bg.hidden=!B.length;bg.querySelector(".qbl").textContent=QUN[WQK.t]?"Sin báscula:":"Sin báscula, por bolsas:";
   bg.querySelector(".qbs").innerHTML=B.map(([n,k])=>`<button type="button" data-qb="${k}">+ ${n}<small>≈ ${fmt(k)} kg</small></button>`).join("")}
- const qs=b.querySelector(".qsel");if(qs){const g1=CLASES.length<2,z1=ZONAS.length<2;qs.hidden=g1&&z1;qs.children[0].hidden=g1;qs.children[1].hidden=z1}
+ const Z=zonasV();if(!Z.includes(R.z)&&Z.length)R.z=Z[0];const qs=b.querySelector(".qsel");if(qs){const g1=CLASES.length<2,z1=Z.length<2;qs.hidden=g1&&z1;qs.children[0].hidden=g1;qs.children[1].hidden=z1}
  b.querySelectorAll(".qt button").forEach(x=>{const on=x.dataset.k===WQK.t;x.classList.toggle("on",on);x.setAttribute("aria-checked",String(on))});
  const re=b.querySelector(".qre");if(re){re.hidden=WQK.t!=="electronica";re.querySelectorAll("[data-re]").forEach(x=>{const on=(x.dataset.re==="1")===!!WQK.re;x.classList.toggle("on",on);x.setAttribute("aria-checked",String(on))})}
  const g=b.querySelector(".qg"),z=b.querySelector(".qz");if(g){g.innerHTML=CLASES.map(c=>`<option${c===R.c?" selected":""}>${esc(c)}</option>`).join("");b.querySelector(".qgl").textContent=GL}
- if(z)z.innerHTML=ZONAS.map(c=>`<option${c===R.z?" selected":""}>${esc(c)}</option>`).join("");
+ if(z)z.innerHTML=Z.map(c=>`<option value="${esc(c)}"${c===R.z?" selected":""}>${esc(zonaC(c))}</option>`).join("");
  const t=qToday();b.querySelector(".qtn2").innerHTML=`<b>${t.n}</b> ${t.n===1?"registro":"registros"} hoy`;b.querySelector(".qtk").innerHTML=`<b>${fmt(t.kg)}</b> kg`;
  const L=recs.slice(0,3),qr=b.querySelector(".qrec");if(qr)qr.innerHTML=L.length?`<span class="qrh">Últimos</span>`+L.map(r=>`<span class="qri" style="--c:${(T[r.tipo]||T.resto).c}"><i aria-hidden="true"></i><b>${fmt(r.kg)} kg</b> ${esc((T[r.tipo]||{n:r.tipo}).n.split(/ y | \(| de cocina| usad/)[0])}<small>${qAgo(r.ts)}</small></span>`).join(""):`<span class="qrh">Aún no hay registros. ¡Anota el primero!</span>`}
 function qAgo(ts){const m=Math.round((Date.now()-ts)/6e4);return m<1?"ahora":m<60?"hace "+m+" min":m<1440?"hace "+Math.round(m/60)+" h":new Date(ts).toLocaleDateString("es",{day:"numeric",month:"short"})}
@@ -185,9 +192,9 @@ function wInv(){const b=$("#w-inv");if(!b)return;const inn=INV.filter(i=>!i.sal)
 /* Vista previa del informe con aspecto de documento */
 function pvr(){const pe=PER(),s=stats(pe.L),mm=(()=>{let m=monthly(6);while(m.length>2&&!m[0].n)m=m.slice(1);return m})(),mx=Math.max(1,...mm.map(x=>x.kg)),org=meta.centro||CFG.nombre||"Organización";
  $("#pv").innerHTML=`<div class="rpp"><div class="rpp-h"><small>EcoPunto · Informe de gestión de residuos</small><b>${esc(org)}</b><span>${esc(pe.lb)}${s.demo?" · incluye datos de ejemplo":""}</span></div><i class="rpp-bar"></i>
- <div class="rpp-k">${[[fmt(s.tot),"kg totales"],[fmt(s.co2),"kg CO2e evitados"],[fmt(s.sl),"kg con 2.ª vida"],[Math.round(s.pc)+" %","electrónica reutilizada"]].map(k=>`<div><b>${k[0]}</b><small>${k[1]}</small></div>`).join("")}</div>
+ <div class="rpp-k">${[[fmt(s.tot),"kg totales"],[fmt(s.co2),"kg CO2e evitados"],...(s.ek?[[fmt(s.sl),"kg con 2.ª vida"]]:[[pe.L.length,"recogidas"]]),[(s.tot?Math.round((s.tot-s.resto)/s.tot*100):0)+" %","separado del resto"]].map(k=>`<div><b>${k[0]}</b><small>${k[1]}</small></div>`).join("")}</div>
  <div class="rpp-c"><div><h4>Por tipo</h4><div class="wstk">${s.bt.map(([k,v])=>`<i style="--c:${(T[k]||T.resto).c};flex:${v}"></i>`).join("")}</div><ul class="wleg">${s.bt.slice(0,4).map(([k,v])=>`<li><i style="--c:${(T[k]||T.resto).c}"></i>${esc((T[k]||{n:k}).n.split(/ y | \(| de cocina| usad/)[0])}<b>${s.tot?Math.round(v/s.tot*100):0} %</b></li>`).join("")}</ul></div>
- <div><h4>Evolución mensual</h4><div class="rpp-m">${mm.map(x=>`<span><i style="--h:${Math.max(3,x.kg/mx*100)}%"></i><small>${x.k}</small></span>`).join("")}</div></div></div>
+ <div><h4>Evolución mensual</h4><div class="rpp-m">${mm.map(x=>`<span><i style="--h:${Math.max(3,x.kg/mx*76).toFixed(1)}%"></i><small>${x.k.split(" ")[0]}</small></span>`).join("")}</div></div></div>
  <ol class="rpp-t">${["Resumen ejecutivo","Indicadores y objetivos","Impacto climático","Kilos por tipo y zona","Liga de "+GP.toLowerCase(),"Evolución mensual","Conclusiones","Anexo: detalle de registros"].map(t=>`<li>${esc(t)}</li>`).join("")}</ol></div>`}
 (function(){const s=S.get("ep_home",null);if(s&&s.o&&!s.q9){s.q9=1;const o=s.o.filter(k=>!["app","mes","inf","inv"].includes(k)),i=Math.min(2,o.length);o.splice(i,0,"app","mes");s.o=o.concat(["inf","inv"]);S.set("ep_home",s);WST=null}})();
 /* =====================================================================

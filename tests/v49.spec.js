@@ -48,7 +48,8 @@ test("con más personas se proponen los grupos del negocio y se puede cambiar de
   await page.locator("#obsec button", { hasText: "Taller" }).click();
   await page.selectOption("#obneg", "coches");
   await expect(page.locator("#obgr")).toHaveValue("Taller\nRecepción");
-  expect(await page.evaluate(() => obCfg().ex)).toEqual(["metal", "neumaticos"]);
+  // v50 · y, en un taller, cada residuo peligroso con su código en vez de todo en «Productos químicos»
+  expect(await page.evaluate(() => obCfg().ex)).toEqual(expect.arrayContaining(["metal", "neumaticos", "ler130208", "ler160107", "ler160601", "ler150202"]));
   await page.fill("#obpe", "2");
   await expect(page.locator("#obgr")).toHaveValue("Equipo");
   await page.locator("#obsec button", { hasText: "Oficina" }).click();
@@ -83,8 +84,9 @@ test("un bar que cierra los lunes no tiene avisos los martes, pero sí si de ver
 
 test("cumplimiento: lo ocasional no resta y el listado del gestor reconoce los tipos nuevos", async ({ page }) => {
   const now = Date.now();
-  await abrirEmpresa(page, { extra: { ep_recs: [rec({ ts: now - 1e6 }), rec({ ts: now - 2e6, tipo: "envases" })] } });
+  await abrirEmpresa(page, { extra: { ep_plan: { id: "empresa", ini: "2026-01-10" }, ep_recs: [rec({ ts: now - 1e6 }), rec({ ts: now - 2e6, tipo: "envases" })] } });
   await page.evaluate(() => { tab(3); setView("dir"); });
+  await page.locator("#dircum .cpdet summary").click();
   await expect(page.locator("#dircum .dirok2")).toContainText("2 de 4 fracciones");
   await expect(page.locator("#dircum li.oc").first()).toContainText("solo si se genera");
   expect(await page.evaluate(() => [gImpTipo("160103", "Neumáticos fuera de uso"), gImpTipo("180103", ""), gImpTipo("", "Escombros limpios"), gImpTipo("020202", "Tejidos animales")])).toEqual(["neumaticos", "sanitario", "escombros", "animal"]);

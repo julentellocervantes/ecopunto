@@ -9,6 +9,8 @@
 .ordcap2{font:600 .78rem/1 var(--sans);color:var(--dim);text-transform:none;letter-spacing:0}
 /* Enlace dentro de un texto */
 .lnk{all:unset;cursor:pointer;font-weight:800;text-decoration:underline;text-underline-offset:2px;color:var(--ink)}
+/* v50 · «all:unset» anulaba el atributo hidden: en el alta salía siempre «Por ahora, solo en este dispositivo» */
+.lnk[hidden]{display:none}
 .lnk:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
 /* Al alargarse para tapar huecos, el contenido se reparte en vez de quedarse arriba */
 @media (min-width:900px){#p4 .dash>.ringwrap{justify-content:center!important}
@@ -17,6 +19,8 @@
 #p4 .dash>.ringwrap>div[style*="flex:1"]{flex:0 0 auto!important}}
 /* v42 · ESG en el móvil: la columna no puede ser más ancha que la pantalla */
 .v9eg{grid-template-columns:minmax(0,1fr)}
-@media (min-width:900px){.v9eg{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+@media (min-width:1180px){.v9eg{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+/* v50 · Tableta en horizontal: la tabla ESG va debajo de las cifras (al lado se cortaba la columna de kilos) y las siete vistas caben sin deslizar */
+@media (min-width:900px) and (max-width:1179px){.v9eg{grid-template-columns:minmax(0,1fr)!important}#p4 .subtabs button{padding-left:10px;padding-right:10px;font-size:.88rem}}
 /* v42 · Tabla ESG en el móvil: sin la columna «Peligroso» (el asterisco del LER ya lo indica) y más compacta */
 @media (max-width:600px){.v9tb th:nth-child(3),.v9tb td:nth-child(3){display:none}.v9tb th,.v9tb td{padding:6px 4px}.v9tb{font-size:.8rem}.v9tb td:nth-child(2){white-space:nowrap}}

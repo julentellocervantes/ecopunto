@@ -17,6 +17,9 @@
 /* En el móvil las tablas generales esconden la 3.ª columna: aquí hace falta */
 @media (max-width:600px){.gimpt th:nth-child(3),.gimpt td:nth-child(3),.gcut th:nth-child(3),.gcut td:nth-child(3),.eqt th:nth-child(3),.eqt td:nth-child(3){display:table-cell}}
 /* Cuadre con el gestor */
+.gcut th,.gcut td{white-space:normal}.gcut td:nth-child(2),.gcut td:nth-child(3),.gcut td:nth-child(4){white-space:nowrap}
+.gcut tbody td:last-child{white-space:normal;font-family:inherit}
+.gcut th,.gcut td{padding-left:5px;padding-right:5px}
 .gcut tr.gc-ok td:last-child{color:var(--verde,#15803d);font-weight:700}
 .gcut tr.gc-dif td:last-child{color:var(--rojo,#b91c1c);font-weight:700}
 .gcut tr.gc-sin td:last-child{color:var(--dim)}
@@ -32,7 +35,8 @@
 .sdrk .val{font-weight:700}
 .sdrk .up{color:var(--verde,#15803d);font-size:.8rem;font-weight:700}
 .sdrk .dn{color:var(--rojo,#b91c1c);font-size:.8rem;font-weight:700}
-.sdrk .eq{color:var(--dim);font-size:.8rem}
+.sdrk .ig{color:var(--dim);font-size:.8rem}
+.sedrk .foot{margin-bottom:14px}
 .sdal{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:6px}
 .sdal li{padding:8px 12px;border-left:4px solid var(--amar,#d97706);border-radius:8px;background:var(--paper);font:500 .88rem/1.4 var(--sans)}
 .sdal li.sa-idle{border-left-color:var(--rojo,#b91c1c)}

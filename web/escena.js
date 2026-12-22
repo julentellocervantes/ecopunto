@@ -1,7 +1,7 @@
 /* EcoPunto · web: la portada y el recorrido en 3D.
    Un edificio de maqueta (las mismas salas y contenedores de ejemplo que la maqueta de más abajo)
    que se monta al cargar y, al bajar, cuenta el camino del contenedor al informe:
-   0 portada · 1 se anota al vaciar · 2 se ve en el mapa · 3 se mide solo · 4 y se enseña.
+   0 portada · 1 se anota al vaciar · 2 se ve en el mapa · 3 se mide solo · 4 y se demuestra.
    Usa el three.js de la app (vendor/three-ep.min.js) con m3Lib(), y MAP, T y zoneHue de maqueta.js.
    Sin WebGL (o con WebGL por software) se queda la captura y cada paso enseña su vídeo o imagen. */
 (function(){
@@ -41,6 +41,12 @@ document.addEventListener("visibilitychange",kick);
 if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis)kick()}).observe(sec);
 if(!RM&&matchMedia("(hover:hover) and (pointer:fine)").matches)addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;if(vis)kick()},{passive:true});
 readScroll();P=p;kick();
+/* La maqueta va debajo del texto en el móvil y a su derecha en el escritorio: el sitio que le queda cambia con el idioma,
+   la letra y la pantalla, así que se mide. Si en el móvil no cabe algo que se entienda, la portada va sin ella antes que tapar el texto. */
+const txt=sec.querySelector(".x3-hero .x3-txt");let BT=0,DT=0;
+const mide=()=>{const pie=()=>txt.offsetTop+txt.offsetHeight;sec.classList.remove("hay3");BT=pie();DT=txt.offsetLeft+txt.offsetWidth;const h=stick.clientHeight-BT-44,sin=innerWidth<900&&h<130;stick.style.setProperty("--hueco",Math.max(0,h)+"px");
+ sec.classList.toggle("sinp",sin);if(sin&&h>40){sec.classList.add("hay3");BT=pie()}kick()};
+mide();if("ResizeObserver" in window){const o=new ResizeObserver(mide);o.observe(txt);o.observe(stick)}
 
 /* ¿Hay tarjeta gráfica de verdad? */
 const gl=(()=>{try{const c=document.createElement("canvas"),g=c.getContext("webgl2")||c.getContext("webgl");if(!g)return false;
@@ -112,7 +118,7 @@ function build(L){
  const plinth=box(9.4,.14,2,MT.slab,0,.07,0,chart);
  const bars=KG.map(([t,h],i)=>{const G=new L.Group();G.position.set((i-3)*1.25,.14,0);chart.add(G);box(.86,1,.86,typeMat[t],0,.5,0,G);return{G,h}});
 
- /* La meta del mes: un anillo que se llena hasta el 65 % */
+ /* La carpeta de auditoría: un anillo que se llena hasta 6 de 7 */
  const goal=new L.Group();goal.position.set(2.5,6.3,-2.6);S.add(goal);
  goal.add(new L.Mesh(new L.TorusGeometry(2.05,.09,12,160),new L.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.2})));
  const arcMat=new L.MeshStandardMaterial({color:"#F2C21F",emissive:"#F2C21F",emissiveIntensity:.35,roughness:.4});
@@ -150,7 +156,7 @@ function build(L){
   /* Gráfico y anillo */
   chart.visible=k3>.001;plinth.scale.x=Math.max(.001,k3);
   bars.forEach((b,j)=>b.G.scale.set(1,Math.max(.001,b.h*ss(2.3+j*.08,2.9+j*.08,P)),1));
-  goal.visible=k4>.001;goal.scale.setScalar(Math.max(.001,back(k4)));setArc(.65*ss(3.4,4,P));goal.rotation.y=-.18+Math.sin(t*.6)*.08*(RM?0:1);
+  goal.visible=k4>.001;goal.scale.setScalar(Math.max(.001,back(k4)));setArc(6/7*ss(3.4,4,P));goal.rotation.y=-.18+Math.sin(t*.6)*.08*(RM?0:1);
   /* Residuos */
   S.updateMatrixWorld();fw.v=1-cl(Math.abs(P-1)*1.6);const pv=RM?0:1-ss(2,2.6,P),started=ti>1.6;
   parts.forEach(o=>{if(!started||pv<.01){o.m.visible=false;return}if(o.delay>0){o.delay-=dt;o.m.visible=false;return}
@@ -163,9 +169,9 @@ function build(L){
   a0.fromArray(KF[k][0]);a1.fromArray(KF[k+1][0]);b0.fromArray(KF[k][1]);b1.fromArray(KF[k+1][1]);
   cp.lerpVectors(a0,a1,tt);ct.lerpVectors(b0,b1,tt);
   const sway=RM?0:Math.sin(t*.13)*.24*(1-ss(0,.6,P))+Math.sin(t*.09)*.06;
-  cp.sub(ct);if(W/H<.8)cp.multiplyScalar(mix(mix(2.2,1.3,ss(.5,1,P)),1.8,ss(2.3,3,P)));cp.applyAxisAngle(new L.Vector3(0,1,0),sway+MX*.22);cp.y+=MY*1.2;cp.add(ct);
+  cp.sub(ct);if(W/H<.8)cp.multiplyScalar(mix(mix(2.2*cl(.38*H/Math.max(1,H-BT),.95,1.9),1.3,ss(.5,1,P)),1.8,ss(2.3,3,P)));else if(!mobile())cp.multiplyScalar(mix(cl(1.12*H/Math.max(1,W-DT-16),1,1.7),1,ss(.5,1,P)));cp.applyAxisAngle(new L.Vector3(0,1,0),sway+MX*.22);cp.y+=MY*1.2;cp.add(ct);
   cam.position.copy(cp);cam.lookAt(ct);
-  if(!mobile())cam.setViewOffset(W,H,-W*.2,0,W,H);else cam.setViewOffset(W,H,0,H*mix(-.31,.16,ss(.3,.9,P)),W,H);
+  if(!mobile())cam.setViewOffset(W,H,-mix(DT/2,W*.2,ss(.5,1,P)),0,W,H);else cam.setViewOffset(W,H,0,H*mix(-cl(BT/H/2,.2,.42),.16,ss(.3,.9,P)),W,H);
   cam.updateMatrixWorld();R.render(S,cam);
   /* Fichas HTML pegadas a la maqueta */
   focus.G.getWorldPosition(anchor.c1).y+=.75;alert.G.getWorldPosition(anchor.c7).y+=.75;

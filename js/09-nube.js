@@ -1,13 +1,28 @@
 /* ---------- Datos compartidos (Supabase) ---------- */
 let sb=null,ORG=null,syncOff=false,pulling=null;
+/* v50 · Al arrancar se espera a que estén cargados todos los scripts: los de después añaden a connect() el papel de la
+   persona, las entregas compartidas y la oferta de subir lo anotado antes */
+const conecta=(c,q)=>document.readyState==="loading"?new Promise(r=>document.addEventListener("DOMContentLoaded",()=>r(connect(c,q)),{once:true})):connect(c,q);
+/* Lo que trae el enlace de un correo de la cuenta (confirmar, contraseña nueva o caducado): supabase-js lo borra al leerlo */
+const CU_HASH=location.hash;
 const cloud=()=>!!(sb&&ORG);
 const sbCfg=()=>{const c=S.get("ep_sb",null);return c&&c.url&&c.key?c:{url:SB_URL,key:SB_KEY}};
 const Q=()=>S.get("ep_q",[]),setQ=q=>S.set("ep_q",q);
 const saveLocal=()=>{if(!cloud())S.set("ep_recs",recs)};
-const errMsg=e=>(e&&(e.message||e.error_description))||"Error desconocido";
+/* v50 · Los errores de la cuenta llegan del servidor en inglés: se explican en castellano */
+const ERR_ES=[[/email_address_not_authorized|email.{0,80}not authorized/i,"Ahora mismo no podemos mandar el correo de confirmación a esa dirección."],
+ [/over_email_send_rate_limit|email rate limit|too many requests/i,"Se han pedido varias cuentas seguidas. Prueba dentro de una hora."],
+ [/invalid login credentials/i,"El correo o la contraseña no coinciden."],
+ [/email not confirmed/i,"Falta confirmar la cuenta: abre el enlace del correo que te enviamos."],
+ [/already registered|already been registered/i,"Ya hay una cuenta con ese correo. Entra con su contraseña."],
+ [/password should|weak_password|weak password/i,"Esa contraseña es fácil de adivinar. Prueba con otra más larga."],
+ [/failed to fetch|networkerror|load failed/i,"No hay conexión con el servidor. Prueba otra vez en un momento."]];
+const errMsg=e=>{if(!e)return"Error desconocido";const t=(e.code||"")+" "+(e.message||e.error_description||""),x=ERR_ES.find(r=>r[0].test(t));return x?x[1]:e.message||e.error_description||"Error desconocido"};
 const isNet=e=>!e||!e.code||/fetch|network|Failed/i.test(e.message||"");
 function sbInit(){const c=sbCfg();sb=null;try{if(c.url&&c.key&&window.supabase)sb=supabase.createClient(c.url,c.key,{auth:{persistSession:true,storageKey:"ep_auth"}})}catch(e){sb=null}
- if(sb)sb.auth.onAuthStateChange(()=>setTimeout(()=>{if(ORG)connect(ORG.code,true);else orgUI()},0))}
+ /* v50 · Al abrir la app y cada vez que se vuelve a ella, el servidor avisa de la sesión varias veces: solo se conecta de nuevo si la
+    persona ha cambiado o si no había conexión. Antes se pedía todo tres veces, y en un móvil con mala cobertura se notaba */
+ let ses=null;if(sb)sb.auth.onAuthStateChange((ev,s)=>{const u=s&&s.user?s.user.id:"",ya=ses===null||u===ses;/* el primer aviso es el del arranque, que ya conecta por su cuenta */ses=u;setTimeout(()=>{if(ORG&&(!ya||syncOff))conecta(ORG.code,true);else orgUI()},0)})}
 function brandUI(){const nm=(cloud()?ORG.name:CFG.nombre)||"",t=CFG.tag||nm;$$(".brand .tg").forEach(e=>{e.textContent=t;e.title=nm;e.style.display=t?"":"none"});$$(".brand .olg").forEach(e=>e.remove());if(CFG.logo)$$(".brand").forEach(b=>{const i=new Image();i.className="olg";i.src=CFG.logo;i.alt=nm?"Logo de "+nm:"Logo";b.insertBefore(i,b.querySelector(".tg"))})}
 function relabel(){brandUI();$("#rcl").textContent="3. "+GL;$("#hcc").textContent="CO2 evitado por "+GL.toLowerCase();$("#igrL").textContent=GL;$("#invn").textContent=INV.length?"("+INV.length+")":"";$("#lgh").textContent="Liga de "+GP.toLowerCase();$("#stcl").textContent=GP;;
  $("#rfoot").textContent=cloud()?"Los registros se comparten con "+ORG.name+" (código "+ORG.code+"). No se recogen datos personales.":"Los registros se guardan en este dispositivo. No se recogen datos personales.";
@@ -21,11 +36,15 @@ function applyOrg(o){ORG=o;CLASES=o.groups.slice();ZONAS=o.zones.slice();GL=o.gr
 function leaveOrg(){ORG=null;INVOLD=false;S.set("ep_org","");INV=S.get("ep_inv",[]);if(!Array.isArray(INV))INV=[];INVNO="";CLASES=CLASES0.slice();ZONAS=ZONAS0.slice();GL=CFG.gL;GP=cap(CFG.gP);invForm();
  {const r=S.get("ep_recs",[]),g=Number(S.get("ep_goal",60)),m=S.get("ep_meta",{centro:"",autores:""});recs=recsOk(r);goal=g>0?g:60;meta.centro=m.centro||"";meta.autores=m.autores||""}buildRegSegs();refreshViews();orgUI()}
 const toRec=r=>({id:"q"+r.cid,cid:r.cid,ts:r.ts,clase:r.clase,zona:r.zona,tipo:r.tipo,kg:r.kg,reuse:r.reuse,est:!!r.est,pend:1});
+/* v50 · Si dos intentos van a la vez, el fallo del viejo no puede tapar la conexión buena del nuevo (con mala cobertura
+   la app se quedaba en «Sin conexión» y olvidaba el papel de la persona) */
+let CNX=0,CNXOK=0;
 async function connect(code,quiet){code=String(code||"").trim().toUpperCase();if(!code)return;
  if(!sb){if(!quiet)toast("Falta la conexión con el servidor (Ajustes → Conexión)");return}
- const {data,error}=await sb.rpc("ep_org",{p_code:code});
+ const n=++CNX,{data,error}=await sb.rpc("ep_org",{p_code:code});
+ if(error&&n<CNXOK)return;if(!error)CNXOK=Math.max(CNXOK,n);
  if(error){if(isNet(error)){const c=S.get("ep_orgc_"+code,null);if(c){syncOff=true;applyOrg(c);recs=S.get("ep_cache_"+code,[]);refreshViews();orgUI()}if(!quiet)toast("Sin conexión con el servidor")}else{if(!quiet)toast(errMsg(error));if(ORG&&ORG.code===code)leaveOrg()}return}
- const first=!ORG||ORG.code!==code;applyOrg(data);if(first){recs=S.get("ep_cache_"+code,[]).filter(r=>!r.pend);invAdopt(code)}orgUI();await flush();await pull();await invSync();if(!quiet&&first)toast("✓ Conectado a "+data.name)}
+ const first=!ORG||ORG.code!==code;applyOrg(data);if(first){recs=S.get("ep_cache_"+code,[]).filter(r=>!r.pend);invAdopt(code)}orgUI();await flush();await Promise.all([pull(),invSync()]);if(!quiet&&first)toast("✓ Conectado a "+data.name)}
 async function pull(){if(!cloud())return;if(pulling)return pulling;pulling=(async()=>{const code=ORG.code,{data,error}=await sb.rpc("ep_records",{p_code:code});
  if(!ORG||ORG.code!==code)return;
  if(error){syncOff=isNet(error);relabel();return}syncOff=false;
@@ -41,7 +60,7 @@ async function flush(){if(!sb||flushing)return;flushing=true;try{for(const it of
 async function cloudAdd(it){const cid="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),q=Object.assign({},it,{cid,code:ORG.code});
  setQ(Q().concat([q]));recs.unshift(toRec(q));rsum();
  await flush();const sent=!Q().some(x=>x.cid===cid);
- toast(sent?"✓ Guardado para todos: "+fmt(it.kg)+" kg de "+T[it.tipo].n.toLowerCase():"Guardado en el dispositivo; se enviará al volver la conexión");pull()}
+ if(!(typeof enfNube==="function"&&enfNube(sent)))toast(sent?"✓ Guardado para todos: "+fmt(it.kg)+" kg de "+T[it.tipo].n.toLowerCase():"Guardado en el dispositivo; se enviará al volver la conexión");pull()}
 function addRec(it){if(cloud()){cloudAdd(it);return}recs.unshift(it);saveLocal()}
 async function delRec(id){if(!cloud()){if(!(await askPin("Escribe el PIN para borrar el registro.")))return;recs=recs.filter(r=>String(r.id)!==id);saveLocal();panel();toast("Registro borrado");return}
  if(!ORG.is_admin){toast("Solo un responsable puede borrar registros");return}
@@ -70,7 +89,7 @@ async function orgUI(){const c=sbCfg(),u=sb?(await sb.auth.getSession()).data.se
 $("#ocb").onclick=()=>connect($("#oc").value);$("#oc").addEventListener("keydown",e=>{if(e.key==="Enter")connect($("#oc").value)});
 $("#olv").onclick=leaveOrg;$("#sync").onclick=()=>{openSheet();setTimeout(()=>$("#orgsec").scrollIntoView({block:"start"}),50)};
 $("#sbs").onclick=()=>{const url=$("#sbu").value.trim().replace(/\/+$/,""),key=$("#sbk").value.trim();if(url&&!/^https:\/\//.test(url)){toast("La URL debe empezar por https://");return}
- S.set("ep_sb",{url,key});sbInit();toast(sb?"✓ Conexión guardada":"Conexión quitada");if(!sb&&ORG)leaveOrg();orgUI()};
+ S.set("ep_sb",{url,key});sbInit();toast(sb?"✓ Conexión guardada":"Conexión quitada");if(!sb&&ORG)leaveOrg();else if(ORG)connect(ORG.code,true);orgUI()};
 async function auth(signUp){const email=$("#ae").value.trim(),password=$("#ap").value;if(!email||password.length<8){toast("Escribe el email y una contraseña de 8 caracteres o más");return}
  const {data,error}=signUp?await sb.auth.signUp({email,password,options:{emailRedirectTo:defBase()||undefined}}):await sb.auth.signInWithPassword({email,password});
  if(error){toast(errMsg(error));return}$("#ap").value="";if(signUp&&!data.session)toast("Revisa tu correo para confirmar la cuenta y luego entra");else toast("✓ Sesión iniciada")}

@@ -34,7 +34,7 @@ function auSum(L){const kg=v9kg(L),rs=v9kg(L.filter(r=>r.tipo==="resto"));return
 /* Textos que no pasan por la pantalla (correo, resumen): se traducen con la plantilla del diccionario */
 function auF(t){const a=[...arguments].slice(1);let r=t;try{if(typeof LANG!=="undefined"&&LANG!=="es"&&I18N.D.has(t))r=I18N.D.get(t)}catch(e){}return r.replace(/\{(\d)\}/g,(_,i)=>a[+i]!==undefined?a[+i]:"")}
 function auTx(t){try{if(typeof LANG!=="undefined"&&LANG!=="es"){const r=i18nLook(t);if(r)return r}}catch(e){}return t}
-const auMnL=ts=>new Date(ts).toLocaleDateString(({en:"en-GB",ca:"ca-ES",eu:"eu-ES"})[typeof LANG!=="undefined"?LANG:"es"]||"es-ES",{month:"long"});
+const auMnL=ts=>typeof LANG!=="undefined"&&LANG==="eu"?I18N_EU.ml[new Date(ts).getMonth()]:new Date(ts).toLocaleDateString(({en:"en-GB",ca:"ca-ES"})[typeof LANG!=="undefined"?LANG:"es"]||"es-ES",{month:"long"});
 function auOrg(){return (cloud()?ORG.name:CFG.nombre)||"EcoPunto"}
 function auRules(){const g=GP.toLowerCase();return[
  ["rep","doc","Informe del mes","El día 1 deja listo el informe del mes anterior, en PDF y con un resumen para compartir"],
@@ -87,10 +87,12 @@ function auRep(){if(!auCfg().rep)return;const [a,b]=auMo(1),L=recs.filter(r=>r.t
  auAdd({id:"rep:"+auYm(a),ic:"doc",t:"Informe de "+auMn(a)+" listo",d:`${fmt(s.kg)} kg · ${s.n} ${s.n===1?"recogida":"recogidas"} · ${s.sep} % separado`,a:"rep"})}
 function auSem(){if(!auCfg().sem||typeof v9Week!=="function")return;const w=wkStart(Date.now()),L=recs.filter(r=>r.ts>=w-7*DAY&&r.ts<w);if(!L.length)return;
  auAdd({id:"sem:"+w,ic:"share",t:"Resumen semanal listo",d:`${fmt(v9kg(L))} kg la semana pasada`,a:"sem"})}
-function auReto(){const c=auCfg();if(!c.reto||CLASES.length<2||!xsCanEdit()||!recs.length)return;xsLoad();const [m0,m1]=auMo(0),ym=auYm(m0);if(c.rm===ym)return;
+function auReto(){const c=auCfg();if(!c.reto||CLASES.length<2||!xsCanEdit()||!xsListo()||!recs.length)return;xsLoad();const [m0,m1]=auMo(0),ym=auYm(m0);if(c.rm===ym)return;
  if(XS.retos.some(r=>retState(r)!=="fin"))return;const n=new Date();if((m1-n.getTime())/DAY<6)return;
- const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),R={id:xid(),n:"Reto de "+auMn(m0),t:"all",m:"kg",d0:iso(n),d1:iso(new Date(m1-DAY)),pr:"",g:[],np:{},auto:1},i=n.getMonth()%4;
- if(i===1)R.m="dias";else if(i===2)R.m="regs";else if(i===3){const [p0,p1]=auMo(1),k={};TON.filter(t=>t!=="resto").forEach(t=>k[t]=0);recs.filter(r=>r.ts>=p0&&r.ts<p1&&k[r.tipo]!==undefined).forEach(r=>k[r.tipo]+=r.kg);
+ const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),R={id:xid(),n:"Reto de "+auMn(m0),t:"all",m:XS.sedes.length>1&&XS.sedes.every(s=>s.p>0)?"kgp":"kg",d0:iso(n),d1:iso(new Date(m1-DAY)),pr:"",g:[],np:{},auto:1},i=n.getMonth()%4;
+ if(XS.sedes.length>1)R.se=1;/* v50 · con varias sedes, el reto del mes es entre ellas */
+ if(i===1)R.m="dias";else if(i===2)R.m="regs";else if(i===3){const [p0,p1]=auMo(1),k={};/* v50 · nunca un reto de «más kilos» de aerosoles, aceite o neumáticos: solo de lo que se separa a diario */
+  TON.filter(t=>t!=="resto"&&!EXTRA.includes(t)&&!(ESG[t]||[])[1]).forEach(t=>k[t]=0);recs.filter(r=>r.ts>=p0&&r.ts<p1&&k[r.tipo]!==undefined).forEach(r=>k[r.tipo]+=r.kg);
   const lo=Object.entries(k).filter(e=>e[1]>0).sort((a,b)=>a[1]-b[1])[0];if(lo)R.t=lo[0]}
  XS.retos.push(R);c.rm=ym;auSave(c);xsSave();auAdd({id:"reto:"+ym,ic:"trophy",t:"Reto de "+auMn(m0)+" creado",d:RMET[R.m]+(R.t!=="all"?" · "+T[R.t].n:""),a:"reto"})}
 let AUT=0;
@@ -115,11 +117,11 @@ function auAct(a){const k=a.au;
 
 /* ---------- Informe del mes ---------- */
 function auRepDlg(){const [a,b]=auMo(1),[c0,c1]=auMo(2),L=recs.filter(r=>r.ts>=a&&r.ts<b),P=recs.filter(r=>r.ts>=c0&&r.ts<c1),s=auSum(L),p=auSum(P),mn=auMn(a),
- dk=p.kg?Math.round((s.kg-p.kg)/p.kg*100):null,w=typeof v9Winner==="function"?v9Winner(1):{},ty={};L.forEach(r=>ty[r.tipo]=(ty[r.tipo]||0)+r.kg);const top=Object.entries(ty).sort((x,y)=>y[1]-x[1])[0];
+ dk=p.kg&&compOk(c0,c1)?Math.round((s.kg-p.kg)/p.kg*100):null,w=typeof v9Winner==="function"?v9Winner(1):{},ty={};L.forEach(r=>ty[r.tipo]=(ty[r.tipo]||0)+r.kg);const top=Object.entries(ty).sort((x,y)=>y[1]-x[1])[0];
  const txt=[auOrg()+" · "+auF("Informe de {0}",auMnL(a)),auF(s.n===1?"{0} kg anotados en {1} recogida.":"{0} kg anotados en {1} recogidas.",fmt(s.kg),s.n),dk!==null?auF("Frente al mes anterior: {0}.",(dk>=0?"+":"")+dk+" %"):"",
   auF("Separado: {0} %.",s.sep),top?auF("Lo que más: {0}, {1} kg.",auTx(T[top[0]].n).toLowerCase(),fmt(top[1])):"",w&&w.g?auF("Gana el mes: {0}.",w.g):""].filter(Boolean).join("\n");
  xDlg("Informe de "+mn,`<p class="wsub">Preparado automáticamente el día 1.</p>
- <div class="aukp"><div><b>${fmt(s.kg)} kg</b><small>anotados</small></div><div><b>${s.sep} %</b><small>separado</small></div><div><b>${dk===null?"–":(dk>=0?"+":"")+dk+" %"}</b><small>frente al mes anterior</small></div></div>
+ <div class="aukp"><div><b>${fmt(s.kg)} kg</b><small>anotados</small></div><div><b>${s.sep} %</b><small>separado</small></div>${dk===null?"":`<div><b>${(dk>=0?"+":"")+dk} %</b><small>frente al mes anterior</small></div>`}</div>
  ${w&&w.g?`<p class="auwin">${xic("medal")}<span>Gana el mes: <b>${esc(w.g)}</b></span></p>`:""}
  <div class="field"><label for="aurt">Resumen para compartir</label><textarea id="aurt" rows="${txt.split("\n").length+1}">${esc(txt)}</textarea></div>
  <div class="aubt"><button type="button" class="btn" id="aupdf">Descargar PDF</button><button type="button" class="btn ghost" id="aucp2">Compartir resumen</button></div>`);

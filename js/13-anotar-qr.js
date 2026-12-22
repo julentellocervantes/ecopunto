@@ -4,11 +4,14 @@
    ===================================================================== */
 /* Recipientes habituales. SUPOSICIÓN: tamaños típicos; se pueden cambiar aquí. */
 const LITROS=[["p30","Papelera (bolsa ~30 L)",30],["c20","Cubo (~20 L)",20],["b100","Bolsa grande (~100 L)",100]];
-const litName=l=>{const x=LITROS.find(y=>y[2]==l);return x?x[1]:l+" L"};
+/* v50 · Los contenedores con ruedas de un hotel y los bidones de un taller, solo al preparar sus QR */
+const LITBIN=LITROS.concat([["b60","Bidón (~60 L)",60],["b200","Bidón (~200 L)",200],["r240","Contenedor con ruedas (~240 L)",240],["r360","Contenedor con ruedas (~360 L)",360],["r1000","Contenedor grande (~1.000 L)",1000]]);
+const litName=l=>{const x=LITBIN.find(y=>y[2]==l);return x?x[1]:l+" L"};
 /* kg por litro de residuo suelto, sin compactar. SUPOSICIÓN: valores orientativos
    a partir de tablas de conversión volumen-peso (EPA 2016 y similares).
    Cada organización puede calibrarlos pesando una papelera llena. */
 const DENS={papel:.09,envases:.03,vidrio:.35,organico:.55,pilas:1.2,electronica:.25,toner:.15,bombillas:.1,quimicos:.8,metal:.3,madera:.2,aceite:.9,textil:.15,voluminosos:.1,animal:.6,neumaticos:.1,sanitario:.12,escombros:1.2,resto:.12};
+lerEach((k,d)=>{DENS[k]=d.dn});
 const kgL=t=>(CFG.cal&&CFG.cal[t]>0?CFG.cal[t]:DENS[t]||.1);
 const r1=n=>Math.max(.1,Math.round(n*10)/10);
 const FR=[[.25,"¼"],[.5,"½"],[.75,"¾"],[1,"Lleno"]];
@@ -62,7 +65,7 @@ $("#qok").onclick=()=>{const solo=qlSolo(),k=qkg(),g=solo?"Sin "+GL.toLowerCase(
  if(!g){er.textContent="Elige "+GL.toLowerCase()+".";$("#qg").focus();return}
  /* El QR es de una organización, pero este móvil aún no ha conectado con ella: guardar aquí lo perdería */
  if(QB.o&&!cloud()){er.textContent="Aún no he conectado con tu organización. Espera un momento y pulsa otra vez; si no tienes internet, vuelve a escanear luego.";if(sb)connect(QB.o,true);return}
- er.textContent="";if(!solo)S.set("ep_rc",g);const t=QB.t,rec={id:rid(),ts:Date.now(),clase:g,zona:QB.z||ZONAS[0],tipo:t,kg:k,reuse:t==="electronica"&&qre,est:!QK,via:"qr"};
+ er.textContent="";if(!solo)S.set("ep_rc",g);const t=QB.t,rec={id:rid(),ts:Date.now(),clase:g,zona:QB.z||zonasV()[0],tipo:t,kg:k,reuse:t==="electronica"&&qre,est:!QK,via:"qr"};
  if(!QK)rec.m={f:QF,n:QN,l:QB.l};addRec(rec);fx($("#qok"));closeQL();toast((solo?"Guardado solo en este móvil (tu empresa no lo ve): ":"✓ Guardado: ")+(rec.est?"≈ ":"")+fmt(k)+" kg de "+T[t].n.toLowerCase());
  if(curTab===0)home();if(curTab===1)rsum();if(curTab===3)panel()};
 

@@ -96,12 +96,17 @@ async function v9Pub(){if(!cloud()){xDlg("Página pública de impacto",`<p class
 
 /* ---------- 4. Indicadores ESG (GRI 306) ---------- */
 /* Código LER orientativo, si es peligroso y operación de destino por tipo. Revisadlo con vuestro gestor. */
-const ESG={escombros:["17 09 04",0,"rec"],animal:["02 02 02",0,"val"],neumaticos:["16 01 03",0,"rec"],sanitario:["18 01 03*",1,"eli"],papel:["20 01 01",0,"rec"],envases:["15 01 06",0,"rec"],vidrio:["15 01 07",0,"rec"],organico:["20 01 08",0,"val"],pilas:["20 01 33*",1,"rec"],electronica:["20 01 35*",1,"rec"],toner:["08 03 18",0,"rec"],bombillas:["20 01 21*",1,"rec"],quimicos:["20 01 13*",1,"eli"],resto:["20 03 01",0,"eli"],aceite:["20 01 25",0,"val"],metal:["20 01 40",0,"rec"],madera:["20 01 38",0,"rec"],textil:["20 01 10",0,"rec"],voluminosos:["20 03 07",0,"eli"]};
+const ESG={escombros:["17 09 04",0,"rec"],animal:["02 02 02",0,"val"],neumaticos:["16 01 03",0,"rec"],sanitario:["18 01 03*",1,"eli"],papel:["20 01 01",0,"rec"],envases:["15 01 06",0,"rec"],vidrio:["15 01 07",0,"rec"],organico:["20 01 08",0,"val"],pilas:["20 01 42*",1,"rec"],electronica:["20 01 35*",1,"rec"],toner:["08 03 18",0,"rec"],bombillas:["20 01 21*",1,"rec"],quimicos:["20 01 13*",1,"eli"],resto:["20 03 01",0,"eli"],aceite:["20 01 25",0,"val"],metal:["20 01 40",0,"rec"],madera:["20 01 38",0,"rec"],textil:["20 01 10",0,"rec"],voluminosos:["20 03 07",0,"eli"]};
+lerEach((k,d)=>{ESG[k]=[d.c,d.p,d.o]});
+/* Las pilas mezcladas eran el 20 01 33* hasta la Decisión Delegada (UE) 2025/934, que se aplica desde el 9 de diciembre de 2026 */
+/* Códigos retirados ese día y el que los sustituye en una oficina o un comercio */
+const LER_FUERA={"200133":"20 01 42*","200134":"20 01 42*","160605":"16 06 07*","190211":"19 02 13*"};
+const PILAS26=new Date(2026,11,9).getTime(),esgLer=(k,hasta)=>k==="pilas"&&hasta<=PILAS26?"20 01 33*":(ESG[k]||[""])[0];
 const ESGD={reu:"Preparación para la reutilización",rec:"Reciclaje",val:"Otras operaciones de valorización (compostaje, biocombustible)",eli:"Eliminación (vertedero, incineración o tratamiento)"};
 function v9Esg(y){const a=y==="12m"?Date.now()-365*DAY:new Date(+y,0,1).getTime(),b=y==="12m"?Infinity:new Date(+y+1,0,1).getTime(),L=recs.filter(r=>r.ts>=a&&r.ts<b);
  const rows={},by={reu:0,rec:0,val:0,eli:0};let tot=0,haz=0,c2=0;
  L.forEach(r=>{const e=ESG[r.tipo]||["",0,"eli"],dst=r.tipo==="electronica"&&r.reuse?"reu":e[2],k=r.tipo+(dst==="reu"?":reu":"");
-  rows[k]=rows[k]||{tipo:r.tipo,ler:e[0],haz:e[1],dst,kg:0};rows[k].kg+=r.kg;by[dst]+=r.kg;tot+=r.kg;if(e[1])haz+=r.kg;c2+=co2(r)});
+  rows[k]=rows[k]||{tipo:r.tipo,ler:esgLer(r.tipo,b),haz:e[1],dst,kg:0};rows[k].kg+=r.kg;by[dst]+=r.kg;tot+=r.kg;if(e[1])haz+=r.kg;c2+=co2(r)});
  const div=by.reu+by.rec+by.val;return{L,rows:Object.values(rows).sort((p,q)=>q.kg-p.kg),by,tot,haz,div,c2,pc:tot?div/tot*100:0,pp:BIZ.pers>0?tot/BIZ.pers:null}}
 function v9EsgView(){const b=$("#v9esg");if(!b)return;const ys=[...new Set(recs.map(r=>new Date(r.ts).getFullYear()))].sort((a,b)=>b-a);if(!ys.length)ys.push(new Date().getFullYear());
  const sel=$("#v9ey")?$("#v9ey").value:String(ys[0]),E=v9Esg(sel),t=x=>fmt(x)+" kg",tn=x=>(Math.round(x/10)/100).toLocaleString("es-ES")+" t";
@@ -193,7 +198,7 @@ function v9CsvParse(txt){txt=txt.replace(/^﻿/,"");const sep=(txt.split("\n")[0
 function v9CsvRecs(txt){const R=v9CsvParse(txt);if(R.length<2)return{ok:[],bad:["El archivo no tiene filas"]};const h=R[0].map(x=>norm(x));
  const col=(...n)=>h.findIndex(x=>n.some(y=>x===y||x.startsWith(y)));const ci={f:col("fecha","date"),g:col(norm(GL),"grupo","departamento","clase","group"),z:col("zona","zone"),t:col("tipo","residuo","type"),k:col("kg","kilos"),s:col("segunda vida"),m:col("metodo")};
  if(ci.f<0||ci.t<0||ci.k<0)return{ok:[],bad:["Faltan columnas: hacen falta al menos fecha, tipo y kg"]};
- const tipo=v=>{const n=norm(v);return Object.keys(T).find(k=>k===n||norm(T[k].n)===n||norm(T[k].n).startsWith(n)||n.startsWith(norm(T[k].n).split(" ")[0]))};
+ const tipo=v=>{const n=norm(v),K=Object.keys(T);return n&&(K.find(k=>k===n||norm(T[k].n)===n)||LER[n.replace(/\D/g,"")]||K.find(k=>norm(T[k].n).startsWith(n))||lerDe(n)||K.find(k=>!LERD[k]&&n.startsWith(norm(T[k].n).split(" ")[0])))};
  const fecha=v=>{v=String(v).trim();let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],m[2]-1,+m[3],12).getTime();m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);if(m)return new Date(+m[3]<100?2000+ +m[3]:+m[3],m[2]-1,+m[1],12).getTime();return NaN};
  const ok=[],bad=[];R.slice(1).forEach((r,i)=>{const n=i+2,ts=fecha(r[ci.f]),t=tipo(r[ci.t]||""),kg=parseFloat(String(r[ci.k]||"").replace(",","."));
   const g=ci.g>=0?String(r[ci.g]||"").trim():CLASES[0],z=ci.z>=0?String(r[ci.z]||"").trim():ZONAS[0];

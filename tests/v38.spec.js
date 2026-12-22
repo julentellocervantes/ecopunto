@@ -10,11 +10,18 @@ test("Balance › Dirección: indicadores, periodo, tendencia, acciones y export
   await expect(page.locator("#dirsum .dirkt").first()).toContainText("kg");
   await expect(page.locator("#dirfr")).toContainText("Pruebas S. L.");
   await expect(page.locator("#dirtr .dirm")).toHaveCount(12);
+  // v50 · Las fracciones están dentro de la carpeta de auditoría, en un desplegable
+  await expect(page.locator("#dircum [data-cp]").first()).toBeVisible();
+  await page.locator("#dircum .cpdet summary").click();
   await expect(page.locator("#dircum .dircu li").first()).toBeVisible();
   await expect(page.locator("#dircal .dircal>b")).toHaveText(/^[ABCD]$/);
   await page.selectOption("#dirper", "12m");
-  await expect(page.locator(".dircmp")).toContainText("12 meses anteriores");
+  // v50 · solo se compara con periodos completos: los datos de ejemplo empiezan hace tres meses
+  await expect(page.locator(".dircmp")).toHaveText("Aún no hay un periodo anterior completo con el que comparar");
   expect(await page.evaluate(() => S.get("ep_dirp", ""))).toBe("12m");
+  await page.evaluate(() => { const d = 864e5, r = recs[0]; recs.push({ ...r, id: "s9001", ts: Date.now() - 900 * d }); dirView(); });
+  await expect(page.locator(".dircmp")).toContainText("12 meses anteriores");
+  await page.evaluate(() => { recs = recs.filter(r => r.id !== "s9001"); dirView(); });
   const [pdf] = await Promise.all([page.waitForEvent("download"), page.click("#dirpdf")]);
   expect(pdf.suggestedFilename()).toMatch(/direccion.*\.pdf$/);
   const [csv] = await Promise.all([page.waitForEvent("download"), page.click("#dircsv")]);
