@@ -5,12 +5,12 @@
    ===================================================================== */
 const TOUR=[
  {t:"Bienvenida a EcoPunto",d:"En un minuto te enseñamos lo importante. Puedes saltarlo cuando quieras."},
- {s:'#wg>[data-w="quick"]',t:"Anota cada recogida",d:"Cuando vacíes un contenedor: qué era, cuántos kilos, qué departamento y qué zona. Un toque en Guardar y listo."},
+ {s:'#wg>[data-w="quick"]',t:"Anota cada recogida",d:"Cuando vacíes un contenedor: qué era y cuántos kilos. Un toque en Guardar y listo."},
  {s:'#wg>[data-w="find"]',t:"¿Dónde va cada cosa?",d:"Escribe un residuo, hazle una foto o escanea su código de barras y te dice a qué contenedor va."},
- {s:()=>matchMedia("(min-width:900px)").matches?".side .nv":".tabbar",t:"Las secciones",d:"Anotar con el formulario completo, Equipos para el inventario y el borrado de datos, y Balance con la carpeta de auditoría, los informes y los gestores."},
- {s:"#hav",t:"Avisos",d:"Aquí verás qué contenedores toca vaciar y qué departamentos llevan días sin anotar. Puedes activar las notificaciones."},
+ {s:()=>matchMedia("(min-width:900px)").matches?".side .nv":".tabbar",t:"Las secciones",d:"Anotar tiene el formulario completo. En Carpeta está lo que os pueden pedir en una inspección, con los informes y los gestores. En Balance, cómo va cada mes."},
+ {s:"#hav",t:"Avisos",d:"Aquí verás lo que toca: contenedores por vaciar, plazos y lo que le falta a la carpeta. Puedes activar las notificaciones."},
  {s:"#st",t:"Ajustes",d:"Organización, contenedores con QR, mapa del edificio, sedes, retos, idioma y tamaño del texto."},
- {s:()=>matchMedia("(min-width:900px)").matches?"aside .brand":"header .brand",t:"Tu organización",d:"Toca el logo para cambiar de organización o probar la demo. ¡Ya está! Puedes repetir este tutorial desde Ajustes."}];
+ {s:()=>matchMedia("(min-width:900px)").matches?"aside .brand":"header .brand",t:"Tu organización",d:"Toca el logo para cambiar de organización o crear otra. ¡Ya está! Puedes repetir este tutorial desde Ajustes."}];
 let TOUR_I=-1,TOUR_EL=null,TOUR_BACK=null;
 /* v50 · Quien entra con el código del equipo viene a anotar: le bastan la bienvenida, «Anota» y «¿Dónde va?».
    Los pasos de puesta en marcha (QR, equipo, carpeta, informe) son de quien lleva la organización. */

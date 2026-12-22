@@ -42,7 +42,7 @@ function enfShow(rec){let b=ENF.bar;
  b.classList.toggle("warn",m!==null);
  b.innerHTML=`<span class="eut"><b>${m!==null?"¿Seguro? ":"✓ Guardado: "}${rec.est?"≈ ":""}${fmt(rec.kg)} kg de ${esc(nm)}</b>`+
   (m!==null?`<small>Es mucho más de lo habitual (suele ser unos ${fmt(m)} kg).</small>`:"")+
-  (!puede?`<small>Si es un error, pide a un responsable que lo borre en Balance.</small>`:"")+`</span>`+
+  (!puede?`<small>Si es un error, pide a quien lleva la organización que lo borre.</small>`:"")+`</span>`+
   (puede?`<button type="button" data-u="1" class="euu">Deshacer</button>`:"")+`<button type="button" class="eux" aria-label="Cerrar aviso">×</button>`;
  b.classList.add("on");clearTimeout(ENF.h);ENF.h=setTimeout(enfHide,m!==null?14000:8000)}
 /* v50 · En la organización compartida, la barra «✓ Guardado» ya lo dice: no se tapa con otro aviso igual. Devuelve si está a la vista */

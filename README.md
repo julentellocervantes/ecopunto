@@ -45,6 +45,31 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), pictogramas del SGA de @ghs-hazard-pictograms/assets 2.1.0 (MIT, dentro de `js/etiqueta-rp.js`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v51 · Más clara y más vuestra, para empresas y comercios
+
+Cada pantalla vuelve a empezar por la pregunta de quien la abre: ¿qué toca hoy?, ¿qué me falta para una inspección?, ¿cómo va el mes?, ¿dónde tiro esto? Pensada con cuatro negocios delante (una frutería, un bar, un hotel y una asesoría), en el móvil del mostrador y en el portátil del despacho.
+
+**Pantallas**
+
+- **Inicio** (`js/68-inicio.js`): el titular dice cómo va el día y el mes cabe en una tarjeta con sus días. Una sola lista de avisos, en la campana. En una tienda medía más de seis pantallas de móvil. «Personalizar» conserva todo lo demás, y quien lo tenía a su gusto puede recuperarlo.
+- **Cierre del día** (`js/69-cierre-dia.js`): a los pocos días, la app sabe qué soléis tirar y lo propone como un tique: se corrige, se cierra y listo. Se deshace, se marca «Hoy no abrimos» y un día olvidado se recupera desde el calendario con su fecha. En un hotel, cada departamento cierra el suyo.
+- **Carpeta de auditoría** con su sección en el menú (`js/67-carpeta-menu.js`) y aspecto de carpeta: lo que falta primero, con su botón; lo listo, detrás. Dentro están también Gestores, Informe y ESG. En el móvil, «Equipos» pasa a «Más».
+- **Balance**: se toca un mes de la gráfica y todo lo de debajo pasa a ser de ese mes. La liga cuenta lo que se separa, sin el resto: antes subía quien más basura hacía.
+- **«¿Dónde va?»** responde con el contenedor de su color, en grande, justo debajo de lo que se escribe.
+- **Bienvenida y ejemplos** (`js/70-ejemplo.js`): cuatro cubos que abren la app como frutería, bar, hotel o asesoría, con semanas de datos inventados y un aviso para salir y crear la vuestra.
+- **Alta** (`js/72-alta.js`): a qué os dedicáis se elige con dibujos y, según se rellena, aparecen vuestro rótulo y los contenedores que quedan listos. Departamentos y zonas se ponen y se quitan con un toque, o se pegan en una lista.
+- **Anotar** cabe entero en un portátil; **Gestores** se lee en el móvil y tiene «Deshacer»; **Ajustes** empieza por la organización.
+- **Modo pantalla** (`js/71-pantallas.js`): cabe en un móvil, un monitor y una tele, y a un comercio sin departamentos le enseña sus residuos en vez de una liga de uno.
+- **«Tu plan»**: los 30 días del piloto a la vista, el plan que encaja en su propia tarjeta y nada de ofrecer el que ya se tiene.
+- **Informes en PDF** con la letra de la marca (`fonts/pdf-*.ttf`, recortada con `scripts/letra-pdf.py`) y sin apartados vacíos; la hoja se ve antes de descargarla.
+
+**Por dentro**
+
+- El estilo de esta versión está en `css/claridad.css`. `js/33-vida.js` (animaciones de entrada) ya no existe: en un móvil modesto, abrir Balance o Anotar tarda menos de la mitad.
+- El orden de los botones de sector en el alta no es el de `SECT`: se buscan por su clave con `obPonSec("hosteleria")`.
+- Un residuo que se busca pero no se anota (medicamentos, cristal de ventana, varios) está en `CAT`, no en `T`.
+- Revisado en los cuatro idiomas, de 320 a 1440 px, en los tres temas (0 fallos WCAG A y AA con axe) y como quien lleva la organización y como quien solo anota.
+
 ## v50 · Que una empresa llegue, pruebe, contrate y siga
 
 Pensada para quien tiene que **demostrar** qué hace con sus residuos: hoteles, hostelería con varios locales y empresas con ISO 14001. El objetivo es que lleguen por la ley, vean su carpeta llena en un mes y renueven porque dentro está su archivo.
@@ -475,7 +500,7 @@ EcoPunto vende un informe en el que se pueda confiar (auditoría, ESG, CO2). Est
 
 ## v20 · Movimiento suave y más personalidad
 
-- Al abrir una sección las tarjetas entran subiendo un poco, escalonadas, y las barras se llenan desde cero. Lo hace `js/33-vida.js` con la API de animaciones: así no vuelve a empezar (ni parpadea) cuando la app recoloca las tarjetas al cargar.
+- Al abrir una sección las tarjetas entran subiendo un poco, escalonadas, y las barras se llenan desde cero. Lo hacía `js/33-vida.js` (se quitó en la v51) con la API de animaciones: así no vuelve a empezar (ni parpadea) cuando la app recoloca las tarjetas al cargar.
 - Al abrir la app, las cifras de los indicadores suben desde cero hasta su valor.
 - Iconos de cabecera en baldosa con relieve y el color de cada tarjeta; al pasar el ratón por la tarjeta, el icono se inclina con un rebote y su parte móvil se anima.
 - Tarjetas que se elevan al pasar el ratón, botones que se hunden al pulsar y vuelven con rebote, el tipo de residuo elegido da un saltito y brilla en su color, y cada indicador lleva su franja de color.
