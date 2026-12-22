@@ -227,7 +227,7 @@ const WDESC={find:"Busca dónde va cualquier residuo o hazle una foto.",meta:"El
  try{if(typeof ICO!=="undefined"&&ICO.apply)ICO.apply(g)}catch(e){}
  /* A quien ya usaba la app, los widgets nuevos le aparecen en Personalizar (sin desordenar su Inicio), salvo el de dirección */
  if(!S.get("ep_w38",0)){S.set("ep_w38",1);if(S.get("ep_home",null))["valor","tend","cumple","cal"].forEach(k=>{if(!s.h.includes(k))s.h.push(k)});else ["tend","cumple","cal"].forEach(k=>{if(!s.h.includes(k))s.h.push(k)});wSave()}
- g.addEventListener("click",e=>{const b=e.target.closest("[data-wn]");if(!b)return;const k=b.dataset.wn;tab(3);setView(k==="cumple"||k==="cal"||k==="dir"||k==="tend"?"dir":"res");
+ g.addEventListener("click",e=>{const b=e.target.closest("[data-wn]");if(!b)return;const k=b.dataset.wn;if(k==="cumple"){cpIr();return}tab(3);setView(k==="cumple"||k==="cal"||k==="dir"||k==="tend"?"dir":"res");
   if(k!=="dir")setTimeout(()=>{const t=$({cumple:"#dircum",cal:"#dircal",tend:"#dirtr"}[k]);if(t)t.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"})},350)})})();
 function wDir(){const b=$("#w-dir");if(!b)return;const d=dirData(dirMes()),c=d.c,p=d.pr;
  b.innerHTML=`<div class="wdk">${[["kg",fmt(c.kg),dirDelta(c.kg,p.kg,false,false,true)],["separación",c.sep===null?"—":Math.round(c.sep)+" %",dirDelta(c.sep,p.sep,true)],["kg CO2e",fmt(c.co2),dirDelta(c.co2,p.co2)],["ahorro",dirEur(c.eur),dirDelta(c.eur,p.eur)]].map(x=>`<div><b>${x[1]}</b><small>${x[0]}</small>${x[2]}</div>`).join("")}</div><p class="wsub">${d.p==="pmes"?"Datos del mes anterior: este mes aún no hay recogidas.":"Frente a los mismos días del mes anterior."}</p>`}
@@ -235,8 +235,6 @@ function wValor(){const b=$("#w-valor");if(!b)return;const d=dirData("mes"),c=d.
  b.innerHTML=`<ul class="wval"><li><b>${c.n}</b><span>recogidas registradas con fecha, ${esc(GL.toLowerCase())} y zona</span></li><li><b>${fmt(c.co2)} kg</b><span>de CO2e evitado, listos para la memoria ESG</span></li><li><b>${dirEur(c.eur)}</b><span>de ahorro estimado</span></li><li><b>${mins>=60?fmt(mins/60)+" h":mins+" min"}</b><span>de hojas de cálculo e informes que no habéis tenido que hacer</span></li></ul>`}
 function wTend(){const b=$("#w-tend");if(!b)return;const M=dirMeses(6),mx=Math.max(1,...M.map(x=>x.kg));
  b.innerHTML=`<div class="dirtr dirtr6" role="img" aria-label="Kilos de los últimos 6 meses: ${M.map(x=>x.lab+" "+fmt(x.kg)+" kg").join(", ")}">${M.map(x=>`<div class="dirm"><span class="dirv">${kgCorto(x.kg,mx)}</span><i style="--k:${(x.kg/mx).toFixed(3)}"><s style="--r:${x.kg?x.resto/x.kg*100:0}%"></s></i><small>${esc(x.lab)}</small></div>`).join("")}</div>`}
-function wCumple(){const b=$("#w-cumple");if(!b)return;const C=dirCumple();
- b.innerHTML=`<div class="wn big">${C.ok}<small> de ${C.tot} fracciones al día</small></div>${C.pel.length?`<p class="wsub dirwarn">${esc(T[C.pel[0].k].n)}: ${C.pel[0].dd} días sin entrega a gestor${C.pel[0].dd>=150?" (máximo 6 meses)":""}.</p>`:`<p class="wsub">Sin residuos peligrosos pendientes de entregar.</p>`}`}
 function wCal(){const b=$("#w-cal");if(!b)return;const q=dirCalidad(dirData("mes"));
  b.innerHTML=`<div class="dircal"><b class="n${q.nota}">${q.nota}</b><div><p><b>${q.s}/100</b></p><ul><li>${q.pes} % pesado</li><li>${q.dias} días con datos</li><li>${q.grp}/${q.G} ${esc(GP.toLowerCase())}</li></ul></div></div>`}
 {const wr=wRender;wRender=function(){const r=wr.apply(this,arguments);try{wDir();wValor();wTend();wCumple();wCal()}catch(e){}return r};try{wDir();wValor();wTend();wCumple();wCal()}catch(e){}}

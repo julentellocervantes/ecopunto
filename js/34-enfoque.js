@@ -90,7 +90,7 @@ function arrRender(){let b=$("#arr");const h=$("#kpis")||$("#p1 .hhead");if(!h)r
  const P=arrPasos(),hechos=P.filter(p=>p.ok).length,demo=recs.some(r=>String(r.id)[0]==="s");
  if(ARR.off()||demo||hechos===P.length||esEquipo()){if(b)b.remove();return}
  if(!b){b=document.createElement("section");b.id="arr";b.className="arr";b.setAttribute("aria-labelledby","arrt");(($("#kpis"))||h).before(b)}
- b.innerHTML=`<div class="arrh"><div><h2 id="arrt">Primeros pasos</h2><p>${hechos} de ${P.length} hechos · en unos minutos la app queda lista para tu organización.</p></div>
+ b.innerHTML=`<div class="arrh"><div><h2 id="arrt">Primeros pasos</h2><p>${hechos} de ${P.length} hechos</p></div>
   <button type="button" class="arrx">Ocultar</button></div>
   <div class="arrbar" role="progressbar" aria-label="Primeros pasos" aria-valuemin="0" aria-valuemax="${P.length}" aria-valuenow="${hechos}"><i style="width:${hechos/P.length*100}%"></i></div>
   <ol class="arrl${P.length===6?" seis":""}" id="arrl">${P.map((p,i)=>`<li class="${p.ok?"ok":i===P.findIndex(q=>!q.ok)?"next":""}"><button type="button" data-a="${i}"${p.ok?' aria-disabled="true"':""}><span class="arrn" aria-hidden="true">${p.ok?"✓":i+1}</span><span class="arrtx"><b>${esc(p.t)}</b><small>${p.ok?"Hecho":esc(p.d)}</small></span>${p.ok?"":'<span class="arrgo" aria-hidden="true">→</span>'}</button></li>`).join("")}</ol>
@@ -99,14 +99,12 @@ function arrRender(){let b=$("#arr");const h=$("#kpis")||$("#p1 .hhead");if(!h)r
  b.querySelector(".arrmas").onclick=()=>{ARR.open=!ARR.open;arrRender();const m=$("#arr .arrmas");if(m)m.focus()};
  b.querySelector(".arrx").onclick=()=>{S.set("ep_arr_off",true);b.remove();toast("Primeros pasos ocultos. Todo sigue en Ajustes y en cada sección.")};
  b.querySelectorAll("[data-a]").forEach(x=>x.onclick=()=>{const p=P[+x.dataset.a];if(p&&!p.ok)p.go()})}
-/* Con la lista a la vista, los indicadores a cero sobran: se esconden hasta la primera recogida */
-{const kr0=kpiRender;kpiRender=function(){const r=kr0.apply(this,arguments);const b=$("#kpis");if(b&&!recs.length)b.innerHTML="";return r}}
 {const wr2=wRender;wRender=function(){const r=wr2.apply(this,arguments);try{arrRender()}catch(e){}return r}}
 /* El paso «informe» se marca al descargar el PDF */
 document.addEventListener("click",e=>{if(e.target.closest("#dpdf")&&!ARR.rep()){S.set("ep_rep1",true);setTimeout(()=>{try{arrRender()}catch(e){}},50)}},true);
 /* Los demás pasos se revisan al volver al Inicio y al cerrar Ajustes */
 {const g2=go;go=function(i){const r=g2.apply(this,arguments);if(i===0)try{arrRender()}catch(e){}return r}}
-try{arrRender();kpiRender()}catch(e){}
+try{arrRender()}catch(e){}
 
 /* v23 · El asistente de organización (#onb) es un diálogo modal: Escape lo cierra (como su ×)
    y el foco vuelve a donde estaba, p. ej. al paso de «Primeros pasos» que lo abrió. */

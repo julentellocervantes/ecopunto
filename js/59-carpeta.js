@@ -108,9 +108,6 @@ function cpIr(){cpAbre("carp")}
 /* En el piloto la carpeta se ve (lo que no entra es descargarla): sobra la línea de arriba y no se esconde la caja */
 {const b0=pilBloquea;pilBloquea=function(){const r=b0.apply(this,arguments),c=$("#dircum"),b=c&&c.closest("#p4 .dash>*");if(b)b.removeAttribute("data-plbloq");return r}}
 {const b0=plnBalance;plnBalance=function(){if(plnPil()&&["dir","carp"].includes($("#p4").dataset.v)){const n=$("#plnb");if(n)n.remove();return}return b0.apply(this,arguments)}}
-/* Inicio: el widget dice lo mismo que la carpeta */
-wCumple=function(){const b=$("#w-cumple");if(!b)return;const C=cpData(),f=C.falta[0];
- b.innerHTML=`<div class="wn big">${C.ok}<small> de ${C.tot} listo</small></div><p class="wsub">${f?`<b>${f.n}.</b> <span>${cpHtml(f)}</span>`:"Lista para enseñar."}</p>`};
 /* «Qué hacer ahora» (y el PDF para dirección): cuánto le falta a la carpeta, si no hay nada más urgente */
 {const a0=dirAcciones;dirAcciones=function(){const A=a0.apply(this,arguments);try{if(A.length<4&&recs.length){const n=cpData().falta.length;if(n)A.push([1,n===1?"A la carpeta de auditoría le falta 1 cosa.":`A la carpeta de auditoría le faltan ${n} cosas.`,"Ver la carpeta",cpIr,1])}}catch(e){}return A}}
 /* Orden de «Para dirección»: primero las cifras y la carpeta; el resto se coloca detrás sin huecos */

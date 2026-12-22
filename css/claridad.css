@@ -13,10 +13,6 @@ html:not(.vt) .pane.on,html:not(.vt)[data-dir] .pane.on{animation:none}
 .pane.on :is(.acts,.cols,.dash,.stats,.badges)>*,.pane>h1,.pane.on>h1::after{animation:none!important}
 .sst .sbar i,.sbar i{animation:none!important}
 html[data-pro] #wg>.w{animation:none!important}
-/* Las tarjetas no son botones: no se levantan al pasar por encima */
-html:not([data-calm])[data-pro] :is(#wg>.w,#wg:not(.edit)>.w:not(.lift),.tb>.tbw>.box,.tb>.tbw:not(.tblift)>.box,.stat):hover,
-html[data-pro] :is(#wg>.w,.dash>.box,.cols>.box):hover{transform:none;box-shadow:var(--lift)!important}
-html:not([data-calm])[data-pro] :is(#wg>.w,.tbw):hover .wh .wi{transform:none}
 
 /* ---------- 2. Asas de mover: solo al personalizar ---------- */
 .tbh{display:none!important}
@@ -98,3 +94,142 @@ html[data-th="noche"] #p4 .dash>.cpbox>h3:first-child,html[data-th="lima"] #p4 .
 }
 html[data-pro] #p4 .cpbox>h3 small{font:700 .95rem/1 var(--sans);opacity:.75;margin-left:4px}
 html[data-pro] #p4 .cpbox>h3>span[data-noi18n]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(52vw,420px)}
+
+/* ---------- 6. Inicio ---------- */
+/* Titular: cómo va hoy. «Personalizar» es un botón pequeño, a la derecha */
+html[data-pro] #p1 .hhead{flex-wrap:nowrap!important;align-items:flex-start;gap:12px;margin-bottom:16px}
+#p1 .hh1{flex:1 1 auto}
+html[data-pro] #p1 .hhead h1{margin:2px 0 0!important;text-transform:none!important;font-size:clamp(2rem,1.4rem + 2.6vw,3.1rem)!important;line-height:.98!important;text-wrap:balance}
+html[data-pro] #p1 .hhead h1::after{display:none!important}
+.h0s{margin:7px 0 0;color:var(--dim);font-size:1rem;line-height:1.35}
+html[data-pro] .wedit{flex:none;width:44px;min-height:44px;padding:0;justify-content:center;margin:0!important}
+.wedit>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wedit[aria-pressed="true"]{width:auto;padding:0 14px}
+.wedit[aria-pressed="true"]>span{position:static;width:auto;height:auto;clip-path:none}
+/* Tarjetas: el título en la letra de la marca y nada delante */
+html[data-pro] #wg>.w{padding:18px;overflow:visible}
+html[data-pro] #wg .wh{padding:0;margin:0 0 14px;min-height:28px;gap:8px 12px}
+html[data-pro] #wg.edit .wh{padding-right:34px}
+html[data-pro] #wg .wh .wi{display:none}
+html[data-pro] :is(#wg>.w .wh h2,.tbw .wh h2){font:900 1.5rem/1.05 var(--disp)!important;letter-spacing:.01em!important}
+html[data-pro] #wg .wh .wlk{font-size:.9rem!important;padding:8px 0}
+html[data-pro] #wg .wh .wlk::after{content:none!important}
+@media (max-width:560px){html[data-pro] #wg>.w{padding:16px}}
+
+/* Anotar: ocho residuos en el móvil y diez en el ordenador; el resto, con un toque */
+.qmas{display:block;margin:-2px 0 12px;padding:6px 0;min-height:36px}
+@media (max-width:899px){.qt:not(.todo)>[data-mv]{display:none}}
+@media (min-width:900px){.qt:not(.todo)>[data-pc]{display:none}.qmas.solomv{display:none}}
+html[data-pro] .qform .qps button{border-style:solid!important;border-color:var(--pline)!important}
+
+/* ¿Dónde va?: escribir, hacer una foto o escanear, en dos líneas */
+#p1 .w-find .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html[data-pro] #p1 .w-find .quick .qa{min-height:52px;padding:8px 10px;justify-content:center;gap:8px;font-size:.92rem;line-height:1.15;text-align:left;background:var(--field)!important;color:var(--ink)!important;border:1px solid var(--pline)!important}
+#p1 .w-find .quick .phm{grid-column:1/-1}
+#p1 .w-find .quick .phm:empty,#p1 .w-find .phm:empty{display:none}
+html[data-pro] .tryrow>span{text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:600}
+
+/* ---------- 7. El mes ---------- */
+.mm{display:grid;gap:20px 30px}
+.mm1,.mm2{min-width:0}
+.mmk{margin:0;font-weight:700;color:var(--dim);line-height:1}
+.mmk b{font:900 3.3rem/.9 var(--disp);color:var(--ink);letter-spacing:.005em}
+.mmd{margin:8px 0 0;font-size:.98rem;color:var(--ink)}
+/* Un trozo por residuo, con el color de su contenedor y 2 px de aire */
+.mmb{display:flex;gap:2px;height:14px;margin:16px 0 12px;border-radius:7px;overflow:hidden}
+.mmb i{min-width:3px;background:var(--c)}
+.mmb i.ot,.mml i.ot{background:color-mix(in srgb,var(--ink) 34%,var(--paper))}
+.mml{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px 16px;font-size:.95rem}
+.mml li{display:flex;align-items:center;gap:7px}
+.mml i{flex:none;width:11px;height:11px;border-radius:3px;background:var(--c)}
+.mm2{margin:0;display:grid;gap:14px;align-content:start}
+.mm2>div{display:grid;gap:5px;padding-top:12px;border-top:1px solid var(--pline)}
+.mm2 dt{font-size:.95rem;color:var(--dim)}
+.mm2 dd{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}
+.mm2 dd b{font:900 1.6rem/1 var(--disp);letter-spacing:.01em}
+.mm2 dd small{grid-column:1/-1;font-size:.92rem;color:var(--dim)}
+.mm2 dd b:last-of-type:nth-last-child(2):not(:has(~.mmed)){grid-column:1/-1}
+.mmed{position:relative;display:block;height:10px;border-radius:5px;background:color-mix(in srgb,var(--verde) 18%,var(--paper));overflow:visible}
+.mmed i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--verde)}
+.mmed i.pr{background:color-mix(in srgb,var(--verde) 42%,var(--paper))}
+.mmed s{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink)}
+@media (min-width:900px){html[data-pro] #wg>.w[data-w="mes"] .mm{grid-template-columns:1.15fr 1fr}.mm2>div:first-child{border-top:0;padding-top:0}}
+
+/* ---------- 8. La carpeta, en pequeño ---------- */
+html[data-pro] #wg>.w[data-w="cumple"]{padding:0!important;background:none!important;border:0!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:stretch}
+html[data-pro] #wg>.w[data-w="cumple"] .wh{align-self:flex-start;max-width:100%;margin:0;padding:10px 18px 9px;background:var(--carton);border:2px solid var(--canto);border-bottom:0;border-radius:14px 14px 0 0;position:relative;top:2px;z-index:1;min-height:0;gap:14px}
+html[data-pro] #wg.edit>.w[data-w="cumple"] .wh{padding-right:44px}
+html[data-pro] #wg>.w[data-w="cumple"] .wh h2{font-size:1.32rem!important}
+html[data-pro] #wg>.w[data-w="cumple"] .wh .wlk{padding:0;color:var(--ink);opacity:.85}
+html[data-th="noche"] #wg>.w[data-w="cumple"] .wh :is(h2,.wlk),html[data-th="lima"] #wg>.w[data-w="cumple"] .wh :is(h2,.wlk){color:#F6F1E6!important}
+#w-cumple{flex:1;display:flex;background:var(--carton);border:2px solid var(--canto);border-radius:0 16px 16px 16px;padding:10px 20px 12px 10px;box-shadow:0 14px 30px -18px rgba(31,26,20,.6)}
+.mchoja{flex:1;position:relative;background:var(--hoja);border-radius:3px;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;box-shadow:0 1px 0 rgba(31,26,20,.2),3px 4px 0 rgba(31,26,20,.1)}
+.mct{display:flex;align-items:center;gap:14px;width:100%}
+.mct .cpseg{flex:1}
+.mcn{margin:0;font-weight:700;color:var(--dim);white-space:nowrap}
+.mcn b{font:900 2.5rem/.9 var(--disp);color:var(--ink)}
+.mcf{margin:0;line-height:1.4}
+.mcf b{display:block}
+.mcf>span{color:var(--dim)}
+.mchoja .wmini{margin:auto 0 0}
+
+/* ---------- 9. El cierre del día: un tique ---------- */
+#wg>.w[data-w="dia"]{--rasga:14px}
+html[data-pro] #wg>.w[data-w="dia"]{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:18px 18px 26px!important;isolation:isolate}
+/* El papel, y el borde de abajo cortado */
+html[data-pro] #wg>.w.tbw[data-w="dia"]::before{content:""!important;position:absolute;inset:0 0 9px;width:auto;height:auto;z-index:-1;background:var(--hoja);border:1px solid var(--hojal);border-bottom:0;border-radius:4px 4px 0 0;box-shadow:0 -1px 0 rgba(255,255,255,.4) inset,0 16px 26px -22px rgba(31,26,20,.7)}
+html[data-pro] #wg>.w.tbw[data-w="dia"]::after{content:"";position:absolute;inset:auto 0 1px;height:9px;border-radius:0;z-index:-1;background:conic-gradient(from 135deg at top,var(--hoja) 90deg,#0000 0) 50% -1.4px/var(--rasga) 100%,conic-gradient(from 135deg at top,var(--hojal) 90deg,#0000 0) 50% 0/var(--rasga) 100%}
+html[data-pro] #wg>.w[data-w="dia"] .wh{margin-bottom:10px}
+.tk{padding-top:12px;border-top:2px dashed var(--hojal)}
+.tki{margin:0 0 8px;font-size:.98rem;line-height:1.4;color:var(--tinta2)}
+.tkl{list-style:none;margin:0;padding:0}
+.tkl li{display:flex;align-items:center;gap:8px;min-height:50px;font-size:1.02rem}
+.tkl li>b{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+:is(.tkf,.tkya) li,.tkya li{min-height:32px!important}
+.tkya{margin-bottom:12px}
+.tkn{display:flex;align-items:center;gap:10px;min-width:0;font-weight:700;line-height:1.15}
+label.tkn{min-height:44px;cursor:pointer}
+.tkn input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--verde)}
+/* La línea de puntos que lleva del concepto a la cifra */
+.tkp{flex:1 1 12px;min-width:8px;height:2px;margin-top:8px;background:radial-gradient(circle,color-mix(in srgb,var(--ink) 45%,transparent) 1px,transparent 1.2px) 0 50%/7px 2px repeat-x}
+.tks{flex:none;display:flex;align-items:center;gap:2px}
+.tks button{width:36px;height:44px;border:0;background:none;border-radius:10px;font:700 1.35rem/1 var(--sans);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.tks button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.tkq{display:flex;align-items:center;gap:3px;height:40px;padding:0 7px 0 4px;border:1.5px solid color-mix(in srgb,var(--ink) 34%,transparent);border-radius:9px;background:var(--paper);font-size:.9rem;font-weight:700;color:var(--dim)}
+.tkq:focus-within{border-color:var(--ink);box-shadow:0 0 0 2px var(--ring)}
+html[data-pro] .tkq input{width:2.7rem;min-height:0;height:36px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;outline:0;text-align:right;font:700 1.05rem/1 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+.tkl li[data-k]:not(.on) :is(.tkn>span,.tks){opacity:.62}
+.tkl li[data-k]:not(.on) .tkq{border-style:dashed}
+.tkt{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:8px 0 14px;padding-top:12px;border-top:2px dashed var(--hojal);font-weight:700}
+.tkt b{font:900 2.1rem/1 var(--disp);letter-spacing:.01em}
+.tk>.btn{width:100%;margin:0}
+.tk>.lnk{display:block;margin:4px auto 0;min-height:40px}
+.tkh{display:flex;align-items:center;gap:9px;margin:0 0 6px;font-size:1.1rem}
+.tkc1{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--verde);color:#fff}
+.tkb{margin:0;display:flex;flex-wrap:wrap;gap:0 18px}
+.tkb .lnk{min-height:40px;text-align:left}
+.tkf .tkt{margin-bottom:4px}
+.tkap p{margin:0;line-height:1.45}
+.tkn5{display:flex;align-items:center;gap:12px;margin-top:12px!important;font-weight:700}
+.tkn5 .cpseg{flex:0 1 180px}
+/* Los departamentos: quién ha anotado ya */
+.tkg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.tkg button{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:4px 12px;border:1.5px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:19px;background:var(--paper);color:var(--ink);font:700 .93rem/1.1 var(--sans);cursor:pointer}
+.tkg button svg{color:var(--verde)}
+.tkg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tkg button[aria-pressed="true"] svg{color:inherit}
+/* Dos semanas: lleno, anotado; a rayas, sin anotar; en gris, cerrado */
+.tkcal{margin-top:14px;padding-top:12px;border-top:2px dashed var(--hojal)}
+.tkd,.tkw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.tkd{margin-bottom:4px;font-size:.85rem;font-weight:700;color:var(--dim)}
+.tkw>*{display:grid;place-items:center;height:34px;border:1.5px solid transparent;border-radius:9px;background:none;font:700 .95rem/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);padding:0}
+.tkw button{cursor:pointer}
+.tkw .ok{background:color-mix(in srgb,var(--verde) 24%,var(--hoja))}
+.tkw .no{border:1.5px dashed color-mix(in srgb,var(--ink) 60%,transparent)}
+.tkw :is(.ce,.fu){color:var(--dim);font-weight:500}
+.tkw .fu{opacity:.55}
+.tkw .ho{border:2px solid var(--ink)}
+.tkw button[aria-pressed="true"]:not(.ho){background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tkw button:hover{border-color:var(--ink)}
+.tkcal+.tkb{margin-top:6px;justify-content:center;text-align:center}
+.tkcal+.tkb .lnk{text-align:center}

@@ -14,8 +14,7 @@ function proApply(){const on=proOn(),h=document.documentElement;h.toggleAttribut
  try{if(typeof BG!=="undefined"&&BG.run)BG.run(!on&&!calm)}catch(e){}
  if(typeof applyLabels==="function")applyLabels();
  if(typeof home==="function"&&$("#wg .wh"))try{home()}catch(e){}
- try{kpiRender()}catch(e){}proSeg();if(typeof tbAll==="function")setTimeout(tbAll,40)}
-function proSeg(){}
+ if(typeof tbAll==="function")setTimeout(tbAll,40)}
 
 /* ---------- Textos: titular y saludo de oficina ---------- */
 {const al0=applyLabels;applyLabels=function(){al0.apply(this,arguments);const h0=$("#h0");
@@ -23,7 +22,8 @@ function proSeg(){}
 {const ho0=home;home=function(){const r=ho0.apply(this,arguments);if(proOn()){const hg=$("#hg");
  if(hg){const loc={en:"en-GB",ca:"ca-ES"}[typeof LANG==="string"?LANG:"es"]||"es-ES",d=new Date().toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long"});hg.textContent=(CFG.nombre?CFG.nombre+" · ":"")+d.charAt(0).toUpperCase()+d.slice(1)}}return r}}
 
-/* ---------- Franja «Indicadores clave» bajo el titular (solo en estilo profesional) ---------- */
+/* ---------- Las cifras del mes ----------
+   v51 · Las enseña la tarjeta del mes de Inicio (js/68-inicio.js); #kpis queda como el sitio donde van los avisos de arriba */
 function kpiCalc(){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),M0=new Date(y,m,1).getTime(),P0=new Date(y,m-1,1).getTime(),
  el=n.getTime()-M0,P1=Math.min(M0,P0+el),
  cur=recs.filter(r=>r.ts>=M0),cmp=compOk(P0,P1),prv=cmp?recs.filter(r=>r.ts>=P0&&r.ts<P1):[],
@@ -36,30 +36,7 @@ function kpiDelta(a,b,pts){if(b===null||b===undefined||a===null)return"";if(pts)
   return`<em class="kpd ${d>0?"up":"dn"}">${d>0?"▲":"▼"} ${fmt(Math.abs(d))} pts</em>`}
  if(!b)return"";const d=(a-b)/b*100;if(d>300){const x=a/b;return`<em class="kpd up">▲ ×${x>=10?Math.round(x):fmt(x)}</em>`}if(Math.abs(d)<1)return`<em class="kpd eq">= igual</em>`;
  return`<em class="kpd ${d>0?"up":"dn"}">${d>0?"▲":"▼"} ${Math.round(Math.abs(d))} %</em>`}
-function kpiRender(){const b=$("#kpis");if(!b)return;if(!proOn()){b.innerHTML="";return}const k=kpiCalc(),pct=k.goal?Math.round(k.kg/k.goal*100):0,fpct=k.goal?Math.round(k.fc/k.goal*100):0,
- eur=v=>Math.round(v).toLocaleString("es-ES")+" €",n=new Date();
- const T=[
-  ["Recogido este mes",fmt(k.kg)+" kg",kpiDelta(k.kg,k.kgP),`${k.n} registros`],
-  ["Tasa de separación",k.sep===null?"—":Math.round(k.sep)+" %",kpiDelta(k.sep,k.sepP,true),"kilos que no van a resto"],
-  ["CO2 evitado",fmt(k.co2)+" kg",kpiDelta(k.co2,k.co2P),"según los factores de Ajustes"],
-  k.pers?["Kilos por persona",fmt(k.kg/k.pers)+" kg",kpiDelta(k.kg/k.pers,k.kgP/k.pers),`${k.pers} personas`]:["Ahorro estimado",eur(k.eur),kpiDelta(k.eur,k.eurP),"frente a tirarlo todo a resto"],
-  ["Objetivo del mes",pct+" %",k.kg>0&&!k.fce?`<em class="kpd ${fpct>=100?"up":"dn"}">previsión ${fpct} %</em>`:`<em class="kpd eq">${k.kg>0?"previsión en unos días":"aún sin registros"}</em>`,`${fmt(k.kg)} de ${fmt(k.goal)} kg`],
-  ["Participación",typeof CLASES!=="undefined"&&CLASES.length?`${Math.min(k.grp,CLASES.length)} <span class="kpof">/ ${CLASES.length}</span>`:String(k.grp),"",`${(typeof GP==="string"?GP:"grupos").toLowerCase()} han anotado este mes`]].filter(t=>t[0]!=="Participación"||typeof CLASES==="undefined"||CLASES.length!==1);/* v49 · con un solo grupo no dice nada */
- b.innerHTML=`<h2 class="vh">Indicadores clave</h2><p class="kpcap">${n.getDate()===1?"Hoy empieza el mes.":`Del 1 al ${n.getDate()} de ${n.toLocaleDateString("es-ES",{month:"long"})}${k.cmp?", comparado con los mismos días del mes anterior.":"."}`}</p><div class="kpg">${T.map(t=>`<button type="button" class="kpt" title="${esc(t[3])}"><small>${esc(t[0])}</small><b>${t[1]}</b>${t[2]}</button>`).join("")}</div>`;
- b.querySelectorAll(".kpt").forEach(x=>x.onclick=()=>tab(3));kpiCount(b)}
-/* v20 · Al abrir la app las cifras de los indicadores suben desde cero (menos de un segundo).
-   Solo en los primeros segundos (luego se repintan sin animar), y nunca con movimiento reducido o modo calma.
-   Al terminar se deja el texto exacto que calculó la app. */
-function kpiCount(b){const now=performance.now();if(!kpiCount.t)kpiCount.t=now;if(now-kpiCount.t>2500)return;
- if(matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.hasAttribute("data-calm"))return;
- b.querySelectorAll(".kpt b").forEach(el=>{const tn=el.firstChild;if(!tn||tn.nodeType!==3)return;
-  const m=tn.nodeValue.match(/^(\d{1,3}(?:\.\d{3})*(?:,\d+)?)(.*)$/s);if(!m)return;
-  const raw=m[1],dec=(raw.split(",")[1]||"").length,v=parseFloat(raw.replace(/\./g,"").replace(",","."));if(!(v>0))return;
-  const t0=performance.now(),D=900,f=t=>{if(!tn.isConnected)return;const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);
-   tn.nodeValue=(k<1?(v*e).toLocaleString("es-ES",{minimumFractionDigits:dec,maximumFractionDigits:dec}):raw)+m[2];if(k<1)requestAnimationFrame(f)};
-  requestAnimationFrame(f)})}
-(function(){const h=$("#p1 .hhead");if(!h||$("#kpis"))return;const s=document.createElement("section");s.className="kpis";s.id="kpis";s.setAttribute("aria-label","Indicadores clave");h.after(s)})();
-{const wr0=wRender;wRender=function(){wr0.apply(this,arguments);try{kpiRender()}catch(e){}}}
+(function(){const h=$("#p1 .hhead");if(!h||$("#kpis"))return;const s=document.createElement("div");s.id="kpis";s.hidden=true;h.after(s)})();
 
 /* ---------- Arranque (v18: sin selector de estilo) ---------- */
 (function proInit(){try{localStorage.removeItem("ep_estilo");localStorage.removeItem("ep_adv")}catch(e){}/* v19: todas las funciones siempre visibles (ya no hay modo sencillo) */

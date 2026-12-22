@@ -2,7 +2,7 @@
    v5 · Inicio con widgets · selector de espacio en el logo · modo pantalla
    ===================================================================== */
 var WDEF={/* id: [título en organización, título personal, icono, enlace] */
- find:["¿Dónde va?","¿Dónde va?","🔎",""],meta:["Meta del mes","Tu meta del mes","🎯","Balance"],quick:["Anotar recogida","Anotar recogida","⚖️","Formulario completo"],
+ find:["¿Dónde va?","¿Dónde va?","🔎",""],meta:["Meta del mes","Tu meta del mes","🎯","Balance"],quick:["Anotar recogida","Anotar recogida","⚖️","Más opciones"],
  liga:["Liga del mes","","🥇","Liga"],part:["Participación","","✓",""],
  last:["Últimas recogidas","Lo último que has anotado","♻️","Todo"],
  aten:["Necesita atención","","⚠️",""],reco:["Próximas recogidas","","🗑️",""],ahorro:["Ahorro estimado","","🎯","Cifras"],team:["Tu equipo","","🔗",""],bins:["Contenedores","Contenedores","🗑️",""],tip:["Consejo del día","Consejo del día","💡",""],app:["Lo que puedes hacer","Lo que puedes hacer","🛠",""],mes:["Este mes","","♻️","Balance"],inf:["Informe del mes","Tu resumen del mes","📄",""],inv:["Equipos","","💻","Abrir"],mapa:["Mapa del edificio","","🔳","Abrir"]};
@@ -52,9 +52,8 @@ function qSave(){const i=$("#qkg"),raw=i.value.trim().replace(",","."),kg=parseF
  if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>10000){i.classList.add("bad");toast("Escribe los kilos, por ejemplo 2,5");i.focus();return}
  i.classList.remove("bad");i.value="";const t=WQK.t,it={id:rid(),ts:Date.now(),clase:R.c,zona:R.z,tipo:t,kg,reuse:false,est:false};fx($("#qsv"));
  if(cloud()){cloudAdd(it);return}recs.unshift(it);saveLocal();rsum();home();const c=co2(it);toast("✓ Guardado: "+fmt(kg)+" kg de "+T[t].n.toLowerCase()+(c>0?" · "+fmt(c)+" kg CO2 evitados":""))}
-/* Últimas recogidas */
-function wLast(){const b=$("#w-last");if(!b)return;b.innerHTML=recs.slice(0,5).map(r=>`<div class="rec"><span aria-hidden="true">${T[r.tipo].e}</span><span>${esc(T[r.tipo].n)}<small>${(esc(r.clase)+" · "+esc(zonaL(r.zona))+" · ")}${ago(r.ts)}</small></span><b>${r.est?"≈ ":""}${fmt(r.kg)} kg</b></div>`).join("")||`<p class="wempty">Aún no hay nada anotado. Usa <b>Anotar rápido</b> cuando vacíes una papelera.</p>`}
-/* Semana a semana (8 semanas) */
+/* v51 · La tarjeta del mes, las últimas recogidas y la carpeta las pinta js/68-inicio.js */
+function wMes(){}function wLast(){}function wCumple(){}
 /* Consejo */
 function wTip(next){const ids=TON.length?TON:Object.keys(T),t=T[ids[(Math.floor(Date.now()/DAY)+TIPI)%ids.length]],p=$("#htip");p.innerHTML=`<span class="wtc" style="--c:${t.c}" aria-hidden="true">${t.e}</span><span><b>${esc(t.n)}</b>${esc(t.t)}</span>`;if(next&&!calm){p.classList.remove("flip");void p.offsetWidth;p.classList.add("flip")}}
 /* Organización: liga, participación, atención y equipo */

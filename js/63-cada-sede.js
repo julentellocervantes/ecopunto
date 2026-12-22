@@ -40,7 +40,7 @@ function conTodo(f,t,a){if(!SDX)return f.apply(t,a||[]);const o=SDX,v=sdFoto();S
  /* Balance y sus descargas: la sede elegida arriba */
  envuelve(["panel","rep","pvr","dirView","dirPdf","dirCsv12","dirCsvGrupos","anPDF","anXLSX","csrdPDF","csrdXLSX","v9EsgView","gesRender","gCuadre","dirCumView","cpArma","hisFiltra"],(f,t,a)=>conSede(sdVista(),f,t,a));
  /* Inicio, avisos y pantalla: la sede de este dispositivo */
- envuelve(["home","wRender","kpiRender","rsum","comoUltima","cuPinta","kioRender","avList"],(f,t,a)=>conSede(sdFija(),f,t,a));
+ envuelve(["home","wRender","rsum","comoUltima","cuPinta","kioRender","avList"],(f,t,a)=>conSede(sdFija(),f,t,a));
  /* Lo que compara sedes, siempre con todas */
  envuelve(["sedView","sedRanking","sedAlertas","sedCsv","sedTexto","wSedes","wReto","retView","retScore","planUso"],conTodo);
  const boton=i=>{const b=$(i);if(!b||!b.onclick||b.onclick.sd)return;const h=b.onclick;b.onclick=function(){return conSede(sdVista(),h,this,arguments)};b.onclick.sd=1};
