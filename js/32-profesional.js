@@ -1,8 +1,8 @@
 /* =====================================================================
    v17 · Estilo profesional
    Para empresas y oficinas la app se pone «de trabajo»: misma identidad que la web
-   (letra stencil y colores de los contenedores), pero sin sombras de cómic, sin fondo
-   animado y con un panel de indicadores arriba del Inicio.
+   (letra stencil y colores de los contenedores), pero sin sombras de cómic y sin fondo
+   animado.
    · v18: es el único estilo (el «divertido» se retiró).
    · El atributo html[data-pro] se pone antes de pintar (script del <head> de index.html).
    · Estilos en css/profesional.css.

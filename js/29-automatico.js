@@ -53,8 +53,10 @@ function auPace(){const n=new Date(),dim=new Date(n.getFullYear(),n.getMonth()+1
 function auBehind(O){const el=auPace();return el<.33?[]:O.filter(o=>o.v<o.t*el*.6)}
 
 /* ---------- Contenedores por vaciar y pedido al gestor ---------- */
+/* ¿Hay un gestor al que pedirle que venga? Si los residuos van al contenedor de la calle, no */
+function auGestor(){const q=cpQuien();return q==="gestor"||q==="mixto"||!!auCfg().gn||!q&&!sinGrupos()}
 function auDue(){const L=[];try{mapLoad();MAP.pl.forEach(p=>p.it.forEach(b=>{const s=binSt(b);if(s.s==="due")L.push((b.n||T[b.t].n)+(b.n&&b.n!==T[b.t].n?" ("+T[b.t].n.toLowerCase()+")":"")+" · "+p.n)}))}catch(e){}
- if(!L.length){TON.forEach(k=>{const f=FRQ[T[k].f];if(!f)return;if(tarde(ritTipo(k)))L.push(T[k].n)})}
+ if(!L.length){TON.forEach(k=>{const f=FRQ[T[k].f];if(!f)return;if(tardeT(ritTipo(k)))L.push(T[k].n)})}
  return L}
 function auPedText(L){const c=auCfg();return`${auF("Hola")}${c.gn?" "+c.gn:""}:\n\n${auF("Os escribimos de {0}. Necesitamos una recogida de:",auOrg())}\n${L.map(x=>"- "+auTx(x)).join("\n")}\n\n${auF("La dirección y el horario son los de siempre. Si necesitáis algo más, decídnoslo.")}\n\n${auF("Gracias.")}`}
 function auPed(){const c=auCfg(),L=auDue();
@@ -102,8 +104,8 @@ function auRun(){if(!$("#hav")||!recs)return;[auRep,auSem,auReto].forEach(f=>{tr
 {const al0=avList;avList=function(){const L=al0.apply(this,arguments),ic={"🗑":"aubin","⚠":"warn","🏅":"trophy"};L.forEach(x=>{if(ic[x.ic])x.ic=xic(ic[x.ic])});
  try{const c=auCfg(),now=Date.now();
   auLog().filter(e=>now-e.ts<3*DAY&&e.a!=="ped").forEach(e=>L.push({id:"au:"+e.id,k:"auto",ic:xic(e.ic||"auto"),t:e.t,d:e.d,a:{au:e.a,id:e.id,lb:"Abrir"}}));
-  if(c.ped&&!(c.pd&&now-c.pd<3*DAY)){const D=auDue();if(D.length)L.push({id:"ped:"+Math.floor(now/DAY),k:"auto",ic:xic("autruck"),t:"Pedir recogida al gestor",d:D.length===1?"1 contenedor por vaciar":D.length+" contenedores por vaciar",a:{au:"ped",lb:"Preparar"}})}
-  const B=auBehind(auObj());if(B.length)L.push({id:"obj:"+auYm(now)+":"+B.map(o=>o.g).join(","),k:"auto",ic:xic("autarget"),t:"Objetivos del mes",d:B.length===1?B[0].g+" va por detrás de su objetivo":B.length+" "+GP.toLowerCase()+" van por detrás de su objetivo",a:{au:"obj",lb:"Ver"}});
+  if(c.ped&&auGestor()&&!(c.pd&&now-c.pd<3*DAY)){const D=auDue();if(D.length)L.push({id:"ped:"+Math.floor(now/DAY),k:"auto",ic:xic("autruck"),t:"Pedir recogida al gestor",d:D.length===1?"1 contenedor por vaciar":D.length+" contenedores por vaciar",a:{au:"ped",lb:"Preparar"}})}
+  const B=sinGrupos()?[]:auBehind(auObj());if(B.length)L.push({id:"obj:"+auYm(now)+":"+B.map(o=>o.g).join(","),k:"auto",ic:xic("autarget"),t:"Objetivos del mes",d:B.length===1?B[0].g+" va por detrás de su objetivo":B.length+" "+GP.toLowerCase()+" van por detrás de su objetivo",a:{au:"obj",lb:"Ver"}});
   auAnom().forEach(x=>{x.k="auto";L.push(x)})}catch(e){}
  return L}}
 {const ao=avOpen;avOpen=function(){ao.apply(this,arguments);const d=XD&&XD.d;if(!d)return;const L=avList();

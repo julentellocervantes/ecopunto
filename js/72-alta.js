@@ -23,7 +23,7 @@ $("#alneg").addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowDown:1,Arr
 const alParte=x=>x.replace(/\p{L}{11,}/gu,w=>{let m=0;for(let i=3;i<w.length-3;i++)if(/[aeiouáéíóú]/i.test(w[i-1])&&/[^aeiouáéíóú]/i.test(w[i])&&/[aeiouáéíóú]/i.test(w[i+1])&&Math.abs(i-w.length/2)<Math.abs(m-w.length/2))m=i;return m?w.slice(0,m)+"\u00ad"+w.slice(m):w});
 /* sobre un contenedor claro (el amarillo), el dibujo va en oscuro */
 const alClaro=c=>{const[r,g,b]=h2(c);return(r*299+g*587+b*114)/1000>150};
-const alBin=k=>`<li style="--b:${T[k].c}"><span class="alb${alClaro(T[k].c)?" albc":""}"><svg class="bin" viewBox="0 0 30 36" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span aria-hidden="true">${T[k].e}</span></span><small>${esc(alParte(cpTr(tipoC(k))))}</small></li>`;
+const alBin=k=>`<li>${cubo(k)}<small>${esc(alParte(cpTr(tipoC(k))))}</small></li>`;
 function alCalle(){if(!OB)return;const n=$("#obn").value.trim(),r=$("#alrot"),u=$("#alcub"),c=obCfg(),L=OB.sec?Object.keys(T).filter(k=>tipoOn(c,k)):[];
  r.textContent=n||cpTr("Vuestro nombre");r.classList.toggle("sin",!n);r.style.setProperty("--k",Math.max(12,r.textContent.length));
  const key=L.join();if(u.dataset.k!==key){const ya=new Set((u.dataset.k||"").split(","));u.dataset.k=key;u.innerHTML=L.map(alBin).join("");let i=0;L.forEach((k,j)=>{if(!ya.has(k)){const li=u.children[j];li.classList.add("nu");li.style.setProperty("--i",i++)}})}

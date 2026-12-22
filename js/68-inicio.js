@@ -130,11 +130,15 @@ wLast=function(){const b=$("#w-last");if(!b)return;
   const b=INV.filter(it=>needW(it)&&!it.bor&&!it.sal).length;if(b)mas("bor:"+b,"inv","warn",b===1?"1 equipo sin borrar":`${b} equipos sin borrar`,"Hay que borrar sus datos antes de darles salida","inv","Ver");
   if(ZONAS.length>1&&recs.length>9&&!parado()){const u={},h=Date.now()-14*DAY;recs.forEach(r=>{if(!(u[r.zona]>=r.ts))u[r.zona]=r.ts});const Z=zonasV().filter(z=>!(u[z]>h));
    if(Z.length)mas("zona:"+Z.join(),"zona","warn",Z.length===1?zonaL(Z[0]):`${Z.length} zonas sin recogidas`,Z.length===1?"Sin recogidas en 2 semanas":Z.map(zonaL).join(", "),"anota","Anotar")}
-  if(!cloud()&&sb&&recs.length>4&&SP.id!=="demo"&&!S.get("ep_alta",null))mas("local","nube","warn","Los datos solo están en este dispositivo","Compartid la organización y no se perderán aunque cambiéis de móvil","nube","Compartir")}catch(e){}return L}}
+  /* Mientras toque la copia de seguridad, ese aviso ya dice que los datos solo están aquí */
+  if(!cloud()&&sb&&recs.length>4&&SP.id!=="demo"&&!S.get("ep_alta",null)&&!L.some(x=>x.k==="bk"))mas("local","nube","warn","Los datos solo están en este dispositivo","Compartid la organización y no se perderán aunque cambiéis de móvil","nube","Compartir")}catch(e){}return L}}
 {const u0=auAct;auAct=function(a){if(a.au==="cola"){flush().then(pull);return}if(a.au==="inv"){tab(2);eView("inv");return}if(a.au==="nube"){openOnb();obGo(2);return}return u0.apply(this,arguments)}}
 wAten=function(){const b=$("#w-aten");if(!b)return;const L=avList();b.closest(".w").toggleAttribute("data-sin",!L.length);
  b.innerHTML=L.length?`<ul class="wat">${L.slice(0,3).map(x=>`<li><button type="button"><span aria-hidden="true">${x.ic}</span><span><b>${esc(x.t)}</b> <small>${esc(x.d)}</small></span></button></li>`).join("")}</ul>${L.length>3?`<button type="button" class="lnk">Ver los ${L.length} avisos</button>`:""}`:"";
  b.querySelectorAll("button").forEach(x=>x.onclick=()=>avOpen())};
+
+/* En el móvil, «Buscar» en el teclado lo cierra: debajo está la respuesta */
+q.addEventListener("keydown",e=>{if(e.key==="Enter"&&matchMedia("(pointer:coarse)").matches)q.blur()});
 
 /* ---------- Arranque ---------- */
 Object.entries(INI_P).forEach(([f,k])=>{const f0=window[f];if(typeof f0==="function")window[f]=function(){if(wState().h.includes(k)){INI_S.add(k);return}return f0.apply(this,arguments)}});

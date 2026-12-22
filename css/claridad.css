@@ -133,6 +133,27 @@ html[data-pro] #p1 .w-find .quick .qa{margin:0;min-height:54px;padding:8px 10px;
 #p1 .w-find .quick .qa .ic{color:var(--ink);--ic:color-mix(in srgb,var(--b,var(--azul)) 34%,var(--paper))}
 #p1 .w-find .quick .qa .ic .ink .p{fill:var(--ic)}
 #p1 .w-find .quick .phm{grid-column:1/-1}
+/* Con la respuesta en pantalla, va justo debajo de lo que se ha escrito; la foto y el código quedan detrás */
+.w-find:has(#out .res){outline:0;display:flex;flex-direction:column}
+.w-find:has(#out .res) .finder{display:contents}
+.w-find:has(#out .res) #out{order:1;margin-top:14px}
+.w-find:has(#out .res) .quick{order:2;margin-top:12px}
+.w-find:has(#out .res) .phm{order:3}
+.w-find:has(#out .res) .tryrow{display:none}
+/* Las sugerencias, en una fila que se desliza: la respuesta no se va de la pantalla */
+#p1 .w-find #sug:not(:empty){display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:2px 16px;scroll-padding:0 16px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16px calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 16px calc(100% - 28px),transparent)}
+#p1 .w-find #sug::-webkit-scrollbar{display:none}
+#p1 .w-find #sug .chip{flex:none;white-space:nowrap}
+/* La respuesta: el contenedor, grande y con su color */
+html[data-pro] #out .res{border-top:1px solid var(--line)!important;padding-top:18px!important}
+.rcab{display:flex;align-items:center;gap:16px;margin:0 0 14px}
+.rcab>div{min-width:0;flex:1;padding-bottom:2px}
+.rcab .alb{width:84px;flex:none}
+.rcab .alb .bin{width:78px;margin-top:-16px}
+.rcab .alb .ic{width:36px;height:36px}
+.rcab .alb>span{bottom:11px}
+html[data-pro] #out .rcab .tag{display:block;margin:0;padding:0;border:0;background:none;color:var(--ink);font:900 clamp(1.55rem,6.2vw,1.95rem)/1 var(--disp)!important;font-variation-settings:"opsz" 30;letter-spacing:0;text-transform:none;white-space:normal;overflow-wrap:break-word}
+html[data-pro] #out .rcab h2{margin:5px 0 0;color:var(--dim);font:600 1rem/1.25 var(--sans)!important;letter-spacing:0}
 #p1 .w-find .quick .phm:empty,#p1 .w-find .phm:empty{display:none}
 html[data-pro] .tryrow>span{text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:600}
 
@@ -513,3 +534,31 @@ html[data-pro] #obsec button[aria-checked="true"]{border-color:var(--verde)!impo
  html[data-pro] #obsec button:nth-child(n){grid-column:auto}
  .alcub{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 0}
 }
+
+/* ---------- 16. «Tu plan» ----------
+   Los 30 días del piloto a la vista y los planes sin nada encima. Va aparte de plan.css, que tiene el resto */
+#pldlg .plup{background:var(--verde);box-shadow:none;border-radius:var(--r3,16px);padding:18px}
+#pldlg .plup.fin{background:#A8321F}
+#pldlg .plupt{margin:0 0 10px;font:900 1.7rem/1 var(--disp);font-variation-settings:"opsz" 30}
+#pldlg .plup .plest,#pldlg .plup .plest.fin{margin:0 0 8px;color:#fff;font-weight:700}
+#pldlg .plupd{opacity:1}
+.pldias{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;max-width:340px;margin:0 0 10px}
+.pldias i{height:12px;border-radius:3px;border:1.5px solid rgba(255,255,255,.7)}
+.pldias i.on{background:#fff;border-color:#fff}
+.pgplans{gap:14px}
+html[data-pro] #pldlg .pgbadge{position:static;align-self:flex-start;justify-self:start;width:max-content;margin:0 0 4px}
+html[data-pro] #pldlg .plup .btn{outline:0;box-shadow:none}
+html[data-pro] #pldlg .plup .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+html[data-pro] #pldlg :is(#pgw>.v9h,.plnoh){margin:22px 0 12px}
+html[data-pro] #pldlg .pgpre b{font:900 2.5rem/.9 var(--disp);font-variation-settings:"opsz" 40}
+html[data-pro] #pldlg .pgplan>span{font-size:.92rem;line-height:1.35}
+.pgfalta{margin:10px 0;color:var(--dim)}
+html[data-pro] #pldlg .plno{gap:0;border-top:1px solid var(--hair)}
+html[data-pro] #pldlg .plno li{padding:11px 0;border:0;border-bottom:1px solid var(--hair);border-radius:0;background:none;opacity:1}
+html[data-pro] #pldlg .plno li .xic{color:var(--verde)}
+html[data-pro] #pldlg .plno li.plcorp .xic{color:var(--dim)}
+.plya{margin:14px 0}
+.plya>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font:700 1rem/1.3 var(--sans)}
+.plya>summary::after{content:"";width:8px;height:8px;margin-left:auto;border-right:2.5px solid var(--dim);border-bottom:2.5px solid var(--dim);transform:rotate(45deg) translate(-2px,-2px)}
+.plya[open]>summary::after{transform:rotate(-135deg)}
+.plya>summary::-webkit-details-marker{display:none}

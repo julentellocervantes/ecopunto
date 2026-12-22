@@ -90,6 +90,8 @@ function ritmo(L,f,fijo){const n=f<7?diasAb():9;if(!L.length)return{last:0,el:0,
  return{last,el:diasHab(last,Date.now(),n),ev,n:ds.length}}
 /* Un solo día anotado no marca un ritmo: se espera el triple, y lo ocasional (una caja de electrónica) no se reclama */
 const tarde=(r,x)=>r.last>0&&(r.n>1||(r.ev<14&&r.el>r.ev*3))&&r.el>Math.max(r.ev*(x||1.15),r.ev+.5);
+/* Lo de cada día no va con retraso si la última fue ayer: hoy aún no se ha cerrado */
+const tardeT=r=>tarde(r)&&(r.ev>=2||isoD(r.last)<isoD(Date.now()-DAY));
 const ritTipo=k=>ritmo(recs.filter(r=>r.tipo===k),FRQ[T[k].f]);
 /* Momento en que vencerá (para el aviso en segundo plano) */
 function vence(r,f){const n=f<7?diasAb():9;let t=r.last,q=r.ev*DAY;for(let i=0;i<800&&q>0;i++){const d=new Date(t),e=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime(),h=e-t;if(cierra(t,n)){t=e;continue}if(h>=q)return t+q;q-=h;t=e}return t}

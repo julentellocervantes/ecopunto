@@ -33,12 +33,14 @@ function pagoEstado(p){if(p.src!=="pago")return"";const f=p.hasta?new Date(p.has
  if(p.st==="past_due")return`<p class="plav pgfail">No se ha podido cobrar la última cuota. Revisad la tarjeta en «Gestionar suscripción» para no perder el plan.</p>`;
  return`<p class="pgok"><b>${p.hasta?"Pagado con tarjeta":"Plan activo"}</b>${p.st==="trialing"?` · <span>prueba gratuita</span>`:""}${f?` · <span>${p.st==="trialing"?"primer cobro el":"se renueva el"} ${esc(f)}</span>`:""}</p>`}
 function pagoBloque(p){if(p.src==="pago")return`${pagoEstado(p)}${pagoUrl(PAGOS_APP.portal)?`<a class="btn ghost" id="pgportal" href="${esc(PAGOS_APP.portal)}" target="_blank" rel="noopener">Gestionar suscripción y facturas</a>`:""}`;
- const L=["esencial","empresa"],viva=k=>pagoUrl(PAGOS_APP[k].mes)||pagoUrl(PAGOS_APP[k].ano),alg=L.some(viva);
- const ano=n=>Math.round(n*10),sg=planSugerido(),rec=L.includes("empresa")?"empresa":L[0];
+ /* Con un plan ya elegido no se vuelve a vender ese ni uno más pequeño: solo el siguiente */
+ if(p.id==="empresa"||p.id==="corporativo")return PLANES[p.id].p===null?"":`<p class="pgfalta"><span>¿Aún no lo habéis contratado?</span> <button type="button" class="lnk" data-pide="${p.id}:mes">Contratar ${PLANES[p.id].p} €/mes</button></p>`;
+ const L=p.id==="esencial"?["empresa"]:["esencial","empresa"],viva=k=>pagoUrl(PAGOS_APP[k].mes)||pagoUrl(PAGOS_APP[k].ano),alg=L.some(viva);
+ const ano=n=>Math.round(n*10),[sg,mot]=typeof planMotivo==="function"?planMotivo():[planSugerido(),""],rec=L.includes("esencial")&&sg==="esencial"&&sinGrupos()?"esencial":"empresa";/* a un comercio pequeño se le destaca el que le basta */
  const ins={esencial:["Anotar, mapa 3D, balance e informe en PDF","Sin fecha de fin: seguís con todo lo del piloto","1 sede y hasta 100 personas"],
   empresa:["Todo lo de Esencial","La carpeta de auditoría y el informe ESG, para descargar","Hasta 5 sedes, equipos y RAEE"]};
- return`<h4 class="v9h">Elegid plan y seguid hoy mismo</h4>${cloud()||!alg?"":`<p class="hint">Para que el pago se asocie solo a vuestra organización, conectadla antes (Ajustes → Compartir datos). Si no, escribidnos el correo con el que pagasteis.</p>`}
- <div class="pgplans">${L.map(k=>`<div class="pgplan${k===rec?" pgrec":""}" data-k="${k}">${k===rec?`<p class="pgbadge">El más completo</p>`:k===sg?`<p class="pgbadge pgfit">Encaja con vuestro uso</p>`:""}<b class="pgnom">${esc(PLANES[k].n)}</b><span>${esc(PLANES[k].tag)}</span>
+ return`<h4 class="v9h">${p.id==="esencial"?"El siguiente plan":"Elegid plan y seguid hoy mismo"}</h4>${cloud()||!alg?"":`<p class="hint">Para que el pago se asocie solo a vuestra organización, conectadla antes (Ajustes → Compartir datos). Si no, escribidnos el correo con el que pagasteis.</p>`}
+ <div class="pgplans">${L.map(k=>`<div class="pgplan${k===rec?" pgrec":""}" data-k="${k}">${k===sg?`<p class="pgbadge${k===rec?"":" pgfit"}">El que os encaja</p>`:k==="empresa"?`<p class="pgbadge${k===rec?"":" pgfit"}">El más completo</p>`:""}<b class="pgnom">${esc(PLANES[k].n)}</b><span>${esc(k===sg&&mot||PLANES[k].tag)}</span>
  <p class="pgpre"><b>${PLANES[k].p} €</b><small>/mes</small></p><p class="pgwin">${esc(PLANES[k].win)}</p>
  <ul class="pgben">${(ins[k]||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
  <button type="button" class="pgver" data-pgver="${k}" aria-expanded="false" aria-controls="pgdet">Ver ventajas y lo que desbloquea</button>

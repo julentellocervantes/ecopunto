@@ -58,8 +58,7 @@ function decFin(){let b=$("#pilfin");const t=dirPil(),d=t&&(t.quedan<=5||t.acaba
  $("#pilfininf").onclick=decPdf;$("#pilfinpl").onclick=()=>planAbre();$("#pilfinx").onclick=()=>{S.set("ep_pilfin",k);b.remove();document.body.classList.remove("pilfin")}}
 SPK.add("ep_pilfin");SPK.add("ep_pide");
 {const w0=wRender;wRender=function(){const r=w0.apply(this,arguments);try{decFin()}catch(e){}return r}}
-/* …y en «Tu plan» */
-{const g0=planGancho;planGancho=function(p){const h=g0.apply(this,arguments);if(!h||p.id!=="piloto"||!decTienes())return h;return h.replace(/(<button type="button" class="btn" id="plupcta">[^<]*<\/button>)/,'<div class="plupb">$1<button type="button" class="btn" id="plinf">Informe del piloto (PDF)</button></div>')}}
+/* …y en «Tu plan» (el botón lo pone planGancho, en 45-plan.js) */
 {const s0=planSel;planSel=function(){const r=s0.apply(this,arguments),b=$("#plinf");if(b)b.onclick=decPdf;
  /* con un plan contratado, el mismo informe sirve para aprobar la renovación */
  const t=$("#pldlg .plbtns");if(t&&planGet().id!=="piloto"&&!t.querySelector("#plren")&&decTienes()){const n=document.createElement("button");n.type="button";n.id="plren";n.className="btn ghost";n.textContent="Informe para renovar (PDF)";n.onclick=decPdf;t.prepend(n)}return r}}

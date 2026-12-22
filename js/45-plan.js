@@ -77,20 +77,19 @@ function planTodo(){try{planLateral();planAjustes();if($("#pldlg"))planAbre(true
 /* ---------- Diálogo «Tu plan» ---------- */
 function planAbre(re){const p=planGet(),pl=PLANES[p.id],col=PLAN_COL[p.id],av=planAvisos(p.id),u=planUso(),sg=planSugerido();
  const inc=PLAN_INC.filter(r=>r[col]),no=PLAN_INC.filter(r=>!r[col]);
- let est="";
- if(p.id==="piloto"){const t=planPiloto(p);est=t.acabado?`<p class="plest fin">Terminó el ${esc(planFecha(t.fin))}.</p>`:`<p class="plest"><span>Día ${Math.min(PLAN_PIL_DIAS,t.van+1)} de ${PLAN_PIL_DIAS}</span> · <span>termina el ${esc(planFecha(t.fin))}</span></p><span class="sbar plbar"><i style="--p:${Math.min(1,(t.van+1)/PLAN_PIL_DIAS)}"></i></span>`}
- else est=`<p class="plest">Desde el ${esc(planFecha(new Date(p.ini+"T00:00:00")))}</p>`;
+ const pil=p.id==="piloto",est=pil?"":`<p class="plest">Desde el ${esc(planFecha(new Date(p.ini+"T00:00:00")))}</p>`,avs=av.filter(a=>!/^El piloto gratuito ha terminado/.test(a));/* eso ya lo dice la cabecera */
  const lim=(pl.sedes||pl.pers)?`<div class="pluso">${pl.sedes?`<div><small>Sedes</small><b>${u.sedes} de ${pl.sedes}</b><span class="sbar"><i style="--p:${Math.min(1,u.sedes/pl.sedes)}"></i></span></div>`:""}${pl.pers?`<div><small>Personas</small><b>${u.pers?u.pers+" de "+pl.pers:"Sin indicar"}</b><span class="sbar"><i style="--p:${Math.min(1,u.pers/pl.pers)}"></i></span></div>`:""}</div>`:"";
  const opts=Object.keys(PLANES).map(k=>`<option value="${k}"${k===p.id?" selected":""}>${esc(PLANES[k].n)} · ${esc(planPrecio(PLANES[k]))}</option>`).join("");
  const upg=p.id==="empresa"?"corporativo":sg==="corporativo"?"corporativo":"empresa",ucol=PLAN_COL[upg];
- const html=`<div class="plcab"><div><p class="pltag">${esc(pl.tag)}</p><p class="plnom">${esc(pl.n)}</p><p class="plpre">${esc(planPrecio(pl))}</p></div>${est?`<div class="plestw">${est}</div>`:""}</div>
- <p class="wsub">${esc(pl.win)}</p>${lim}
- ${av.map(a=>`<p class="plav">${esc(a)}</p>`).join("")}
+ const html=`${pil?"":`<div class="plcab"><div><p class="pltag">${esc(pl.tag)}</p><p class="plnom">${esc(pl.n)}</p><p class="plpre">${esc(planPrecio(pl))}</p></div><div class="plestw">${est}</div></div>
+ <p class="wsub">${esc(pl.win)}</p>`}
  ${planGancho(p)}
- ${p.id==="piloto"||av.length?`<p class="plsg"><span>Por lo que usáis, os encaja el plan</span> <b>${esc(PLANES[sg].n)}</b> · <span>${esc(planPrecio(PLANES[sg]))}</span><small>${typeof planMotivo==="function"?esc(planMotivo()[1]):""}</small></p>`:""}
+ ${pil&&!avs.length?"":lim}
+ ${avs.map(a=>`<p class="plav">${esc(a)}</p>`).join("")}
+ ${!pil&&av.length?`<p class="plsg"><span>Por lo que usáis, os encaja el plan</span> <b>${esc(PLANES[sg].n)}</b> · <span>${esc(planPrecio(PLANES[sg]))}</span><small>${typeof planMotivo==="function"?esc(planMotivo()[1]):""}</small></p>`:""}
  <div id="pgslot"></div>
  ${no.length?`<h4 class="v9h plnoh">Lo que desbloqueáis con ${esc(PLANES[upg].n)}</h4><ul class="plno">${no.map(r=>`<li${r[ucol]?"":` class="plcorp"`}>${xic("lock")}<span><b>${esc(r[0])}</b>${PLAN_BEN[r[0]]?`<small>${esc(PLAN_BEN[r[0]])}</small>`:""}</span>${r[ucol]?"":`<em>Corporativo</em>`}</li>`).join("")}</ul>`:""}
- <h4 class="v9h">Ya incluido en vuestro plan</h4><ul class="plinc">${inc.map(r=>`<li>${esc(r[0])}</li>`).join("")}</ul>
+ <details class="plya"${pil?"":" open"}><summary>Ya incluido en vuestro plan</summary><ul class="plinc">${inc.map(r=>`<li>${esc(r[0])}</li>`).join("")}</ul></details>
  <div class="plbtns"><a class="btn ghost" href="${PLAN_WEB}#planes" target="_blank" rel="noopener">Comparar todos los planes</a><a class="btn ghost" href="${PLAN_WEB}#contacto" target="_blank" rel="noopener">${p.id==="piloto"?"Hablar con nosotros":"Cambiar de plan o pedir factura"}</a></div>
  ${planPuede()?`<details class="plcfg"><summary>¿Ya tenéis otro plan contratado?</summary><div class="field"><label for="plsel">Plan de la organización</label><select id="plsel">${opts}</select></div><p class="hint">Solo cambia lo que se muestra aquí y la cuota de «Coste y retorno».</p></details>`:""}
  <p class="foot">Precios sin IVA, por organización. El piloto trae lo principal y el resto se activa al contratar. En los planes de pago no se corta nada: si algo no entra, os lo decimos aquí.</p>`;
@@ -113,14 +112,16 @@ const PLAN_BEN={
  "Carpeta de auditoría y cumplimiento (Ley 7/2022)":"Todo lo que os puede pedir un inspector o un auditor, en una descarga.",
  "Piloto automático, liga y retos por departamento":"El equipo compite por reciclar mejor, sin que tengáis que empujar.",
  "Formación para el equipo de cada sede":"Sesiones para que cada sede lo use bien desde el primer día."};
-/* Gancho de arriba: por qué subir de plan ahora */
+/* Gancho de arriba: cómo va el piloto, con sus 30 días a la vista, o por qué subir de plan */
 function planGancho(p){if(p.src==="pago"&&p.id!=="esencial")return"";let t="",d="";
- if(p.id==="piloto"){const k=planPiloto(p);
-  if(k.acabado){t="Vuestro piloto ha terminado";d="Todo lo que habéis anotado sigue guardado. Elegid un plan y recuperáis todo al momento, más lo que el piloto no traía."}
-  else{t=k.quedan<=1?"Último día de piloto":`Os quedan ${k.quedan} días de piloto`;d="Contratad hoy y seguid sin cortes: no perdéis nada y desbloqueáis la carpeta de auditoría, el informe ESG y los equipos y RAEE."}}
+ if(p.id==="piloto"){const k=planPiloto(p),van=Math.min(PLAN_PIL_DIAS,k.van+1);
+  return`<div class="plup plpil${k.acabado?" fin":""}"><div><p class="plupt">${k.acabado?"Vuestro piloto ha terminado":k.quedan<=1?"Último día de piloto":`Os quedan ${k.quedan} días de piloto`}</p>
+  <span class="pldias" aria-hidden="true">${Array.from({length:PLAN_PIL_DIAS},(_,i)=>`<i${i<van||k.acabado?' class="on"':""}></i>`).join("")}</span>
+  ${k.acabado?`<p class="plest fin">Terminó el ${esc(planFecha(k.fin))}.</p>`:`<p class="plest"><span>Día ${van} de ${PLAN_PIL_DIAS}</span> · <span>termina el ${esc(planFecha(k.fin))}</span></p>`}
+  <p class="plupd">${k.acabado?"Todo lo que habéis anotado sigue guardado. Elegid un plan y recuperáis todo al momento.":"Lo que anotéis se queda con vosotros: al contratar seguís donde estabais."}</p></div>${typeof decTienes==="function"&&decTienes()?'<button type="button" class="btn" id="plinf">Informe del piloto (PDF)</button>':""}</div>`}
  else if(p.id==="esencial"){t=`Pasad a Empresa por ${PLANES.empresa.p-PLANES.esencial.p} € más al mes`;d="El informe ESG del año sale solo, con hasta 5 sedes comparadas, y descargáis la carpeta de auditoría."}
  else return"";
- return`<div class="plup${p.id==="piloto"&&planPiloto(p).acabado?" fin":""}"><div><p class="plupt">${esc(t)}</p><p class="plupd">${esc(d)}</p></div><button type="button" class="btn" id="plupcta">Ver planes y precios</button></div>`}
+ return`<div class="plup"><div><p class="plupt">${esc(t)}</p><p class="plupd">${esc(d)}</p></div><button type="button" class="btn" id="plupcta">Ver planes y precios</button></div>`}
 
 /* ---------- La cuota de «Coste y retorno» sale del plan ---------- */
 {const db=dirBiz;dirBiz=function(){const b=db.apply(this,arguments);if(BIZ.cuota===undefined){const pl=PLANES[planGet().id];b.cuota=pl.p===null?DIR_BIZ0.cuota:pl.p}return b}}

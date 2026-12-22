@@ -233,7 +233,7 @@ const AV0={full:true,idle:true,days:7,reto:true,push:false};
 function avCfg(){return Object.assign({},AV0,S.get("ep_al",{})||{})}
 function avList(){const c=avCfg(),L=[],now=Date.now();
  if(c.full){try{mapLoad();MAP.pl.forEach(p=>p.it.forEach(b=>{const s=binSt(b);if(s.s==="due")L.push({id:"b:"+p.id+":"+b.id+":"+Math.floor((s.last.ts)/DAY),k:"full",ic:"🗑",t:`${b.n||T[b.t].n} · ${p.n}`,d:`Toca vaciarlo: última recogida ${agoD(s.last.ts)}`,a:{bin:b}})}))}catch(e){}
-  if(!L.length)TON.forEach(k=>{const f=FRQ[T[k].f];if(!f)return;const R0=ritTipo(k),last=R0.last;if(tarde(R0))L.push({id:"t:"+k+":"+Math.floor(last/DAY),k:"full",ic:"🗑",t:T[k].n,d:`Recogida atrasada: la última fue ${agoD(last)}`,a:{tipo:k}})})}
+  if(!L.length)TON.forEach(k=>{const f=FRQ[T[k].f];if(!f)return;const R0=ritTipo(k),last=R0.last;if(tardeT(R0))L.push({id:"t:"+k+":"+Math.floor(last/DAY),k:"full",ic:"🗑",t:T[k].n,d:`Recogida atrasada: la última fue ${agoD(last)}`,a:{tipo:k}})})}
  if(c.idle&&CLASES.length>1&&recs.length){const lg={};recs.forEach(r=>lg[r.clase]=Math.max(lg[r.clase]||0,r.ts));const first=Math.min(...recs.map(r=>r.ts));
   CLASES.forEach(g=>{const l=lg[g]||0;if(now-(l||first)>c.days*DAY)L.push({id:"g:"+g+":"+Math.floor((l||first)/DAY),k:"idle",ic:"⚠",t:g,d:l?`Lleva ${Math.floor((now-l)/DAY)} días sin anotar`:"Aún no ha anotado nada",a:{grupo:g}})})}
  if(c.reto){xsLoad();XS.retos.forEach(r=>{const s=retState(r),left=dms(r.d1)+DAY-now;if(s==="act"&&left<2*DAY)L.push({id:"r:"+r.id+":end",k:"reto",ic:"🏅",t:r.n,d:left<DAY?"Último día del reto":"El reto termina mañana",a:{reto:1}});

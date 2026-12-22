@@ -79,13 +79,16 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&ENF.bar&&ENF.bar.classList.c
    ===================================================================== */
 const ARR={open:false,off:()=>!!S.get("ep_arr_off",false),rep:()=>!!S.get("ep_rep1",false)};
 function arrReal(){return recs.filter(r=>String(r.id)[0]!=="s")}
+const arrDias=()=>new Set(arrReal().map(r=>isoD(r.ts))).size;
 function arrPasos(){const nube=typeof cloud==="function"&&cloud();return[
- {k:"rec",t:"Anota tu primera recogida",d:"Elige el tipo, escribe los kilos y guarda.",ok:arrReal().length>0,go:()=>{const w=$('#wg>.w[data-w="quick"]');if(w){w.scrollIntoView({block:"center",behavior:"smooth"});const i=w.querySelector(".qkg");if(i)setTimeout(()=>i.focus({preventScroll:true}),350)}else tab(1)}},
- ...(+BIZ.nsed>1&&(!nube||ORG.is_admin)?[{k:"sed",t:"Crea vuestras sedes",d:"Cada una con sus zonas, su enlace y su QR.",ok:XS.sedes.length>1,go:()=>sedesEdit()}]:[]),
- {k:"qr",t:"Da de alta los contenedores e imprime sus QR",d:"Escaneando el QR se anota en dos toques.",ok:CFG.bins&&CFG.bins.length>0,go:()=>{if(typeof openCfg==="function"){openCfg();setTimeout(()=>{const l=$("#cfbl");if(l)l.scrollIntoView({block:"center"})},350)}}},
- {k:"eq",t:"Comparte la organización con tu equipo",d:"Todos los móviles suman en la misma liga e informe.",ok:nube,go:()=>{if(typeof openOnb==="function"){openOnb();if(typeof obGo==="function")obGo(2)}}},
- {k:"carp",t:"Mira qué os falta para una auditoría",d:"La carpeta se llena sola con lo que anotáis.",ok:!!S.get("ep_carp",0),go:()=>{if(typeof cpIr==="function")cpIr()}},
- {k:"inf",t:"Descarga tu primer informe",d:"Listo para dirección o una auditoría.",ok:ARR.rep(),go:()=>{tab(3);setView("inf")}}]}
+ {k:"rec",t:"Anotad la primera recogida",d:"Elegid el tipo, escribid los kilos y guardad.",ok:arrReal().length>0,go:()=>{const w=$('#wg>.w[data-w="quick"]');if(w){w.scrollIntoView({block:"center",behavior:"smooth"});const i=w.querySelector(".qkg");if(i)setTimeout(()=>i.focus({preventScroll:true}),350)}else tab(1)}},
+ ...(+BIZ.nsed>1&&(!nube||ORG.is_admin)?[{k:"sed",t:"Cread vuestras sedes",d:"Cada una con sus zonas, su enlace y su QR.",ok:XS.sedes.length>1,go:()=>sedesEdit()}]:[]),
+ /* En un comercio de pocas personas lo que cuesta es acordarse cada día: su segundo paso es el cierre del día, no los QR */
+ ...(sinGrupos()?[{k:"cie",t:"Cerrad el día con un toque",d:arrDias()<CD_MIN?`Con ${CD_MIN} días anotados, la app os propone lo de siempre y solo confirmáis.`:"La app os propone lo de siempre: revisadlo y confirmad.",ok:Object.keys(S.get("ep_cdia",null)||{}).length>0,go:()=>{tab(0);const w=$('#wg>.w[data-w="'+(arrDias()<CD_MIN?"quick":"dia")+'"]');if(w)w.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"})}}]:[
+ {k:"qr",t:"Dad de alta los contenedores e imprimid sus QR",d:"Escaneando el QR se anota en dos toques.",ok:CFG.bins&&CFG.bins.length>0,go:()=>{if(typeof openCfg==="function"){openCfg();setTimeout(()=>{const l=$("#cfbl");if(l)l.scrollIntoView({block:"center"})},350)}}}]),
+ {k:"eq",t:sinGrupos()?"Guardadlo en la nube":"Compartid la organización con el equipo",d:sinGrupos()?"Si cambiáis de móvil, no se pierde nada.":"Todos los móviles suman en la misma liga e informe.",ok:nube,go:()=>{if(typeof openOnb==="function"){openOnb();if(typeof obGo==="function")obGo(2)}}},
+ {k:"carp",t:"Mirad qué os falta para una auditoría",d:"La carpeta se llena sola con lo que anotáis.",ok:!!S.get("ep_carp",0),go:()=>{if(typeof cpIr==="function")cpIr()}},
+ {k:"inf",t:"Descargad el primer informe",d:"Listo para dirección o una auditoría.",ok:ARR.rep(),go:()=>{tab(3);setView("inf")}}]}
 function arrRender(){let b=$("#arr");const h=$("#kpis")||$("#p1 .hhead");if(!h)return;
  const P=arrPasos(),hechos=P.filter(p=>p.ok).length,demo=recs.some(r=>String(r.id)[0]==="s");
  if(ARR.off()||demo||hechos===P.length||esEquipo()){if(b)b.remove();return}
