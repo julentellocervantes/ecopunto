@@ -55,10 +55,13 @@ function xsLoad(){const k=xsKey();if(k===XSK)return;XSK=k;
 function xsCanEdit(){return !cloud()||!!ORG.is_admin}
 async function xsSave(){xsLoad();if(cloud()){S.set(xsKey(),XS);S.set("ep_xsq_"+ORG.code,1);xsRefresh();await xsPush()}else{S.set("ep_xs",XS);xsRefresh()}}
 const xsOld=e=>e&&(e.code==="PGRST202"||e.code==="42883"||/Could not find the function|does not exist/i.test(e.message||""));
-async function xsPush(){if(!xsCloud()||!ORG.is_admin)return;const code=ORG.code;if(!S.get("ep_xsq_"+code,0))return;
+/* v50 · Los envíos van uno detrás de otro: dos a la vez chocaban entre sí, y el segundo se perdía como si lo hubiera cambiado otra persona */
+let XSP=Promise.resolve();
+const xsPush=()=>XSP=XSP.then(xsPush1,xsPush1);
+async function xsPush1(){if(!xsCloud()||!ORG.is_admin)return;const code=ORG.code;if(!S.get("ep_xsq_"+code,0))return;const va=JSON.stringify(XS);
  const {data,error}=await sb.rpc("ep_xs_put",{p_code:code,p_data:XS,p_ver:XSV});
  if(error){if(xsOld(error)){XSOLD=true;return}if(error.code==="40001"){toast("Otra persona cambió los ajustes: se cargan los suyos");S.set("ep_xsq_"+code,0);await xsPull(true);return}if(!isNet(error))toast(errMsg(error));return}
- XSV=data;S.set("ep_xsv_"+code,XSV);S.set("ep_xsq_"+code,0)}
+ XSV=data;S.set("ep_xsv_"+code,XSV);/* si ha cambiado mientras viajaba, queda pendiente */if(JSON.stringify(XS)===va)S.set("ep_xsq_"+code,0)}
 async function xsPull(force){if(!xsCloud())return;const code=ORG.code,{data,error}=await sb.rpc("ep_xs_get",{p_code:code});
  if(!ORG||ORG.code!==code)return;
  if(error){if(xsOld(error))XSOLD=true;return}

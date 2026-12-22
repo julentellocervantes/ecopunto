@@ -102,6 +102,9 @@ function obMas(){const c=obCfg(),pe=Math.round(parseFloat($("#obpe").value)),w=O
 function obSedes(){const n=Math.round(+$("#obns").value);return n>1&&n<1000?n:1}
 /* Cuenta pedida: solo queda abrir el enlace del correo */
 function obEspera(email){const p=$("#obesp");$("#obespe").textContent=email;p.hidden=false;$("#obsb").hidden=true;p.previousElementSibling.hidden=true;$("#onb .obnav").hidden=true;$("#obl").hidden=false;$("#obl").className="btn";$("#obl").textContent="Seguir en este dispositivo";$("#onb").scrollTop=0;$("#obl").focus({preventScroll:true})}
+/* Con la sesión abierta, la organización se crea sin más */
+async function obCrea(){const r=await sb.rpc("ep_create_org",obOrg());if(r.error){$("#obm").textContent=errMsg(r.error);return}
+ obSave();S.set("ep_org",r.data.code);S.set("ep_orgc_"+r.data.code,Object.assign({},r.data,{admin_code:null}));try{sessionStorage.setItem("ep_lista",r.data.code)}catch(e){}obDone("org:"+r.data.code)}
 function obDone(msg){try{sessionStorage.setItem("ep_skip",msg||"1")}catch(e){}location.reload()}
 $("#obf").onclick=()=>{if(OB.st===0&&!$("#obn").value.trim()){toast("Escribe el nombre de tu organización");$("#obn").focus();return}
  if(OB.st===1&&(!lines($("#obgr").value).length||!lines($("#obz").value).length)){toast("Pon al menos un grupo y una zona");return}
@@ -115,9 +118,7 @@ $("#obcr").onclick=async()=>{const email=$("#obe").value.trim(),password=$("#obp
    if(error&&/invalid login/i.test(error.message||"")){m.innerHTML='<span>Ya hay una cuenta con ese correo, y esa no es su contraseña.</span> <button type="button" class="lnk" id="obol">He olvidado la contraseña</button>';$("#obol").onclick=()=>{$("#onb").hidden=true;cuOlvido(email)};return}}
   if(error){m.textContent=errMsg(error);if(typeof obFallo==="function")obFallo(error,email);return}
   if(!data.session){obSave();S.set("ep_alta",{e:email,f:isoD()});obEspera(email);return}
-  const r=await sb.rpc("ep_create_org",obOrg());
-  if(r.error){m.textContent=errMsg(r.error);return}
-  obSave();S.set("ep_org",r.data.code);S.set("ep_orgc_"+r.data.code,Object.assign({},r.data,{admin_code:null}));try{sessionStorage.setItem("ep_lista",r.data.code)}catch(e){}obDone("org:"+r.data.code)}
+  await obCrea()}
  catch(e){m.textContent="No he podido conectar con el servidor. Prueba de nuevo o sigue solo en este dispositivo.";$("#obl").hidden=false}finally{b.disabled=false}};
 $("#objb").onclick=async()=>{const code=$("#obj").value.trim().toUpperCase();if(!code)return;const {data,error}=await sb.rpc("ep_org",{p_code:code});if(error){$("#obm").textContent=errMsg(error);return}
  S.set("ep_seen",1);S.set("ep_org",data.code);S.set("ep_orgc_"+data.code,Object.assign({},data,{admin_code:null}));const r=S.get("ep_recs",[]);if(Array.isArray(r))S.set("ep_recs",r.filter(x=>String(x.id)[0]!=="s"));if(!S.get("ep_cfg",null)||/\(demo\)$/.test(CFG.nombre)){const c=defCfg({centro:"edu",empresa:"emp",oficina:"emp"}[data.kind]||"otr");c.nombre=data.name;S.set("ep_cfg",c)}obDone("join:"+data.code)};

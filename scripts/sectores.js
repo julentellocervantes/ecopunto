@@ -130,7 +130,7 @@ const S = [
   hd: "Cómo se empieza con un cliente",
   dia: [["Primero", "Abrís su organización.", "Nombre, sector y personas: salen puestos los residuos y las zonas de ese tipo de negocio."],
     ["Después", "Le mandáis el enlace.", "Su equipo entra con un código, sin cuentas ni contraseñas, y pega los QR."],
-    ["Luego", "Os quedáis como responsables.", "Con vuestra cuenta entráis en la de cada cliente y cambiáis de una a otra desde el panel."],
+    ["Luego", "Os quedáis como responsables.", "Con una sola cuenta pasáis de un cliente a otro desde el logo, y ahí mismo veis cómo va la carpeta de cada uno."],
     ["Al mes", "Le enseñáis su informe.", "Un PDF con lo que ha medido y lo que le falta. Es la mejor forma de que siga."]],
   dato: ["21.096 certificados", "ISO 14001 había en España en 2025. En cada uno, alguien reúne todos los años los registros de residuos, los gestores autorizados y las entregas con su documento."],
   datoFuente: ["ISO Survey 2025, recogido por DQS", "https://www.dqsglobal.com/es/acerca-de/sala-de-prensa/iso-survey-2025-las-certificaciones-iso-crecen-un-11-en-el-mundo-y-un-28-en-espana"],

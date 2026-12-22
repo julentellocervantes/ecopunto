@@ -201,3 +201,9 @@ body.pilfin #cierre{display:none}
 .rpl .field{margin:6px 0 4px 32px;max-width:320px}
 .rpv{margin:16px 0 0}.rpv:empty{display:none}
 @media (max-width:560px){.rph,.rpl .field{margin-left:0}.rph{grid-template-columns:minmax(0,1fr)}}
+
+/* Varias empresas con una cuenta: cómo va la carpeta de cada una, en el menú del logo */
+.spr small.spcp{color:var(--ink);font-weight:700}
+.spr small.spcp::before{content:"";display:inline-block;width:.62em;height:.62em;border-radius:50%;background:#15803d;margin-right:.45em}
+.spr small.spcp.ojo::before{background:#b45309}
+#obya{margin:0 0 14px;overflow-wrap:anywhere}

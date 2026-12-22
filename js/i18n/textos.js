@@ -2625,6 +2625,11 @@ window.I18N_TEXTOS=[
 ["Copiar invitación", "Copy invitation", "Copia la invitació", "Kopiatu gonbidapena"],
 ["Todo en orden. Nada pendiente.", "All in order. Nothing pending.", "Tot en ordre. Res pendent.", "Dena ondo. Ez dago ezer zain."],
 ["Escribe el PIN para quitar este espacio.", "Enter the PIN to remove this space.", "Escriu el PIN per treure aquest espai.", "Idatzi PINa espazio hau kentzeko."],
+["Panel de control", "Control panel", "Tauler de control", "Kontrol-panela"],
+["Se crea con tu cuenta", "Created with your account", "Es crea amb el teu compte", "Zure kontuarekin sortuko da"],
+["Usar otra", "Use another", "Fes-ne servir un altre", "Erabili beste bat"],
+["Abrir en este dispositivo", "Open on this device", "Obre en aquest dispositiu", "Ireki gailu honetan"],
+["Carpeta de auditoría: {0} de {1} ({2} {m})", "Audit folder: {0} of {1} ({2} {m})", "Carpeta d'auditoria: {0} de {1} ({2} {m})", "Auditoria-karpeta: {1}tik {0} ({m} {2})"],
 ["Aceite de motor usado", "Used engine oil", "Oli de motor usat", "Motor-olio erabilia"],
 ["Aceite de motor", "Engine oil", "Oli de motor", "Motor-olioa"],
 ["Filtros de aceite", "Oil filters", "Filtres d'oli", "Olio-iragazkiak"],
@@ -2931,6 +2936,8 @@ window.I18N_TEXTOS=[
 ["Vídeo: modo pantalla con la meta, la liga de departamentos y la maqueta del edificio girando planta a planta", "Video: screen mode with the target, the department league and the building model turning floor by floor", "Vídeo: mode pantalla amb la meta, la lliga de departaments i la maqueta de l'edifici girant planta a planta", "Bideoa: pantaila-modua, helburuarekin, sailen ligarekin eta eraikinaren maketa solairuz solairu biratzen"],
 ["Vídeo: se sube la foto de un plano dibujado a mano, EcoPunto encuentra ocho salas, se les pone nombre y el mapa se levanta en 3D", "Video: a photo of a hand-drawn plan is uploaded, EcoPunto finds eight rooms, they get names and the map rises in 3D", "Vídeo: es puja la foto d'un plànol dibuixat a mà, EcoPunto hi troba vuit sales, se'ls posa nom i el mapa s'aixeca en 3D", "Bideoa: eskuz marraztutako plano baten argazkia igotzen da, EcoPuntok zortzi gela aurkitzen ditu, izena jartzen zaie eta mapa 3Dn altxatzen da"],
 ["Vídeo: un plano dibujado a mano se convierte en salas con nombre y en el mapa 3D", "Video: a hand-drawn plan turns into named rooms and the 3D map", "Vídeo: un plànol dibuixat a mà es converteix en sales amb nom i en el mapa 3D", "Bideoa: eskuz marraztutako plano bat izendun gela eta 3D mapa bihurtzen da"],
+["¿Puede llevarlo una consultora para varias empresas?", "Can a consultancy run it for several companies?", "Ho pot portar una consultora per a diverses empreses?", "Aholkularitza batek hainbat enpresatarako eraman dezake?"],
+["Sí. Con una sola cuenta se crea la organización de cada cliente y se pasa de una a otra desde el logo, viendo cómo va la carpeta de auditoría de cada una. Cada empresa tiene sus datos, su equipo y su plan.", "Yes. With a single account you create each client's organisation and switch between them from the logo, seeing how each audit folder is doing. Each company has its own data, team and plan.", "Sí. Amb un sol compte es crea l'organització de cada client i es passa de l'una a l'altra des del logotip, veient com va la carpeta d'auditoria de cadascuna. Cada empresa té les seves dades, el seu equip i el seu pla.", "Bai. Kontu bakarrarekin bezero bakoitzaren erakundea sortzen da eta batetik bestera logotik pasatzen da, bakoitzaren auditoria-karpeta nola doan ikusita. Enpresa bakoitzak bere datuak, taldea eta plana ditu."],
 /* fin v50 */
 ];
 /* Palabras de búsqueda en cada idioma → contenedor */

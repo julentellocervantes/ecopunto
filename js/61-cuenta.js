@@ -123,6 +123,24 @@ try{orgBaja()}catch(e){}
   const b=document.createElement("button");b.type="button";b.className="wmini";b.id="eqentra";b.textContent="Entrar o crear mi cuenta";
   b.onclick=()=>{openSheet();setTimeout(()=>{const a=$("#adm");a.hidden=false;a.open=true;a.scrollIntoView({block:"start"});$("#ae").focus({preventScroll:true})},60)};n.append(" ",b)}}catch(e){}return r}}
 
+/* ---------- 6. Una cuenta, varias empresas (una consultora, un grupo con varios CIF) ---------- */
+const cuSesion=()=>sb?sb.auth.getSession().then(({data})=>data&&data.session||null,()=>null):Promise.resolve(null);
+/* Alta de la segunda: con la sesión abierta no se vuelve a pedir correo y contraseña */
+{const g0=obGo;obGo=function(i){const r=g0.apply(this,arguments);if(i===2&&sb)cuSesion().then(s=>{const v=s&&s.user&&s.user.email||"",F=["#obe","#obp"].map(x=>$(x).closest(".field"));let p=$("#obya");if(p)p.remove();OB.ses=!!v;F.forEach(f=>f.hidden=!!v);if(!v)return;
+  p=document.createElement("p");p.id="obya";p.innerHTML=`<span>Se crea con tu cuenta:</span> <b data-noi18n>${esc(v)}</b> <button type="button" class="lnk">Usar otra</button>`;F[0].before(p);
+  p.querySelector("button").onclick=()=>{OB.ses=false;p.remove();F.forEach(f=>f.hidden=false);$("#obe").focus()}});return r}}
+{const b=$("#obcr"),c0=b.onclick;b.onclick=async function(){if(!OB.ses)return c0.apply(this,arguments);const m=$("#obm");b.disabled=true;m.textContent="Creando…";
+ try{await obCrea()}catch(e){m.textContent="No he podido conectar con el servidor. Prueba de nuevo o sigue solo en este dispositivo.";$("#obl").hidden=false}finally{b.disabled=false}}}
+/* El menú del logo: las empresas de la cuenta, también en un ordenador nuevo, y cómo va la carpeta de cada una.
+   La de la empresa abierta se apunta al abrir el menú, que es por donde se cambia a otra */
+SPK.add("ep_cpres");
+{const o0=openSpm;openSpm=function(){const r=o0.apply(this,arguments),m=$("#spm")||$(".orov .orls");if(!m)return r;
+ try{if((!cloud()||ORG.is_admin)&&recs.some(x=>String(x.id)[0]!=="s")){const C=cpData();S.set("ep_cpres",{ok:C.ok,tot:C.tot,f:isoD()})}
+  if(SP.list.length>1)m.querySelectorAll("[data-sp]").forEach(b=>{const c=SP.peek(b.dataset.sp,"ep_cpres");if(c&&c.tot)b.querySelector(".tx").insertAdjacentHTML("beforeend",`<small class="spcp${c.ok<c.tot?" ojo":""}">Carpeta de auditoría: ${c.ok} de ${c.tot}${c.f===isoD()?"":` (${new Date(c.f+"T00:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"short"})})`}</small>`)})}catch(e){}
+ cuSesion().then(async s=>{if(!s||!m.isConnected)return;const {data}=await sb.rpc("ep_my_orgs"),ya=SP.list.map(x=>String(SP.peek(x.id,"ep_org")||"").toUpperCase()),L=(data||[]).filter(o=>!ya.includes(o.code));if(!L.length||!m.isConnected)return;
+  (m.querySelector(".sep")||m.querySelector("#ornew")).insertAdjacentHTML("beforebegin",`<h3 class="mvh3">Con tu cuenta</h3>${L.map((o,i)=>`<button type="button" class="spr" data-spo="${i}" style="--c:var(--azul)"><span class="av" data-noi18n>${esc((o.name.match(/\p{L}|\d/gu)||["?"]).slice(0,2).join("").toUpperCase())}</span><span class="tx"><b data-noi18n>${esc(o.name)}</b><small>Abrir en este dispositivo</small></span></button>`).join("")}`);
+  m.querySelectorAll("[data-spo]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const o=await cuOrg(L[+b.dataset.spo].code);if(MV.o)mvClose(true);spEntra(o,b)}catch(e){b.disabled=false;toast(errMsg(e))}})}).catch(()=>{});return r}}
+
 /* Bienvenida, Ajustes y enlace «Entrar» de la web */
 {const b=$("#wcu");if(b)b.onclick=()=>{enter();setTimeout(()=>cuEntrar(),calm?0:500)};const o=$("#aol");if(o)o.onclick=()=>{const m=$("#ae").value.trim();closeSheet();setTimeout(()=>cuOlvido(m),60)}}
 {const P=new URLSearchParams(location.search);if(P.has("entrar")){try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
