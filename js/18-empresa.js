@@ -204,7 +204,7 @@ function retEdit(r){if(!xsCanEdit()){toast("Solo un responsable puede crear reto
   if(!(await askPin("Escribe el PIN para guardar el reto.")))return;XS.retos=XS.retos.filter(x=>x.id!==R.id).concat([R]);await xsSave();xDlgClose();toast(r?"✓ Reto guardado":"✓ Reto creado: ¡a por ello!")}}
 FITL.push("#retb","#sedb .sdcmp");
 (function(){const lg=$("#lg");if(!lg||$("#retb"))return;const box=document.createElement("div");box.className="box org-only";box.dataset.s="cla";box.innerHTML=`<h3>Retos</h3><div id="retb" class="retb"></div>`;
- const first=$('#p4 .dash [data-s="cla"]');first.before(box)})();
+ lg.closest(".box").after(box)})();
 
 /* ---------- Widgets de Inicio: sedes y reto ---------- */
 WDEF.sedes=["Sedes","",xic("sede"),"Comparar"];WDEF.reto=["Reto",'',xic("trophy"),"Retos"];

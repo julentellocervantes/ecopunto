@@ -27,10 +27,10 @@ const v9kg=L=>L.reduce((a,r)=>a+r.kg,0);
 /* ---------- 1. Previsión del mes ---------- */
 function v9Fcast(){const n=new Date(),M0=v9mo(),dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate(),el=Math.max(.5,(Date.now()-M0)/DAY),mes=v9kg(recs.filter(r=>r.ts>=M0));
  const proj=mes/el*dim,pc=goal>0?proj/goal*100:0;return{mes,proj,pc,early:el<3||!mes,dim,el}}
-function v9FcText(f){f=f||v9Fcast();if(f.early)return "Aún es pronto para prever cómo acabará el mes.";
+function v9FcText(f){f=f||v9Fcast();if(goal>0&&f.mes>=goal)return `<span>Ya lleváis ${fmt(f.mes-goal)} kg más que el objetivo.</span> <b>¡Cumplido!</b>`;if(f.early)return "Aún es pronto para prever cómo acabará el mes.";
  return `<span>A este ritmo cerraréis el mes con unos ${fmt(f.proj)} kg, el ${Math.round(f.pc)} % del objetivo.</span> <b>${f.pc>=100?"¡Vais a cumplirlo!":f.pc>=80?"Os falta un empujón.":"Hará falta acelerar."}</b>`}
 function v9FcPaint(){const f=v9Fcast(),h=$("#hmx");if(h&&!h.querySelector(".v9fc")&&!f.early){const s=document.createElement("small");s.className="v9fc";s.innerHTML=v9FcText(f);h.appendChild(s)}
- const r=$("#rtxt");if(r){let e=$("#v9fcb");if(!e){e=document.createElement("p");e.id="v9fcb";e.className="v9fc";r.after(e)}e.innerHTML=v9FcText(f);e.classList.toggle("ok",!f.early&&f.pc>=100)}}
+ const r=$("#rtxt");if(r){let e=$("#v9fcb");if(!e){e=document.createElement("p");e.id="v9fcb";e.className="v9fc";r.after(e)}e.innerHTML=v9FcText(f);e.classList.toggle("ok",goal>0&&f.mes>=goal||!f.early&&f.pc>=100)}}
 
 /* ---------- 10. Rachas: semanas seguidas anotando ---------- */
 function v9Streak(g){const ws=new Set(recs.filter(r=>r.clase===g).map(r=>wkStart(r.ts)));let w=wkStart(Date.now());if(!ws.has(w))w-=7*DAY;let n=0;
@@ -129,12 +129,13 @@ function v9EsgView(){const b=$("#v9esg");if(!b)return;const ys=[...new Set(recs.
 
 /* ---------- 5. Resumen semanal para compartir ---------- */
 function v9WeekText(){const now=Date.now(),a=now-7*DAY,p=now-14*DAY,W=recs.filter(r=>r.ts>=a),P=recs.filter(r=>r.ts>=p&&r.ts<a),kg=v9kg(W),pk=v9kg(P),c2=W.reduce((x,r)=>x+co2(r),0);
- const g={};W.forEach(r=>g[r.clase]=(g[r.clase]||0)+r.kg);const top=Object.entries(g).sort((x,y)=>y[1]-x[1])[0];const ty={};W.forEach(r=>ty[r.tipo]=(ty[r.tipo]||0)+r.kg);const tt=Object.entries(ty).sort((x,y)=>y[1]-x[1]).slice(0,3);
+ const top=ligaDe(W)[0];const ty={};W.forEach(r=>ty[r.tipo]=(ty[r.tipo]||0)+r.kg);const tt=Object.entries(ty).sort((x,y)=>y[1]-x[1]).slice(0,3);
  const f=v9Fcast(),st=CLASES.map(c=>[c,v9Streak(c)]).sort((x,y)=>y[1]-x[1])[0],io=incOpen().length;
- const tr=x=>typeof i18nStr==="function"?i18nStr(x):x,L=[`${v9org()} · resumen de la semana`,"",kg?`Hemos separado ${fmt(kg)} kg en ${W.length} recogidas`+(pk>0?` (${kg>=pk?"+":"−"}${Math.abs(Math.round((kg/pk-1)*100))} % que la semana anterior).`:"."):"Esta semana aún no hay recogidas anotadas."];
+ const tr=x=>typeof i18nStr==="function"?i18nStr(x):x,L=[`${v9org()} · resumen de la semana`,"",kg?`Hemos recogido ${fmt(kg)} kg en ${W.length} recogidas`+(pk>0?` (${kg>=pk?"+":"−"}${Math.abs(Math.round((kg/pk-1)*100))} % que la semana anterior).`:"."):"Esta semana aún no hay recogidas anotadas."];
+ if(kg){const re=v9kg(W.filter(r=>r.tipo==="resto"));L.push(`Separado del resto: ${Math.round((kg-re)/kg*100)} %.`)}
  if(kg)L.push(`CO2 evitado: unos ${fmt(c2)} kg, como ${fq(c2/0.15)} km en coche.`);
  if(tt.length){const li=tt.map(([k,v])=>`${T[k].n} ${fmt(v)} kg`).join(", ");L.push(tr("Lo que más:")+" "+(typeof i18nList==="function"?i18nList(li):li)+".")}
- if(top&&CLASES.length>1)L.push(`Lidera la semana: ${top[0]} con ${fmt(top[1])} kg.`);
+ if(top&&CLASES.length>1)L.push(`Lidera la semana: ${top[0]} con ${fmt(top[1])} kg separados.`);
  if(st&&st[1]>=2)L.push(`Mejor racha: ${st[0]}, ${st[1]} semanas seguidas anotando.`);
  L.push(`Meta del mes: ${fmt(f.mes)} de ${fmt(goal)} kg`+(f.early?".":`; a este ritmo llegaremos al ${Math.round(f.pc)} %.`));
  if(io)L.push(`Avisos de contenedores abiertos: ${io}.`);

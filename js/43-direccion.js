@@ -139,14 +139,16 @@ function dirView(){const box=$("#dirsum");if(!box)return;const per=dirAuto(),d=d
  box.innerHTML=`<div class="dirbar"><label for="dirper">Periodo</label><select id="dirper">${dirOpc().map(([k,l])=>`<option value="${k}"${k===per?" selected":""}>${l}</option>`).join("")}</select>
   <span class="dircmp">${d.cmp?"Comparado con "+esc(dirCmpLabel(d.p)):"Aún no hay un periodo anterior completo con el que comparar"}</span></div>${dirKpis(d)}
   <p class="dirfr" id="dirfr">${esc(dirFrase(d))}</p>${ly}${proj}
-  <div class="dirbt"><button type="button" class="btn" id="dirpdf">PDF de una página</button><button type="button" class="btn ghost" id="dircp">Copiar resumen</button><button type="button" class="btn ghost" id="dircsv">CSV de 12 meses</button><button type="button" class="btn ghost" id="dircsvg">CSV por ${esc(GL.toLowerCase())} y mes</button></div>`;
+  <div class="dirbt"><button type="button" class="btn" id="dirpdf">PDF de una página</button><button type="button" class="btn ghost" id="dircp">Copiar resumen</button><button type="button" class="btn ghost" id="dircsv">CSV de 12 meses</button>${CLASES.length>1?`<button type="button" class="btn ghost" id="dircsvg">CSV por ${esc(GL.toLowerCase())} y mes</button>`:""}</div>`;
  $("#dirper").onchange=e=>{DIRPER=e.target.value;S.set("ep_dirp",DIRPER);dirView()};
  $("#dircp").onclick=async()=>{const t=dirFrase(d)+"\n"+dirAcciones(d).map(a=>"· "+a[1].replace(/<[^>]+>/g,"").replace(/&[a-z]+;/g,m=>({"&laquo;":"«","&raquo;":"»","&amp;":"&","&quot;":'"',"&lt;":"<","&gt;":">"}[m]||m))).join("\n");
   try{await navigator.clipboard.writeText(t);toast("✓ Resumen copiado: pégalo en un correo o en Teams")}catch(e){toast("No se pudo copiar")}};
- $("#dirpdf").onclick=()=>dirPdf(d);$("#dircsv").onclick=dirCsv12;$("#dircsvg").onclick=dirCsvGrupos;
+ $("#dirpdf").onclick=()=>dirPdf(d);$("#dircsv").onclick=dirCsv12;{const x=$("#dircsvg");if(x)x.onclick=dirCsvGrupos}$("#dirgr").closest(".box").toggleAttribute("data-sin",CLASES.length<2);
  dirTrend();dirAccView(d);dirGrView(d);dirCostView(d);dirCumView();dirCalView(d)}
-function dirTrend(){const b=$("#dirtr");if(!b)return;const M=dirMeses(12),mx=Math.max(1,...M.map(x=>x.kg));
- b.innerHTML=M.some(x=>x.n)?`<div class="dirtr" role="img" aria-label="Kilos de los últimos 12 meses: ${M.map(x=>x.lab+" "+fmt(x.kg)+" kg").join(", ")}">${M.map(x=>`<div class="dirm"><span class="dirv">${kgCorto(x.kg,mx)}</span><i style="--k:${(x.kg/mx).toFixed(3)}"><s style="--r:${x.kg?x.resto/x.kg*100:0}%"></s></i><small>${esc(x.lab)}</small>${x.sep!==null?`<em>${Math.round(x.sep)} %</em>`:"<em></em>"}</div>`).join("")}</div>
+function dirTrend(){const b=$("#dirtr");if(!b)return;const M0=dirMeses(12),M=M0.slice(Math.max(0,M0.findIndex(x=>x.n))),mx=Math.max(1,...M.map(x=>x.kg)),box=b.closest(".box");
+ /* v51 · Empieza en el primer mes con recogidas (antes, una empresa nueva veía nueve meses vacíos) y con un solo mes no hay tendencia que enseñar */
+ const con=M.filter(x=>x.n).length;box.toggleAttribute("data-sin",con===1);const h=box.querySelector("h3");if(h)h.textContent=con>11?"Tendencia de 12 meses":"Tendencia mes a mes";
+ b.innerHTML=con?`<div class="dirtr" style="--n:${M.length}" role="img" aria-label="Kilos de los últimos ${M.length} meses: ${M.map(x=>x.lab+" "+fmt(x.kg)+" kg").join(", ")}">${M.map(x=>`<div class="dirm"><span class="dirv">${kgCorto(x.kg,mx)}</span><i style="--k:${(x.kg/mx).toFixed(3)}"><s style="--r:${x.kg?x.resto/x.kg*100:0}%"></s></i><small>${esc(x.lab)}</small>${x.sep!==null?`<em>${Math.round(x.sep)} %</em>`:"<em></em>"}</div>`).join("")}</div>
  <p class="dirleg"><b><span class="dl1"></span>Separado</b><b><span class="dl2"></span>Resto</b><i>Debajo, la tasa de separación de cada mes</i></p>`:'<p class="empty">Aún no hay meses con recogidas.</p>'}
 /* a[4]: lo dice también la carpeta de auditoría, que en la pantalla está al lado (en el PDF y al copiar, no) */
 function dirAccView(d){const b=$("#diracc");if(!b)return;const L=dirAcciones(d),A=L.filter(a=>!a[4]);
@@ -175,7 +177,7 @@ function dirCumView(){const b=$("#dircum");if(!b)return;const C=dirCumple();
  ${typeof negNotas==="function"?negNotas():""}
  <p class="hint">Orientativo, según la Ley 7/2022 de residuos. No sustituye el asesoramiento de vuestro gestor o de la administración.</p>`}
 function dirCalView(d){const b=$("#dircal");if(!b)return;const q=dirCalidad(d);
- b.innerHTML=`<div class="dircal"><b class="n${q.nota}">${q.nota}</b><div><p><b>${q.s}/100</b></p><p class="dirnt">cuanto mejor es la nota, más fiable es el informe.</p><ul><li>${q.pes} % de los kilos pesados con báscula</li><li>${q.dias>q.lab?`Recogidas en ${q.dias} días`:`Recogidas en ${q.dias} de ~${q.lab} días laborables`}</li><li>${q.grp} de ${q.G} ${esc(GP.toLowerCase())} anotan</li></ul></div></div>`}
+ b.innerHTML=`<div class="dircal"><b class="n${q.nota}">${q.nota}</b><div><p><b>${q.s}/100</b></p><p class="dirnt">cuanto mejor es la nota, más fiable es el informe.</p><ul><li>${q.pes} % de los kilos pesados con báscula</li><li>${q.dias>q.lab?`Recogidas en ${q.dias} días`:`Recogidas en ${q.dias} de ~${q.lab} días laborables`}</li>${q.G>1?`<li>${q.grp} de ${q.G} ${esc(GP.toLowerCase())} anotan</li>`:""}</ul></div></div>`}
 {const sv=setView;setView=function(v){sv.apply(this,arguments);try{S.set("ep_bv",v);if(v==="dir")dirView();if(curTab===3&&location.hash.indexOf("#resultados")===0)history.replaceState(history.state,"","#resultados"+(v&&v!=="res"?"/"+v:""))}catch(e){}}}
 {const p0=panel;panel=function(){const r=p0.apply(this,arguments);try{if($("#p4").dataset.v==="dir")dirView()}catch(e){}return r}}
 /* Balance recuerda la última vista y abre la que diga el enlace (#resultados/esg) */

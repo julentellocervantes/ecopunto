@@ -12,7 +12,7 @@ function hisPuede(r){return!cloud()||(ORG&&ORG.is_admin)||String(r.id)[0]==="q"}
 function hisFiltra(){const q=norm(HIS.q.trim());return recs.filter(r=>(!HIS.t||r.tipo===HIS.t)&&(!HIS.m||hisMes(r.ts)===HIS.m)&&
  (!q||norm([T[r.tipo]?T[r.tipo].n:r.tipo,r.clase,r.zona].join(" ")).includes(q))).sort((a,b)=>b.ts-a.ts)}
 function hisFila(r){const t=T[r.tipo]||T.resto,del=hisPuede(r);
- return`<li class="hisr"><span class="hise" aria-hidden="true">${t.e}</span><span class="hist"><b>${esc(t.n)}</b><small>${esc(fd(r.ts))} · ${esc(r.clase||"—")} · ${esc(r.zona?zonaL(r.zona):"—")}${r.tipo==="electronica"?" · "+(r.reuse?"segunda vida":"reciclado"):""}</small></span>
+ return`<li class="hisr"><span class="hise" aria-hidden="true">${t.e}</span><span class="hist"><b>${esc(t.n)}</b><small>${[fd(r.ts),dondeDe(r)].filter(Boolean).map(esc).join(" · ")}${r.tipo==="electronica"?" · "+(r.reuse?"segunda vida":"reciclado"):""}</small></span>
  <b class="hisk">${r.est?"≈ ":""}${fmt(r.kg)} kg</b>${del?`<span class="hisbt"><button type="button" class="hised" data-id="${esc(String(r.id))}" aria-label="Corregir registro: ${esc(t.n)}, ${fmt(r.kg)} kg, ${esc(fd(r.ts))}" title="Corregir">✎</button><button type="button" class="x hisx" data-id="${esc(String(r.id))}" aria-label="Borrar registro: ${esc(t.n)}, ${fmt(r.kg)} kg, ${esc(fd(r.ts))}" title="Borrar">×</button></span>`:'<span class="hisx0" aria-hidden="true"></span>'}</li>`}
 function hisPinta(d){const L=hisFiltra(),kg=L.reduce((a,r)=>a+r.kg,0),out=d.querySelector("#hisl"),mas=d.querySelector("#hism");
  d.querySelector("#hisn").textContent=L.length?`${L.length} ${L.length===1?"registro":"registros"} · ${fmt(kg)} kg`:"Ningún registro con estos filtros";

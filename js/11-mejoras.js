@@ -3,7 +3,7 @@
    las listas largas van por páginas y los desplegables se abren encima.
    Utilidades de empresa: entregas a gestor, próximas recogidas, ahorro.
    ===================================================================== */
-const FITL=["#rl","#ilist","#lg","#bt","#bz","#bc2","#dout .steps","#gl","#pv .pl"];
+const FITL=["#rl","#ilist","#lg","#bt","#bz","#dout .steps","#gl","#pv .pl"];
 let fitBusy=false,fitT=0;
 function fitList(L){if(!L)return;const card=L.closest(".box,.w,.rcol,.cols>*");if(!card)return;
  const its=[...L.children].filter(x=>!x.classList.contains("lpg"));let pg=L.nextElementSibling&&L.nextElementSibling.classList.contains("lpg")?L.nextElementSibling:null;
@@ -50,10 +50,12 @@ function gesInit(){if(!$("#gform")||$("#gform").dataset.ok)return;$("#gform").da
 /* v50 · Las entregas más recientes primero, y solo unas pocas a la vista: con un año de datos la lista ocupaba nueve pantallas */
 let GESV=false;const gesN=()=>innerWidth>=900?14:8;
 function gesRender(){gesInit();const l=$("#gl");if(!l)return;const tot={};GES.forEach(x=>tot[x.t]=(tot[x.t]||0)+x.kg);const GO=GES.slice().sort((a,b)=>String(b.f).localeCompare(String(a.f)));
- l.innerHTML=GO.slice(0,GESV?1e6:gesN()).map(x=>`<div class="rec"><span aria-hidden="true">${T[x.t]?T[x.t].e:"🗑️"}</span><span>${esc(T[x.t]?T[x.t].n:x.t)} · ${fmt(x.kg)} kg<small>${new Date(x.f).toLocaleDateString("es-ES")} · ${esc(x.g)}${x.n?" · doc. "+esc(x.n):""}${x.s&&sdNom(x.s)?" · "+esc(sdNom(x.s)):""}</small></span><button type="button" class="x" data-gid="${esc(x.id)}" aria-label="Borrar entrega">×</button></div>`).join("")||'<p class="empty">Aún no hay entregas. Registra aquí cada retirada de un gestor autorizado (RAEE, tóner, pilas, químicos…) con su documento.</p>';
+ l.innerHTML=GO.slice(0,GESV?1e6:gesN()).map(x=>`<div class="rec"><span aria-hidden="true">${T[x.t]?T[x.t].e:"🗑️"}</span><span>${esc(T[x.t]?T[x.t].n:x.t)}<small>${new Date(x.f).toLocaleDateString("es-ES")} · ${esc(x.g)}${x.n?" · doc. "+esc(x.n):""}${x.s&&sdNom(x.s)?" · "+esc(sdNom(x.s)):""}</small></span><b>${fmt(x.kg)} kg</b><button type="button" class="x" data-gid="${esc(x.id)}" aria-label="Borrar entrega: ${esc(T[x.t]?T[x.t].n:x.t)}, ${fmt(x.kg)} kg">×</button></div>`).join("")||'<p class="empty">Aún no hay entregas. Registra aquí cada retirada de un gestor autorizado (RAEE, tóner, pilas, químicos…) con su documento.</p>';
  if(GO.length>gesN()){l.insertAdjacentHTML("beforeend",`<button type="button" class="btn ghost" id="glm">${GESV?"Ver solo las últimas":`Ver todas las entregas (${GO.length})`}</button>`);
   $("#glm").onclick=()=>{GESV=!GESV;gesRender();try{tbSoon(30)}catch(e){}const b=$("#glm");if(b)b.focus({preventScroll:GESV})}}
- $$("#gl [data-gid]").forEach(b=>b.onclick=async()=>{if(!(await askPin("Escribe el PIN para borrar la entrega.")))return;GES=GES.filter(x=>x.id!==b.dataset.gid);S.set("ep_ges",GES);gesRender()});
+ $$("#gl [data-gid]").forEach(b=>b.onclick=async()=>{if(!(await askPin("Escribe el PIN para borrar la entrega.")))return;const x=GES.find(g=>g.id===b.dataset.gid);if(!x)return;GES=GES.filter(g=>g!==x);S.set("ep_ges",GES);gesRender();
+  /* v51 · Es un documento oficial y se borraba con un toque, sin vuelta atrás */
+  dshShow(null,()=>{GES.push(Object.assign({},x,{id:"g"+Date.now()}));S.set("ep_ges",GES);gesRender();toast("✓ Entrega recuperada")},`<b>Entrega borrada: ${fmt(x.kg)} kg de ${esc((T[x.t]?T[x.t].n:x.t).toLowerCase())}</b><small>${new Date(x.f).toLocaleDateString("es-ES")} · ${esc(x.g)}</small>`)});
  $("#gsum").innerHTML=Object.keys(tot).length?Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="gch" style="--c:${T[k]?T[k].c:"#777"}">${esc(T[k]?T[k].n:k)} <b>${fmt(v)} kg</b></span>`).join(""):"";bizRender()}
 function bizCalc(L){L=L||recs;const rec=L.filter(r=>r.tipo!=="resto").reduce((a,r)=>a+r.kg,0),reu=L.filter(r=>r.tipo==="electronica"&&r.reuse).reduce((a,r)=>a+r.kg,0);return{eur:rec*BIZ.tasa+reu*BIZ.reu,rec,reu}}
 function bizRender(){const b=$("#bizk");if(!b)return;const n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),m=bizCalc(recs.filter(r=>r.ts>=M0)),t=bizCalc(),s=stats();
@@ -185,9 +187,11 @@ function pvr(){const pe=PER(),s=stats(pe.L),mm=(()=>{let m=monthly(6);while(m.le
    v5.5 · Bienvenida, logo, modo pantalla renovado y widgets sin cortes
    ===================================================================== */
 const LOGO=`<svg class="bm lgm" viewBox="0 0 48 48" aria-hidden="true"><rect class="lb" x="1.5" y="1.5" width="45" height="45" rx="13"/><g class="lr"><path class="la la0" d="M27.4 10.4A14 14 0 0 1 37.5 27.9"/><path class="lh la0" d="M33.8 26.8L36.3 31.9L41.1 28.9z"/><path class="la la1" d="M34.1 33.7A14 14 0 0 1 13.9 33.7"/><path class="lh la1" d="M16.7 31.1L11.0 30.7L11.2 36.4z"/><path class="la la2" d="M10.5 27.9A14 14 0 0 1 20.6 10.4"/><path class="lh la2" d="M21.5 14.1L24.7 9.4L19.7 6.7z"/></g><circle class="ld" cx="24" cy="24" r="5"/></svg>`;
-/* Bienvenida: al tocar se difumina y desaparece */
-(function(){const i=$("#intro");if(!i)return;let gone=false;const go2=()=>{if(gone)return;gone=true;try{sessionStorage.setItem("ep_intro","1")}catch(e){}vib(10);i.classList.add("out");document.documentElement.classList.remove("introon");setTimeout(()=>{i.remove();try{wPack()}catch(e){}},calm?250:1000)};
- i.addEventListener("click",go2);i.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "||e.key==="Escape"){e.preventDefault();go2()}});setTimeout(()=>{try{i.focus({preventScroll:true})}catch(e){}},50)})();
+/* La entrada con el logo. v51 · Se va sola en cuanto la app está lista (antes había que tocarla cada vez que se abría la app); con un
+   toque o una tecla, antes */
+(function(){const i=$("#intro");if(!i)return;let gone=false;const go2=()=>{if(gone)return;gone=true;try{sessionStorage.setItem("ep_intro","1")}catch(e){}removeEventListener("keydown",go2,true);i.classList.add("out");document.documentElement.classList.remove("introon");setTimeout(()=>{i.remove();try{wPack()}catch(e){}},calm?60:420)};
+ i.addEventListener("click",go2);addEventListener("keydown",go2,true);
+ const lista=()=>setTimeout(go2,calm?0:Math.max(0,1350-performance.now()));if(document.readyState==="complete")lista();else addEventListener("load",lista);setTimeout(go2,6000)})();
 /* Widgets sin cortes: se vuelve a medir cuando terminan de cargar letras e iconos */
 (function(){const wp0=wPack;let busy=false;const again=()=>{if(busy)return;busy=true;try{wp0()}finally{busy=false}};
  wPack=function(){wp0();clearTimeout(wPack.a);clearTimeout(wPack.b);wPack.a=setTimeout(again,350);wPack.b=setTimeout(again,1500)};
@@ -196,8 +200,8 @@ const LOGO=`<svg class="bm lgm" viewBox="0 0 48 48" aria-hidden="true"><rect cla
 (function(){const fa0=fitAll;fitAll=function(){fa0();if(!boardOn())return;$$(FITC+",#p4 .dash .stat").forEach(c=>{if(c.offsetParent&&c.scrollHeight>c.clientHeight+2)fitScale(c,.6)})}})();
 /* Modo pantalla para la tele */
 function kioClock(){if(!KIO)return;const n=new Date(),t=KIO.querySelector(".kclock time");if(t)t.textContent=n.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}
-function kioRender(){if(!KIO)return;const s=stats(),n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),mr=recs.filter(r=>r.ts>=M0),g={};mr.forEach(r=>g[r.clase]=(g[r.clase]||0)+r.kg);
- const e=Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=e.length?e[0][1]:1,pr=Math.min(1,s.mes/goal),ids=TON.length?TON:Object.keys(T),t=T[ids[(Math.floor(Date.now()/DAY)+TIPI)%ids.length]],nm=(cloud()?ORG.name:CFG.nombre)||"EcoPunto";
+function kioRender(){if(!KIO)return;const s=stats(),n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),mr=recs.filter(r=>r.ts>=M0);
+ const e=ligaDe(mr).slice(0,6),mx=e.length?e[0][1]:1,pr=Math.min(1,s.mes/goal),ids=TON.length?TON:Object.keys(T),t=T[ids[(Math.floor(Date.now()/DAY)+TIPI)%ids.length]],nm=(cloud()?ORG.name:CFG.nombre)||"EcoPunto";
  const td=qToday(),mm=(()=>{let m=monthly(6);while(m.length>2&&!m[0].n)m=m.slice(1);return m})(),mmx=Math.max(1,...mm.map(x=>x.kg)),last=recs.slice(0,5),first=!KIO.dataset.r,R=54,C=2*Math.PI*R,qr=cloud()?(()=>{try{return qrSVG(invUrl(),"M")}catch(x){return""}})():"";
  KIO.dataset.r=1;KIO.classList.toggle("kfirst",first);KIO.classList.toggle("kwq",!!qr);
  const row=Array(6).fill(esc(nm.toUpperCase())).join("<i>✦</i>");

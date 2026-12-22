@@ -4,7 +4,7 @@ function ejPinta(){ejSet();$("#ex").replaceChildren(...EJ.map(x=>{const b=docume
 ejPinta();
 let FORCE=null;const toRes=()=>$("#out").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"});
 let PHOTO=null;/* {url,obj,conf,via,alt} si el resultado viene de una foto */
-function card(id,extra){const t=CAT[id];return `<div class="box res" style="--c:${t.c};--tc:${tc(t.c)}">${extra||""}<span class="tag">${esc(t.cont.toUpperCase())}</span><h2>${t.e} ${esc(t.n)}</h2><dl class="kv"><dt>Destino</dt><dd>${esc(t.d)}</dd><dt>Vaciado</dt><dd>${esc(t.f)}</dd><dt>Responsable</dt><dd>${esc(t.r)}</dd></dl><div class="tip" id="tp"></div></div>`}
+function card(id,extra){const t=CAT[id];return `<div class="box res" style="--c:${t.c};--tc:${tc(t.c)}">${extra||""}<span class="tag">${esc(t.cont)}</span><h2>${t.e} ${esc(t.n)}</h2><dl class="kv"><dt>Destino</dt><dd>${esc(t.d)}</dd><dt>Vaciado</dt><dd>${esc(t.f)}</dd><dt>Responsable</dt><dd>${esc(t.r)}</dd></dl><div class="tip" id="tp"></div></div>`}
 function pick(id){FORCE=id;show();FORCE=null;toRes()}
 function noRec(o){o.innerHTML='<div class="box res warn"><span class="tag">SIN COINCIDENCIA</span><h2>No lo reconozco</h2><div class="tip" id="tp"></div></div>';type($("#tp"),"Prueba con otra palabra (por ejemplo «cable» o «lata») o haz una foto. Ante la duda, no lo tires al contenedor gris: pregunta a la persona responsable o llévalo al punto limpio. Hemos anotado la búsqueda para ampliar el catálogo.")}
 function show(){const v=q.value.trim(),o=$("#out");if(!v&&!FORCE){o.innerHTML=idleHTML();fillIdle();return}
@@ -153,7 +153,7 @@ function prodCard(code,p){const o=$("#out");PROD={code,p};
  const id=prodIdeas(p,L),ideas=id.length?`<p class="lb pl">Qué puedes aprovechar</p><ul class="pideas">${id.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
  const lab=[...new Set((p.labels_tags||[]).map(tg).map(l=>(LAB.find(r=>r[0].test(l))||[])[1]).filter(Boolean))];
  const bad=grade("Nutri-Score",p.kind==="food"&&p.nutriscore_grade)+grade("Impacto ambiental",p.environmental_score_grade||p.ecoscore_grade)+lab.map(l=>`<span class="plab">${esc(l)}</span>`).join("");
- const tag=bins.length>1&&!ex?"VARIOS CONTENEDORES":t?t.cont.toUpperCase():"REVISA EL ENVASE";
+ const tag=bins.length>1&&!ex?"Varios contenedores":t?t.cont:"Mirad el envase";
  const h2=ex?`${t.e} ${esc(t.n)}`:bins.length>1?`♻️ Sepáralo en ${bins.length} contenedores`:t?`${t.e} ${esc(t.n)}`:"¿De qué es el envase?";
  o.innerHTML=`<div class="box res prod${t?"":" warn"}" style="--c:${t?t.c:"#8C8F8A"};--tc:${tc(t?t.c:"#8C8F8A")}">${head}<span class="tag">${esc(tag)}</span><h2>${h2}</h2>${exl}${parts}${ask}${ideas}${bad?`<div class="pbad">${bad}</div>`:""}${t?'<div class="tip" id="tp"></div>':""}<p class="psrc">Datos de <a href="${esc(p.url)}/product/${esc(code)}" target="_blank" rel="noopener">${esc(p.src)}</a>, base de datos abierta y colaborativa (ODbL). Si algo no cuadra, puedes corregirlo allí.</p></div>`;
  o.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>pick(b.dataset.id));

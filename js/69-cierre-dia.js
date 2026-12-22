@@ -43,7 +43,7 @@ function cdLineas(o,dia){if(!o)return[];const h=cd0(Date.now()),w=new Date(dia).
  a.className="w";a.dataset.w="dia";a.dataset.fijo="1";a.dataset.sin="";
  a.innerHTML=`<header class="wh"><h2>Cierre del día</h2><span class="wctl"><button type="button" data-wm="-1" aria-label="Mover antes">‹</button><button type="button" data-wm="1" aria-label="Mover después">›</button><button type="button" data-wx aria-label="Ocultar">×</button></span></header><div class="wb" id="w-dia"></div>`;
  g.prepend(a);QA_W.push("dia");
- a.addEventListener("click",cdClic);a.addEventListener("change",cdCambia);
+ a.addEventListener("click",cdClic);a.addEventListener("change",cdCambia);a.addEventListener("input",cdCambia);
  a.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".tkq input")){e.preventDefault();e.target.blur()}})}
 const cdDia=d=>new Date(d).toLocaleDateString("es-ES",{weekday:"long",day:"numeric"});
 const cdMay=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -52,7 +52,7 @@ function cdGrupo(G,h){if(CLASES.length<2)return"";const C=CLASES.filter(c=>cdDia
  if(esEquipo())return CLASES.includes(R.c)?R.c:CLASES[0];
  if(CD.g&&CLASES.includes(CD.g))return CD.g;
  const falta=c=>!cdMarca(h,c)&&cdLineas(G[c],h).some(x=>x.on);
- return C.includes(R.c)&&falta(R.c)?R.c:C.find(falta)||(C.includes(R.c)?R.c:C[0]||R.c)}
+ const u=CD.ult&&CD.ult.c.slice(0,10)===isoD(h)?CD.ult.c.slice(11):"";return C.includes(R.c)&&falta(R.c)?R.c:C.find(falta)||(C.includes(u)?u:C.includes(R.c)?R.c:C[0]||R.c)}
 const CD_OK='<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8.6 6.6 12 13 4.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function wDia(){const b=$("#w-dia"),w=b&&b.closest(".w");if(!b||wState().h.includes("dia"))return;
  w.toggleAttribute("data-sin",!recs.length);if(!recs.length)return;
@@ -68,17 +68,25 @@ function wDia(){const b=$("#w-dia"),w=b&&b.closest(".w");if(!b||wState().h.inclu
  if(CLASES.length>1&&!esEquipo()){const C=CLASES.filter(c=>c===g||cdDias(G[c],h)>=CD_MIN);
   if(C.length>1)x+=`<div class="tkg" role="group" aria-label="${esc(GP)}">${C.map(c=>{const r=G[c]&&G[c].D.get(d)||cdMarca(d,c);return`<button type="button" data-cg="${esc(c)}" aria-pressed="${c===g}"${r?' class="ok"':""}>${r?CD_OK:""}<span>${esc(c)}</span>${r?'<span class="vh">, anotado</span>':""}</button>`}).join("")}</div>`}
  if(!listo&&hoy)x+=`<div class="tk tkap"><p>Con ${CD_MIN} días anotados, aquí saldrá lo de siempre y cerraréis el día con un toque.</p><p class="tkn5"><span class="cpseg" aria-hidden="true">${Array.from({length:CD_MIN},(_,i)=>`<i${i<n+(Y.length?1:0)?' class="cp-ok"':""} style="--c:var(--verde)"></i>`).join("")}</span><span>Lleváis ${Math.min(CD_MIN,n+(Y.length?1:0))}.</span></p></div>`;
- else if(fila){const on=x=>CD.on[x.k]===undefined?x.on:CD.on[x.k],kg=x=>CD.kg[x.k]===undefined?x.kg:CD.kg[x.k],tot=()=>L.filter(on).reduce((s,x)=>s+kg(x),0);CD.L=L.map(x=>Object.assign({},x,{on:on(x),kg:kg(x),esc:CD.kg[x.k]!==undefined&&CD.w[x.k]}));
+ else if(fila){CD.L=L;const on=x=>CD.on[x.k]===undefined?x.on:CD.on[x.k],kg=x=>CD.kg[x.k]===undefined?x.kg:CD.kg[x.k];
   x+=`<div class="tk">${Y.length?`<ul class="tkl tkya">${Y.map(([k,v])=>tq(k,v)).join("")}</ul>`:""}<p class="tki">${Y.length?"¿Y esto? Es lo que soléis anotar.":hoy?"Lo de siempre, ya puesto. Corregid lo que haya cambiado.":"Lo que soléis anotar ese día. Corregidlo si fue distinto."}</p>
-  <ul class="tkl">${L.map(y=>{const v=kg(y),nm=esc(tipoC(y.k));return`<li class="${on(y)?"on":""}" data-k="${y.k}"><label class="tkn"><input type="checkbox"${on(y)?" checked":""}><span>${nm}</span></label><span class="tkp" aria-hidden="true"></span><span class="tks"><button type="button" data-cs="-1" aria-label="Menos: ${nm}">−</button><label class="tkq"><input type="text" inputmode="decimal" autocomplete="off" value="${String(v).replace(".",",")}" aria-label="Kilos: ${nm}"><span aria-hidden="true">kg</span></label><button type="button" data-cs="1" aria-label="Más: ${nm}">+</button></span></li>`}).join("")}</ul>
-  <p class="tkt"><span>Total</span><b id="tktot">${fmt(tot())} kg</b></p>
+  <ul class="tkl">${L.map(y=>{const v=kg(y),nm=esc(tipoC(y.k));return`<li class="${on(y)?"on":""}" data-k="${y.k}"><label class="tkn"><input type="checkbox"${on(y)?" checked":""}><span>${nm}</span></label><span class="tkp" aria-hidden="true"></span><span class="tks"><button type="button" data-cs="-1" aria-label="Menos: ${nm}">−</button><label class="tkq"><input type="text" inputmode="decimal" autocomplete="off" value="${cdNum(v)}" aria-label="Kilos: ${nm}"><span aria-hidden="true">kg</span></label><button type="button" data-cs="1" aria-label="Más: ${nm}">+</button></span></li>`}).join("")}</ul>
+  <p class="tkt"><span>Total</span><b id="tktot">${fmt(L.filter(on).reduce((s,x)=>s+kg(x),0))} kg</b></p>
   <button type="button" class="btn" id="tkok">${L.some(on)?"Cerrar el día":"Cerrar sin recogidas"}</button>${Y.length?"":`<button type="button" class="lnk" data-cx>${hoy?"Hoy no abrimos":"Ese día no abrimos"}</button>`}</div>`}
  else{const u=CD.ult&&CD.ult.c===k?CD.ult:null,pu=u&&cdPuede(u);
-  x+=`<div class="tk tkf"><p class="tkh">${m==="x"||cer?`<b>${cer&&hoy?"Hoy cerráis":cer?"Ese día cerráis":hoy?"Hoy no abrís":"Ese día no abristeis"}</b>`:Y.length||m===1?`<span class="tkc1">${CD_OK}</span><b>${hoy?"Hoy está anotado":"Anotado"}</b>`:`<b>${hoy?"Hoy, sin anotar":"Sin anotar"}</b>`}</p>
+  x+=`<div class="tk tkf"><p class="tkh">${m==="x"||cer?`<b>${cer&&hoy?"Hoy cerráis":cer?"Ese día cerráis":hoy?"Hoy no abrís":"Ese día no abristeis"}</b>`:Y.length||m===1?`<span class="tkc1">${CD_OK}</span><b>${!Y.length?"Cerrado, sin recogidas":hoy?"Hoy está anotado":"Anotado"}</b>`:`<b>${hoy?"Hoy, sin anotar":"Sin anotar"}</b>`}</p>
   ${Y.length?`<ul class="tkl">${Y.map(([k,v])=>tq(k,v)).join("")}</ul><p class="tkt"><span>Total</span><b>${fmt(Y.reduce((s,y)=>s+y[1],0))} kg</b></p>`:""}
   <p class="tkb">${pu?'<button type="button" class="lnk" data-cu>Deshacer</button>':m==="x"?'<button type="button" class="lnk" data-cx>Sí abrimos</button>':""}<button type="button" class="lnk" data-ca>${Y.length?"Añadir otra recogida":"Anotar una recogida"}</button></p></div>`}
  x+=cdCal(G,g,h,d)+(CD.d?'<p class="tkb"><button type="button" class="lnk" data-ch>Volver a hoy</button></p>':listo&&!S.get("ep_cdav",0)?'<p class="tkb"><button type="button" class="lnk" data-cr>Avisarme a la hora de cerrar</button></p>':"");
  const f=document.activeElement,fk=b.contains(f)?cdFoco(f):"";b.innerHTML=x;if(fk){const z=b.querySelector(fk);if(z)z.focus({preventScroll:true})}}
+const cdNum=v=>String(v).replace(".",",");
+/* Lo que se cobra en el tique ahora mismo */
+const cdAhora=()=>(CD.L||[]).map(x=>Object.assign({},x,{on:CD.on[x.k]===undefined?x.on:CD.on[x.k],kg:CD.kg[x.k]===undefined?x.kg:CD.kg[x.k],esc:!!CD.w[x.k]}));
+/* Al corregir una línea solo cambian esa línea y el total. Rehacer la tarjeta entera se comía el toque en «Cerrar el día» de
+   quien acababa de escribir los kilos */
+function cdPinta(){const b=$("#w-dia"),A=cdAhora();A.forEach(x=>{const l=b.querySelector(`li[data-k="${x.k}"]`);if(!l)return;l.classList.toggle("on",x.on);l.querySelector("[type=checkbox]").checked=x.on;
+  const i=l.querySelector(".tkq input");if(i!==document.activeElement)i.value=cdNum(x.kg)});
+ const t=$("#tktot"),k=$("#tkok"),V=A.filter(x=>x.on);if(t)t.textContent=fmt(V.reduce((s,x)=>s+x.kg,0))+" kg";if(k)k.textContent=V.length?"Cerrar el día":"Cerrar sin recogidas"}
 /* Al repintar, el foco se queda en el mismo control */
 function cdFoco(f){const l=f.closest("li[data-k]");if(l)return`li[data-k="${l.dataset.k}"] `+(f.dataset.cs?`[data-cs="${f.dataset.cs}"]`:f.type==="checkbox"?"[type=checkbox]":".tkq input");
  return f.dataset.cg?`[data-cg="${CSS.escape(f.dataset.cg)}"]`:f.dataset.cd?`[data-cd="${f.dataset.cd}"]`:f.id?"#"+f.id:""}
@@ -91,7 +99,7 @@ function cdCal(G,g,h,sel){const l=cdMas(wkStart(h),-7),n=Math.min(8,diasAb()),o=
 /* ---------- 3. Lo que se toca ---------- */
 function cdClic(e){const b=e.target.closest("button");if(!b)return;const li=b.closest("li[data-k]"),h=cd0(Date.now()),d=CD.d||h,g=CD.k.slice(11);
  if(b.dataset.cs&&li){const i=li.querySelector(".tkq input"),v=parseFloat(i.value.replace(",","."))||0,p=cdPaso(b.dataset.cs>0?v:v-.01),y=Math.max(.5,r1((b.dataset.cs>0?Math.floor(v/p+1e-6)+1:Math.ceil(v/p-1e-6)-1)*p));
-  CD.kg[li.dataset.k]=y;CD.on[li.dataset.k]=true;CD.w[li.dataset.k]=0;vib(6);wDia();return}
+  CD.kg[li.dataset.k]=y;CD.on[li.dataset.k]=true;CD.w[li.dataset.k]=0;vib(6);cdPinta();return}
  if(b.dataset.cg!==undefined){CD.g=b.dataset.cg;wDia();return}
  if(b.dataset.cd){const x=+b.dataset.cd;CD.d=x===h?0:x;wDia();return}
  if("ch" in b.dataset){CD.d=0;wDia();const z=$("#w-dia .ho");if(z)z.focus({preventScroll:true});return}
@@ -101,14 +109,16 @@ function cdClic(e){const b=e.target.closest("button");if(!b)return;const li=b.cl
  if("cr" in b.dataset){cdAviso();return}
  if(b.id==="tkok")cdCierra()}
 function cdCambia(e){const li=e.target.closest("li[data-k]");if(!li)return;const k=li.dataset.k;
- if(e.target.type==="checkbox"){CD.on[k]=e.target.checked;vib(6);wDia();return}
- const v=parseFloat(e.target.value.trim().replace(",","."));if(v>0&&v<=1e4){CD.kg[k]=Math.round(v*100)/100;CD.on[k]=true;CD.w[k]=1/* escrito a mano */}else if(v===0||e.target.value.trim()==="")CD.on[k]=false;wDia()}
+ if(e.target.type==="checkbox"){if(e.type==="change"){CD.on[k]=e.target.checked;vib(6);cdPinta()}return}
+ const x=e.target.value.trim().replace(",","."),v=/^\d*\.?\d+\.?$/.test(x)?parseFloat(x):0;
+ if(v>0&&v<=1e4){CD.kg[k]=Math.round(v*100)/100;CD.on[k]=true;CD.w[k]=1/* escrito a mano */}else CD.on[k]=false;
+ cdPinta();if(e.type==="change"){const a=cdAhora().find(y=>y.k===k);e.target.value=cdNum(a.kg)}}
 /* Otra recogida: el formulario de Inicio o, si es de otro día, el completo, con la fecha puesta */
 function cdAnade(d){if(d){tab(1);RF.v="otra";RF.d=isoD(d);RF.t=Date.now();rfPinta();return}
  const w=$('#wg>.w[data-w="quick"]');if(!w||!w.offsetParent){tab(1);return}w.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"});const i=w.querySelector(".qt button.on");if(i)i.focus({preventScroll:true})}
 /* A qué hora se suele anotar: la mediana de las últimas recogidas */
 function cdHora(){const M=recs.slice(0,40).map(r=>{const d=new Date(r.ts);return d.getHours()*60+d.getMinutes()}).sort((a,b)=>a-b);return M.length?M[M.length>>1]:20*60}
-async function cdCierra(){const h=cd0(Date.now()),d=CD.d||h,g=CD.k.slice(11),k=CD.k,L=(CD.L||[]).filter(x=>x.on),t=d===h?Date.now():Math.min(d+cdHora()*6e4,Date.now()-1),Z=zonasV(),kg=L.reduce((s,x)=>s+x.kg,0);
+async function cdCierra(){const h=cd0(Date.now()),d=CD.d||h,g=CD.k.slice(11),k=CD.k,L=cdAhora().filter(x=>x.on),t=d===h?Date.now():Math.min(d+cdHora()*6e4,Date.now()-1),Z=zonasV(),kg=L.reduce((s,x)=>s+x.kg,0);
  const N=L.map((x,i)=>({id:rid(),ts:t+i,clase:g||CLASES[0],zona:Z.includes(x.z)?x.z:Z[0],tipo:x.k,kg:x.kg,reuse:false,est:!(x.pesa&&x.esc)}));
  cdPonMarca(d,g,1);CD.on={};CD.kg={};CD.w={};CD.ult=N.length?{c:k,s:N.map(enfSig),t:Date.now()}:null;CD.d=0;
  if(d===h)CD.g=null;const nube=cloud();

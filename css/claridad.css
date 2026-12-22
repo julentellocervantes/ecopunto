@@ -22,7 +22,7 @@ body.wedita #p1 .tbh{display:grid!important}
 /* ---------- 3. Títulos y etiquetas ---------- */
 html[data-pro] :is(.box>h3,.box h3,.pane .box>h3:first-child)::before{display:none!important}
 html[data-pro] :is(.pane .box>h3:first-child,.pane .box>h4:first-child){border-bottom:0!important;padding-bottom:0;margin:0 0 12px;gap:8px}
-html[data-pro] :is(.field>.lb,.field>label,.pane .field>.lb,.pane .field>label,.qgl,label>span.qgl,.qsel label>span,.slb,.dirkt small,.plchip small,.pluso small,.pgdh,.qrh,.mvh3,.stats>.ordcap,.lb.pl,.v9h,.dirtb thead th,.v9tb th){text-transform:none!important;letter-spacing:0!important}
+html[data-pro] :is(.field>.lb,.field>label,.pane .field>.lb,.pane .field>label,.qgl,label>span.qgl,.qsel label>span,.slb,.dirkt small,.plchip small,.pluso small,.pgdh,.qrh,.mvh3,.lb.pl,.v9h,.dirtb thead th,.v9tb th){text-transform:none!important;letter-spacing:0!important}
 html[data-pro] :is(.field>.lb,.field>label,.pane .field>.lb,.pane .field>label){font-size:.95rem!important;font-weight:700;color:var(--ink)!important}
 
 /* ---------- 4. Menú y pestañas ---------- */
@@ -38,7 +38,7 @@ html[data-pro] :is(.field>.lb,.field>label,.pane .field>.lb,.pane .field>label){
 .equipo .tabbar .ind,.equipo .tabbar[data-i] .ind{width:calc((100% - 22px)/4);left:calc(8px + var(--i,0)*((100% - 22px)/4 + 2px))}
 .tabbar .ind{transition:left .28s cubic-bezier(.2,.8,.2,1),background .2s}
 /* Dos a cuatro pestañas por sección: una fila, también en el móvil */
-@media (max-width:599px){#p4>.subtabs{flex-wrap:nowrap}#p4>.subtabs button{flex:1 1 0;min-width:0;white-space:normal;font-size:.88rem;min-height:44px}}
+@media (max-width:599px){#p4>.subtabs{flex-wrap:nowrap;gap:2px}#p4>.subtabs button{flex:1 1 auto;min-width:0;padding-inline:6px;white-space:nowrap;font-size:.88rem;min-height:44px}}
 
 /* ---------- 5. La carpeta ---------- */
 #p4[data-v="carp"] [data-s]:not([data-s~="carp"]){display:none}
@@ -285,3 +285,144 @@ html[data-pro] .tkq input{width:2.7rem;min-height:0;height:37px;padding:0!import
 .tkcal+.tkb{margin-top:6px;justify-content:center;text-align:center}
 .tkcal+.tkb .lnk{text-align:center}
 html[data-th="contraste"] :is(.mchoja,.cphoja){outline:1px solid var(--ink)}
+
+/* ---------- 10. Bienvenida: cuatro cubos en la acera ---------- */
+.bv{margin:auto;width:100%;max-width:400px;display:grid;gap:28px}
+.bvt{margin:0 0 18px;font:900 clamp(4.2rem,25vw,6.8rem)/.85 var(--disp);font-variation-settings:"opsz" 72;text-transform:uppercase;letter-spacing:-.005em;outline:0}
+.bvt span{display:block}
+.bvt .e{color:var(--verde)}
+.bvp{margin:0 0 20px;font:600 1.14rem/1.42 var(--sans);max-width:32ch}
+.bv1 .btn{margin:0;width:100%}
+.bvg{margin:9px 0 14px;font-size:.95rem;color:var(--dim);text-align:center}
+.bv2 h2{margin:0 0 18px;font:700 1.06rem/1.3 var(--sans);text-align:center;text-wrap:balance}
+.bvf{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0;font-size:.88rem;color:var(--dim);text-align:center}
+.bvf .lnk{min-height:44px;font-size:.98rem}
+/* La acera es una sola línea: el borde de arriba de cada rótulo, sin huecos entre columnas */
+.ejs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.ej{display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ej .bin{width:80%;height:auto;margin-bottom:-1.5px}
+.ej .bin .gl{stroke-width:1.5;opacity:1;transform:none}
+.ej-bar .bin .gl{stroke:var(--canto)}
+.ej>span{width:100%;border-top:3px solid var(--ink);padding:10px 4px 6px;border-radius:0}
+.ej b{display:block;font-size:1rem}
+.ej small{display:block;margin-top:2px;font-size:.92rem;line-height:1.3;color:var(--dim)}
+.ej:is(:hover,:focus-visible) .lid{transform:rotate(-38deg)}
+.ej:is(:hover,:focus-visible) .tr{opacity:1;transform:translateY(5px)}
+.ej:active .bin{transform:translateY(2px)}
+.ej:focus-visible{outline:3px solid var(--azul);outline-offset:4px;border-radius:8px}
+/* Al llegar, las cuatro tapas se abren y se cierran una detrás de otra, una sola vez: se ve que son botones */
+#wl .ej .lid{animation:ejTapa .62s cubic-bezier(.3,1.4,.5,1) both}
+#wl .ej:nth-child(1) .lid{animation-delay:.5s}#wl .ej:nth-child(2) .lid{animation-delay:.63s}#wl .ej:nth-child(3) .lid{animation-delay:.76s}#wl .ej:nth-child(4) .lid{animation-delay:.89s}
+#wl .ej:is(:hover,:focus-visible) .lid{animation:none}
+@keyframes ejTapa{0%,100%{transform:none}45%{transform:rotate(-34deg)}}
+@media (max-width:899px){#wl .ej small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-width:560px){.xdlg .ejs{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}.xdlg .ej .bin{width:72px}}
+@media (min-width:900px){
+ .bv{max-width:1080px;grid-template-columns:minmax(0,370px) minmax(0,580px);gap:52px 100px;align-items:end;justify-content:center}
+ .bvt{font-size:8.2rem;margin-bottom:24px}
+ #wl .ej .bin{width:88%}
+ .bvp{font-size:1.2rem}
+ .bv2 h2{font-size:1.2rem;margin-bottom:30px}
+ .ej small{padding:0 6px}
+ .bvf{grid-column:1/-1;flex-direction:row;justify-content:space-between}
+}
+@media (max-height:700px) and (max-width:899px){.bv{gap:18px}.bvt{font-size:3.7rem;margin-bottom:12px}.bvp{margin-bottom:14px}}
+/* Mientras carga, quien ya ha entrado no ve pasar la bienvenida: la app sale cuando está entera */
+html.dentro #wl{display:none!important}
+html.dentro:not(.lista) #app{visibility:hidden}
+/* La barra de la demo */
+#demob #demoot{background:none;color:inherit;padding:6px 8px;font:700 .9rem var(--sans);text-decoration:underline;text-underline-offset:3px;margin-left:auto}
+#demob #demox{flex:none}
+@media (max-width:899px){
+ main>.demob{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:center;gap:2px 8px;padding:10px 12px 8px}
+ main>.demob>span{grid-column:1/-1}
+ #demob #demoot{margin:0 0 0 -8px;max-width:none;min-height:44px}
+ #demob #demox{max-width:none;min-height:44px;padding:8px 14px;font-size:.9rem}
+}
+/* Los retos se llaman como todo lo demás: en minúsculas y alineados con su lista */
+html[data-pro] #w-reto .rtc{padding:0!important}
+
+/* ---------- 11. Balance: los meses mandan ---------- */
+#p4 .dash>[data-sin]{display:none!important}
+/* Los títulos de caja, con la misma letra en toda la app */
+html[data-pro] :is(#main,.qlm) .box>h3:first-child{font:900 1.4rem/1.08 var(--disp)!important;letter-spacing:.01em!important}
+/* Cada mes es un botón: al tocarlo, todo lo de debajo pasa a ser de ese mes */
+.bmm{display:grid;grid-template-columns:repeat(var(--n),minmax(0,88px));justify-content:center;align-items:end;height:200px}
+.bmb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bmb b{margin-bottom:6px;font:700 .86rem/1 var(--sans);white-space:nowrap}
+.bmb b.oc{visibility:hidden}
+.bmb i{display:block;width:calc(100% - 6px);max-width:46px;height:calc((100% - 50px)*var(--k,0));min-height:3px;background:var(--verde);border-radius:4px 4px 0 0}
+.bmb.en i{background:repeating-linear-gradient(135deg,var(--verde) 0 5px,color-mix(in srgb,var(--verde) 72%,var(--paper)) 5px 9px)}
+.bmb small{width:100%;border-top:2px solid var(--hair);padding:7px 0 5px;font:600 .88rem/1.1 var(--sans);color:var(--dim);text-align:center}
+.bmm:has([aria-pressed="true"]) .bmb:not([aria-pressed="true"]):not(:hover) i{opacity:.35}
+.bmb[aria-pressed="true"] small{border-color:var(--ink);color:var(--ink);font-weight:800}
+.bmb:is(:hover,:focus-visible) b.oc{visibility:visible}
+.bmb:focus-visible{outline:3px solid var(--azul);outline-offset:2px;border-radius:6px}
+.bmb[disabled]{cursor:default}
+#bm .hint{margin:8px 0 0}
+#p4 .stats>.ordcap{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;min-height:32px}
+#p4 .stats>.ordcap b{font:900 1.4rem/1.1 var(--disp);letter-spacing:.01em}
+#p4 .stats>.ordcap span{font-size:.95rem}
+#p4 .stats>.ordcap .lnk{margin-left:auto;font-size:.95rem;min-height:32px}
+.bar small{font:600 .86rem/1 var(--sans);color:var(--dim);margin-left:4px}
+/* Con pocos meses, las barras van juntas y en el centro */
+.dirtr:not(.dirtr6){grid-template-columns:repeat(var(--n,12),minmax(0,80px));justify-content:center}
+#p4 .stats>.stat{display:flex;flex-direction:column;justify-content:flex-start;padding:16px 14px!important}
+#p4 .pane>h1,#p4>h1{margin-bottom:10px}
+@media (max-width:599px){.dirbt{display:grid;grid-template-columns:1fr 1fr}.dirbt .btn:first-child,.dirbt .btn:last-child:nth-child(even){grid-column:1/-1}.dirbt .btn{padding-inline:10px;font-size:.98rem}}
+/* En el ordenador, el Resumen tiene su propia rejilla: los meses y el objetivo, las cuatro cifras del periodo en fila, y el detalle */
+#p4:is([data-v="res"],[data-v="carp"]) .tbh{display:none!important}
+@media (min-width:900px){
+ html[data-pro] #p4[data-v="res"] .dash.tb{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:none!important;grid-auto-rows:auto!important;gap:16px!important;align-items:stretch}
+ html[data-pro] #p4[data-v="res"] .dash.tb>*{grid-row:auto!important;grid-column:span 12!important}
+ html[data-pro] #p4[data-v="res"] .dash.tb>#bmbox{grid-column:span 8!important}
+ html[data-pro] #p4[data-v="res"] .dash.tb>.ringwrap{grid-column:span 4!important;flex-direction:row!important;gap:14px!important}
+ html[data-pro] #p4[data-v="res"] .dash.tb>.ringwrap>div[style*="flex:1"]{flex:1 1 0!important;min-width:0}
+ html[data-pro] #p4[data-v="res"] .dash.tb>#bmbox[data-sin]+.ringwrap{grid-column:span 12!important}
+ html[data-pro] #p4[data-v="res"] .dash.tb>.stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ html[data-pro] #p4[data-v="res"] .dash.tb>.box:has(>#bt){grid-column:span 7!important}
+ html[data-pro] #p4[data-v="res"] .dash.tb>#bzbox{grid-column:span 5!important}
+ html[data-pro] #p4[data-v="res"] .dash.tb>#bzbox[data-sin]+.box{grid-column:span 5!important}
+ #p4[data-v="res"] .ringwrap .gauge,#p4[data-v="res"] .ringwrap .gauge svg{width:92px!important;height:110px!important}
+ .bmm{height:230px}
+}
+
+/* ---------- 12. Anotar ---------- */
+#p3 .tbcta,#p3>#rsc,#p3 .tbwrap:has(#rsc){display:none!important}
+.anq{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.anq>*{flex:1 1 210px;min-width:0;margin:0}
+.anq .cub{width:100%;min-height:52px;border-radius:var(--r2);border:1px solid var(--pline,var(--hair));background:var(--field);padding:8px 14px;text-align:left}
+.anq .cub b{white-space:normal}
+/* Los accesos con dibujo, sin bloques de color: el negro se queda para la acción principal */
+html[data-pro] :is(.anq,.albh)>.qa{flex:1 1 210px;min-height:52px;margin:0;padding:8px 14px;gap:10px;background:var(--field)!important;color:var(--ink)!important;border:1px solid var(--pline,var(--hair))!important;box-shadow:none!important;font:700 .95rem/1.2 var(--sans)}
+html[data-pro] :is(.anq,.albh)>.qa :is(.ic,svg){width:28px;height:28px;flex:none;color:var(--ink);--ic:color-mix(in srgb,var(--b,var(--azul)) 34%,var(--paper))}
+:is(.anq,.albh)>.qa .ic .ink .p{fill:var(--ic)!important}
+.albh>.qa small{display:block;margin-top:2px;font:600 .86rem/1.2 var(--sans);color:var(--dim)}
+/* Fichas: el dibujo arriba y el color de su contenedor debajo, como en Inicio */
+#p3 #rt{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;padding:0}
+html[data-pro] #p3 #rt button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-width:0;min-height:88px;padding:12px 6px 12px;border-radius:var(--r3);background:var(--paper)!important;color:var(--ink)!important;font:700 .88rem/1.15 var(--sans);text-align:center;overflow:hidden!important;hyphens:none}
+#p3 #rt button::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:var(--c)}
+#p3 #rt button .ic{width:32px;height:32px;margin:0;flex:none}
+html[data-pro] #p3 #rt button.sel{background:var(--c)!important;border-color:var(--c)!important;color:var(--tcs,#fff)!important;box-shadow:0 8px 18px -10px color-mix(in srgb,var(--c) 90%,transparent)}
+#p3 #rt button.sel .ic{color:#fff;--ic:rgba(0,0,0,.38)}
+#p3 #rt button.sel .ic .ink .p{fill:rgba(255,255,255,.18)}
+#p3 #rt button:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+/* Guardar, siempre a mano */
+#p3 #radd{position:sticky;bottom:10px;z-index:4;box-shadow:0 0 0 8px var(--paper)}
+
+/* ---------- 13. Gestores ---------- */
+#gl .rec b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.gcut td small{display:block}
+.gcl{display:none;font-style:normal;font-weight:600;color:var(--dim)}
+@media (max-width:599px){
+ .gcut{display:block}.gcut tbody{display:block}
+ .gcut thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .gcut tr{display:grid;grid-template-columns:auto auto auto 1fr;gap:3px 12px;padding:12px 0;border-bottom:1px solid var(--hair)}
+ html[data-pro] .gcut td{display:block;padding:0!important;border:0!important;text-align:left!important;font-size:.95rem}
+ .gcut td:nth-child(1){grid-column:1/4;font-weight:700}
+ html[data-pro] .gcut td:nth-child(5){grid-column:4;grid-row:1/3;text-align:right!important;font-weight:700}
+ .gcut td:nth-child(4){color:var(--dim)}
+ .gcut tr.gc-sin td:is(:nth-child(3),:nth-child(4)){display:none}
+ html[data-pro] .gcut tr.gc-sin td:nth-child(5){font-weight:600;color:var(--dim)}
+ .gcl{display:inline}
+}

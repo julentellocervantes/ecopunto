@@ -57,7 +57,7 @@ function wMes(){}function wLast(){}function wCumple(){}
 /* Consejo */
 function wTip(next){const ids=TON.length?TON:Object.keys(T),t=T[ids[(Math.floor(Date.now()/DAY)+TIPI)%ids.length]],p=$("#htip");p.innerHTML=`<span class="wtc" style="--c:${t.c}" aria-hidden="true">${t.e}</span><span><b>${esc(t.n)}</b>${esc(t.t)}</span>`;if(next&&!calm){p.classList.remove("flip");void p.offsetWidth;p.classList.add("flip")}}
 /* Organización: liga, participación, atención y equipo */
-function wLiga(mr){const b=$("#w-liga");if(!b)return;const g={};mr.forEach(r=>g[r.clase]=(g[r.clase]||0)+r.kg);const e=Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,5),mx=e.length?e[0][1]:1;
+function wLiga(mr){const b=$("#w-liga");if(!b)return;const e=ligaDe(mr).slice(0,5),mx=e.length?e[0][1]:1;
  b.innerHTML=e.length?`<ol class="wlg">${e.map(([c,v],i)=>`<li style="--w:${v/mx*100}%"><span class="rk" aria-hidden="true">${["🥇","🥈","🥉"][i]||i+1}</span><span class="nm">${esc(c)}</span><b>${fmt(v)} kg</b></li>`).join("")}</ol>`:`<p class="wempty">Nadie ha anotado este mes todavía. Quien anote primero, lidera la liga.</p>`}
 function wPart(mr){const b=$("#w-part");if(!b)return;const on=new Set(mr.map(r=>r.clase)),all=CLASES,ok=all.filter(c=>on.has(c)),no=all.filter(c=>!on.has(c)),p=all.length?ok.length/all.length:0,C=2*Math.PI*26;
  b.innerHTML=`<div class="wpt"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="bgc"/><circle cx="32" cy="32" r="26" class="fgc" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-p)}"/></svg><div><span class="wn">${ok.length}<small> de ${all.length}</small></span><p class="wsub">${esc(GP.toLowerCase())} han anotado este mes</p></div></div>${no.length?`<p class="wsub" style="margin:10px 0 6px">Faltan:</p><div class="wmiss">${no.slice(0,8).map(c=>`<span>${esc(c)}</span>`).join("")}${no.length>8?`<span>y ${no.length-8} más</span>`:""}</div><button type="button" class="wmini" id="wrem">Enviar recordatorio</button>`:`<p class="wsub wok" style="margin-top:10px">✓ Participan todos. ¡Así sí!</p>`}`;
@@ -77,15 +77,6 @@ function kioOpen(){if(KIO)return;closeSpm();KIO=document.createElement("div");KI
  document.addEventListener("keydown",kioKey)}
 function kioKey(e){if(e.key==="Escape")kioClose()}
 function kioClose(){if(!KIO)return;clearInterval(KIO.t);clearInterval(KIO.c);KIO.remove();KIO=null;document.removeEventListener("keydown",kioKey);try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
-function kioRender0(){if(!KIO)return;const s=stats(),n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),mr=recs.filter(r=>r.ts>=M0),g={};mr.forEach(r=>g[r.clase]=(g[r.clase]||0)+r.kg);
- const e=Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=e.length?e[0][1]:1,pr=Math.min(1,s.mes/goal),ids=TON.length?TON:Object.keys(T),t=T[ids[(Math.floor(Date.now()/DAY)+TIPI)%ids.length]],nm=(cloud()?ORG.name:CFG.nombre)||"EcoPunto";
- KIO.innerHTML=`<button type="button" class="kx" aria-label="Salir del modo pantalla">×</button><header><div><span class="kw">EcoPunto</span><b>${esc(nm)}</b></div><time>${n.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}</time></header>
- <section class="kg"><div class="kc kmeta"><p>Meta de ${MES[n.getMonth()]}</p><div class="kbar"><i style="--p:${pr*100}%"></i></div><span class="kn">${Math.round(pr*100)} %</span><small>${fmt(s.mes)} de ${fmt(goal)} kg</small></div>
- <div class="kc"><p>CO<sub>2</sub> evitado</p><span class="kn">${fmt(s.co2)}</span><small>kg · como ${fq(s.co2/0.15)} km sin coche</small></div>
- <div class="kc klg"><p>Liga de ${esc(GP.toLowerCase())} · este mes</p>${e.length?e.map(([c,v],i)=>`<div class="kr" style="--w:${v/mx*100}%;--d:${i*90}ms"><span>${["🥇","🥈","🥉"][i]||i+1}</span><b>${esc(c)}</b><em>${fmt(v)} kg</em></div>`).join(""):"<small>Aún sin registros este mes</small>"}</div>
- <div class="kc ktip" style="--c:${t.c}"><p>¿Sabías que…?</p><b>${esc(t.n)}</b><span>${esc(t.t)}</span></div>
- ${cloud()?`<div class="kc kqr"><p>Únete y anota</p><div class="kq">${(()=>{try{return qrSVG(invUrl(),"M")}catch(x){return""}})()}</div><span class="kcode">${esc(ORG.code)}</span></div>`:""}</section>`;
- KIO.querySelector(".kx").onclick=kioClose}
 /* ---------- Selector de espacio en el logo ---------- */
 const SPIC={per:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',org:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3v19M12 8l8 3v10M2 21h20M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></svg>'};
 const spCol=x=>x.id==="demo"?"#C79A00":"var(--azul)";

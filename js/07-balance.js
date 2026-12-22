@@ -5,18 +5,43 @@ const recDesde=()=>recs.reduce((m,r)=>r.ts<m?r.ts:m,Infinity);
 const compOk=(a,b)=>recDesde()<=a+Math.max(864e5,(b-a)*.1);
 /* v50 · Rótulo corto para las barras de meses: en toneladas si algún mes pasa de 1000 kg, y sin decimales desde 100 kg */
 const kgCorto=(v,mx)=>!v?"":mx>=1000?(v/1000).toLocaleString("es-ES",{minimumFractionDigits:1,maximumFractionDigits:1})+" t":v>=100?String(Math.round(v)):fmt(v);
-function barsEl(el,e,cf,lf,u){const m=e[0]&&e[0][1]>0?e[0][1]:1;el.innerHTML=e.length?e.map(([k,v])=>`<div class="bar" style="--c:${cf(k)}"><div><span>${esc(lf(k))}</span><span>${fmt(v)} ${u||"kg"}</span></div><div class="t"><div class="f" data-w="${v/m*100}"></div></div></div>`).join(""):'<p class="empty">Sin datos todavía</p>';
+function barsEl(el,e,cf,lf,u,tot){const m=e[0]&&e[0][1]>0?e[0][1]:1;el.innerHTML=e.length?e.map(([k,v])=>`<div class="bar" style="--c:${cf(k)}"><div><span>${esc(lf(k))}</span><span>${fmt(v)} ${u||"kg"}${tot?` <small>${pct1(v/tot)}</small>`:""}</span></div><div class="t"><div class="f" data-w="${v/m*100}"></div></div></div>`).join(""):'<p class="empty">Sin datos todavía</p>';
  requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll(".t>.f").forEach(f=>f.style.width=f.dataset.w+"%")))}
-function panel(){const s=stats(),pr=Math.min(1,s.mes/goal),pg=$("#pg");
- count($("#s1"),s.tot,1);count($("#s2"),s.sl,1);count($("#s3"),Math.round(s.pc),0," %");["#s2","#s3"].forEach(i=>$(i).closest(".stat").hidden=!s.ek&&recs.length>0);$("#s4").textContent=recs.length;count($("#rpct"),Math.round(pr*100),0," %");
- $("#rtxt").textContent=fmt(s.mes)+" de "+fmt(goal)+" kg este mes";$("#goal").value=String(goal).replace(".",",");
+/* Un porcentaje que no engaña: lo que no llega al 1 % no es un 0 % */
+const pct1=x=>x>0&&x<.01?"<1 %":Math.round(x*100)+" %";
+/* v51 · La liga cuenta lo que se separa. Antes sumaba también el resto: ganaba quien más basura hacía */
+const ligaDe=L=>{const g={};L.forEach(r=>{if(r.tipo!=="resto")g[r.clase]=(g[r.clase]||0)+r.kg});return Object.entries(g).sort((a,b)=>b[1]-a[1])};
+/* v51 · El Resumen cuenta un periodo: todos los meses o el que se toque en la gráfica.
+   Los meses van desde el primero con recogidas, 12 como mucho */
+let BMES=0;
+function balMeses(){const n=new Date(),d0=recDesde(),out=[];
+ for(let i=11;i>=0;i--){const a=+new Date(n.getFullYear(),n.getMonth()-i,1),b=+new Date(n.getFullYear(),n.getMonth()-i+1,1);if(b<=d0)continue;
+  const L=recs.filter(r=>r.ts>=a&&r.ts<b);out.push({a,b,L,kg:L.reduce((s,r)=>s+r.kg,0),m:MES[new Date(a).getMonth()],nm:cap(new Date(a).toLocaleDateString("es-ES",{month:"long",year:"numeric"})),en:i===0})}
+ return out}
+function balMesesEl(M,x){const el=$("#bm"),box=$("#bmbox"),con=M.filter(m=>m.kg).length;box.toggleAttribute("data-sin",con<2);if(con<2)return;
+ const mx=Math.max(1,...M.map(m=>m.kg)),pon=m=>M.length<7||m===x||m.en||m.kg===mx;
+ el.innerHTML=`<div class="bmm" role="group" aria-label="Elegir un mes" style="--n:${M.length}">${M.map(m=>`<button type="button" class="bmb${m.en?" en":""}" data-m="${m.a}" aria-pressed="${m===x}" aria-label="${esc(m.nm)}: ${fmt(m.kg)} kg"${m.kg?"":" disabled"}><b${pon(m)?"":' class="oc"'}>${kgCorto(m.kg,mx)}</b><i style="--k:${(m.kg/mx).toFixed(3)}"></i><small>${m.m}</small></button>`).join("")}</div><p class="hint">Tocad un mes para ver solo ese mes.</p>`}
+function balMira(a){BMES=BMES===a?0:a;panel();const f=$(`#bm [data-m="${a}"]`);if(f)f.focus({preventScroll:true})}
+$("#bm").addEventListener("click",e=>{const b=e.target.closest(".bmb");if(b)balMira(+b.dataset.m)});
+$("#btodo").onclick=()=>balMira(BMES);
+/* v51 · Dónde se anotó, sin repetir: «Cocina», no «Cocina · Cocina», y nada si solo hay un sitio */
+const dondeDe=r=>[CLASES.length>1||r.clase!==CLASES[0]?r.clase:"",(ZONAS.length>1||r.zona!==ZONAS[0])&&r.zona!==r.clase?zonaL(r.zona):""].filter(Boolean).join(" · ");
+function panel(){const s=stats(),pr=Math.min(1,s.mes/goal),pg=$("#pg"),M=balMeses(),x=M.find(m=>m.a===BMES&&m.kg)||null;if(!x)BMES=0;
+ const L=x?x.L:M.length?recs.filter(r=>r.ts>=M[0].a):recs,q=stats(L),dias=new Set(L.map(r=>new Date(r.ts).toDateString())).size,ant=x&&M[M.indexOf(x)-1];
+ count($("#rpct"),Math.round(pr*100),0," %");$("#rtxt").textContent=fmt(s.mes)+" de "+fmt(goal)+" kg este mes";$("#goal").value=String(goal).replace(".",",");
  pg.style.setProperty("--lvl",0);requestAnimationFrame(()=>requestAnimationFrame(()=>pg.style.setProperty("--lvl",pr)));
- barsEl($("#bt"),s.bt.slice(0,5),k=>T[k].c,k=>T[k].e+" "+T[k].n);barsEl($("#bz"),s.bz.slice(0,5),k=>["#1F5FAF","#2B8150","#D9711C","#7B4A26","#C23A2C"][s.bz.findIndex(x=>x[0]===k)%5],zonaL);
- const cm=Object.fromEntries(s.cc);
- $("#co2b").innerHTML=`<div class="bignum">${fmt(s.co2)} kg CO<sub>2</sub>e</div><p style="margin:0;color:var(--dim)">evitados gracias a lo que se ha reciclado y reutilizado${s.demo?" (incluye datos de demostración)":""}. Es como:</p><div class="eqs">${EQV.map(([e,t,f])=>`<div class="eq"><span aria-hidden="true">${e}</span><b>${fq(s.co2/f)}</b><small>${t}</small></div>`).join("")}</div><details class="stp"><summary>¿Cómo se calcula?</summary><p style="margin:6px 0">Cada kilo se multiplica por un factor según el tipo de residuo (kg de CO2e evitados por kg). Son valores orientativos:</p><ul class="fac">${Object.keys(FAC0).map(k=>`<li><b>${esc(FNAME(k))}:</b> ${fmt(FAC[k])}${FAC[k]!==FAC0[k]?" (personalizado)":" ("+esc(FNOTE[k])+")"}</li>`).join("")}${EQV.map(q=>`<li>${q[0]} ${esc(q[3])}.</li>`).join("")}</ul></details>`;
- barsEl($("#bc2"),s.cc.slice(0,8),()=>"var(--hot)",k=>k,"kg CO2e");{const mm=monthly(6),mx=Math.max(1,...mm.map(x=>x.kg));$("#bm").innerHTML=`<div class="mbars" role="list" aria-label="Kilos por mes">${mm.map(x=>`<div class="mb" role="listitem" aria-label="${x.k}: ${fmt(x.kg)} kg"><b aria-hidden="true">${kgCorto(x.kg,mx)}</b><i style="--k:${(x.kg/mx).toFixed(3)}"></i><small aria-hidden="true">${x.k.split(" ")[0]}</small></div>`).join("")}</div><p class="hint" style="margin:8px 0 0">Kilos registrados cada mes. ${mm[5].kg&&mm[4].kg?"Este mes llevas un "+Math.round(mm[5].kg/mm[4].kg*100)+" % de lo del mes pasado.":""}</p>`}
- $("#lg").innerHTML=s.bc.slice(0,5).map(([c,v],i)=>`<div class="rec"><span class="rk">${["🥇","🥈","🥉"][i]||i+1}</span><span>${esc(c)}<small>${fmt(cm[c]||0)} kg CO2e evitados</small></span><b style="font-family:var(--mono)">${fmt(v)} kg</b></div>`).join("")||'<p class="empty">Sin datos todavía</p>';
- $("#rl").innerHTML=recs.slice(0,6).map(r=>`<div class="rec"><span aria-hidden="true">${T[r.tipo].e}</span><span>${esc(T[r.tipo].n)}<small>${esc(r.clase)} · ${esc(zonaL(r.zona))}${r.tipo==="electronica"?" · "+(r.reuse?"segunda vida":"reciclado"):""}</small></span><b style="font-family:var(--mono)">${r.est?"≈ ":""}${fmt(r.kg)} kg</b><button type="button" class="x" data-id="${esc(r.id)}" aria-label="Borrar registro: ${esc(T[r.tipo].n)}, ${fmt(r.kg)} kg, ${esc(r.clase)}">×</button></div>`).join("")||'<p class="empty">Aún no hay registros. Usa la pestaña Anotar.</p>';
+ balMesesEl(M,x);$("#btodo").hidden=!x;
+ $("#bper").textContent=x?x.nm:M.length&&recDesde()<M[0].a?"Últimos 12 meses":"Todo el historial";
+ /* con el mes anterior, si se anotaba desde el principio y el que se mira ya ha acabado */
+ $("#bcmp").textContent=x&&!x.en&&ant&&ant.kg&&compOk(ant.a,ant.b)?(d=>d===0?`Igual que en ${ant.nm.split(" ")[0].toLowerCase()}`:`${d>0?"▲":"▼"} ${Math.abs(d)} % ${d>0?"más":"menos"} que en ${ant.nm.split(" ")[0].toLowerCase()}`)(Math.round((x.kg/ant.kg-1)*100)):"";
+ count($("#s1"),q.tot,1);count($("#s2"),q.tot?Math.round((q.tot-q.resto)/q.tot*100):0,0," %");$("#s4").textContent=L.length;$("#s4l").textContent=L.length===1?"recogida":"recogidas";
+ const conM=M.filter(m=>m.kg).length;$("#s3l").textContent=!x&&conM>1?"kg de media al mes":"kg por día con recogidas";count($("#s3"),!x&&conM>1?q.tot/conM:dias?q.tot/dias:0,1);
+ barsEl($("#bt"),q.bt,k=>T[k].c,k=>T[k].e+" "+T[k].n,"kg",q.tot);$("#bzbox").toggleAttribute("data-sin",q.bz.length<2);barsEl($("#bz"),q.bz.slice(0,8),()=>"var(--verde)",zonaL,"kg",q.tot);
+ $("#co2b").innerHTML=`<div class="bignum">${fmt(q.co2)} kg CO<sub>2</sub>e</div><p style="margin:0;color:var(--dim)">evitados gracias a lo que se ha reciclado y reutilizado${s.demo?" (incluye datos de demostración)":""}. Es como:</p><div class="eqs">${EQV.map(([e,t,f])=>`<div class="eq"><span aria-hidden="true">${e}</span><b>${fq(q.co2/f)}</b><small>${t}</small></div>`).join("")}</div><details class="stp"><summary>¿Cómo se calcula?</summary><p style="margin:6px 0">Cada kilo se multiplica por un factor según el tipo de residuo (kg de CO2e evitados por kg). Son valores orientativos:</p><ul class="fac">${Object.keys(FAC0).map(k=>`<li><b>${esc(FNAME(k))}:</b> ${fmt(FAC[k])}${FAC[k]!==FAC0[k]?" (personalizado)":" ("+esc(FNOTE[k])+")"}</li>`).join("")}${EQV.map(q=>`<li>${q[0]} ${esc(q[3])}.</li>`).join("")}</ul></details>`;
+ /* La liga es la del mes, como en Inicio y en la pantalla de la tele */
+ {const n=new Date(),a=+new Date(n.getFullYear(),n.getMonth(),1),mr=recs.filter(r=>r.ts>=a),e=ligaDe(mr),tot={},re={};mr.forEach(r=>{tot[r.clase]=(tot[r.clase]||0)+r.kg;if(r.tipo==="resto")re[r.clase]=(re[r.clase]||0)+r.kg});
+  $("#lg").innerHTML=e.slice(0,12).map(([c,v],i)=>`<div class="rec"><span class="rk">${["🥇","🥈","🥉"][i]||i+1}</span><span>${esc(c)}<small>${pct1(v/tot[c])} separado del resto</small></span><b style="font-family:var(--mono)">${fmt(v)} kg</b></div>`).join("")||'<p class="empty">Este mes aún no ha anotado nadie.</p>'}
+ $("#rl").innerHTML=recs.slice(0,6).map(r=>`<div class="rec"><span aria-hidden="true">${T[r.tipo].e}</span><span>${esc(T[r.tipo].n)}<small>${[esc(dondeDe(r)),r.tipo==="electronica"?r.reuse?"segunda vida":"reciclado":""].filter(Boolean).join(" · ")}</small></span><b style="font-family:var(--mono)">${r.est?"≈ ":""}${fmt(r.kg)} kg</b><button type="button" class="x" data-id="${esc(r.id)}" aria-label="Borrar registro: ${esc(T[r.tipo].n)}, ${fmt(r.kg)} kg, ${esc(r.clase)}">×</button></div>`).join("")||'<p class="empty">Aún no hay registros. Usa la pestaña Anotar.</p>';
  $$("#rl .x").forEach(b=>{b.hidden=cloud()&&!ORG.is_admin;b.onclick=()=>delRec(b.dataset.id)});
  $("#dm").hidden=!s.demo||cloud();$("#goal").readOnly=cloud()&&!ORG.is_admin;badges(s);$(".ringwrap").classList.toggle("goal",pr>=1)}
 $("#goal").onchange=e=>{const x=String(e.target.value).trim().replace(/\s*kg$/i,"").replace(",","."),v=/^\d+(\.\d+)?$/.test(x)?parseFloat(x):NaN,ge=$("#goalerr");
@@ -88,7 +113,7 @@ $("#dpdf").onclick=()=>{const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(
  if(s.sl>0)P("Para la electrónica reutilizada se parte de que fabricar un portátil nuevo emite unos 200-300 kg de CO2e, más de 100 kg por kilo de equipo, y se cuenta solo una quinta parte porque no todo equipo reutilizado evita una compra nueva.");
  H("4. Kilos por tipo de residuo",Math.min(5,s.bt.length)*8);bars(s.bt,k=>h2(T[k].c));
  H("5. Kilos por zona",Math.min(5,s.bz.length)*8);bars(s.bz,()=>[22,163,74]);
- H("6. Liga de "+GP.toLowerCase(),14+Math.min(10,s.bc.length)*6.4);tbl([["Posición",24],[GL,90,0,40],["Kilos",30,"r"],["kg CO2e",30,"r"]],s.bc.map((c,i)=>[i+1,c[0],nm(c[1])+" kg",nm((s.cc.find(x=>x[0]==c[0])||[0,0])[1])]));
+ const lig=ligaDe(RR);H("6. Liga de "+GP.toLowerCase(),14+Math.min(10,lig.length)*6.4);tbl([["Posición",24],[GL,90,0,40],["Kilos",30,"r"],["kg CO2e",30,"r"]],lig.map((c,i)=>[i+1,c[0],nm(c[1])+" kg",nm((s.cc.find(x=>x[0]==c[0])||[0,0])[1])]));
  {/* v22: la evolución empieza en el primer mes con registros (sin meses vacíos de antes de empezar) */
   let mm=monthly(6);while(mm.length>2&&!mm[0].n)mm=mm.slice(1);
   H("7. Evolución mes a mes (últimos "+mm.length+" meses)",52);{chk(52);const mx=Math.max(1,...mm.map(x=>x.kg)),bw=CW/mm.length,ch=34;fl([244,246,243]);d.roundedRect(M,y-2,CW,ch+12,2,2,"F");mm.forEach((x,i)=>{const hh=Math.max(.8,ch*x.kg/mx),bx=M+i*bw+bw*.25;fl(i===mm.length-1?[22,163,74]:[74,222,128]);d.roundedRect(bx,y+ch-hh,bw*.5,hh,1.2,1.2,"F");tx(nm(x.kg),bx+bw*.25,y+ch-hh-1.5,7.5,1,[17,20,18],"center");tx(x.k,bx+bw*.25,y+ch+5,8,0,[89,97,91],"center")});y+=ch+16}tbl([["Mes",40],["Recogidas",34,"r"],["Kilos",34,"r"],["kg CO2e",34,"r"],["Vs. mes anterior",36,"r"]],mm.map((x,i)=>[x.k,x.n,nm(x.kg)+" kg",nm(x.co2),i&&mm[i-1].kg?(x.kg>=mm[i-1].kg?"+":"")+Math.round((x.kg/mm[i-1].kg-1)*100)+" %":"-"]))}

@@ -57,7 +57,7 @@ function setUp(){const pn=$("#sheet .panel");if(!pn||pn.dataset.v6)return;pn.dat
 {let t=S.get("ep_th",THD)||THD;if(!THEMES.some(x=>x[0]===t)){t=THOLD[t]||THD;S.set("ep_th",t)}thApply(t)}
 /* ---------- Ajustes ---------- */
 const sheet=$("#sheet"),stb=$("#st");
-function openSheet(){seg("#stz",[[0,"Normal"],[1,"Grande"],[2,"Muy grande"]],zi,v=>{zi=v;setZ();S.set("ep_z",zi)});seg("#sta",[[true,"Activada"],[false,"Desactivada"]],!calm,v=>setCalm(!v,1));sheet.hidden=false;stb.setAttribute("aria-expanded","true");orgUI();$("#stz .sel").focus()}
+function openSheet(){seg("#stz",[[0,"Normal"],[1,"Grande"],[2,"Muy grande"]],zi,v=>{zi=v;setZ();S.set("ep_z",zi)});seg("#sta",[[true,"Activada"],[false,"Desactivada"]],!calm,v=>setCalm(!v,1));sheet.hidden=false;stb.setAttribute("aria-expanded","true");orgUI();$("#shx").focus({preventScroll:true})}
 function closeSheet(){sheet.hidden=true;stb.setAttribute("aria-expanded","false");stb.focus()}
 stb.onclick=openSheet;$("#shx").onclick=closeSheet;$("#scrim").onclick=closeSheet;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sheet.hidden)closeSheet()});
@@ -69,13 +69,11 @@ if(window.visualViewport){visualViewport.addEventListener("resize",fitSoon)}docu
 document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches("input,select,textarea")&&e.target.type!=="range")setTimeout(()=>{try{e.target.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}},320)});
 setZ();setCalm(S.get("ep_calm",false)===true||matchMedia("(prefers-reduced-motion:reduce)").matches,0);
 const wl=$("#wl"),app=$("#app");
-function enter(){if(!wl.isConnected)return;S.set("ep_seen",1);app.inert=false;wl.classList.add("out");document.removeEventListener("keydown",esc2);setTimeout(()=>{wl.remove();$("#h0").focus({preventScroll:true})},calm?0:480)}
+function enter(ya){if(!wl.isConnected)return;S.set("ep_seen",1);app.inert=false;document.removeEventListener("keydown",esc2);const fin=()=>{wl.remove();$("#h0").focus({preventScroll:true})};
+ if(ya===true||document.documentElement.classList.contains("dentro")){fin();return}wl.classList.add("out");setTimeout(fin,calm?0:360)}
 function esc2(e){if(e.key==="Escape")enter()}
-$("#enter").onclick=enter;$("#enter2").onclick=()=>{enter();setTimeout(openOnb,calm?0:500)};
-$("#wdemo").onclick=()=>startDemo("emp");
-$$("[data-demo]").forEach(b=>b.onclick=()=>startDemo(b.dataset.demo));
-function startDemo(tp){if(SP.id!=="demo"){SP.add({id:"demo",k:"org",n:"Demo"});SP.go("demo")}const c=defCfg(tp);c.nombre="Oficinas Norte (demo)";c.logo=CFG.logo;c.logoR=CFG.logoR;
- S.set("ep_cfg",c);S.set("ep_recs","demo");S.set("ep_seen",1);S.set("ep_meta",{centro:c.nombre,autores:""});try{sessionStorage.setItem("ep_skip","1")}catch(e){}location.reload()}
+$("#enter").onclick=enter;$("#enter2").onclick=()=>{enter();setTimeout(openOnb,calm?0:380)};
+let startDemo=()=>{};/* v51: cuatro negocios de ejemplo, en js/70 */
 $("#demox").onclick=()=>{if(SP.id==="demo"){spNew($("#demox"));SP.del("demo");return}recs=recs.filter(r=>String(r.id)[0]!=="s");saveLocal();refreshViews();if(/\(demo\)$/.test(CFG.nombre)){openOnb()}else toast("Datos de ejemplo quitados")};
 /* ---------- Primeros pasos: 3 pasos para dejarlo listo ---------- */
 let OB=null;
@@ -128,6 +126,6 @@ $("#dmore").onclick=()=>{const a=$("#dtipo").classList.toggle("all");$("#dmore")
 function askPin(msg){if(!CFG.pin||cloud())return Promise.resolve(true);return new Promise(res=>{const o=$("#pinov"),i=$("#pinin");$("#pinm").textContent=msg||"";$("#pinerr").textContent="";i.value="";o.hidden=false;setTimeout(()=>i.focus(),40);
  const end=v=>{o.hidden=true;$("#pinok").onclick=$("#pinno").onclick=i.onkeydown=null;res(v)},ok=()=>{if(hsh(i.value.trim())===CFG.pin)end(true);else{$("#pinerr").textContent="PIN incorrecto";i.select()}};
  $("#pinok").onclick=ok;$("#pinno").onclick=()=>end(false);i.onkeydown=e=>{if(e.key==="Enter")ok();if(e.key==="Escape")end(false)}})}
-try{const sk=sessionStorage.getItem("ep_skip"),lista=sessionStorage.getItem("ep_lista");if(sk){sessionStorage.removeItem("ep_skip");setTimeout(()=>{enter();if(sk==="onb"||sk==="share"){setTimeout(()=>{openOnb();if(sk==="share")obGo(2)},calm?0:300);return}if(/^sp:/.test(sk)){if(!calm){const w=document.createElement("div");w.className="spw out";w.style.setProperty("--c",spCol(SP.cur));w.innerHTML="<b>"+esc(sk.slice(3))+"</b>";document.body.appendChild(w);setTimeout(()=>w.remove(),1000)}toast("Ahora estás en «"+sk.slice(3)+"»");return}/* con «Invita a tu equipo» a punto de abrirse, el código ya se ve ahí */if(!lista)toast(/^org:/.test(sk)?"✓ Organización creada. Código para tu equipo: "+sk.slice(4):/^join:/.test(sk)?"✓ Conectado a tu organización":"✓ Listo")},0)}else if(S.get("ep_seen",0)&&!/[?&](t|cfg|scan|org)=/.test(location.search)){app.inert=false;wl.remove()}}catch(e){}
-if(wl.isConnected){document.addEventListener("keydown",esc2);$("#enter2").focus({preventScroll:true})}
+try{const sk=sessionStorage.getItem("ep_skip"),lista=sessionStorage.getItem("ep_lista");if(sk){sessionStorage.removeItem("ep_skip");setTimeout(()=>{enter(true);if(sk==="onb"||sk==="share"){openOnb();if(sk==="share")obGo(2);return}if(sk==="demo")return;if(/^sp:/.test(sk)){if(!calm){const w=document.createElement("div");w.className="spw out";w.style.setProperty("--c",spCol(SP.cur));w.innerHTML="<b>"+esc(sk.slice(3))+"</b>";document.body.appendChild(w);setTimeout(()=>w.remove(),1000)}toast("Ahora estás en «"+sk.slice(3)+"»");return}/* con «Invita a tu equipo» a punto de abrirse, el código ya se ve ahí */if(!lista)toast(/^org:/.test(sk)?"✓ Organización creada. Código para tu equipo: "+sk.slice(4):/^join:/.test(sk)?"✓ Conectado a tu organización":"✓ Listo")},0)}else if(S.get("ep_seen",0)&&!/[?&](t|cfg|scan|org)=/.test(location.search)){app.inert=false;wl.remove()}}catch(e){}
+if(wl.isConnected){document.addEventListener("keydown",esc2);const h=$("#wt");h.tabIndex=-1;h.focus({preventScroll:true})}
 

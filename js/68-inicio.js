@@ -112,7 +112,6 @@ wMes=function(){const b=$("#w-mes");if(!b)return;const n=new Date(),M=n.toLocale
 
 /* ---------- 6. Últimas recogidas, sin repetir lo que no distingue nada ---------- */
 /* Con un solo grupo o una sola zona, «Equipo · Local» en cada línea no dice nada */
-const dondeDe=r=>[CLASES.length>1||r.clase!==CLASES[0]?r.clase:"",(ZONAS.length>1||r.zona!==ZONAS[0])&&r.zona!==r.clase?zonaL(r.zona):""].filter(Boolean).join(" · ");
 wLast=function(){const b=$("#w-last");if(!b)return;
  b.innerHTML=recs.slice(0,5).map(r=>{const t=T[r.tipo]||T.resto,d=dondeDe(r);return`<div class="rec"><span aria-hidden="true">${t.e}</span><span>${esc(t.n)}<small>${d?`<span>${esc(d)}</span>, `:""}<span class="hace">${ago(r.ts)}</span></small></span><b>${r.est?"≈ ":""}${fmt(r.kg)} kg</b></div>`}).join("")||`<p class="wempty">Aún no hay nada anotado.</p>`};
 

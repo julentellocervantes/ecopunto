@@ -42,7 +42,7 @@ function qlSoloUI(){const s=!!QB&&qlSolo(),x=$("#qsolo");if(!x)return;x.hidden=!
 $("#qsolob").onclick=async()=>{const c=$("#qsoloc").value.trim();if(!c){$("#qsoloc").focus();return}const b=$("#qsolob");b.disabled=true;try{await connect(c)}finally{b.disabled=false}qlSoloUI()};
 function openQL(b){if(!b||!T[b.t]){toast("Este QR no es de EcoPunto");return}
  QB=b;QF=0;QN=1;QK=false;qre=false;qlRet=document.activeElement;const t=T[b.t];
- $("#qhd").style.setProperty("--c",t.c);const tg=$("#qtag");tg.style.setProperty("--c",t.c);tg.style.setProperty("--tc",tc(t.c));tg.textContent=t.cont.toUpperCase();
+ $("#qhd").style.setProperty("--c",t.c);const tg=$("#qtag");tg.style.setProperty("--c",t.c);tg.style.setProperty("--tc",tc(t.c));tg.textContent=t.cont;
  $("#qlt").textContent=t.e+" "+t.n;$("#qz").textContent=[b.n,b.z].filter(Boolean).join(" · ");
  const qf=$("#qf");qf.innerHTML="";FR.forEach(([f,l])=>{const x=document.createElement("button");x.type="button";x.setAttribute("role","radio");x.setAttribute("aria-checked","false");x.style.setProperty("--f",f*100+"%");x.style.setProperty("--c",t.c);
   x.innerHTML=`<i aria-hidden="true"></i>${l}<small>≈ ${fmt(r1(binKg(b)*f))} kg</small>`;x.setAttribute("aria-label",(f===1?"Lleno":l+" lleno")+", unos "+fmt(r1(binKg(b)*f))+" kilos");

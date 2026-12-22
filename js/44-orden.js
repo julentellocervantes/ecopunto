@@ -6,7 +6,6 @@
       quedan huecos sueltos ni widgets colgando al final.
    2. Sin recogidas, cada pestaña solo enseña lo que sirve para empezar: nada de tarjetas a cero.
    3. Las cifras de la empresa viven en «Para dirección» (antes, repetidas en Gestores).
-   4. Resumen deja claro qué cifras son del mes y cuáles de todo el historial.
    ===================================================================== */
 
 /* ---------- 1. Colocación sin huecos ---------- */
@@ -48,7 +47,7 @@ function ordAncho(L,r,C,tp0){try{const occ={},key=(x,y)=>x+":"+y;let n=0;
 
 /* ---------- 2. Sin recogidas, solo lo que sirve para empezar ---------- */
 /* Balance: cajas que sin datos solo enseñarían ceros o «Sin datos todavía» */
-const ORD_VACIO=["#s1","#co2b","#bt","#bz","#bm","#lg","#bc2","#v9dip","#dirsum","#dirtr","#diracc","#dirgr","#dircal","#v9esg","#pv"];
+const ORD_VACIO=["#s1","#co2b","#bt","#bz","#bm","#lg","#v9dip","#dirsum","#dirtr","#diracc","#dirgr","#dircal","#v9esg","#pv"];
 function ordMarca(){ORD_VACIO.forEach(s=>{const el=$(s);if(!el)return;const b=el.closest("#p4 .dash>*");if(b)b.dataset.vacio="1"});
  const p=$("#p4");if(p)p.classList.toggle("vacio",!recs.length)}
 /* Inicio: widgets que sin datos salen a cero; vuelven solos con la primera recogida */
@@ -77,8 +76,5 @@ ordTodo();
   if(!(v>=0&&v<1e5)){i.setAttribute("aria-invalid","true");toast("Revisa ese número");return}i.removeAttribute("aria-invalid");BIZ[k]=v;S.set("ep_biz",BIZ);
   const o=$(k==="tasa"?"#btasa":"#breu");if(o)o.value=v;try{bizRender()}catch(e){}dirView();try{wRender();home()}catch(e){}}})}}
 
-/* ---------- 4. Resumen: qué es del mes y qué de todo el historial ---------- */
-{const st=$("#p4 .stats");if(st&&!st.querySelector(".ordcap")){const c=document.createElement("p");c.className="ordcap";c.textContent="Todo el historial";st.prepend(c)}
- const co=$("#co2b"),h=co&&co.closest(".box")&&co.closest(".box").querySelector("h3");if(h&&!h.querySelector(".ordcap2")){const s=document.createElement("small");s.className="ordcap2";s.textContent="todo el historial";h.append(" ",s)}}
 /* Los widgets de cada pestaña a la vista vuelven a colocarse */
 try{tbSoon(50)}catch(e){}
