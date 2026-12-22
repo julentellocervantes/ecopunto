@@ -256,3 +256,27 @@ test("la página no salta hacia arriba al recolocar las tarjetas (el iPhone no g
     expect(antes, v).toBeGreaterThan(500); expect(Math.abs(ahora - antes), v).toBeLessThan(2);
   }
 });
+
+test("alta: «Siguiente» no se esconde y a un bar no se le ofrece lo de un hotel", async ({ page }) => {
+  await page.addInitScript(() => { sessionStorage.setItem("ep_intro", "1"); localStorage.setItem("ep_tour", "1"); });
+  await page.goto("/index.html"); await page.locator("#enter2").click();
+  await expect(page.locator("#onb")).toBeVisible();
+  const cabe = () => page.locator("#obf").evaluate(b => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
+  await page.fill("#obn", "Bar Ejemplo"); await page.locator('#obsec [data-k="hosteleria"]').click(); await page.locator('#alneg [data-n="restaurante"]').click(); await page.fill("#obpe", "9");
+  for (const [w, h] of [[1366, 768], [390, 700]]) { await page.setViewportSize({ width: w, height: h }); expect(await cabe(), w + " paso 1").toBe(true); }
+  await page.locator("#obf").click();
+  for (const [w, h] of [[390, 700], [1366, 768]]) { await page.setViewportSize({ width: w, height: h }); expect(await cabe(), w + " paso 2").toBe(true); }
+  const ofrece = await page.locator('.alq[data-k="g"] .alsug button').allTextContents();
+  expect(ofrece.join()).toContain("Terraza"); expect(ofrece.join()).not.toMatch(/Pisos|Lavandería/);
+});
+
+test("en el ordenador, las tarjetas de Inicio encajan y cada zona dice cuánto separa", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 860 });
+  await abrir(page, { cfg: HOTEL, R: rutina(40, [["organico", 30, "Cocina", "Cocina"], ["resto", 14, "Pisos", "Plantas"], ["papel", 6, "Pisos", "Plantas"]]) });
+  await page.waitForTimeout(400);
+  // el tique acaba donde acaba lo que dice: nada de un palmo en blanco debajo
+  expect(await page.evaluate(() => { const M = TBM[tbBk(tbDef("ini"))], d = M.L.find(i => i.k === "dia"); return (d.h - d.h0) * (TBU + TBG); })).toBeLessThan(120);
+  await ve(page, "res");
+  await expect(page.locator("#bz .bar").filter({ hasText: "Cocina" })).toContainText("100 % separado del resto");
+  await expect(page.locator("#bz .bar").filter({ hasText: "Plantas" })).toContainText("30 % separado del resto");
+});

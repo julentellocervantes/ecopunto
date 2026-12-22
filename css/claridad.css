@@ -393,6 +393,14 @@ html[data-pro] :is(#main,.qlm) .box>h3:first-child{font:900 1.4rem/1.08 var(--di
 #p4 .stats>.ordcap span{font-size:.95rem}
 #p4 .stats>.ordcap .lnk{margin-left:auto;font-size:.95rem;min-height:32px}
 .bar small{font:600 .86rem/1 var(--sans);color:var(--dim);margin-left:4px}
+.bar .bsep{display:block;margin:5px 0 0;line-height:1.2}
+/* Los botones del resumen, al pie de su tarjeta: es la columna más corta de las dos y quedaban a medias */
+#p4[data-v="dir"] .box:has(>#dirsum),#dirsum{display:flex;flex-direction:column}
+#p4 .box:has(>#dirsum)>*,#dirsum>*{flex:none}
+#p4 .box>#dirsum{flex:1 0 auto}
+#dirsum>.dirbt{margin-top:auto;padding-top:14px}
+/* Los avisos de abajo, en una línea si caben: iban a la mitad de la pantalla y partían «21,5 / kg» */
+.toast{width:max-content;max-width:min(92vw,560px)}
 /* Con pocos meses, las barras van juntas y en el centro */
 .dirtr:not(.dirtr6){grid-template-columns:repeat(var(--n,12),minmax(0,80px));justify-content:center}
 #p4 .stats>.stat{display:flex;flex-direction:column;justify-content:flex-start;padding:16px 14px!important}

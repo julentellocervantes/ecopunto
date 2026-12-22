@@ -1877,7 +1877,7 @@ window.I18N_TEXTOS=[
 ["sin recogidas", "no collections", "sense recollides", "bilketarik ez"],
 ["Los residuos peligrosos no deben almacenarse más de 6 meses.", "Hazardous waste must not be stored for more than 6 months.", "Els residus perillosos no s'han d'emmagatzemar més de 6 mesos.", "Hondakin arriskutsuak ez dira 6 hilabete baino gehiago gorde behar."],
 ["Orientativo, según la Ley 7/2022 de residuos. No sustituye el asesoramiento de vuestro gestor o de la administración.", "For guidance, based on Spain's Waste Law 7/2022. It doesn't replace advice from your handler or the authorities.", "Orientatiu, segons la Llei 7/2022 de residus. No substitueix l'assessorament del vostre gestor o de l'administració.", "Orientagarria, 7/2022 Hondakinen Legearen arabera. Ez du ordezkatzen zuen kudeatzailearen edo administrazioaren aholkularitza."],
-["cuanto mejor es la nota, más fiable es el informe.", "the better the grade, the more reliable the report.", "com millor és la nota, més fiable és l'informe.", "zenbat eta nota hobea, orduan eta fidagarriagoa txostena."],
+["Cuanto mejor es la nota, más fiable es el informe.", "The better the grade, the more reliable the report.", "Com millor és la nota, més fiable és l'informe.", "Zenbat eta nota hobea, orduan eta fidagarriagoa txostena."],
 ["Lo que EcoPunto os ha dado", "What EcoPunto gave you", "El que EcoPunto us ha donat", "EcoPuntok eman dizuena"],
 ["Tendencia", "Trend", "Tendència", "Joera"],
 ["12 meses", "12 months", "12 mesos", "12 hilabete"],

@@ -69,10 +69,11 @@ if(window.visualViewport){visualViewport.addEventListener("resize",fitSoon)}docu
 document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches("input,select,textarea")&&e.target.type!=="range")setTimeout(()=>{try{e.target.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}},320)});
 setZ();setCalm(S.get("ep_calm",false)===true||matchMedia("(prefers-reduced-motion:reduce)").matches,0);
 const wl=$("#wl"),app=$("#app");
-function enter(ya){if(!wl.isConnected)return;S.set("ep_seen",1);app.inert=false;document.removeEventListener("keydown",esc2);const fin=()=>{wl.remove();$("#h0").focus({preventScroll:true})};
+function enter(ya){if(!wl.isConnected)return;S.set("ep_seen",1);app.inert=false;document.removeEventListener("keydown",esc2);const fin=()=>{wl.remove();if($("#onb").hidden)$("#h0").focus({preventScroll:true})};
  if(ya===true||document.documentElement.classList.contains("dentro")){fin();return}wl.classList.add("out");setTimeout(fin,calm?0:360)}
 function esc2(e){if(e.key==="Escape")enter()}
-$("#enter").onclick=enter;$("#enter2").onclick=()=>{enter();setTimeout(openOnb,calm?0:380)};
+/* v51 · El alta se abre ya, debajo de la bienvenida que se va: antes se veía la app vacía un momento entre las dos */
+$("#enter").onclick=enter;$("#enter2").onclick=()=>{enter();openOnb()};
 let startDemo=()=>{};/* v51: cuatro negocios de ejemplo, en js/70 */
 $("#demox").onclick=()=>{if(SP.id==="demo"){spNew($("#demox"));SP.del("demo");return}recs=recs.filter(r=>String(r.id)[0]!=="s");saveLocal();refreshViews();if(/\(demo\)$/.test(CFG.nombre)){openOnb()}else toast("Datos de ejemplo quitados")};
 /* ---------- Primeros pasos: 3 pasos para dejarlo listo ---------- */

@@ -177,7 +177,7 @@ function dirCumView(){const b=$("#dircum");if(!b)return;const C=dirCumple();
  ${typeof negNotas==="function"?negNotas():""}
  <p class="hint">Orientativo, según la Ley 7/2022 de residuos. No sustituye el asesoramiento de vuestro gestor o de la administración.</p>`}
 function dirCalView(d){const b=$("#dircal");if(!b)return;const q=dirCalidad(d);
- b.innerHTML=`<div class="dircal"><b class="n${q.nota}">${q.nota}</b><div><p><b>${q.s}/100</b></p><p class="dirnt">cuanto mejor es la nota, más fiable es el informe.</p><ul><li>${q.pes} % de los kilos pesados con báscula</li><li>${q.dias>q.lab?`Recogidas en ${q.dias} días`:`Recogidas en ${q.dias} de ~${q.lab} días laborables`}</li>${q.G>1?`<li>${q.grp} de ${q.G} ${esc(GP.toLowerCase())} anotan</li>`:""}</ul></div></div>`}
+ b.innerHTML=`<div class="dircal"><b class="n${q.nota}">${q.nota}</b><div><p><b>${q.s}/100</b></p><p class="dirnt">Cuanto mejor es la nota, más fiable es el informe.</p><ul><li>${q.pes} % de los kilos pesados con báscula</li><li>${q.dias>q.lab?`Recogidas en ${q.dias} días`:`Recogidas en ${q.dias} de ~${q.lab} días laborables`}</li>${q.G>1?`<li>${q.grp} de ${q.G} ${esc(GP.toLowerCase())} anotan</li>`:""}</ul></div></div>`}
 {const sv=setView;setView=function(v){sv.apply(this,arguments);try{S.set("ep_bv",v);if(v==="dir")dirView();if(curTab===3&&location.hash.indexOf("#resultados")===0)history.replaceState(history.state,"","#resultados"+(v&&v!=="res"?"/"+v:""))}catch(e){}}}
 {const p0=panel;panel=function(){const r=p0.apply(this,arguments);try{if($("#p4").dataset.v==="dir")dirView()}catch(e){}return r}}
 /* Balance recuerda la última vista y abre la que diga el enlace (#resultados/esg) */

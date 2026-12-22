@@ -15,7 +15,7 @@
 const INI_ORD=["dia","quick","cumple","mes","find","last","liga","sedes","reto","mapa"];
 /* El orden también es el del documento: así lo leen el móvil, el teclado y los lectores de pantalla */
 {const g=$("#wg");INI_ORD.slice().reverse().forEach(k=>{const w=g.querySelector(`:scope>.w[data-w="${k}"]`);if(w)g.prepend(w)});
- ["quick","mes"].forEach(k=>{const w=g.querySelector(`:scope>.w[data-w="${k}"]`);if(w)w.dataset.fijo="1"})}
+ Object.entries({quick:1,mes:2}).forEach(([k,f])=>{const w=g.querySelector(`:scope>.w[data-w="${k}"]`);if(w)w.dataset.fijo=f})}
 /* Ancho en columnas (24): lo que se rellena o se compara necesita sitio; el cierre es estrecho, como un tique */
 tbDef("ini").w=e=>({quick:2,mes:2,mapa:MAP&&MAP.pl.length?2:1,bins:2,app:2}[e.dataset.w]||1);
 /* Una vez: el Inicio nuevo para todos. Quien lo tenía a su gusto puede recuperarlo en Personalizar */
