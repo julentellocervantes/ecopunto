@@ -60,9 +60,9 @@ test("los primeros pasos llevan a su sitio", async ({ page }) => {
   await abrirEmpresa(page);
   await todosLosPasos(page);
   const paso = i => page.locator("#arr .arrl li button").nth(i);
-  // 4: carpeta de auditoría → Balance › Para dirección, y el paso queda hecho al verla (v50; el objetivo lo pone el alta)
+  // 4: carpeta de auditoría → su sección (v51), y el paso queda hecho al verla
   await paso(3).click();
-  await expect.poll(() => page.evaluate(() => document.getElementById("p4").dataset.v)).toBe("dir");
+  await expect.poll(() => page.evaluate(() => document.getElementById("p4").dataset.v)).toBe("carp");
   await expect(page.locator("#dircum [data-cp]").first()).toBeVisible();
   // 5: primer informe → Balance › Informe
   await page.evaluate(() => go(0));

@@ -134,12 +134,14 @@ function gCuAj(k){const L=recs.filter(r=>r.tipo===k);if(!L.length)return 0;const
 function gCuAjusta(A){const h=isoD();A.forEach(([t,q])=>{const v=Math.round(kgL(t)*q*1000)/1000;if(v>0&&v<20){CFG.cal[t]=v;CFG.cald[t]=h}});S.set("ep_cfg",CFG);if(cloud())cfSube(CFG,null,["cal","cald"]);
  gCuadre();try{refreshViews()}catch(e){}toast("✓ Desde ahora, sin báscula se calcula con los kilos de vuestro gestor")}
 function gCuadre(){const box=$("#gcuab");if(!box)return;
+ /* v51 · sin ninguna entrega no hay con qué comparar: a quien le recoge el ayuntamiento le salía una tabla de rayas */
+ box.closest(".box").hidden=!GES.length;if(!GES.length){box.innerHTML="";return}
  const ys=[...new Set(recs.map(r=>new Date(r.ts).getFullYear()).concat(GES.map(e=>+String(e.f).slice(0,4))).filter(y=>y>2000))].sort((a,b)=>b-a);if(!ys.length)ys.push(new Date().getFullYear());
  if(!ys.map(String).includes(GCY))GCY=String(ys[0]);
  const D=gCuadreData(GCY),AJ=xsCanEdit()&&!(typeof sdVista==="function"&&sdVista())?D.map(x=>[x.t,gCuAj(x.t)]).filter(x=>x[1]):[];
  box.innerHTML=`<div class="sdtop"><label for="gcuy">Año</label><select id="gcuy">${ys.map(y=>`<option${String(y)===GCY?" selected":""}>${y}</option>`).join("")}</select></div>
- ${D.length?`<div class="gimpw" tabindex="0" role="region" aria-label="Tabla"><table class="v9tb gcut"><caption class="vh">Kilos anotados frente a kilos del gestor</caption><thead><tr><th scope="col">Residuo</th><th scope="col">En la app (kg)</th><th scope="col">Del gestor (kg)</th><th scope="col">Diferencia</th><th scope="col">Estado</th></tr></thead><tbody>
- ${D.map(x=>{const[e,t]=gCuEst(x);return`<tr class="gc-${e}"><td>${esc(T[x.t]?T[x.t].n:x.t)}</td><td>${fmt(x.app-x.cas)}</td><td>${fmt(x.ges)}</td><td>${x.pc===null||!x.ges?"—":(x.pc>0?"+":"")+Math.round(x.pc)+" %"}</td><td>${t}${x.cas>.05?`<small>Por entregar: ${fmt(x.cas)} kg</small>`:""}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">Aún no hay recogidas ni entregas este año.</p>`}
+ ${D.length?`<div class="gimpw" tabindex="0" role="region" aria-label="Tabla"><table class="v9tb gcut" role="table"><caption class="vh">Kilos anotados frente a kilos del gestor</caption><thead><tr><th scope="col">Residuo</th><th scope="col">En la app (kg)</th><th scope="col">Del gestor (kg)</th><th scope="col">Diferencia</th><th scope="col">Estado</th></tr></thead><tbody>
+ ${D.map(x=>{const[e,t]=gCuEst(x);return`<tr class="gc-${e}" role="row"><td role="cell">${esc(T[x.t]?T[x.t].n:x.t)}</td><td role="cell"><i class="gcl" aria-hidden="true">En la app</i> ${fmt(x.app-x.cas)}</td><td role="cell"><i class="gcl" aria-hidden="true">Gestor</i> ${x.ges?fmt(x.ges):"—"}</td><td role="cell">${x.pc===null||!x.ges?"—":(x.pc>0?"+":"")+Math.round(x.pc)+" %"}</td><td role="cell">${t}${x.cas>.05?`<small>Por entregar: ${fmt(x.cas)} kg</small>`:""}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">Aún no hay recogidas ni entregas este año.</p>`}
  ${AJ.length?`<div class="gcuaj"><h4 id="gcuajh">Afinar lo que se calcula sin báscula</h4><p>Vuestro gestor certifica otros kilos:</p><ul>${AJ.map(([t,q])=>`<li><span>${esc(T[t].n)}</span> <b>${q>1?"+":"-"}${Math.round(Math.abs(q-1)*100)} %</b></li>`).join("")}</ul><button type="button" class="btn" id="gcuajb">Calcular con los kilos del gestor</button><p class="hint">Vale para lo que se anote desde ahora. Lo ya anotado no cambia.</p></div>`:""}
  <p class="foot">Se compara lo anotado hasta la última entrega de cada residuo. Una diferencia de hasta el 15 % es normal (humedad, taras, recogidas a caballo entre dos meses). Si es mayor, revisa los kilos estimados y que cada retirada esté registrada.</p>
  ${D.length?`<button type="button" class="btn ghost" id="gcucsv">Descargar el cuadre (CSV)</button>`:""}`;
@@ -151,7 +153,7 @@ function gCuadre(){const box=$("#gcuab");if(!box)return;
 /* ---------- Enganche en Balance › Gestores ---------- */
 function gImpInit(){const f=$("#gform");if(!f||$("#gimpbtn"))return;const bar=$(".albh")||f.querySelector(".hint");
  const b=document.createElement("button");b.type="button";b.id="gimpbtn";b.className="qa phbtn";b.style.setProperty("--b","var(--azul, #2563eb)");
- b.innerHTML=`<span aria-hidden="true">${xic("autruck")}</span>Importar del gestor (Excel, CSV o PDF)`;b.onclick=gImpAbrir;if(bar)bar.after(b);else f.appendChild(b);
+ b.innerHTML=`<span aria-hidden="true">${xic("autruck")}</span><span>Importar del gestor<small>Excel, CSV o PDF</small></span>`;b.onclick=gImpAbrir;if(bar)bar.append(b);else f.appendChild(b);
  const arch=$('#p4 .box[data-s="ges"] #gl');const host=arch&&arch.closest(".box");
  if(host&&!$("#gcuab")){const bx=document.createElement("div");bx.className="box wide";bx.dataset.s="ges";bx.innerHTML=`<h3>Cuadre con el gestor</h3><div id="gcuab"></div>`;host.after(bx)}}
 {const gi=gesInit;gesInit=function(){gi.apply(this,arguments);try{gImpInit()}catch(e){}}}

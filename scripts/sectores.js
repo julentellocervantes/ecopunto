@@ -8,7 +8,7 @@
 
    Los códigos LER son los habituales; el que vale es el del documento de cada gestor.
    Tasas: «Las tasas de residuos en España 2026», Fundació ENT (134 municipios). */
-const fs = require("fs"), path = require("path"), { HERR, paginas } = require("./herramientas.js");
+const fs = require("fs"), path = require("path"), { HERR, paginas } = require("./herramientas.js"), { conVersion } = require("./version.js");
 const WEB = path.join(__dirname, "..", "web"), URL_WEB = "https://julentellocervantes.github.io/ecopunto/web/";
 const ENT = "https://www.fiscalidadresiduos.org/wp-content/uploads/2026/10/tasas_2026.pdf";
 const MAPA = "https://servicio.mapa.gob.es/ca/alimentacion/temas/desperdicio/cuestionariodepreguntasyrespuestassobrelaleydeldesperdicio_tcm34-707324.pdf";
@@ -148,6 +148,11 @@ const cab = fuera(trozo('<header class="top"', "</header>")), pie = fuera(trozo(
 const nota = trozo('<p class="ley-note">', "</p>");
 const plano = h => h.replace(/<[^>]+>/g, "");
 
+/* El vídeo de cada página: la carpeta de auditoría, y en una tienda el cierre del día en el móvil del mostrador */
+const video = s => s.f === "comercios.html"
+  ? `<video class="sh-v mov" src="video/movil.mp4" poster="video/movil.jpg" width="390" height="844" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el móvil de una frutería se cierra el día con lo de siempre ya puesto, y al preguntar dónde va un brik de leche sale el contenedor amarillo"></video>`
+  : `<video class="sh-v" src="video/carpeta.mp4" poster="video/carpeta.jpg" width="1280" height="800" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: la carpeta de auditoría con lo que está listo y lo que falta; se añade la autorización del gestor y queda completa"></video>`;
+
 function comprobador(s) {
   let h = comp.replace(/ selected(?=>)/g, "").replace(`value="${s.neg}"`, `value="${s.neg}" selected`)
     .replace(/(id="lfp"[^>]*value=")\d+/, "$1" + s.pers).replace(/(id="lfs"[^>]*value=")\d+/, "$1" + s.sedes)
@@ -179,7 +184,7 @@ function pagina(s) {
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script type="application/ld+json">${JSON.stringify(migas)}</script>
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="web.css?v=50">
+<link rel="stylesheet" href="web.css">
 </head>
 <body class="sector" style="--c:${s.c};--t:${s.t}">
 <!-- Generada con «node scripts/sectores.js». No la edites a mano. -->
@@ -195,7 +200,7 @@ ${cab.replace('href="../index.html?alta=1"', `href="${app}"`)}
   <div class="btns"><a class="btn pri" href="${app}" data-app>Empezar gratis</a><a class="btn alt" href="#ley">¿Qué os pide la ley?</a></div>
   <p class="sh-n">Un mes gratis y sin tarjeta. Después, desde 29 € al mes.</p>
  </div>
- <video class="sh-v" src="video/carpeta.mp4" poster="video/carpeta.jpg" width="1280" height="800" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: la carpeta de auditoría con lo que está listo y lo que falta; se añade la autorización del gestor y queda completa"></video>
+ ${video(s)}
 </section>
 
 <section class="szon" aria-labelledby="h-zon">
@@ -243,14 +248,14 @@ ${s.faq.map(([q, a]) => `  <details><summary>${q}</summary><p>${a}</p></details>
 
 ${pie}
 <script src="../js/00-errores.js"></script>
-<script src="web.js?v=50"></script>
-<script src="ley.js?v=50"></script>
+<script src="web.js"></script>
+<script src="ley.js"></script>
 </body>
 </html>
 `;
 }
 
-const salida = [...S.map(s => [s.f, pagina(s)]), ...paginas({ cab, pie, URL_WEB, V: 50 })].map(([f, h]) => [path.join(WEB, f), h]);
+const salida = [...S.map(s => [s.f, pagina(s)]), ...paginas({ cab, pie, URL_WEB, V: 50 })].map(([f, h]) => [path.join(WEB, f), conVersion(h)]);
 salida.push([path.join(__dirname, "..", "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${["", ...S.map(s => s.f), ...HERR.map(s => s.f)].map(f => ` <url><loc>${URL_WEB}${f}</loc></url>`).join("\n")}
@@ -264,8 +269,7 @@ const desdeLegal = h => h.replace(/href="\.\/(#[^"]*)?"/g, (m, a) => `href="../w
 TEXTOS.forEach(([f]) => {
   const donde = path.join(LEGAL, f);
   const indice = `<nav class="dind" aria-label="Textos legales">${TEXTOS.map(([g, t]) => `<a href="${g}"${g === f ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>\n`;
-  salida.push([donde, fs.readFileSync(donde, "utf8")
-    .replace(/web\.css(\?v=\d+)?"/, 'web.css?v=50"')
+  salida.push([donde, conVersion(fs.readFileSync(donde, "utf8"))
     .replace(/<header class="top"[\s\S]*?<\/header>/, () => desdeLegal(cab))
     .replace(/<nav class="dind"[\s\S]*?<\/nav>\n/, "").replace(/<main id="main" class="doc">\n/, m => m + indice)
     .replace(/<footer class="foot"[\s\S]*?<\/footer>/, () => desdeLegal(pie))]);

@@ -50,26 +50,9 @@ html[data-pro] .ic .pl{transform:translate(1.2px,1.2px)}
 html[data-pro] .ic .em{display:none}
 html[data-pro] :is(.tools button svg,.sci svg,.sri svg,.sfld .lb svg,.xic,.mpk svg,.mpbtn svg,.mpfa svg,.mptl svg,.mpln svg,.mpec svg,.mp3k button svg,.mpw0 .btn svg,.mpsec .btn svg,.mpdi .btn svg,.wedit svg,.spc .spi svg,.spr .av svg){filter:none!important;animation:none!important}
 
-/* ---------- Franja «Indicadores clave» bajo el titular ---------- */
-.kpis{display:none}
-html[data-pro] .kpis:not(:empty){display:block;flex:none;margin:2px 0 14px}
-.kpcap{margin:0 0 6px;font-size:.8rem;color:var(--dim)}
-.kpg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-.kpt{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:1px;padding:10px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--pline,var(--hair));box-shadow:var(--lift-s);cursor:pointer;min-width:0}
-.kpt:hover{border-color:color-mix(in srgb,var(--ac) 45%,transparent)}
-.kpt:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
-.kpt small{font:700 .72rem/1.2 var(--sans);color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
-.kpt b{font:800 clamp(1.3rem,.8rem + 1vw,1.85rem)/1.1 var(--disp);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.kpt b .kpof{font-size:.6em;color:var(--dim);font-weight:700}
+/* ---------- Subidas y bajadas junto a una cifra ---------- */
 .kpd{font:700 .76rem/1.2 var(--sans);font-style:normal;white-space:nowrap}
 .kpd.up{color:var(--ac)}.kpd.dn{color:var(--bad)}.kpd.eq{color:var(--dim)}
-@media (max-width:1100px){.kpg{grid-template-columns:repeat(3,minmax(0,1fr))}}
-/* Móvil: una fila que se desliza, para que «Anotar» siga a mano */
-@media (max-width:700px){
- html[data-pro] .kpis:not(:empty){margin:0 0 12px}
- .kpg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;padding:2px 2px 6px;scrollbar-width:none}
- .kpg::-webkit-scrollbar{display:none}
- .kpt{flex:0 0 42%;scroll-snap-align:start;padding:9px 11px}}
 
 /* Avisos rectos, y la barra inferior del móvil con borde fino */
 html[data-pro] .toast{transform:translate(-50%,24px)!important;border-radius:10px!important;box-shadow:0 10px 30px -10px rgba(0,0,0,.35)!important}
@@ -120,7 +103,7 @@ html[data-pro] .steps li::before{width:26px;height:26px;border:0!important;borde
 /* Equipos: rejilla propia y estable (formulario | resultado; la lista de equipos a todo lo ancho) */
 html[data-pro] #p2 .cols.tb{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;grid-template-rows:none!important;grid-auto-rows:auto!important;gap:16px!important;align-items:start}
 html[data-pro] #p2 .cols.tb>.tbw{grid-column:auto!important;grid-row:auto!important;position:relative!important;top:auto!important}
-html[data-pro] #p2 .cols.tb>.tbw:has(#ilist){grid-column:1 / -1!important}
+html[data-pro] #p2 .cols.tb:not(.ivno)>.tbw:has(#ilist){grid-column:1 / -1!important}
 html[data-pro] #p2 .cols.tb>.tbw.tbflex{display:flex!important;flex-direction:column;gap:12px}
 @media (max-width:760px){html[data-pro] #p2 .cols.tb{grid-template-columns:minmax(0,1fr)!important}}
 /* Cifras pequeñas legibles: nada por debajo de 13 px */
@@ -131,7 +114,7 @@ html[data-pro] .tb:not(#wg) .tbflex>*{flex:none!important}
 
 /* Letra mínima legible (13 px) en las etiquetas pequeñas de tarjetas, widgets y botones */
 html[data-pro] :is(#w-app button small,.qform .qt button small,.qt button small,.qkw label>span,.qgl,label>span.qgl,.qrh,.qri small,.wdv,.eqs small,.now small,.wrc small,.wrc em,.wrep-h small,.wrep-k span,.winv span,.wmiss span,.wsub,.hi small,small>i,#p4 th,.rtw,.sbar+small,.side-foot small,.lb,.field>label,.field>span.lb){font-size:max(13px,.8125rem)!important;line-height:1.35}
-html[data-pro] :is(.kpt small,.kpd){font-size:12.5px!important}
+html[data-pro] .kpd{font-size:12.5px!important}
 html[data-pro] .tag{font-size:12px!important}
 html[data-pro] .mb small{font-size:11.5px!important}
 
@@ -168,7 +151,7 @@ html[data-calm] #orgbg .obr::before{animation-play-state:paused}
 /* Cabecera de página: título de marca + subtítulo legible */
 html[data-pro] :is(.pane>h1,#p1 .hhead h1){letter-spacing:.01em}
 html[data-pro] .pane>h1::after,html[data-pro] #p1 .hhead h1::after{background:var(--pc)!important;border-radius:3px;height:4px!important;width:40px!important}
-html[data-pro] .pane>.sub,html[data-pro] .kpcap,html[data-pro] #hg{font-size:.95rem;color:var(--dim);max-width:68ch}
+html[data-pro] .pane>.sub,html[data-pro] #hg{font-size:.95rem;color:var(--dim);max-width:68ch}
 /* Títulos de tarjeta: letra de texto, en minúsculas normales y sin marcas de cómic */
 html[data-pro] :is(#wg>.w .wh h2,.box>h3,.box h3,.tbw>.box>h3,.scard h3,.wsm h3){font:700 1.06rem/1.25 var(--sans)!important;text-transform:none!important;letter-spacing:-.005em!important;color:var(--ink)}
 html[data-pro] :is(.box>h3,.box h3)::before{width:8px!important;height:8px!important;border-radius:50%!important;transform:none!important;border:0!important;background:var(--c,var(--pc))!important;margin-right:8px;vertical-align:.12em}
@@ -179,7 +162,7 @@ html[data-pro] :is(.field>.lb,.field>label,.qgl,label>span.qgl){letter-spacing:.
 html[data-pro] :is(.qt button,.chips button,.opt,.seg button,#tipo button,#dtipo button){border-width:1px!important;border-color:var(--pline)!important}
 html[data-pro] :is(.qt button,#tipo button,#dtipo button):hover{border-color:color-mix(in srgb,var(--ink) 35%,transparent)!important}
 /* Tarjetas: esquinas más suaves y aire */
-html[data-pro] :is(#wg>.w,.box,.stat,.kpt){border-radius:16px!important}
+html[data-pro] :is(#wg>.w,.box,.stat){border-radius:16px!important}
 html[data-pro] :is(.box,#wg>.w){padding:18px 18px 16px}
 /* Barra lateral: el apartado activo como pastilla suave */
 html[data-pro] aside.side nav button[aria-current="page"],html[data-pro] aside.side nav .on{border-radius:12px}

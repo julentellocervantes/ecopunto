@@ -42,7 +42,7 @@ function enfShow(rec){let b=ENF.bar;
  b.classList.toggle("warn",m!==null);
  b.innerHTML=`<span class="eut"><b>${m!==null?"¿Seguro? ":"✓ Guardado: "}${rec.est?"≈ ":""}${fmt(rec.kg)} kg de ${esc(nm)}</b>`+
   (m!==null?`<small>Es mucho más de lo habitual (suele ser unos ${fmt(m)} kg).</small>`:"")+
-  (!puede?`<small>Si es un error, pide a un responsable que lo borre en Balance.</small>`:"")+`</span>`+
+  (!puede?`<small>Si es un error, pide a quien lleva la organización que lo borre.</small>`:"")+`</span>`+
   (puede?`<button type="button" data-u="1" class="euu">Deshacer</button>`:"")+`<button type="button" class="eux" aria-label="Cerrar aviso">×</button>`;
  b.classList.add("on");clearTimeout(ENF.h);ENF.h=setTimeout(enfHide,m!==null?14000:8000)}
 /* v50 · En la organización compartida, la barra «✓ Guardado» ya lo dice: no se tapa con otro aviso igual. Devuelve si está a la vista */
@@ -79,18 +79,21 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&ENF.bar&&ENF.bar.classList.c
    ===================================================================== */
 const ARR={open:false,off:()=>!!S.get("ep_arr_off",false),rep:()=>!!S.get("ep_rep1",false)};
 function arrReal(){return recs.filter(r=>String(r.id)[0]!=="s")}
+const arrDias=()=>new Set(arrReal().map(r=>isoD(r.ts))).size;
 function arrPasos(){const nube=typeof cloud==="function"&&cloud();return[
- {k:"rec",t:"Anota tu primera recogida",d:"Elige el tipo, escribe los kilos y guarda.",ok:arrReal().length>0,go:()=>{const w=$('#wg>.w[data-w="quick"]');if(w){w.scrollIntoView({block:"center",behavior:"smooth"});const i=w.querySelector(".qkg");if(i)setTimeout(()=>i.focus({preventScroll:true}),350)}else tab(1)}},
- ...(+BIZ.nsed>1&&(!nube||ORG.is_admin)?[{k:"sed",t:"Crea vuestras sedes",d:"Cada una con sus zonas, su enlace y su QR.",ok:XS.sedes.length>1,go:()=>sedesEdit()}]:[]),
- {k:"qr",t:"Da de alta los contenedores e imprime sus QR",d:"Escaneando el QR se anota en dos toques.",ok:CFG.bins&&CFG.bins.length>0,go:()=>{if(typeof openCfg==="function"){openCfg();setTimeout(()=>{const l=$("#cfbl");if(l)l.scrollIntoView({block:"center"})},350)}}},
- {k:"eq",t:"Comparte la organización con tu equipo",d:"Todos los móviles suman en la misma liga e informe.",ok:nube,go:()=>{if(typeof openOnb==="function"){openOnb();if(typeof obGo==="function")obGo(2)}}},
- {k:"carp",t:"Mira qué os falta para una auditoría",d:"La carpeta se llena sola con lo que anotáis.",ok:!!S.get("ep_carp",0),go:()=>{if(typeof cpIr==="function")cpIr()}},
- {k:"inf",t:"Descarga tu primer informe",d:"Listo para dirección o una auditoría.",ok:ARR.rep(),go:()=>{tab(3);setView("inf")}}]}
+ {k:"rec",t:"Anotad la primera recogida",d:"Elegid el tipo, escribid los kilos y guardad.",ok:arrReal().length>0,go:()=>{const w=$('#wg>.w[data-w="quick"]');if(w){w.scrollIntoView({block:"center",behavior:"smooth"});const i=w.querySelector(".qkg");if(i)setTimeout(()=>i.focus({preventScroll:true}),350)}else tab(1)}},
+ ...(+BIZ.nsed>1&&(!nube||ORG.is_admin)?[{k:"sed",t:"Cread vuestras sedes",d:"Cada una con sus zonas, su enlace y su QR.",ok:XS.sedes.length>1,go:()=>sedesEdit()}]:[]),
+ /* En un comercio de pocas personas lo que cuesta es acordarse cada día: su segundo paso es el cierre del día, no los QR */
+ ...(sinGrupos()?[{k:"cie",t:"Cerrad el día con un toque",d:arrDias()<CD_MIN?`Con ${CD_MIN} días anotados, la app os propone lo de siempre y solo confirmáis.`:"La app os propone lo de siempre: revisadlo y confirmad.",ok:Object.keys(S.get("ep_cdia",null)||{}).length>0,go:()=>{tab(0);const w=$('#wg>.w[data-w="'+(arrDias()<CD_MIN?"quick":"dia")+'"]');if(w)w.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"})}}]:[
+ {k:"qr",t:"Dad de alta los contenedores e imprimid sus QR",d:"Escaneando el QR se anota en dos toques.",ok:CFG.bins&&CFG.bins.length>0,go:()=>{if(typeof openCfg==="function"){openCfg();setTimeout(()=>{const l=$("#cfbl");if(l)l.scrollIntoView({block:"center"})},350)}}}]),
+ {k:"eq",t:sinGrupos()?"Guardadlo en la nube":"Compartid la organización con el equipo",d:sinGrupos()?"Si cambiáis de móvil, no se pierde nada.":"Todos los móviles suman en la misma liga e informe.",ok:nube,go:()=>{if(typeof openOnb==="function"){openOnb();if(typeof obGo==="function")obGo(2)}}},
+ {k:"carp",t:"Mirad qué os falta para una auditoría",d:"La carpeta se llena sola con lo que anotáis.",ok:!!S.get("ep_carp",0),go:()=>{if(typeof cpIr==="function")cpIr()}},
+ {k:"inf",t:"Descargad el primer informe",d:"Listo para dirección o una auditoría.",ok:ARR.rep(),go:()=>{tab(3);setView("inf")}}]}
 function arrRender(){let b=$("#arr");const h=$("#kpis")||$("#p1 .hhead");if(!h)return;
  const P=arrPasos(),hechos=P.filter(p=>p.ok).length,demo=recs.some(r=>String(r.id)[0]==="s");
  if(ARR.off()||demo||hechos===P.length||esEquipo()){if(b)b.remove();return}
  if(!b){b=document.createElement("section");b.id="arr";b.className="arr";b.setAttribute("aria-labelledby","arrt");(($("#kpis"))||h).before(b)}
- b.innerHTML=`<div class="arrh"><div><h2 id="arrt">Primeros pasos</h2><p>${hechos} de ${P.length} hechos · en unos minutos la app queda lista para tu organización.</p></div>
+ b.innerHTML=`<div class="arrh"><div><h2 id="arrt">Primeros pasos</h2><p>${hechos} de ${P.length} hechos</p></div>
   <button type="button" class="arrx">Ocultar</button></div>
   <div class="arrbar" role="progressbar" aria-label="Primeros pasos" aria-valuemin="0" aria-valuemax="${P.length}" aria-valuenow="${hechos}"><i style="width:${hechos/P.length*100}%"></i></div>
   <ol class="arrl${P.length===6?" seis":""}" id="arrl">${P.map((p,i)=>`<li class="${p.ok?"ok":i===P.findIndex(q=>!q.ok)?"next":""}"><button type="button" data-a="${i}"${p.ok?' aria-disabled="true"':""}><span class="arrn" aria-hidden="true">${p.ok?"✓":i+1}</span><span class="arrtx"><b>${esc(p.t)}</b><small>${p.ok?"Hecho":esc(p.d)}</small></span>${p.ok?"":'<span class="arrgo" aria-hidden="true">→</span>'}</button></li>`).join("")}</ol>
@@ -99,14 +102,12 @@ function arrRender(){let b=$("#arr");const h=$("#kpis")||$("#p1 .hhead");if(!h)r
  b.querySelector(".arrmas").onclick=()=>{ARR.open=!ARR.open;arrRender();const m=$("#arr .arrmas");if(m)m.focus()};
  b.querySelector(".arrx").onclick=()=>{S.set("ep_arr_off",true);b.remove();toast("Primeros pasos ocultos. Todo sigue en Ajustes y en cada sección.")};
  b.querySelectorAll("[data-a]").forEach(x=>x.onclick=()=>{const p=P[+x.dataset.a];if(p&&!p.ok)p.go()})}
-/* Con la lista a la vista, los indicadores a cero sobran: se esconden hasta la primera recogida */
-{const kr0=kpiRender;kpiRender=function(){const r=kr0.apply(this,arguments);const b=$("#kpis");if(b&&!recs.length)b.innerHTML="";return r}}
 {const wr2=wRender;wRender=function(){const r=wr2.apply(this,arguments);try{arrRender()}catch(e){}return r}}
 /* El paso «informe» se marca al descargar el PDF */
 document.addEventListener("click",e=>{if(e.target.closest("#dpdf")&&!ARR.rep()){S.set("ep_rep1",true);setTimeout(()=>{try{arrRender()}catch(e){}},50)}},true);
 /* Los demás pasos se revisan al volver al Inicio y al cerrar Ajustes */
 {const g2=go;go=function(i){const r=g2.apply(this,arguments);if(i===0)try{arrRender()}catch(e){}return r}}
-try{arrRender();kpiRender()}catch(e){}
+try{arrRender()}catch(e){}
 
 /* v23 · El asistente de organización (#onb) es un diálogo modal: Escape lo cierra (como su ×)
    y el foco vuelve a donde estaba, p. ej. al paso de «Primeros pasos» que lo abrió. */
@@ -122,7 +123,7 @@ try{arrRender();kpiRender()}catch(e){}
 function balVacio(){const p=$("#p4"),d=p&&p.querySelector(".dash");if(!d)return;let n=$("#balvac");
  if(recs.length){if(n)n.remove();return}
  if(!n){n=document.createElement("div");n.id="balvac";n.className="balvac";n.setAttribute("role","note");
-  n.innerHTML='<div><b>Aún no hay recogidas</b><span>Cuando anotes la primera, aquí verás los kilos por tipo y zona, el CO2 evitado, la liga y el informe para dirección.</span></div><button type="button" class="btn">Anotar la primera</button>';
+  n.innerHTML='<div><b>Aún no hay recogidas</b><span>Cuando anotéis la primera, aquí saldrán los kilos de cada residuo, cuánto separáis y cómo va el mes.</span></div><button type="button" class="btn">Anotar la primera</button>';
   n.querySelector("button").onclick=()=>tab(1);d.before(n)}}
 {const pv=panel;panel=function(){const r=pv.apply(this,arguments);try{balVacio()}catch(e){}return r}}
 try{balVacio()}catch(e){}

@@ -6,25 +6,36 @@
       quedan huecos sueltos ni widgets colgando al final.
    2. Sin recogidas, cada pestaña solo enseña lo que sirve para empezar: nada de tarjetas a cero.
    3. Las cifras de la empresa viven en «Para dirección» (antes, repetidas en Gestores).
-   4. Resumen deja claro qué cifras son del mes y cuáles de todo el historial.
    ===================================================================== */
 
 /* ---------- 1. Colocación sin huecos ---------- */
+/* v50 · data-fijo="1": no se mueve de su puesto. v51 · ="2": puede cambiarlo con el de al lado */
+const ordMargen=it=>{const f=it.e&&it.e.dataset&&it.e.dataset.fijo;return f==="1"?0:f==="2"?1:99};
+/* v51 · Con pocas tarjetas que mover se prueban todos los órdenes; probar solo cambios de dos en dos dejaba, por ejemplo, el tique
+   de Inicio con un palmo en blanco. Se guarda lo encontrado: la misma pantalla se coloca varias veces seguidas */
+const ORDM=new Map();
+function ordTodos(L,prueba){const n=L.length,usa=new Set(),t=[];
+ const pon=i=>{if(i===n){prueba(t.slice());return}for(let j=0;j<n;j++){if(usa.has(j)||Math.abs(i-j)>ordMargen(L[j]))continue;usa.add(j);t[i]=L[j];pon(i+1);usa.delete(j)}};pon(0)}
 function ordScore(L,r,C,RW,orig){let area=0,bot=0;const pb={};
  L.forEach(it=>{const q=r.res.get(it.k);if(!q)return;area+=it.w*it.h;const b=q[2]+it.h;pb[q[0]]=Math.max(pb[q[0]]||0,b);bot=Math.max(bot,b)});
  const tot=Object.keys(pb).reduce((s,p)=>s+pb[p]*C,0),holes=tot-area;
  /* cada puesto que se aleja de su orden lógico cuesta un poco: lo importante sigue arriba */
- const mv=L.reduce((s,it,i)=>s+Math.abs(i-orig.get(it.k))*(it.e&&it.e.dataset&&it.e.dataset.fijo?1e4:3),0);/* v50 · data-fijo: no se mueve de su puesto */
+ const mv=L.reduce((s,it,i)=>{const d=Math.abs(i-orig.get(it.k));return s+d*(d>ordMargen(it)?1e4:3)},0);
  return (RW?r.n*1e5:0)+holes+mv}
 {const tp0=tbPlace;tbPlace=function(L,C,RW,P,pri){
  const mine=L.some(it=>P&&P[it.k]);
  if(!pri&&!mine&&!RW&&C>1&&L.length===2){L.forEach(it=>it.h0=it.h);const r2=ordFill(L,tp0(L,C,0,{},null),C,0);return ordAncho(L,r2,C,tp0)||r2}
  if(pri||mine||C<2||L.length<3||L.length>14)return ordFill(L,tp0(L,C,RW,P,pri),C,RW);
  const orig=new Map(L.map((it,i)=>[it.k,i]));let best=L.slice(),bR=tp0(best,C,RW,{},null),bS=ordScore(best,bR,C,RW,orig);
+ const cla=C+"|"+RW+"|"+L.map(it=>it.k+"."+it.w+"."+it.h+"."+ordMargen(it)).join(),ya=ORDM.get(cla);
+ if(ya){best=ya.map(k=>L.find(it=>it.k===k));bR=tp0(best,C,RW,{},null)}
+ else if(L.filter(it=>ordMargen(it)>1).length<6)ordTodos(L,t=>{const r=tp0(t,C,RW,{},null),s=ordScore(t,r,C,RW,orig);if(s<bS-.5){best=t;bR=r;bS=s}});
+ else
  /* búsqueda local: intercambios de dos en dos mientras mejore */
  for(let pass=0;pass<4;pass++){let imp=false;
   for(let i=0;i<best.length;i++)for(let j=i+1;j<best.length&&j<=i+4;j++){const t=best.slice();[t[i],t[j]]=[t[j],t[i]];const r=tp0(t,C,RW,{},null),s=ordScore(t,r,C,RW,orig);if(s<bS-.5){best=t;bR=r;bS=s;imp=true}}
   if(!imp)break}
+ if(!ya){if(ORDM.size>40)ORDM.clear();ORDM.set(cla,best.map(it=>it.k))}
  L.splice(0,L.length,...best);L.forEach(it=>it.h0=it.h);const r1=ordFill(L,bR,C,RW);return(!RW&&ordAncho(L,r1,C,tp0))||r1}}
 /* Cada widget se alarga hasta el siguiente que tiene debajo (o hasta el fondo): ningún hueco suelto */
 function ordFill(L,r,C,RW){try{const occ={};const key=(p,x,y)=>p+":"+x+":"+y;
@@ -48,7 +59,7 @@ function ordAncho(L,r,C,tp0){try{const occ={},key=(x,y)=>x+":"+y;let n=0;
 
 /* ---------- 2. Sin recogidas, solo lo que sirve para empezar ---------- */
 /* Balance: cajas que sin datos solo enseñarían ceros o «Sin datos todavía» */
-const ORD_VACIO=["#s1","#co2b","#bt","#bz","#bm","#lg","#bc2","#v9dip","#dirsum","#dirtr","#diracc","#dirgr","#dircal","#v9esg","#pv"];
+const ORD_VACIO=["#s1","#co2b","#bt","#bz","#bm","#lg","#v9dip","#dirsum","#dirtr","#diracc","#dirgr","#dircal","#v9esg","#pv"];
 function ordMarca(){ORD_VACIO.forEach(s=>{const el=$(s);if(!el)return;const b=el.closest("#p4 .dash>*");if(b)b.dataset.vacio="1"});
  const p=$("#p4");if(p)p.classList.toggle("vacio",!recs.length)}
 /* Inicio: widgets que sin datos salen a cero; vuelven solos con la primera recogida */
@@ -77,8 +88,5 @@ ordTodo();
   if(!(v>=0&&v<1e5)){i.setAttribute("aria-invalid","true");toast("Revisa ese número");return}i.removeAttribute("aria-invalid");BIZ[k]=v;S.set("ep_biz",BIZ);
   const o=$(k==="tasa"?"#btasa":"#breu");if(o)o.value=v;try{bizRender()}catch(e){}dirView();try{wRender();home()}catch(e){}}})}}
 
-/* ---------- 4. Resumen: qué es del mes y qué de todo el historial ---------- */
-{const st=$("#p4 .stats");if(st&&!st.querySelector(".ordcap")){const c=document.createElement("p");c.className="ordcap";c.textContent="Todo el historial";st.prepend(c)}
- const co=$("#co2b"),h=co&&co.closest(".box")&&co.closest(".box").querySelector("h3");if(h&&!h.querySelector(".ordcap2")){const s=document.createElement("small");s.className="ordcap2";s.textContent="todo el historial";h.append(" ",s)}}
 /* Los widgets de cada pestaña a la vista vuelven a colocarse */
 try{tbSoon(50)}catch(e){}

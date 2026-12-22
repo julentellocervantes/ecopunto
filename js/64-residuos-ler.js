@@ -11,8 +11,8 @@
 
 /* ---------- 1. La lista ---------- */
 /* Un archivo que solo hace falta de vez en cuando: se pide una vez y, si falla la red, se puede volver a pedir */
-const PIDE={};
-const pide=(src,mal)=>PIDE[src]||(PIDE[src]=new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{delete PIDE[src];s.remove();ko(new Error(mal))};document.head.appendChild(s)}));
+const PIDE={},PIDEV=(document.currentScript&&document.currentScript.src.match(/\?v=.+$/)||[""])[0];
+const pide=(src,mal)=>PIDE[src]||(PIDE[src]=new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src+PIDEV;s.onload=ok;s.onerror=()=>{delete PIDE[src];s.remove();ko(new Error(mal))};document.head.appendChild(s)}));
 const lerCarga=()=>pide("js/ler.js","No se ha podido cargar la lista de códigos. Comprueba la conexión.").then(()=>lerM=LERX.M);
 /* Lo que escribe el gestor en su listado: sin el código y sin gritar */
 const lerLimpio=d=>{let s=String(d||"").replace(/\d{2}[\s.\-]?\d{2}[\s.\-]?\d{2}\s?\*?/g,"").replace(/^[\s\-–:.·]+|[\s\-–:.·]+$/g,"").replace(/\s+/g," ");if(s&&s===s.toUpperCase())s=cap(s.toLowerCase());return s.length>60?s.slice(0,60).replace(/\s+\S*$/,""):s};

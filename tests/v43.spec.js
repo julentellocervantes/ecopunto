@@ -70,11 +70,13 @@ test("sedes: ranking con puesto anterior, alertas por sede en la vista y en Avis
   R.push({ id: "b1", ts: now - 10 * D, clase: "IT", zona: "Almacén", tipo: "resto", kg: 30 }, { id: "b2", ts: now - 11 * D, clase: "IT", zona: "Almacén", tipo: "papel", kg: 5 });
   await abrirEmpresa(page, { extra: { ep_recs: R, ep_xs: SEDES, ep_plan: { id: "empresa", ini: "2026-01-01" } } });
   await page.evaluate(() => { tab(3); setView("sed"); });
-  await expect(page.locator(".sdrk li")).toHaveCount(2);
-  await expect(page.locator(".sdrk li").first()).toContainText("Madrid");
-  await expect(page.locator(".sdal")).toContainText("Bilbao");
-  await expect(page.locator(".sdal")).toContainText("días sin registrar");
-  await expect(page.locator(".sdal")).toContainText("por debajo del objetivo");
+  await expect(page.locator(".sdrk li.sdrow")).toHaveCount(2);
+  await expect(page.locator(".sdrk li.sdrow").first()).toContainText("Madrid");
+  // las alertas van en la fila de su sede
+  const bilbao = page.locator(".sdrk li.sdrow", { hasText: "Bilbao" });
+  await expect(bilbao.locator(".sdal")).toContainText("días sin registrar");
+  await expect(bilbao.locator(".sdal")).toContainText("por debajo del objetivo");
+  await expect(page.locator(".sdrk li.sdrow").first().locator(".sdal")).toHaveCount(0);
   expect(await page.evaluate(() => avList().filter(x => x.k === "sede").length)).toBe(2);
   await page.selectOption("#sedrks", "kgp");
   expect(await page.evaluate(() => S.get("ep_sedrk"))).toBe("kgp");
@@ -221,7 +223,9 @@ test("«Tu plan» anima a subir: aviso del piloto, Empresa destacado con el ahor
   await expect(page.locator("#pldlg .plnoh")).toHaveText("Lo que desbloqueáis con Empresa");
   // solo de Corporativo: la formación en cada sede (el contrato de datos va con todos desde la v50)
   await expect(page.locator("#pldlg .plno li.plcorp")).toHaveCount(1);
-  await page.click("#plupcta");
+  // v51 · los 30 días del piloto, a la vista: van 21
+  await expect(page.locator("#pldlg .pldias i")).toHaveCount(30);
+  await expect(page.locator("#pldlg .pldias i.on")).toHaveCount(21);
   await expect(page.locator("#pgw")).toBeInViewport();
   await sinErrores(err);
 });

@@ -65,13 +65,13 @@ main>.demob button{min-height:36px;padding:6px 10px;font-size:.76rem;line-height
 .mvbody::-webkit-scrollbar{display:none}
 .mvtl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media (max-width:480px){.mvtl{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.mvt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;min-height:92px;padding:12px 4px 10px;border:2px solid var(--ink);border-radius:var(--r4);background:var(--field,#f3f3f0);color:var(--ink);font:800 .8rem/1.15 var(--sans);text-align:center;cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .2s,background-color .2s}
-.mvt .xic{width:30px;height:30px;padding:7px;box-sizing:content-box;border-radius:var(--r3);background:var(--paper);color:var(--verde,#1E8A4C);border:2px solid var(--ink)}
-.mvt:active{transform:translateY(3px) scale(.96);box-shadow:0 0 0 var(--ink)}
+.mvt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;min-height:92px;padding:16px 6px 12px;border:0;border-radius:var(--r3);background:var(--field,#f3f3f0);color:var(--ink);font:700 .9rem/1.15 var(--sans);text-align:center;cursor:pointer}
+.mvt .xic{width:30px;height:30px;color:var(--verde,#1E8A4C)}
+.mvt:active{transform:scale(.97)}
 .mvt:focus-visible,.mvls button:focus-visible,.mvx:focus-visible{outline:3px solid var(--verde,#1E8A4C);outline-offset:2px}
 .mvbg{position:absolute;top:6px;right:8px;min-width:20px;height:20px;padding:0 5px;border-radius:var(--rp);background:#D93A2B;color:#fff;font:800 .72rem/20px var(--sans)}
-.mvh3{margin:20px 2px 8px;font:800 .74rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-.mvls{list-style:none;margin:0;padding:0;border:2px solid var(--ink);border-radius:var(--r4);overflow:hidden;background:var(--paper)}
+.mvh3{margin:20px 2px 8px;font:700 .86rem/1 var(--sans);color:var(--dim)}
+.mvls{list-style:none;margin:0;padding:0;border:1px solid var(--pline,var(--hair));border-radius:var(--r3);overflow:hidden;background:var(--paper)}
 .mvls li+li{border-top:1.5px dashed var(--hair,#ccc)}
 .mvls button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border:0;background:none;color:var(--ink);font:700 .95rem/1.25 var(--sans);text-align:left;cursor:pointer}
 .mvls button:active{background:var(--field,#f3f3f0)}

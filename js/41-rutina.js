@@ -8,7 +8,7 @@ function cuando(ts){const d=new Date(ts),h=new Date();h.setHours(0,0,0,0);const 
  if(n===0)return"hoy";if(n===1)return"ayer";if(n>1&&n<7)return d.toLocaleDateString(document.documentElement.lang||"es-ES",{weekday:"long"});
  const o={day:"numeric",month:"short"};if(d.getFullYear()!==h.getFullYear())o.year="numeric";return d.toLocaleDateString(document.documentElement.lang||"es-ES",o).replace(".","")}
 function rlFechas(){const L=$("#rl");if(!L)return;[...L.querySelectorAll(".rec")].forEach(el=>{const b=el.querySelector("[data-id]"),r=b&&recs.find(x=>String(x.id)===b.dataset.id),s=el.querySelector("small");
- if(!r||!s||s.dataset.f)return;s.dataset.f=1;const t=document.createElement("time");t.dateTime=new Date(r.ts).toISOString();t.className="rlf";t.textContent=cuando(r.ts);s.prepend(t," · ")})}
+ if(!r||!s||s.dataset.f)return;s.dataset.f=1;const t=document.createElement("time");t.dateTime=new Date(r.ts).toISOString();t.className="rlf";t.textContent=cuando(r.ts);s.prepend(t,s.textContent?" · ":"")})}
 {const pv=panel;panel=function(){const r=pv.apply(this,arguments);try{rlFechas()}catch(e){}return r}}
 try{rlFechas()}catch(e){}
 
@@ -18,7 +18,7 @@ function cuPinta(){const w=$("#cuw");const r=comoUltima();if(!w)return;
  if(!r||!TON.includes(r.tipo)){w.hidden=true;return}
  const otro=r.tipo!==R.t||(CLASES.length>1&&r.clase!==R.c)||(ZONAS.length>1&&r.zona!==R.z);
  w.hidden=!otro;const b=w.querySelector("button");
- b.innerHTML=`<span aria-hidden="true">↻</span><span>Como la última: <b>${esc(T[r.tipo].n)}</b>${CLASES.length>1?" · "+esc(r.clase):""}${ZONAS.length>1?" · "+esc(zonaL(r.zona)):""}</span>`}
+ b.innerHTML=`<span aria-hidden="true">↻</span><span>Como la última: <b>${esc(T[r.tipo].n)}</b>${dondeDe(r)?" · "+esc(dondeDe(r)):""}</span>`}
 function cuAplica(){const r=comoUltima();if(!r)return;const pick=(sel,i)=>{const b=$$(sel+" button")[i];if(b&&b.getAttribute("aria-checked")!=="true")b.click()};
  pick("#rt",TON.indexOf(r.tipo));if(CLASES.includes(r.clase))pick("#rc",CLASES.indexOf(r.clase));{const Z=zonasV();if(Z.includes(r.zona))pick("#rz",Z.indexOf(r.zona))}
  if(r.tipo==="electronica")pick("#rseg",r.reuse?0:1);

@@ -22,36 +22,16 @@ html[data-pro] .wh .wi .ic{filter:drop-shadow(0 1px 0 rgba(0,0,0,.22))}
 html[data-pro] :is(.wapp .wai,#cats .bti,.wtc){border:0!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent),0 4px 10px -6px rgba(16,24,20,.3)!important}
 html[data-pro] .wapp .wai{background:linear-gradient(150deg,var(--paper),color-mix(in srgb,var(--ac) 12%,var(--paper)))!important}
 
-/* ---------- 2. Indicadores clave: franja de color propia y cifra con más presencia ---------- */
-html[data-pro] .kpt{position:relative;overflow:hidden}
-html[data-pro] .kpt::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--kc,var(--ac));opacity:.9}
-html[data-pro] .kpt:nth-child(1){--kc:var(--verde)}
-html[data-pro] .kpt:nth-child(2){--kc:var(--azul)}
-html[data-pro] .kpt:nth-child(3){--kc:color-mix(in srgb,var(--verde) 60%,var(--azul))}
-html[data-pro] .kpt:nth-child(4){--kc:var(--amar)}
-html[data-pro] .kpt:nth-child(5){--kc:var(--naran)}
-html[data-pro] .kpt:nth-child(6){--kc:var(--marron)}
-html[data-pro] .kpt::after{content:"";position:absolute;right:-28px;top:-28px;width:84px;height:84px;border-radius:50%;
- background:radial-gradient(circle,color-mix(in srgb,var(--kc,var(--ac)) 16%,transparent),transparent 70%);pointer-events:none}
-
 /* ---------- 3. Botones de tipo de residuo: el elegido lleva un brillo de su color ---------- */
 html[data-pro] .qt button.on{box-shadow:0 8px 18px -10px color-mix(in srgb,var(--c,var(--ac)) 90%,transparent)!important}
 
-/* ---------- 4. Movimiento (solo si el sistema y la app lo permiten) ----------
-   La entrada de las tarjetas y el llenado de las barras al abrir una sección los hace js/33-vida.js. */
+/* ---------- 4. Movimiento (solo si el sistema y la app lo permiten) ---------- */
 @media (prefers-reduced-motion:no-preference){
 
- /* Tarjetas: se elevan un poco al pasar el ratón (no mientras se arrastran ni al personalizar) */
-html:not([data-calm])[data-pro] :is(#wg>.w,.tb>.tbw>.box,.kpt,.stat){transition:transform .35s var(--v-out),box-shadow .35s var(--v-out),border-color .25s}
-html:not([data-calm])[data-pro] :is(#wg:not(.edit)>.w:not(.lift),.tb>.tbw:not(.tblift)>.box,.kpt,.stat):hover{transform:translateY(-3px);box-shadow:var(--v-lift)!important}
-
- /* Icono de cabecera: se inclina con un rebote al pasar por la tarjeta */
-html:not([data-calm])[data-pro] .wh .wi{transition:transform .45s var(--v-spring)}
-html:not([data-calm])[data-pro] :is(#wg>.w,.tbw):hover .wh .wi{transform:rotate(-6deg) scale(1.08)}
 
  /* Iconos: quietos en reposo, su parte móvil se anima al pasar el ratón o enfocar */
 html:not([data-calm])[data-pro] .ic .a{animation-play-state:paused!important}
-html:not([data-calm])[data-pro] :is(button,a,label,.chip,.rec,.kpt,.wapp button,.wat button,#wg>.w .wh,.tbw .wh):is(:hover,:focus-visible) .ic .a{animation-play-state:running!important}
+html:not([data-calm])[data-pro] :is(button,a,label,.chip,.rec,.wapp button,.wat button,#wg>.w .wh,.tbw .wh):is(:hover,:focus-visible) .ic .a{animation-play-state:running!important}
 
  /* Botones: se hunden un poco al pulsar y vuelven con rebote */
 html:not([data-calm])[data-pro] :is(.btn,.qt button,.wapp button,.chip,.kb,.seg button,.subtabs button,.wmini,.qa,.qqr,.sidenav button,.tabbar button){transition:scale .35s var(--v-spring),background-color .2s,border-color .2s,color .2s,box-shadow .25s}
@@ -81,7 +61,6 @@ html:not([data-calm])[data-pro] :is(.sidenav,.nv) button:hover .bin{transform:tr
 html:not([data-calm])[data-pro] .toast{transition:transform .45s var(--v-spring),opacity .25s!important}
 }
 @keyframes vPop{0%{transform:scale(.7) rotate(-8deg)}60%{transform:scale(1.12) rotate(3deg)}100%{transform:none}}
-@media print{html[data-pro] .kpt::before,html[data-pro] .kpt::after{display:none}}
 
 /* ---------- 5. v21 · Barra «Deshacer» tras guardar (js/34-enfoque.js) ---------- */
 .epundo{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:10px;
@@ -106,8 +85,7 @@ html:not([data-calm])[data-pro] .toast{transition:transform .45s var(--v-spring)
 
 /* ---------- 6. v22 · Primeros pasos (js/34-enfoque.js) ---------- */
 .arr{position:relative;z-index:1;margin:2px 0 14px;padding:18px 18px 14px;border-radius:16px;background:var(--paper);
- border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);box-shadow:0 1px 2px rgba(16,24,20,.06),0 14px 30px -18px color-mix(in srgb,var(--ac) 60%,transparent);
- background-image:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--ac) 10%,transparent),transparent 55%)}
+ border:1px solid var(--pline,var(--hair));box-shadow:var(--lift)}
 .arrh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .arrh h2{margin:0;font:800 1.15rem/1.2 var(--sans);color:var(--ink)}
 .arrh p{margin:3px 0 0;font-size:.9rem;color:var(--dim)}
@@ -146,14 +124,15 @@ html[data-pro] :is(#ddano,#don) button{padding-left:6px!important;padding-right:
 /* ESG: la cifra de cada destino («34,9 kg») y del total por residuo no se parte */
 .v9dst>div>b,.v9tb td:last-child{white-space:nowrap}
 .v9dst>div>span{min-width:0}
-/* Primeros pasos en pantallas anchas: cinco columnas sin flecha, para que el texto respire */
-@media (min-width:1100px){.arrl .arrgo{display:none}.arrl button{padding:10px}.arrn{width:26px;height:26px}}
-/* Primeros pasos en el móvil: solo el siguiente paso, para que «Anotar recogida» quede a la vista */
-.arrmas{display:none}
-@media (max-width:700px){
- .arr:not(.open) .arrl li:not(.next){display:none}
- .arrmas{display:block;margin:10px auto 0;border:0;background:none;color:var(--ink);font:700 .88rem var(--sans);text-decoration:underline;text-underline-offset:3px;padding:8px 10px;cursor:pointer;border-radius:8px}
- .arrmas:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+/* Primeros pasos: solo el siguiente, para que «Anotar recogida» quede a la vista (v51: también en el ordenador) */
+.arr:not(.open) .arrl li:not(.next){display:none}
+.arrmas{display:block;margin:10px auto 0;border:0;background:none;color:var(--ink);font:700 .92rem var(--sans);text-decoration:underline;text-underline-offset:3px;padding:8px 10px;cursor:pointer;border-radius:8px}
+.arrmas:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+@media (min-width:900px){
+ .arr:not(.open){display:grid;grid-template:"t p m" "b p x"/minmax(150px,auto) minmax(0,1fr) auto;gap:8px 26px;align-items:center;padding:14px 18px}
+ .arr:not(.open) .arrh{display:contents}.arr:not(.open) .arrh>div{grid-area:t}.arr:not(.open) .arrx{grid-area:x;margin:0 10px 0 auto;padding:4px 0}
+ .arr:not(.open) .arrbar{grid-area:b;margin:0}.arr:not(.open) .arrl{grid-area:p}.arr:not(.open) .arrmas{grid-area:m;margin:0}
+ .arr.open .arrgo{display:none}
 }
 /* Balance sin registros */
 .balvac{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 14px;padding:14px 16px;border-radius:14px;

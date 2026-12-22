@@ -13,7 +13,7 @@ body{margin:0;min-height:100vh;background:radial-gradient(60% 50% at 100% 0%,col
 .brand small{display:block;font:700 .78rem var(--sans);text-transform:none;color:var(--dim);margin-top:2px}
 .who{display:flex;gap:12px;align-items:center;font-size:.9rem;color:var(--dim)}
 main{max-width:1180px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 40px}
-h1,h2{font-family:var(--disp);text-transform:uppercase;letter-spacing:.01em;line-height:1;margin:0 0 10px}
+h1,h2{font-family:var(--disp);letter-spacing:.01em;line-height:1;margin:0 0 10px}
 h1{font-size:2rem}h2{font-size:1.45rem}
 h3{font-size:1rem;margin:0 0 6px}
 .hint{color:var(--dim);margin:0 0 14px;font-size:.92rem}
@@ -52,7 +52,7 @@ input:focus,select:focus{outline:3px solid color-mix(in srgb,var(--ac) 40%,trans
 .tw{overflow-x:auto;border:1px solid var(--hair);border-radius:var(--r3)}
 .tbl{width:100%;border-collapse:collapse;font-size:.9rem}
 .tbl th,.tbl td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--hair);vertical-align:top}
-.tbl th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);background:var(--field)}
+.tbl th{font-size:.86rem;color:var(--dim);background:var(--field)}
 .tbl tr:last-child td{border-bottom:0}
 .tbl td:first-child{white-space:nowrap}
 .act{font-weight:800}

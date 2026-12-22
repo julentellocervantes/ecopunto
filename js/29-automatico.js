@@ -53,8 +53,10 @@ function auPace(){const n=new Date(),dim=new Date(n.getFullYear(),n.getMonth()+1
 function auBehind(O){const el=auPace();return el<.33?[]:O.filter(o=>o.v<o.t*el*.6)}
 
 /* ---------- Contenedores por vaciar y pedido al gestor ---------- */
+/* ¿Hay un gestor al que pedirle que venga? Si los residuos van al contenedor de la calle, no */
+function auGestor(){const q=cpQuien();return q==="gestor"||q==="mixto"||!!auCfg().gn||!q&&!sinGrupos()}
 function auDue(){const L=[];try{mapLoad();MAP.pl.forEach(p=>p.it.forEach(b=>{const s=binSt(b);if(s.s==="due")L.push((b.n||T[b.t].n)+(b.n&&b.n!==T[b.t].n?" ("+T[b.t].n.toLowerCase()+")":"")+" · "+p.n)}))}catch(e){}
- if(!L.length){TON.forEach(k=>{const f=FRQ[T[k].f];if(!f)return;if(tarde(ritTipo(k)))L.push(T[k].n)})}
+ if(!L.length){TON.forEach(k=>{const f=FRQ[T[k].f];if(!f)return;if(tardeT(ritTipo(k)))L.push(T[k].n)})}
  return L}
 function auPedText(L){const c=auCfg();return`${auF("Hola")}${c.gn?" "+c.gn:""}:\n\n${auF("Os escribimos de {0}. Necesitamos una recogida de:",auOrg())}\n${L.map(x=>"- "+auTx(x)).join("\n")}\n\n${auF("La dirección y el horario son los de siempre. Si necesitáis algo más, decídnoslo.")}\n\n${auF("Gracias.")}`}
 function auPed(){const c=auCfg(),L=auDue();
@@ -89,11 +91,11 @@ function auSem(){if(!auCfg().sem||typeof v9Week!=="function")return;const w=wkSt
  auAdd({id:"sem:"+w,ic:"share",t:"Resumen semanal listo",d:`${fmt(v9kg(L))} kg la semana pasada`,a:"sem"})}
 function auReto(){const c=auCfg();if(!c.reto||CLASES.length<2||!xsCanEdit()||!xsListo()||!recs.length)return;xsLoad();const [m0,m1]=auMo(0),ym=auYm(m0);if(c.rm===ym)return;
  if(XS.retos.some(r=>retState(r)!=="fin"))return;const n=new Date();if((m1-n.getTime())/DAY<6)return;
- const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),R={id:xid(),n:"Reto de "+auMn(m0),t:"all",m:XS.sedes.length>1&&XS.sedes.every(s=>s.p>0)?"kgp":"kg",d0:iso(n),d1:iso(new Date(m1-DAY)),pr:"",g:[],np:{},auto:1},i=n.getMonth()%4;
+ const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),R={id:xid(),n:"Reto de "+auMn(m0),t:"all",m:TON.includes("resto")?"sep":XS.sedes.length>1&&XS.sedes.every(s=>s.p>0)?"kgp":"kg",d0:iso(n),d1:iso(new Date(m1-DAY)),pr:"",g:[],np:{},auto:1},i=n.getMonth()%4;
  if(XS.sedes.length>1)R.se=1;/* v50 · con varias sedes, el reto del mes es entre ellas */
  if(i===1)R.m="dias";else if(i===2)R.m="regs";else if(i===3){const [p0,p1]=auMo(1),k={};/* v50 · nunca un reto de «más kilos» de aerosoles, aceite o neumáticos: solo de lo que se separa a diario */
   TON.filter(t=>t!=="resto"&&!EXTRA.includes(t)&&!(ESG[t]||[])[1]).forEach(t=>k[t]=0);recs.filter(r=>r.ts>=p0&&r.ts<p1&&k[r.tipo]!==undefined).forEach(r=>k[r.tipo]+=r.kg);
-  const lo=Object.entries(k).filter(e=>e[1]>0).sort((a,b)=>a[1]-b[1])[0];if(lo)R.t=lo[0]}
+  const lo=Object.entries(k).filter(e=>e[1]>0).sort((a,b)=>a[1]-b[1])[0];if(lo){R.t=lo[0];if(R.m==="sep")R.m=XS.sedes.length>1&&XS.sedes.every(s=>s.p>0)?"kgp":"kg"}}
  XS.retos.push(R);c.rm=ym;auSave(c);xsSave();auAdd({id:"reto:"+ym,ic:"trophy",t:"Reto de "+auMn(m0)+" creado",d:RMET[R.m]+(R.t!=="all"?" · "+T[R.t].n:""),a:"reto"})}
 let AUT=0;
 function auRun(){if(!$("#hav")||!recs)return;[auRep,auSem,auReto].forEach(f=>{try{f()}catch(e){}});try{avBadge(avList());wAuto()}catch(e){}}
@@ -102,8 +104,8 @@ function auRun(){if(!$("#hav")||!recs)return;[auRep,auSem,auReto].forEach(f=>{tr
 {const al0=avList;avList=function(){const L=al0.apply(this,arguments),ic={"🗑":"aubin","⚠":"warn","🏅":"trophy"};L.forEach(x=>{if(ic[x.ic])x.ic=xic(ic[x.ic])});
  try{const c=auCfg(),now=Date.now();
   auLog().filter(e=>now-e.ts<3*DAY&&e.a!=="ped").forEach(e=>L.push({id:"au:"+e.id,k:"auto",ic:xic(e.ic||"auto"),t:e.t,d:e.d,a:{au:e.a,id:e.id,lb:"Abrir"}}));
-  if(c.ped&&!(c.pd&&now-c.pd<3*DAY)){const D=auDue();if(D.length)L.push({id:"ped:"+Math.floor(now/DAY),k:"auto",ic:xic("autruck"),t:"Pedir recogida al gestor",d:D.length===1?"1 contenedor por vaciar":D.length+" contenedores por vaciar",a:{au:"ped",lb:"Preparar"}})}
-  const B=auBehind(auObj());if(B.length)L.push({id:"obj:"+auYm(now)+":"+B.map(o=>o.g).join(","),k:"auto",ic:xic("autarget"),t:"Objetivos del mes",d:B.length===1?B[0].g+" va por detrás de su objetivo":B.length+" "+GP.toLowerCase()+" van por detrás de su objetivo",a:{au:"obj",lb:"Ver"}});
+  if(c.ped&&auGestor()&&!(c.pd&&now-c.pd<3*DAY)){const D=auDue();if(D.length)L.push({id:"ped:"+Math.floor(now/DAY),k:"auto",ic:xic("autruck"),t:"Pedir recogida al gestor",d:D.length===1?"1 contenedor por vaciar":D.length+" contenedores por vaciar",a:{au:"ped",lb:"Preparar"}})}
+  const B=sinGrupos()?[]:auBehind(auObj());if(B.length)L.push({id:"obj:"+auYm(now)+":"+B.map(o=>o.g).join(","),k:"auto",ic:xic("autarget"),t:"Objetivos del mes",d:B.length===1?B[0].g+" va por detrás de su objetivo":B.length+" "+GP.toLowerCase()+" van por detrás de su objetivo",a:{au:"obj",lb:"Ver"}});
   auAnom().forEach(x=>{x.k="auto";L.push(x)})}catch(e){}
  return L}}
 {const ao=avOpen;avOpen=function(){ao.apply(this,arguments);const d=XD&&XD.d;if(!d)return;const L=avList();
@@ -167,7 +169,7 @@ try{if($("#wg .wh"))wRender()}catch(e){}
 {const os=openSheet;openSheet=function(){os.apply(this,arguments);if($("#sauto"))return;const an=$("#savs");if(!an)return;const b=document.createElement("button");b.type="button";b.id="sauto";b.className="srow org-only";
  b.innerHTML=`<span class="sri">${sico("auto")}</span><span class="srt"><b>Piloto automático</b><small>Informes, retos, objetivos y pedidos al gestor que se hacen solos</small></span><span class="srch" aria-hidden="true">›</span>`;b.onclick=()=>{closeSheet();setTimeout(auOpen,60)};an.after(b)};stb.onclick=openSheet}
 if(typeof v9Acts==="function"){const va=v9Acts;v9Acts=function(){const A=va.apply(this,arguments);A.push(["Piloto automático","automatico automatizar reglas informe mensual objetivos gestor pedido recogida anomalias",()=>auOpen()],["Pedir recogida al gestor","gestor pedir recogida correo",auPed]);return A}}
-if(typeof mvTiles==="function"){const mt=mvTiles;mvTiles=function(){const T=mt.apply(this,arguments),i=T.findIndex(t=>t[0]==="bell");T.splice(i<0?T.length:i+1,0,["auto","Piloto automático",()=>auOpen()]);return T}}
+if(typeof mvTiles==="function"){const mt=mvTiles;mvTiles=function(){const T=mt.apply(this,arguments),i=T.findIndex(t=>t[0]==="bell");if(typeof esEquipo==="function"&&esEquipo())return T;/* las tareas solas las decide quien lleva la organización */T.splice(i<0?T.length:i+1,0,["auto","Piloto automático",()=>auOpen()]);return T}}
 if(typeof mvLinks==="function"){const ml=mvLinks;mvLinks=function(){return ml.apply(this,arguments).filter(a=>a[1]!=="Piloto automático").map(a=>a[1]==="Pedir recogida al gestor"?["autruck",a[1],a[2]]:a)}}
 if(typeof orTiles==="function"){const ot=orTiles;orTiles=function(){const T=ot.apply(this,arguments),i=T.findIndex(t=>t[0]==="orcfg");T.splice(i+1,0,["auto","Piloto automático",()=>auOpen()]);return T}}
 

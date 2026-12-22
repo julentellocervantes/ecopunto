@@ -2,7 +2,7 @@
    v5 · Inicio con widgets · selector de espacio en el logo · modo pantalla
    ===================================================================== */
 var WDEF={/* id: [título en organización, título personal, icono, enlace] */
- find:["¿Dónde va?","¿Dónde va?","🔎",""],meta:["Meta del mes","Tu meta del mes","🎯","Balance"],quick:["Anotar recogida","Anotar recogida","⚖️","Formulario completo"],
+ find:["¿Dónde va?","¿Dónde va?","🔎",""],meta:["Meta del mes","Tu meta del mes","🎯","Balance"],quick:["Anotar recogida","Anotar recogida","⚖️","Más opciones"],
  liga:["Liga del mes","","🥇","Liga"],part:["Participación","","✓",""],
  last:["Últimas recogidas","Lo último que has anotado","♻️","Todo"],
  aten:["Necesita atención","","⚠️",""],reco:["Próximas recogidas","","🗑️",""],ahorro:["Ahorro estimado","","🎯","Cifras"],team:["Tu equipo","","🔗",""],bins:["Contenedores","Contenedores","🗑️",""],tip:["Consejo del día","Consejo del día","💡",""],app:["Lo que puedes hacer","Lo que puedes hacer","🛠",""],mes:["Este mes","","♻️","Balance"],inf:["Informe del mes","Tu resumen del mes","📄",""],inv:["Equipos","","💻","Abrir"],mapa:["Mapa del edificio","","🔳","Abrir"]};
@@ -52,13 +52,12 @@ function qSave(){const i=$("#qkg"),raw=i.value.trim().replace(",","."),kg=parseF
  if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>10000){i.classList.add("bad");toast("Escribe los kilos, por ejemplo 2,5");i.focus();return}
  i.classList.remove("bad");i.value="";const t=WQK.t,it={id:rid(),ts:Date.now(),clase:R.c,zona:R.z,tipo:t,kg,reuse:false,est:false};fx($("#qsv"));
  if(cloud()){cloudAdd(it);return}recs.unshift(it);saveLocal();rsum();home();const c=co2(it);toast("✓ Guardado: "+fmt(kg)+" kg de "+T[t].n.toLowerCase()+(c>0?" · "+fmt(c)+" kg CO2 evitados":""))}
-/* Últimas recogidas */
-function wLast(){const b=$("#w-last");if(!b)return;b.innerHTML=recs.slice(0,5).map(r=>`<div class="rec"><span aria-hidden="true">${T[r.tipo].e}</span><span>${esc(T[r.tipo].n)}<small>${(esc(r.clase)+" · "+esc(zonaL(r.zona))+" · ")}${ago(r.ts)}</small></span><b>${r.est?"≈ ":""}${fmt(r.kg)} kg</b></div>`).join("")||`<p class="wempty">Aún no hay nada anotado. Usa <b>Anotar rápido</b> cuando vacíes una papelera.</p>`}
-/* Semana a semana (8 semanas) */
+/* v51 · La tarjeta del mes, las últimas recogidas y la carpeta las pinta js/68-inicio.js */
+function wMes(){}function wLast(){}function wCumple(){}
 /* Consejo */
 function wTip(next){const ids=TON.length?TON:Object.keys(T),t=T[ids[(Math.floor(Date.now()/DAY)+TIPI)%ids.length]],p=$("#htip");p.innerHTML=`<span class="wtc" style="--c:${t.c}" aria-hidden="true">${t.e}</span><span><b>${esc(t.n)}</b>${esc(t.t)}</span>`;if(next&&!calm){p.classList.remove("flip");void p.offsetWidth;p.classList.add("flip")}}
 /* Organización: liga, participación, atención y equipo */
-function wLiga(mr){const b=$("#w-liga");if(!b)return;const g={};mr.forEach(r=>g[r.clase]=(g[r.clase]||0)+r.kg);const e=Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,5),mx=e.length?e[0][1]:1;
+function wLiga(mr){const b=$("#w-liga");if(!b)return;const e=ligaDe(mr).slice(0,5),mx=e.length?e[0][1]:1;
  b.innerHTML=e.length?`<ol class="wlg">${e.map(([c,v],i)=>`<li style="--w:${v/mx*100}%"><span class="rk" aria-hidden="true">${["🥇","🥈","🥉"][i]||i+1}</span><span class="nm">${esc(c)}</span><b>${fmt(v)} kg</b></li>`).join("")}</ol>`:`<p class="wempty">Nadie ha anotado este mes todavía. Quien anote primero, lidera la liga.</p>`}
 function wPart(mr){const b=$("#w-part");if(!b)return;const on=new Set(mr.map(r=>r.clase)),all=CLASES,ok=all.filter(c=>on.has(c)),no=all.filter(c=>!on.has(c)),p=all.length?ok.length/all.length:0,C=2*Math.PI*26;
  b.innerHTML=`<div class="wpt"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="bgc"/><circle cx="32" cy="32" r="26" class="fgc" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-p)}"/></svg><div><span class="wn">${ok.length}<small> de ${all.length}</small></span><p class="wsub">${esc(GP.toLowerCase())} han anotado este mes</p></div></div>${no.length?`<p class="wsub" style="margin:10px 0 6px">Faltan:</p><div class="wmiss">${no.slice(0,8).map(c=>`<span>${esc(c)}</span>`).join("")}${no.length>8?`<span>y ${no.length-8} más</span>`:""}</div><button type="button" class="wmini" id="wrem">Enviar recordatorio</button>`:`<p class="wsub wok" style="margin-top:10px">✓ Participan todos. ¡Así sí!</p>`}`;
@@ -66,15 +65,7 @@ function wPart(mr){const b=$("#w-part");if(!b)return;const on=new Set(mr.map(r=>
   txt=`♻️ ${nm}: este mes aún no han anotado reciclaje ${no.join(", ")}. Cuando vaciéis una papelera, apuntadlo en EcoPunto: ${u}`;
   try{if(navigator.share){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);toast("✓ Recordatorio copiado: pégalo en el chat del equipo")}catch(e){}}}
 const invUrl=()=>(defBase()||location.href.split(/[?#]/)[0])+"?org="+ORG.code;
-function wAten(s){const b=$("#w-aten");if(!b)return;const L=[],now=Date.now(),n=new Date(),dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();
- const pw=INV.filter(it=>needW(it)&&!it.bor&&!it.sal).length;if(pw)L.push(["⚠️",`${pw} ${pw===1?"equipo espera":"equipos esperan"} el borrado de datos`,"inv"]);
- if(cloud()){const q=Q().filter(x=>x.code===ORG.code).length;if(q)L.push(["⬆️",`${q} ${q===1?"registro":"registros"} sin enviar: se mandarán al volver la conexión`,""])}
- if(recs.length){const lz={};recs.forEach(r=>lz[r.zona]=Math.max(lz[r.zona]||0,r.ts));const idle=ZONAS.filter(z=>!lz[z]||now-lz[z]>14*DAY);idle.slice(0,3).forEach(z=>L.push(["🗑️",`${zonaL(z)}: sin recogidas en 2 semanas`,"anotar"]));if(idle.length>3)L.push(["🗑️",`Y ${idle.length-3} zonas más sin recogidas recientes`,"anotar"])}
- if(n.getDate()>7&&s.mes<goal*(n.getDate()/dim)*.6)L.push(["🎯",`Vais por detrás del ritmo: ${fmt(s.mes)} de ${fmt(goal)} kg`,"bal"]);
- if(s.demo&&!cloud())L.push(["📄","Hay datos de demostración mezclados","demo"]);
- if(!cloud()&&sb)L.push(["🔗","Los datos solo están en este dispositivo","share"]);
- b.innerHTML=L.length?`<ul class="wat">${L.map(([e,t,a])=>`<li><button type="button" data-at="${a}"><span aria-hidden="true">${e}</span><span>${esc(t)}</span>${a?'<i aria-hidden="true">→</i>':""}</button></li>`).join("")}</ul>`:`<p class="wsub wok">✓ Todo en orden. Nada pendiente.</p>`;
- $$("#w-aten [data-at]").forEach(x=>x.onclick=()=>{const a=x.dataset.at;if(a==="inv"){tab(2);eView("inv")}else if(a==="anotar")tab(1);else if(a==="bal")tab(3);else if(a==="demo")$("#demox").click();else if(a==="share"){openOnb();obGo(2)}})}
+function wAten(){}/* v51: en js/68, con la lista de la campana */
 function wTeam(){const b=$("#w-team");if(!b)return;
  if(cloud())b.innerHTML=`<p class="wsub">Código para unirse</p><div class="wcode">${esc(ORG.code).split("").map(c=>`<span>${c}</span>`).join("")}</div><p class="wsub">${esc(ORG.name)}${ORG.is_admin?" · eres responsable":""}</p><div class="wbtns"><button type="button" class="wmini" id="wtinv">Copiar invitación</button><button type="button" class="wmini" id="wtkio">Modo pantalla</button></div>`;
  else b.innerHTML=`<p class="wsub">Ahora los registros se guardan solo en este dispositivo. Comparte la organización para que todos sumen en la misma liga.</p><div class="wbtns"><button type="button" class="wmini" id="wtsh">Compartir con mi equipo</button><button type="button" class="wmini" id="wtkio">Modo pantalla</button></div>`;
@@ -86,15 +77,6 @@ function kioOpen(){if(KIO)return;closeSpm();KIO=document.createElement("div");KI
  document.addEventListener("keydown",kioKey)}
 function kioKey(e){if(e.key==="Escape")kioClose()}
 function kioClose(){if(!KIO)return;clearInterval(KIO.t);clearInterval(KIO.c);KIO.remove();KIO=null;document.removeEventListener("keydown",kioKey);try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
-function kioRender0(){if(!KIO)return;const s=stats(),n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),mr=recs.filter(r=>r.ts>=M0),g={};mr.forEach(r=>g[r.clase]=(g[r.clase]||0)+r.kg);
- const e=Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=e.length?e[0][1]:1,pr=Math.min(1,s.mes/goal),ids=TON.length?TON:Object.keys(T),t=T[ids[(Math.floor(Date.now()/DAY)+TIPI)%ids.length]],nm=(cloud()?ORG.name:CFG.nombre)||"EcoPunto";
- KIO.innerHTML=`<button type="button" class="kx" aria-label="Salir del modo pantalla">×</button><header><div><span class="kw">EcoPunto</span><b>${esc(nm)}</b></div><time>${n.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}</time></header>
- <section class="kg"><div class="kc kmeta"><p>Meta de ${MES[n.getMonth()]}</p><div class="kbar"><i style="--p:${pr*100}%"></i></div><span class="kn">${Math.round(pr*100)} %</span><small>${fmt(s.mes)} de ${fmt(goal)} kg</small></div>
- <div class="kc"><p>CO<sub>2</sub> evitado</p><span class="kn">${fmt(s.co2)}</span><small>kg · como ${fq(s.co2/0.15)} km sin coche</small></div>
- <div class="kc klg"><p>Liga de ${esc(GP.toLowerCase())} · este mes</p>${e.length?e.map(([c,v],i)=>`<div class="kr" style="--w:${v/mx*100}%;--d:${i*90}ms"><span>${["🥇","🥈","🥉"][i]||i+1}</span><b>${esc(c)}</b><em>${fmt(v)} kg</em></div>`).join(""):"<small>Aún sin registros este mes</small>"}</div>
- <div class="kc ktip" style="--c:${t.c}"><p>¿Sabías que…?</p><b>${esc(t.n)}</b><span>${esc(t.t)}</span></div>
- ${cloud()?`<div class="kc kqr"><p>Únete y anota</p><div class="kq">${(()=>{try{return qrSVG(invUrl(),"M")}catch(x){return""}})()}</div><span class="kcode">${esc(ORG.code)}</span></div>`:""}</section>`;
- KIO.querySelector(".kx").onclick=kioClose}
 /* ---------- Selector de espacio en el logo ---------- */
 const SPIC={per:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',org:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3v19M12 8l8 3v10M2 21h20M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></svg>'};
 const spCol=x=>x.id==="demo"?"#C79A00":"var(--azul)";
@@ -203,4 +185,4 @@ function wDrop(st,ev){const g=$("#wg"),w=st.w,t=st.tg;clearTimeout(st.et);WDRAG=
    if(e===w){const tr=(st.w._t||[0,0]);dx=r0.left-r1.left;dy=r0.top-r1.top}if(!dx&&!dy)return;
    e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:520,easing:"cubic-bezier(.3,1.4,.45,1)"})})}
  else{const tr=w.style.translate;w.classList.remove("lift");w.style.translate="";if(tr&&!calm)w.animate([{translate:tr},{translate:"0 0"}],{duration:420,easing:"cubic-bezier(.3,1.4,.45,1)"});wShow(0)}}
-go=(function(o){return function(i,f){const r=o(i,f);if(i===0){requestAnimationFrame(wPack);setTimeout(wPack,80)}return r}})(go);
+go=(function(o){return function(i,f){const r=o(i,f);/* v51 · home() ya lo coloca; una pasada más, junto con las que pidan los demás, por si algo ha cambiado de tamaño */if(i===0)try{tbSoon(60)}catch(e){}return r}})(go);

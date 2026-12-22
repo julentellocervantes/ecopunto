@@ -183,18 +183,9 @@ main.back{transition:transform .5s var(--spring),opacity .3s}
 .bd.new{animation:stamp .7s var(--spring)}
 .pt{border-radius:var(--r1)}
 
-/* ---- bienvenida con entrada orquestada ---- */
-.wt span{animation:dropIn .9s var(--spring) backwards}.wt span:nth-child(2){animation-delay:.12s}
-.wt .w2{animation:tape .6s var(--spring) .55s backwards}
-@keyframes dropIn{from{opacity:0;transform:translateY(-70px) rotate(-6deg)}}
-@keyframes tape{from{opacity:0;transform:rotate(-30deg) scale(1.8)}}
-.wt .e{background:linear-gradient(100deg,var(--verde),var(--azul),var(--verde)) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:dropIn .9s var(--spring) backwards,inkflow 6s ease-in-out 1s infinite}
-.wdots i{animation:dotHop 2.4s var(--spring) infinite}.wdots i:nth-child(2){animation-delay:.12s}.wdots i:nth-child(3){animation-delay:.24s}.wdots i:nth-child(4){animation-delay:.36s}.wdots i:nth-child(5){animation-delay:.48s}
-@keyframes dotHop{0%,40%,100%{transform:translateY(0)}20%{transform:translateY(-8px)}}
-.wtag,.wc .btn,.wsm{animation:stick .7s var(--spring) backwards}.wtag{animation-delay:.35s}.wc .btn{animation-delay:.45s}.wc .btn+.btn{animation-delay:.52s}.wsm{animation-delay:.65s}
 .wl{background:transparent!important}
 body:has(.wl:not(.out)) .app{opacity:0}
 .app{transition:opacity .6s ease .1s}
-.wl.out{transform:translateY(-60px) rotate(-3deg) scale(1.05);opacity:0;transition:opacity .5s,transform .6s var(--ease)}
+.wl.out{transform:none;opacity:0;transition:opacity .35s}
 @media (prefers-reduced-motion:reduce){::view-transition-old(pane),::view-transition-new(pane){animation:none}}
 .res .res{padding-top:30px!important}

@@ -36,6 +36,7 @@ test("crear un reto con premio y verlo en Inicio", async ({ page }) => {
   /* el piloto automático crea el reto del mes: se apaga para crear uno a mano */
   await page.evaluate(() => { auSave(Object.assign(auCfg(), { reto: false })); XS.retos = XS.retos.filter(r => !r.auto); retEdit(); });
   await page.fill("#rtn", "Reto de papel");
+  await page.selectOption("#rtm", "kg"); // de entrada propone la mejor separación, que es de todos los residuos
   await page.selectOption("#rtt", "papel");
   await page.fill("#rtp", "Desayuno");
   await page.click("#rtok");

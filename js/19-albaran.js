@@ -69,7 +69,7 @@ async function albOCR(file,onP){await tessLoad();const img=await new Promise((re
 
 /* Formulario de entregas: botón de foto, campo LER y CSV con LER */
 function albInit(){const f=$("#gform");if(!f||$("#albph"))return;const h=f.querySelector("h3"),hint=f.querySelector(".hint");
- const bar=document.createElement("div");bar.className="albh";bar.innerHTML=`<label class="qa phbtn" for="albph" style="--b:var(--amar)"><span aria-hidden="true">📷</span>Foto del albarán: se rellena solo</label><input id="albph" type="file" accept="image/*" capture="environment" class="vh">`;
+ const bar=document.createElement("div");bar.className="albh";bar.innerHTML=`<label class="qa phbtn" for="albph" style="--b:var(--amar)"><span aria-hidden="true">📷</span><span>Foto del albarán<small>Se rellena solo</small></span></label><input id="albph" type="file" accept="image/*" capture="environment" class="vh">`;
  (hint||h).after(bar);const st=document.createElement("div");st.id="albst";st.className="albst";st.setAttribute("aria-live","polite");bar.after(st);
  const gn=$("#gn").closest(".field"),lf=document.createElement("div");lf.className="field";lf.innerHTML=`<label for="gler">Código LER (opcional)</label><input id="gler" type="text" autocomplete="off" inputmode="numeric" placeholder="Ejemplo: 20 01 01" maxlength="12">`;
  const gg=$("#gg").closest(".field");gg.before(lf);

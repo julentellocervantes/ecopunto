@@ -49,11 +49,10 @@ function mvTiles(){const T=[];
  if(typeof kioOpen==="function")T.push(["mvtv","Modo pantalla",kioOpen]);
  T.push(["mvgear","Ajustes",()=>openSheet()]);
  T.push(["mvswap","Cambiar de organización",()=>{const b=$("header .brand");if(b)openSpm(b)}]);
- if(typeof tourStart==="function")T.push(["help","Tutorial",tourStart]);
  return T}
 /* Atajos: las acciones de la búsqueda (Ctrl+K) que no están ya en los botones ni en la barra */
-function mvLinks(){if(typeof v9Acts!=="function")return[];const skip=new Set(["Inicio","Anotar una recogida","Equipos e inventario","Balance","Avisos","Ajustes","Escanear QR o código de barras","Modo pantalla","Mapa del edificio","Ver el tutorial"]);
- const ic={"Liga y retos":"trophy","Informe PDF":"doc","Indicadores ESG (GRI 306)":"leaf","Resumen semanal para compartir":"share","Diploma del mes":"medal","Recogidas al calendario":"cal","Página pública de impacto":"globe","Copia de seguridad e importar CSV":"save","Informe anual PDF":"doc"};
+function mvLinks(){if(typeof v9Acts!=="function")return[];const skip=new Set(["Inicio","Anotar una recogida","Equipos e inventario","Balance","Avisos","Ajustes","Escanear QR o código de barras","Modo pantalla","Mapa del edificio","Carpeta de auditoría"]);
+ const ic={"Liga y retos":"trophy","Informe PDF":"doc","Indicadores ESG (GRI 306)":"leaf","Resumen semanal para compartir":"share","Diploma del mes":"medal","Recogidas al calendario":"cal","Página pública de impacto":"globe","Copia de seguridad e importar CSV":"save","Informe anual PDF":"doc","Ver el tutorial":"help"};
  return v9Acts().filter(a=>!skip.has(a[0])).map(a=>[ic[a[0]]||"cmd",a[0],a[2]])}
 
 function mvOpen(){if(MV.o)return;try{closeSpm()}catch(e){}

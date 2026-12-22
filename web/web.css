@@ -606,9 +606,10 @@ html{touch-action:manipulation}
 .sh .lead{margin-top:24px}
 .sh-n{font-weight:700;margin:0}
 .sh-v{display:block;width:100%;max-width:680px;height:auto;border:3px solid var(--ink);border-radius:20px;box-shadow:12px 12px 0 var(--ink)}
+.sh-v.mov{width:auto;max-width:min(300px,72vw);justify-self:center;border-radius:34px;border-width:5px}
 .sh .btn.pri{box-shadow:5px 5px 0 #00000059}
 .sector .sh :focus-visible{outline-color:var(--t)}
-@media (max-width:900px){.sh{grid-template-columns:1fr;padding-top:112px}.sh-txt{justify-self:start;max-width:none}.sh-v{width:calc(100% - 10px)}}
+@media (max-width:900px){.sh{grid-template-columns:1fr;padding-top:112px}.sh-txt{justify-self:start;max-width:none}.sh-v{width:calc(100% - 10px)}.sh-v.mov{width:auto}}
 
 .szon{background:var(--paper);padding:var(--sec) var(--pad)}
 .szon>*{max-width:var(--max);margin-left:auto;margin-right:auto}

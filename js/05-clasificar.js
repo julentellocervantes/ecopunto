@@ -4,14 +4,20 @@ function ejPinta(){ejSet();$("#ex").replaceChildren(...EJ.map(x=>{const b=docume
 ejPinta();
 let FORCE=null;const toRes=()=>$("#out").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"});
 let PHOTO=null;/* {url,obj,conf,via,alt} si el resultado viene de una foto */
-function card(id,extra){const t=CAT[id];return `<div class="box res" style="--c:${t.c};--tc:${tc(t.c)}">${extra||""}<span class="tag">${esc(t.cont.toUpperCase())}</span><h2>${t.e} ${esc(t.n)}</h2><dl class="kv"><dt>Destino</dt><dd>${esc(t.d)}</dd><dt>Vaciado</dt><dd>${esc(t.f)}</dd><dt>Responsable</dt><dd>${esc(t.r)}</dd></dl><div class="tip" id="tp"></div></div>`}
+/* Un contenedor con su color de verdad y su dibujo: en la respuesta y en el alta. Los medicamentos y el cristal de ventana se
+   buscan, pero no se anotan: están en CAT y no en T */
+const cubo=k=>{const t=CAT[k]||T[k];return`<span class="alb${tc(t.c)==="#fff"?"":" albc"}" style="--b:${t.c}"><svg class="bin" viewBox="0 0 30 36" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span aria-hidden="true">${t.e}</span></span>`};
+/* El destino solo se repite cuando dice algo más que el nombre del contenedor */
+function card(id,extra){const t=CAT[id];return `<div class="box res" style="--c:${t.c};--tc:${tc(t.c)}">${extra||""}<div class="rcab">${cubo(id)}<div><span class="tag">${esc(t.cont)}</span><h2>${esc(t.n)}</h2></div></div><dl class="kv">${norm(t.d).startsWith(norm(t.cont))?"":`<dt>Destino</dt><dd>${esc(t.d)}</dd>`}<dt>Vaciado</dt><dd>${esc(t.f)}</dd>${sinGrupos()?"":`<dt>Responsable</dt><dd>${esc(t.r)}</dd>`}</dl><div class="tip" id="tp"></div></div>`}
 function pick(id){FORCE=id;show();FORCE=null;toRes()}
-function noRec(o){o.innerHTML='<div class="box res warn"><span class="tag">SIN COINCIDENCIA</span><h2>No lo reconozco</h2><div class="tip" id="tp"></div></div>';type($("#tp"),"Prueba con otra palabra (por ejemplo «cable» o «lata») o haz una foto. Ante la duda, no lo tires al contenedor gris: pregunta a la persona responsable o llévalo al punto limpio. Hemos anotado la búsqueda para ampliar el catálogo.")}
+function noRec(o){o.innerHTML='<div class="box res warn"><span class="tag">Sin coincidencia</span><h2>No lo reconozco</h2><div class="tip" id="tp"></div></div>';type($("#tp"),"Prueba con otra palabra (por ejemplo «cable» o «lata») o haz una foto. Ante la duda, no lo tires al contenedor gris: pregunta a la persona responsable o llévalo al punto limpio. Hemos anotado la búsqueda para ampliar el catálogo.")}
+let SFIN=false;/* la búsqueda está terminada: Intro o fuera del campo */
 function show(){const v=q.value.trim(),o=$("#out");if(!v&&!FORCE){o.innerHTML=idleHTML();fillIdle();return}
  if(!FORCE&&/^\d[\d ]{6,}$/.test(v)){o.innerHTML='<p class="empty">Parece un código de barras. Pulsa Intro para buscar el producto.</p>';return}
  let r=FORCE?{id:FORCE}:classify(v);
- if(r&&r.amb){const a=AMB[r.amb];o.innerHTML=`<div class="box res amb"><span class="tag">DEPENDE</span><h2>${esc(a.p)}</h2><div class="chips">${a.o.map(([id,l])=>`<button type="button" class="chip" data-id="${id}">${esc(l)}</button>`).join("")}</div></div>`;o.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>pick(b.dataset.id));return}
- if(!r){noRec(o);return}
+ if(r&&r.amb){const a=AMB[r.amb];o.innerHTML=`<div class="box res amb"><span class="tag">Depende</span><h2>${esc(a.p)}</h2><div class="chips">${a.o.map(([id,l])=>`<button type="button" class="chip" data-id="${id}">${esc(l)}</button>`).join("")}</div></div>`;o.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>pick(b.dataset.id));return}
+ /* A medio escribir y con sugerencias, no se dice que no se reconoce: se espera a que se termine */
+ if(!r){if(!SFIN&&document.activeElement===q&&$("#sug").firstChild){o.innerHTML="";return}noRec(o);return}
  if(!fzClaro(r,v)){o.innerHTML=`<div class="box res amb"><span class="tag">NO ESTOY SEGURO</span><h2>¿Querías decir «${esc(r.k)}»?</h2><div class="chips"><button type="button" class="chip" data-fz="1">Sí, eso es</button><button type="button" class="chip" data-fz="0">No, es otra cosa</button></div></div>`;
   o.querySelector('[data-fz="1"]').onclick=()=>{q.value=r.k;show();toRes()};o.querySelector('[data-fz="0"]').onclick=()=>{logUnk(v,"texto");noRec(o)};return}
  const fz=r.fz?`<p class="conf">¿Querías decir <b>«${esc(r.k)}»</b>?</p>`:"";
@@ -24,14 +30,20 @@ function showPhoto(){const o=$("#out"),p=PHOTO;if(!p)return;
  o.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>pick(b.dataset.id));toRes()}
 TON.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="bt";b.style.setProperty("--c",T[id].c);b.innerHTML=`<span class="bti" aria-hidden="true">${T[id].e}</span><span><b>${esc(T[id].n)}</b><small>${esc(T[id].cont)}</small></span>`;b.onclick=()=>{q.value=T[id].n;FORCE=id;show();FORCE=null;toRes()};$("#cats").appendChild(b)});
 
-function sugg(){const v=norm(q.value),el=$("#sug");el.innerHTML="";if(v.length<2)return;
- const seen=new Set(),r=[];KWX.forEach(([k,id])=>{if(k.includes(v)&&k!==v&&!seen.has(k)&&!AMB[k]){seen.add(k);r.push([k,id])}});
- r.sort((a,b)=>b[0].startsWith(v)-a[0].startsWith(v)).slice(0,6).forEach(([k,id])=>{const b=document.createElement("button");b.type="button";b.className="chip sg";b.textContent=CAT[id].e+" "+k;b.onclick=()=>{q.value=k;el.innerHTML="";show();toRes()};el.appendChild(b)})}
+/* Las palabras del catálogo van sin tildes para buscar: al enseñarlas se ponen */
+const TILDES=Object.fromEntries("ácido aguarrás albarán algodón alimentación antígenos báscula batería biberón bidón bisturí bolígrafo bollería botón botellín café cámara camión cápsula cartón cáscara casquería catálogo catéter cáustica celofán champán champú charcutería cinturón códigos colchón datáfono edredón eléctrica eléctrico electrodoméstico electrónica electrónico envío escáner estantería estática fotográfico frigorífica frigorífico gráfica guía halógeno hidráulico higiénico impresión imprimación inalámbrico infusión isopropílico jabón jamón lámpara lápiz latón látex lejía librería líquido listón maniquí máquina mármol menú metálica micrófono módem móvil neumático pañuelo pantalón peluquería periódico plástico plátano poliespán porexpán portátil proteínas químico ratón sábana sábanas serrín sofá sillón sílice tablón tampón tapón telefónica teléfono televisión térmica térmico termómetro tóner tornillería transmisión uñas vacía vacío vísceras freír palé pañal té".split(" ").map(w=>[norm(w),w]));
+const conTilde=k=>k.replace(/[a-z]+/g,w=>TILDES[w]||w);
+function sugg(){const v=norm(q.value),el=$("#sug");el.innerHTML="";el.scrollLeft=0;if(v.length<2)return;const c=(classify(v)||{}).id;
+ /* Primero, las que empiezan así; «plátano» solo sale al escribir «lata» si no hay nada mejor. «pila botón» y «pila de botón» son la misma */
+ const seen=new Set(),r=[],em=k=>(" "+k).includes(" "+v),raiz=k=>k.replace(/ (de|la|el|los|las|con) /g," ").replace(/ (de|la|el|los|las|con) /g," ");
+ KWX.forEach(([k,id])=>{const z=raiz(k);if(k.includes(v)&&k!==v&&!seen.has(z)&&!AMB[k]){seen.add(z);r.push([k,id])}});
+ (r.some(x=>em(x[0]))?r.filter(x=>em(x[0])):r).sort((a,b)=>(b[1]===c)-(a[1]===c)||tipoOn(CFG,b[1])-tipoOn(CFG,a[1])||b[0].startsWith(v)-a[0].startsWith(v)).slice(0,6).forEach(([k,id])=>{const b=document.createElement("button");b.type="button";b.className="chip sg";b.textContent=CAT[id].e+" "+conTilde(k);b.onclick=()=>{q.value=conTilde(k);el.innerHTML="";show();toRes()};el.appendChild(b)})}
 q.addEventListener("input",sugg);
 let phi=0;setInterval(()=>{if(!q.value&&!calm&&document.activeElement!==q)q.placeholder="Ejemplo: "+EJ[++phi%EJ.length]},2800);
 q.addEventListener("input",()=>{PHOTO=null;clearTimeout(q.h);q.h=setTimeout(show,200)});
 /* sólo se anota como "no reconocida" la búsqueda terminada (Intro o salir del campo), no cada letra */
-q.addEventListener("change",()=>{const v=q.value.trim();if(v&&!/^\d[\d ]*$/.test(v)&&!classify(v))logUnk(v,"texto")});
+q.addEventListener("change",()=>{const v=q.value.trim();SFIN=true;clearTimeout(q.h);try{show()}finally{SFIN=false}
+ if(v&&!/^\d[\d ]*$/.test(v)&&!classify(v))logUnk(v,"texto")});
 
 /* ---------- 1b. Clasificar con foto ---------- */
 /* Vía 1: si la app se abre como artefacto de Claude, usa Claude con visión.
@@ -153,7 +165,7 @@ function prodCard(code,p){const o=$("#out");PROD={code,p};
  const id=prodIdeas(p,L),ideas=id.length?`<p class="lb pl">Qué puedes aprovechar</p><ul class="pideas">${id.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
  const lab=[...new Set((p.labels_tags||[]).map(tg).map(l=>(LAB.find(r=>r[0].test(l))||[])[1]).filter(Boolean))];
  const bad=grade("Nutri-Score",p.kind==="food"&&p.nutriscore_grade)+grade("Impacto ambiental",p.environmental_score_grade||p.ecoscore_grade)+lab.map(l=>`<span class="plab">${esc(l)}</span>`).join("");
- const tag=bins.length>1&&!ex?"VARIOS CONTENEDORES":t?t.cont.toUpperCase():"REVISA EL ENVASE";
+ const tag=bins.length>1&&!ex?"Varios contenedores":t?t.cont:"Mirad el envase";
  const h2=ex?`${t.e} ${esc(t.n)}`:bins.length>1?`♻️ Sepáralo en ${bins.length} contenedores`:t?`${t.e} ${esc(t.n)}`:"¿De qué es el envase?";
  o.innerHTML=`<div class="box res prod${t?"":" warn"}" style="--c:${t?t.c:"#8C8F8A"};--tc:${tc(t?t.c:"#8C8F8A")}">${head}<span class="tag">${esc(tag)}</span><h2>${h2}</h2>${exl}${parts}${ask}${ideas}${bad?`<div class="pbad">${bad}</div>`:""}${t?'<div class="tip" id="tp"></div>':""}<p class="psrc">Datos de <a href="${esc(p.url)}/product/${esc(code)}" target="_blank" rel="noopener">${esc(p.src)}</a>, base de datos abierta y colaborativa (ODbL). Si algo no cuadra, puedes corregirlo allí.</p></div>`;
  o.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>pick(b.dataset.id));

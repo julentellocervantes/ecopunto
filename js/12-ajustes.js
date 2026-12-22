@@ -5,7 +5,7 @@ SPK.add("ep_th");
 /* 8 temas, todos con fondo animado. Datos en THX (js/08-animacion.js). Clarita es el de por defecto.
    Los temas retirados se pasan a uno parecido (THOLD). */
 const THEMES=THX.filter(t=>["clarita","noche","contraste"].includes(t[0])),THOLD={auto:"clarita",medianoche:"noche",lima:"noche"};
-const SIC={
+const SIC={award:'<circle cx="12" cy="9" r="5.5"/><path d="M8.6 13.4 7.2 21l4.8-2.6 4.8 2.6-1.4-7.6"/>',
  pal:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1-.1-2.2 1.2-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.8" r="1.2"/>',
  org:'<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-5h6v5M8 8h2M14 8h2M8 12h2M14 12h2"/>',
  qr:'<path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4"/><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM13 13h3v3h-3z"/>',
@@ -57,7 +57,7 @@ function setUp(){const pn=$("#sheet .panel");if(!pn||pn.dataset.v6)return;pn.dat
 {let t=S.get("ep_th",THD)||THD;if(!THEMES.some(x=>x[0]===t)){t=THOLD[t]||THD;S.set("ep_th",t)}thApply(t)}
 /* ---------- Ajustes ---------- */
 const sheet=$("#sheet"),stb=$("#st");
-function openSheet(){seg("#stz",[[0,"Normal"],[1,"Grande"],[2,"Muy grande"]],zi,v=>{zi=v;setZ();S.set("ep_z",zi)});seg("#sta",[[true,"Activada"],[false,"Desactivada"]],!calm,v=>setCalm(!v,1));sheet.hidden=false;stb.setAttribute("aria-expanded","true");orgUI();$("#stz .sel").focus()}
+function openSheet(){seg("#stz",[[0,"Normal"],[1,"Grande"],[2,"Muy grande"]],zi,v=>{zi=v;setZ();S.set("ep_z",zi)});seg("#sta",[[true,"Activada"],[false,"Desactivada"]],!calm,v=>setCalm(!v,1));sheet.hidden=false;stb.setAttribute("aria-expanded","true");orgUI();$("#shx").focus({preventScroll:true})}
 function closeSheet(){sheet.hidden=true;stb.setAttribute("aria-expanded","false");stb.focus()}
 stb.onclick=openSheet;$("#shx").onclick=closeSheet;$("#scrim").onclick=closeSheet;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sheet.hidden)closeSheet()});
@@ -66,16 +66,15 @@ sbInit();{const c=S.get("ep_org",""),oc=c&&S.get("ep_orgc_"+c,null);if(c&&sb&&oc
 /* ---------- Inicio ---------- */
 fit();["resize","orientationchange","pageshow","focusin","focusout"].forEach(e=>window.addEventListener(e,()=>{fitSoon();if(e==="orientationchange")setTimeout(fit,250)}));
 if(window.visualViewport){visualViewport.addEventListener("resize",fitSoon)}document.addEventListener("visibilitychange",()=>{if(!document.hidden)fitSoon()});
-document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches("input,select,textarea")&&e.target.type!=="range")setTimeout(()=>{try{e.target.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}},320)});
+document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches("input,select,textarea")&&e.target.type!=="range")setTimeout(()=>{if(document.activeElement!==e.target)return;try{e.target.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}},320)});
 setZ();setCalm(S.get("ep_calm",false)===true||matchMedia("(prefers-reduced-motion:reduce)").matches,0);
 const wl=$("#wl"),app=$("#app");
-function enter(){if(!wl.isConnected)return;S.set("ep_seen",1);app.inert=false;wl.classList.add("out");document.removeEventListener("keydown",esc2);setTimeout(()=>{wl.remove();$("#h0").focus({preventScroll:true})},calm?0:480)}
+function enter(ya){if(!wl.isConnected)return;S.set("ep_seen",1);app.inert=false;document.removeEventListener("keydown",esc2);const fin=()=>{wl.remove();if($("#onb").hidden)$("#h0").focus({preventScroll:true})};
+ if(ya===true||document.documentElement.classList.contains("dentro")){fin();return}wl.classList.add("out");setTimeout(fin,calm?0:360)}
 function esc2(e){if(e.key==="Escape")enter()}
-$("#enter").onclick=enter;$("#enter2").onclick=()=>{enter();setTimeout(openOnb,calm?0:500)};
-$("#wdemo").onclick=()=>startDemo("emp");
-$$("[data-demo]").forEach(b=>b.onclick=()=>startDemo(b.dataset.demo));
-function startDemo(tp){if(SP.id!=="demo"){SP.add({id:"demo",k:"org",n:"Demo"});SP.go("demo")}const c=defCfg(tp);c.nombre="Oficinas Norte (demo)";c.logo=CFG.logo;c.logoR=CFG.logoR;
- S.set("ep_cfg",c);S.set("ep_recs","demo");S.set("ep_seen",1);S.set("ep_meta",{centro:c.nombre,autores:""});try{sessionStorage.setItem("ep_skip","1")}catch(e){}location.reload()}
+/* v51 · El alta se abre ya, debajo de la bienvenida que se va: antes se veía la app vacía un momento entre las dos */
+$("#enter").onclick=enter;$("#enter2").onclick=()=>{enter();openOnb()};
+let startDemo=()=>{};/* v51: cuatro negocios de ejemplo, en js/70 */
 $("#demox").onclick=()=>{if(SP.id==="demo"){spNew($("#demox"));SP.del("demo");return}recs=recs.filter(r=>String(r.id)[0]!=="s");saveLocal();refreshViews();if(/\(demo\)$/.test(CFG.nombre)){openOnb()}else toast("Datos de ejemplo quitados")};
 /* ---------- Primeros pasos: 3 pasos para dejarlo listo ---------- */
 let OB=null;
@@ -128,6 +127,6 @@ $("#dmore").onclick=()=>{const a=$("#dtipo").classList.toggle("all");$("#dmore")
 function askPin(msg){if(!CFG.pin||cloud())return Promise.resolve(true);return new Promise(res=>{const o=$("#pinov"),i=$("#pinin");$("#pinm").textContent=msg||"";$("#pinerr").textContent="";i.value="";o.hidden=false;setTimeout(()=>i.focus(),40);
  const end=v=>{o.hidden=true;$("#pinok").onclick=$("#pinno").onclick=i.onkeydown=null;res(v)},ok=()=>{if(hsh(i.value.trim())===CFG.pin)end(true);else{$("#pinerr").textContent="PIN incorrecto";i.select()}};
  $("#pinok").onclick=ok;$("#pinno").onclick=()=>end(false);i.onkeydown=e=>{if(e.key==="Enter")ok();if(e.key==="Escape")end(false)}})}
-try{const sk=sessionStorage.getItem("ep_skip"),lista=sessionStorage.getItem("ep_lista");if(sk){sessionStorage.removeItem("ep_skip");setTimeout(()=>{enter();if(sk==="onb"||sk==="share"){setTimeout(()=>{openOnb();if(sk==="share")obGo(2)},calm?0:300);return}if(/^sp:/.test(sk)){if(!calm){const w=document.createElement("div");w.className="spw out";w.style.setProperty("--c",spCol(SP.cur));w.innerHTML="<b>"+esc(sk.slice(3))+"</b>";document.body.appendChild(w);setTimeout(()=>w.remove(),1000)}toast("Ahora estás en «"+sk.slice(3)+"»");return}/* con «Invita a tu equipo» a punto de abrirse, el código ya se ve ahí */if(!lista)toast(/^org:/.test(sk)?"✓ Organización creada. Código para tu equipo: "+sk.slice(4):/^join:/.test(sk)?"✓ Conectado a tu organización":"✓ Listo")},0)}else if(S.get("ep_seen",0)&&!/[?&](t|cfg|scan|org)=/.test(location.search)){app.inert=false;wl.remove()}}catch(e){}
-if(wl.isConnected){document.addEventListener("keydown",esc2);$("#enter2").focus({preventScroll:true})}
+try{const sk=sessionStorage.getItem("ep_skip"),lista=sessionStorage.getItem("ep_lista");if(sk){sessionStorage.removeItem("ep_skip");setTimeout(()=>{enter(true);if(sk==="onb"||sk==="share"){openOnb();if(sk==="share")obGo(2);return}if(sk==="demo")return;if(/^sp:/.test(sk)){if(!calm){const w=document.createElement("div");w.className="spw out";w.style.setProperty("--c",spCol(SP.cur));w.innerHTML="<b>"+esc(sk.slice(3))+"</b>";document.body.appendChild(w);setTimeout(()=>w.remove(),1000)}toast("Ahora estás en «"+sk.slice(3)+"»");return}/* con «Invita a tu equipo» a punto de abrirse, el código ya se ve ahí */if(!lista)toast(/^org:/.test(sk)?"✓ Organización creada. Código para tu equipo: "+sk.slice(4):/^join:/.test(sk)?"✓ Conectado a tu organización":"✓ Listo")},0)}else if(S.get("ep_seen",0)&&!/[?&](t|cfg|scan|org)=/.test(location.search)){app.inert=false;wl.remove()}}catch(e){}
+if(wl.isConnected){document.addEventListener("keydown",esc2);const h=$("#wt");h.tabIndex=-1;h.focus({preventScroll:true})}
 

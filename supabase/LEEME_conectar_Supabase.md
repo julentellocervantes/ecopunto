@@ -15,7 +15,7 @@ Archivo del servidor: `ecopunto_supabase.sql` (tablas, permisos y funciones). Si
 1. En [supabase.com/dashboard](https://supabase.com/dashboard), crea un proyecto (plan Free, región Frankfurt `eu-central-1`). El plan gratis permite 2 proyectos activos.
 2. Abre **SQL Editor → New query**, pega todo `ecopunto_supabase.sql` y pulsa **Run**. Puedes volver a ejecutarlo sin problema.
 3. En **Project Settings → API** copia la **URL del proyecto** y la **clave publishable** (`sb_publishable_...`, o la `anon` antigua). Nunca uses la `service_role` / `secret`.
-4. Opción A: abre la app, ve a **Ajustes → Organización → Conexión con el servidor**, pega las dos cosas y pulsa Guardar. Hay que hacerlo una vez en cada dispositivo.
+4. Opción A: abre la app con `?servidor=1` al final de la dirección, ve a **Ajustes → Organización → Conexión con el servidor**, pega las dos cosas y pulsa Guardar. Hay que hacerlo una vez en cada dispositivo.
    Opción B (mejor para repartirla): edita `index.html`, busca `const SB_URL="",SB_KEY="";` y pon ahí los dos valores. Así nadie tiene que configurarlo.
 5. En **Ajustes → Responsables**, pulsa **Crear cuenta** con tu email. Supabase envía un correo de confirmación por defecto; confírmalo y pulsa **Entrar**.
 6. Rellena "Crear una organización nueva": elige el tipo (centro, empresa, oficina), el nombre, los grupos y las zonas, y pulsa **Crear organización**. Te da dos códigos:

@@ -8,11 +8,11 @@ test("el botón Más abre la hoja con todas las opciones y se cierra con Atrás 
   const err = vigilar(page);
   await abrirEmpresa(page, { demo: true });
   await expect(page.locator("#st")).toBeHidden();
-  await expect(page.locator(".tabbar button")).toHaveCount(5);
+  await expect(page.locator(".tabbar button:visible")).toHaveText(["Inicio", "Anotar", "Carpeta", "Balance", "Más"]);
   await page.click("#tbmas");
   const hoja = page.locator(".mvov [role=dialog]");
   await expect(hoja).toBeVisible();
-  for (const t of ["Escanear", "Buscar", "Avisos", "Mapa del edificio", "Modo pantalla", "Ajustes", "Cambiar de organización", "Tutorial", "Liga y retos"]) await expect(hoja).toContainText(t);
+  for (const t of ["Escanear", "Buscar", "Avisos", "Mapa del edificio", "Modo pantalla", "Ajustes", "Cambiar de organización", "Ver el tutorial", "Liga y retos"]) await expect(hoja).toContainText(t);
   await page.waitForTimeout(900);
   const axe = await new AxeBuilder({ page }).include(".mvov").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(axe.violations.filter(v => v.impact === "serious" || v.impact === "critical").map(v => v.id + " " + v.nodes.map(n => n.target.join(" ") + " " + (n.any[0] && n.any[0].message)).join(" | "))).toEqual([]);

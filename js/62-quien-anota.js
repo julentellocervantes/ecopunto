@@ -2,14 +2,14 @@
    v50 · Quien anota ve lo suyo
    En una organización compartida, casi todos entran con el código, desde su móvil, para anotar. Veían lo mismo que quien
    la lleva: siete avisos que no podían resolver, un menú de diecinueve entradas y siete pestañas en Balance.
-   1. Inicio: anotar, dónde va cada cosa, el mapa, el reto, la liga y las últimas recogidas. «Personalizar» lo cambia.
+   1. Inicio: anotar, dónde va cada cosa, el mes, las últimas recogidas, la liga, el reto y el mapa. «Personalizar» lo cambia.
    2. Avisos: contenedores por vaciar, incidencias y retos.
    3. Balance: el resumen y la comparación entre departamentos. Los informes, los gestores, la carpeta y el plan son de
       quien lleva la organización y de dirección.
    4. El menú y la búsqueda, sin lo anterior.
    A quien la lleva y entra en otro móvil con el código, Balance le ofrece entrar con su cuenta. Al hacerlo, todo vuelve.
    ===================================================================== */
-const QA_W=["quick","find","mapa","reto","liga","last"],QA_V=["res","cla"],QA_AV=["full","inc","reto","parado"],
+const QA_W=["quick","find","mes","last","liga","reto","mapa"],QA_V=["res","cla"],QA_AV=["full","inc","reto","parado"],
  QA_M=["Inicio","Anotar una recogida","Equipos e inventario","Balance","Liga y retos","Recogidas al calendario","Avisos","Ajustes","Escanear QR o código de barras","Modo pantalla","Mapa del edificio","Ver el tutorial","Historial de registros","Atajos de teclado"];
 
 /* Los equipos (RAEE) no entran en el piloto: a quien anota no se le enseña una pestaña cerrada que no puede abrir */
@@ -17,8 +17,10 @@ const qaSinRaee=()=>esEquipo()&&plnPil();
 function qaInicio(){const s=wState();
  if(esEquipo()){if(!s.eq&&!s.pre&&!s.o.length){s.eq=s.h.slice();s.h=wIds().filter(k=>!QA_W.includes(k));wSave();wLayout()}}
  else if(s.eq){s.h=s.eq;delete s.eq;wSave();wLayout()}
- /* dibujar el mapa no es cosa suya: sale cuando ya está dibujado */
- const m=$('#wg>.w[data-w="mapa"]');if(m){mapLoad();m.toggleAttribute("data-sin",esEquipo()&&!MAP.pl.length)}}
+ /* a quien anota le hace más falta saber dónde va algo que cómo va el mes; a quien la lleva, al revés */
+ {const f=$('#wg>.w[data-w="find"]'),m=$('#wg>.w[data-w="mes"]');if(f&&m&&!!(f.compareDocumentPosition(m)&2)===esEquipo())esEquipo()?f.after(m):f.before(m)}
+ /* dibujar el mapa no es cosa suya, y a un local de tres zonas no le hace falta: sale cuando ya está dibujado */
+ const m=$('#wg>.w[data-w="mapa"]');if(m){mapLoad();m.toggleAttribute("data-sin",!MAP.pl.length)}}
 function qaBalance(){const p=$("#p4"),eq=esEquipo();if(eq&&p.dataset.v&&!QA_V.includes(p.dataset.v))setView("res");
  let b=$("#qapie");if(!eq||eqRole()){if(b)b.remove();return}if(b)return;
  b=document.createElement("p");b.id="qapie";b.className="qapie";

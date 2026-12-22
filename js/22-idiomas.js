@@ -35,7 +35,7 @@ function i18nLook(c){if(!c)return null;const D=I18N.D;if(D.has(c))return D.get(c
  /* partes separadas por « · » o « — » */
  if(r===null&&/ · | — /.test(c)){let ch=false;const o=c.split(/( · | — )/).map(p=>{if(p===" · "||p===" — ")return p;const t=i18nLook(p);if(t!==null){ch=true;return t}return p});if(ch)r=o.join("")}
  /* «Completar: Gestor autorizado»: la acción y la cosa, por separado */
- if(r===null){const i=c.indexOf(": ");if(i>0){const a=i18nLook(c.slice(0,i)),b=a!==null?i18nLook(c.slice(i+2)):null;if(b!==null)r=a+": "+b}}
+ if(r===null){const i=c.indexOf(": ");if(i>0){const a=i18nLook(c.slice(0,i)),z=c.slice(i+2),b=a!==null?i18nLook(z)??(/^[\d.,]+ (kg|%|€|km|t)$/.test(z)?z:null):null;/* «Orgánico: 686 kg»: la medida se queda igual */if(b!==null)r=a+": "+b}}
  /* avisos que empiezan con un texto fijo y siguen con un dato */
  if(r===null)for(const p of I18N_PRE){if(c.length>p.length&&c.startsWith(p)){const t=i18nLook(p.trim());if(t!==null){r=t+(/\s$/.test(p)?" ":"")+i18nList(c.slice(p.length));break}}}
  if(I18N.C.size>5000)I18N.C.clear();I18N.C.set(c,r);return r}
@@ -58,7 +58,7 @@ function i18nKey(c){const v=[],mm=[],ww=[],ss=[];let k=c;const re=i18nNamesRe();
 /* "Orgánico 10,3 kg, Vidrio 5 kg" → cada parte por separado */
 function i18nList(s){const one=x=>{const t=i18nLook(x);if(t!==null)return t;const m=x.match(/^(.*?)( [\d.,]+ kg)$/);if(m){const u=i18nLook(m[1]);if(u!==null)return u+m[2]}return x};return s.split(", ").map(one).join(", ")}
 function i18nStr(s){if(!I18N.ready||typeof s!=="string")return s;const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);const t=i18nLook(m[2].replace(/\s+/g," "));return t===null?s:m[1]+t+m[3]}
-const I18N_PRE=["Ahora estás en «","✓ Creada «","✓ Conectado a ","✓ Guardado: ","Responsable quitado: ","No se pudo guardar un registro: ","Inventario: ","Mapa: ","Tema: ","Subiendo ","Borrar registro: ","Arrastra la luz o usa las flechas para mover: ","Recogemos ","Corregir registro: ","No se pudo corregir: ","Máximo ","Ejemplo: ","Espacio de ","Reparto por tipo: ","Kilos de los últimos 6 meses: ","Kilos de los últimos 12 meses: "];
+const I18N_PRE=["Ahora estás en «","✓ Creada «","✓ Conectado a ","✓ Guardado: ","Responsable quitado: ","No se pudo guardar un registro: ","Inventario: ","Mapa: ","Tema: ","Subiendo ","Borrar registro: ","Arrastra la luz o usa las flechas para mover: ","Recogemos ","Corregir registro: ","No se pudo corregir: ","Máximo ","Ejemplo: ","Espacio de ","Reparto por tipo: ","Quitar "].concat(Array.from({length:11},(_,i)=>`Kilos de los últimos ${12-i} meses: `));
 const I18N_SKIP="script,style,textarea,code,pre,[data-noi18n],.albtx,.wm,.intro-w,.tg,.spn,.brand .olg";
 const I18N_ATTR=["placeholder","aria-label","title","alt","aria-description"];
 const I18N_OUT=new WeakMap();
@@ -91,7 +91,7 @@ function i18nDocs(){const tr=x=>Array.isArray(x)?x.map(tr):typeof x==="string"?i
   Object.assign(W,J);W.API=J.API;W.__i18n=true;window.jspdf.jsPDF=W}
  if(typeof xlsx==="function"&&!xlsx.__i18n){const x0=xlsx;xlsx=function(sh){return x0.call(this,sh.map(z=>Object.assign({},z,{n:typeof z.n==="string"?i18nStr(z.n).slice(0,31):z.n,
    rows:z.rows.map(r=>r.map(c=>typeof c==="string"?i18nStr(c):c&&typeof c==="object"&&typeof c.v==="string"?Object.assign({},c,{v:i18nStr(c.v)}):c))})))};xlsx.__i18n=true}}
-const I18N_SRC=(document.currentScript&&document.currentScript.src||"js/22-idiomas.js").replace(/22-idiomas\.js.*$/,"i18n/textos.js");
+const I18N_SRC=(document.currentScript&&document.currentScript.src||"js/22-idiomas.js").replace("22-idiomas.js","i18n/textos.js");
 function i18nLoad(){if(LANG==="es")return;const s=document.createElement("script");s.src=I18N_SRC;s.onload=i18nStart;document.head.appendChild(s)}
 i18nLoad();
 /* Selector de idioma en Ajustes → Apariencia (y uno pequeño para el panel y la web) */

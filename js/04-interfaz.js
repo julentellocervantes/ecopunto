@@ -19,8 +19,11 @@ const root=document.documentElement;let calm=false;
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.ms=Math.min(8000,Math.max(2200,String(m).length*60));toast.h=setTimeout(()=>t.classList.remove("on"),toast.ms)}
 {const t=$("#toast");if(t){t.addEventListener("click",()=>{clearTimeout(toast.h);t.classList.remove("on")});
  t.addEventListener("mouseenter",()=>clearTimeout(toast.h));t.addEventListener("mouseleave",()=>{if(t.classList.contains("on"))toast.h=setTimeout(()=>t.classList.remove("on"),1500)})}}
-function count(el,to,dec,suf){suf=suf||"";if(calm){el.textContent=fmt(to)+suf;return}const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/800),e=1-Math.pow(1-p,3);el.textContent=fmt(to*e)+suf;if(p<1)requestAnimationFrame(f)})(t0)}
-function type(el,txt){clearInterval(el.h);if(calm){el.textContent=txt;return}el.textContent="";let i=0;el.h=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(el.h)},14)}
+/* v51 · Una cifra que no cambia se queda quieta, y la que cambia va de la que había a la nueva (no desde cero) y sin decimales si es entera */
+function count(el,to,dec,suf){suf=suf||"";const de=el._de||0,n=el._n=(el._n||0)+1,ent=Number.isInteger(to)&&Number.isInteger(de);el._de=to;if(calm||de===to){el.textContent=fmt(to)+suf;return}
+ const t0=performance.now();(function f(t){if(el._n!==n)return;const p=Math.max(0,Math.min(1,(t-t0)/800)),v=de+(to-de)*(1-Math.pow(1-p,3));el.textContent=fmt(ent?Math.round(v):v)+suf;if(p<1)requestAnimationFrame(f)})(t0)}
+/* v51 · el consejo sale entero: letra a letra se tardaba en leer, movía la tarjeta y en otro idioma empezaba en castellano */
+function type(el,txt){el.textContent=txt}
 function seg(id,opts,val,cb){const w=$(id),lb=w.parentNode.querySelector(".lb");w.setAttribute("role","radiogroup");if(lb){lb.id=lb.id||id.slice(1)+"L";w.setAttribute("aria-labelledby",lb.id)}w.innerHTML="";
  const bs=opts.map(([v,l])=>{const b=document.createElement("button"),on=v===val;b.type="button";b.setAttribute("role","radio");b.setAttribute("aria-checked",on);b.tabIndex=on?0:-1;b.className=on?"sel":"";b.textContent=l;b.onclick=()=>{bs.forEach(x=>{const o=x===b;x.classList.toggle("sel",o);x.setAttribute("aria-checked",o);x.tabIndex=o?0:-1});cb(v)};w.appendChild(b);return b});
  w.onkeydown=e=>{const k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!k)return;e.preventDefault();const i=bs.indexOf(document.activeElement);if(i<0)return;const n=bs[(i+k+bs.length)%bs.length];n.focus();n.click()}}
@@ -43,15 +46,15 @@ function setCalm(c,save){calm=c;if(c)root.setAttribute("data-calm","");else root
 
 
 /* ---------- Pestañas ---------- */
-let curTab=0;if(document.startViewTransition)root.classList.add("vt");
-/* GOSEQ: si se cambia de pestaña antes de que acabe una transición, la anterior ya no se aplica (v44) */
-let GOSEQ=0;
-function go(i,f){const d=i>curTab?1:i<curTab?-1:0,sq=++GOSEQ;root.dataset.dir=d<0?"b":"f";try{BG.gust(d)}catch(e){}
- if(f&&d&&!calm&&document.startViewTransition){try{const vt=document.startViewTransition(()=>{if(sq===GOSEQ)go0(i,f)});[vt.ready,vt.finished,vt.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}));return}catch(e){}}go0(i,f)}
-function go0(i,f){const ps=$$(".pane");ps[i].style.setProperty("--dx",(i>curTab?30:i<curTab?-30:0)+"px");curTab=i;
+let curTab=0;
+/* v51 · La sección aparece al momento. Antes la vieja se iba girando y desenfocada (0,3 s) y la nueva entraba igual (0,5 s) */
+function go(i,f){const d=i>curTab?1:i<curTab?-1:0;root.dataset.dir=d<0?"b":"f";try{BG.gust(d)}catch(e){}go0(i,f)}
+/* v51 · Arriba del todo antes de cambiar de sección, no después: así no se coloca la página dos veces ni se ve subir la sección nueva */
+function arriba(){const m=$("#main");try{m.scrollTo({top:0,behavior:"instant"})}catch(e){m.scrollTop=0}}
+function go0(i,f){arriba();const ps=$$(".pane");ps[i].style.setProperty("--dx",(i>curTab?30:i<curTab?-30:0)+"px");curTab=i;
  ps.forEach((p,k)=>p.classList.toggle("on",k===i));
  $$(".nv [data-t]").forEach(b=>{const o=+b.dataset.t===i;b.classList.toggle("on",o);if(o)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
- const tb=$(".tabbar");if(tb){tb.style.setProperty("--i",i);tb.dataset.i=i}$("#main").scrollTop=0;if(i===0)home();if(i===1)rsum();if(i===3){panel();rep()}if(f)ps[i].querySelector("h1").focus({preventScroll:true})}
+ const tb=$(".tabbar");if(tb){tb.style.setProperty("--i",i);tb.dataset.i=i}if(i===0)home();if(i===1)rsum();if(i===3){panel();rep()}if(f)ps[i].querySelector("h1").focus({preventScroll:true})}
 const HID=["inicio","registrar","equipos","resultados"];
 /* v49 · Sin un toque previo el navegador bloquea la vibración y lo anota como error */
 const vib=n=>{try{const a=navigator.userActivation;if(a&&!a.hasBeenActive)return;navigator.vibrate&&navigator.vibrate(n)}catch(e){}};

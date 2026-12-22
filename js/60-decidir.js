@@ -33,11 +33,11 @@ function decLogros(d){const c=d.c,L=dirIn(d.w.a,d.w.b).slice().sort((a,b)=>a.ts-
 function decPdf(){const d=decTienes();if(!d){toast("Hacen falta al menos 5 recogidas para este informe");return}if(!(window.jspdf&&window.jspdf.jsPDF)){pdfLoad(()=>decPdf());return}
  const pil=!!dirPil(),c=d.c,f=t=>new Date(t).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}),fin=Math.min(d.w.b,Date.now())-1,L=dirIn(d.w.a,d.w.b),ini=pil?d.w.a:Math.min(...L.map(r=>r.ts)),meses=Math.max(1,Math.round((fin-ini)/(30.4*DAY))),
   o=cpDoc(pil?"ECOPUNTO · INFORME DEL PILOTO":"ECOPUNTO · INFORME PARA RENOVAR",orgName(),`Del ${f(ini)} al ${f(fin)}`),h=(c.n*DEC_MIN.rec+meses*DEC_MIN.mes)/60;
- o.K([[c.n.toLocaleString("es-ES"),"recogidas anotadas"],[fmt(c.kg)+" kg","de residuos"],[Math.round(c.sep)+" %","separado del resto"],[(typeof CLASES!=="undefined"?c.grp+" de "+CLASES.length:c.grp),(GP||"grupos").toLowerCase()+" que han anotado"],[fmt(c.co2)+" kg","de CO2e evitados"],[(h<10?h.toFixed(1).replace(".",","):Math.round(h))+" h","de hojas de cálculo (estimación)"]],3);
+ o.K([[c.n.toLocaleString("es-ES"),"recogidas anotadas"],[fmt(c.kg)+" kg","de residuos"],[Math.round(c.sep)+" %","separado del resto"],sinGrupos()?[String(new Set(L.map(r=>new Date(r.ts).toDateString())).size),"días con recogidas"]:[c.grp+" de "+CLASES.length,(GP||"grupos").toLowerCase()+" que han anotado"],[fmt(c.co2)+" kg","de CO2e evitados"],[(h<10?h.toFixed(1).replace(".",","):Math.round(h))+" h","de hojas de cálculo (estimación)"]],3);
  o.H("Lo que habéis conseguido");decLogros(d).forEach(x=>o.li(x));
  const by={};L.forEach(r=>by[r.tipo]=(by[r.tipo]||0)+r.kg);
  o.H("Kilos por residuo");o.T([["Residuo",76],["Código LER",34],["kg",34,1],["% del total",34,1]],Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,v])=>[T[k]?T[k].n:k,cpLer(k),fmt(v),v/c.kg<.005?"<1 %":Math.round(v/c.kg*100)+" %"]));
- const C=cpData();o.H("La carpeta de auditoría");o.P(cpTr(`Listo: ${C.ok} de ${C.tot} puntos.`)+" "+cpTr(cpFrase(C)));o.T([["Comprobación",62],["Estado",22,0,cpCol],["Detalle",94]],C.L.map(x=>[x.n,CP_E[x.e][1],cpTxt(x)]));
+ const C=cpData();o.H("La carpeta de auditoría",28+C.L.length*8);o.P(cpTr(`Listo: ${C.ok} de ${C.tot} puntos.`)+" "+cpTr(cpFrase(C)));o.T([["Comprobación",62],["Estado",22,0,cpCol],["Detalle",94]],C.L.map(x=>[x.n,CP_E[x.e][1],cpTxt(x)]));
  if(pil){const[k,por]=planMotivo(),p=PLANES[k],a=PLAN_COL[k];o.H("Cómo seguir",50);
   o.P(p.p===null?`Plan que os encaja: ${p.n}, con presupuesto a medida.`:`Plan que os encaja: ${p.n}, ${p.p} € al mes o ${p.p*10} € al año (dos meses gratis), sin IVA.`,[17,20,18]);o.P(por);
   if(p.sedes>1)o.li(`Hasta ${p.sedes} sedes, comparadas en un solo informe.`);PLAN_INC.filter(r=>r[a]&&!r[1]).forEach(r=>o.li(PLAN_BEN[r[0]]||r[0]));if(k==="esencial")o.li("Seguís anotando sin fecha de fin, con vuestro balance y vuestro informe en PDF.");
@@ -58,8 +58,7 @@ function decFin(){let b=$("#pilfin");const t=dirPil(),d=t&&(t.quedan<=5||t.acaba
  $("#pilfininf").onclick=decPdf;$("#pilfinpl").onclick=()=>planAbre();$("#pilfinx").onclick=()=>{S.set("ep_pilfin",k);b.remove();document.body.classList.remove("pilfin")}}
 SPK.add("ep_pilfin");SPK.add("ep_pide");
 {const w0=wRender;wRender=function(){const r=w0.apply(this,arguments);try{decFin()}catch(e){}return r}}
-/* …y en «Tu plan» */
-{const g0=planGancho;planGancho=function(p){const h=g0.apply(this,arguments);if(!h||p.id!=="piloto"||!decTienes())return h;return h.replace(/(<button type="button" class="btn" id="plupcta">[^<]*<\/button>)/,'<div class="plupb">$1<button type="button" class="btn" id="plinf">Informe del piloto (PDF)</button></div>')}}
+/* …y en «Tu plan» (el botón lo pone planGancho, en 45-plan.js) */
 {const s0=planSel;planSel=function(){const r=s0.apply(this,arguments),b=$("#plinf");if(b)b.onclick=decPdf;
  /* con un plan contratado, el mismo informe sirve para aprobar la renovación */
  const t=$("#pldlg .plbtns");if(t&&planGet().id!=="piloto"&&!t.querySelector("#plren")&&decTienes()){const n=document.createElement("button");n.type="button";n.id="plren";n.className="btn ghost";n.textContent="Informe para renovar (PDF)";n.onclick=decPdf;t.prepend(n)}return r}}
@@ -90,7 +89,7 @@ function planPide(k,per){const p=PLANES[k],org=orgName(),cod=cloud()?ORG.code:""
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pide]");if(!b)return;e.preventDefault();const[k,per]=b.dataset.pide.split(":");planPide(k,per)});
 /* Con la petición ya enviada, «Tu plan» lo dice */
 function decPedido(){const q=S.get("ep_pide",null);return q&&PLANES[q.k]&&planGet().src!=="pago"&&planGet().id!==q.k&&(Date.now()-new Date(q.f))/DAY<15?q:null}
-{const a0=planAbre;planAbre=function(){const r=a0.apply(this,arguments);try{const q=decPedido(),w=$("#pldlg .plcuerpo");if(q&&w&&!w.querySelector(".plpide")){const p=document.createElement("p");p.className="pgok plpide";p.setAttribute("role","status");p.innerHTML=`<b>Plan ${esc(PLANES[q.k].n)} pedido.</b> <span>Os escribimos en menos de 2 días laborables a</span> <span data-noi18n>${esc(q.e)}</span>.`;w.querySelector(".plcab").after(p)}}catch(e){}return r}}
+{const a0=planAbre;planAbre=function(){const r=a0.apply(this,arguments);try{const q=decPedido(),w=$("#pldlg .plcuerpo");if(q&&w&&!w.querySelector(".plpide")){const p=document.createElement("p");p.className="pgok plpide";p.setAttribute("role","status");p.innerHTML=`<b>Plan ${esc(PLANES[q.k].n)} pedido.</b> <span>Os escribimos en menos de 2 días laborables a</span> <span data-noi18n>${esc(q.e)}</span>.`;const c=w.querySelector(".plcab,.plup");c?c.after(p):w.prepend(p)}}catch(e){}return r}}
 
 /* Alta sin salida: si el correo de confirmación no sale, la organización compartida nos la piden y siguen en su dispositivo */
 function obFallo(error,email){if(!/email_address_not_authorized|not authorized|over_email_send_rate_limit|email rate limit/i.test((error.code||"")+" "+(error.message||"")))return;
@@ -100,15 +99,19 @@ function obFallo(error,email){if(!/email_address_not_authorized|not authorized|o
   catch(x){m.innerHTML=`<span>No se ha podido enviar. Escribidnos y lo hacemos a mano:</span> ${decMail("Organización compartida · "+nom,txt)}`}}}
 
 /* ---------- 4. Alta desde la web ---------- */
+/* El orden de los botones en pantalla no es el de SECT (js/72): se buscan por su clave */
+function obPonSec(k){const b=$(`#obsec [data-k="${k}"]`)||$$("#obsec button")[Object.keys(SECT).indexOf(k)];if(b)b.click()}
 function altaWeb(P){const reales=recs.some(r=>String(r.id)[0]!=="s")||(S.get("ep_cfg",null)&&!/\(demo\)$/.test(CFG.nombre)&&CFG.nombre);
  enter();if(cloud()||reales){toast("Ya tenéis una organización en este dispositivo");return}
  const k=NEG[P.get("neg")]?P.get("neg"):"",sec=k?NEG[k].s:SECT[P.get("sec")]?P.get("sec"):"",pers=Math.round(+P.get("pers")),sed=Math.round(+P.get("sedes")),rec=P.get("rec");
  setTimeout(()=>{openOnb();OB.web={q:CP_Q.some(x=>x[0]===rec)?rec:""};if(sed>1&&sed<1000)$("#obns").value=sed;
   if(pers>0&&pers<1e5){$("#obpe").value=pers;$("#obpe").dispatchEvent(new Event("input",{bubbles:true}))}
-  if(sec){const b=[...document.querySelectorAll("#obsec button")][Object.keys(SECT).indexOf(sec)];if(b)b.click()}
+  if(sec)obPonSec(sec);
   if(k){$("#obneg").value=k;$("#obneg").dispatchEvent(new Event("change",{bubbles:true}))}},calm?0:320)}
 {const s0=obSave;obSave=function(){const w=OB&&OB.web;if(w&&w.q){BIZ.aud=Object.assign({},BIZ.aud,{q:w.q});S.set("ep_biz",BIZ)}return s0.apply(this,arguments)}}
-{const P=new URLSearchParams(location.search);if(P.has("alta")){try{history.replaceState(null,"",location.pathname+location.hash);sessionStorage.setItem("ep_intro","1")}catch(e){}altaWeb(P)}}
+{const P=new URLSearchParams(location.search);if(P.has("alta")){try{history.replaceState(null,"",location.pathname+location.hash);sessionStorage.setItem("ep_intro","1")}catch(e){}
+ /* con la app entera cargada: el alta la terminan de montar archivos posteriores a este */
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>altaWeb(P));else altaWeb(P)}}
 
 /* ---------- 5. Ejemplos en lo que el piloto no trae ---------- */
 const PIL_EJ={4:`<div class="plej"><p class="plejt">Así sale, con datos de ejemplo</p><table><tbody><tr><th scope="row">GRI 306-3 · Residuos generados</th><td>14.820 kg</td></tr><tr><th scope="row">GRI 306-4 · No destinados a eliminación</th><td>11.410 kg</td></tr><tr><th scope="row">GRI 306-5 · Destinados a eliminación</th><td>3.410 kg</td></tr></tbody></table></div>`,

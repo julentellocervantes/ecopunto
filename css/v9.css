@@ -7,7 +7,8 @@ p.v9fc.ok{color:var(--ac)}
 .v9st .xic{width:1em;height:1em;stroke-width:2.2;animation:v9fl 2.4s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes v9fl{0%,100%{transform:scale(1) rotate(0)}40%{transform:scale(1.12,.94) rotate(-4deg)}70%{transform:scale(.96,1.08) rotate(3deg)}}
 :root[data-calm] .v9st .xic{animation:none}
-:root[data-th="noche"] .v9st,:root[data-th="lima"] .v9st,:root[data-th="contraste"] .v9st{color:#FFB37A}
+:root[data-th="noche"] .v9st,:root[data-th="lima"] .v9st{color:#FFB37A}
+:root[data-th="contraste"] .v9st{background:none;border:1px solid currentColor;color:#8A2F00}
 
 /* Avisos desde el QR */
 .v9qi .lb{margin:0 0 8px}
@@ -18,7 +19,7 @@ p.v9fc.ok{color:var(--ac)}
 /* Botones en fila dentro de diálogos */
 .v9row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}
 .v9row .btn{margin:0;width:auto;flex:0 1 auto;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
-.v9h{font:900 1.05rem/1 var(--disp);text-transform:uppercase;margin:16px 0 6px}
+.v9h{font:900 1.05rem/1 var(--disp);margin:16px 0 6px}
 .v9h:first-of-type{margin-top:4px}
 .v9wt,.xdlg textarea{width:100%;font:500 .95rem/1.45 var(--sans);padding:12px;border-radius:var(--r3);border:2px solid var(--line);background:var(--field);color:var(--ink);resize:vertical}
 .v9pb input{font:600 .85rem var(--mono,monospace)}
@@ -39,7 +40,7 @@ p.v9fc.ok{color:var(--ac)}
 .v9dst>div>*{position:relative}
 .v9dst .d-reu{--c:#2B8150}.v9dst .d-rec{--c:#1F5FAF}.v9dst .d-val{--c:#7B4A26}.v9dst .d-eli{--c:#5E6366}
 .v9tb{width:100%;border-collapse:collapse;font:500 .86rem/1.3 var(--sans);margin-bottom:6px}
-.v9tb th{text-align:left;font:800 .72rem var(--sans);text-transform:uppercase;letter-spacing:.04em;color:var(--dim);border-bottom:2px solid var(--ink);padding:6px 8px}
+.v9tb th{text-align:left;font:700 .86rem var(--sans);color:var(--dim);border-bottom:2px solid var(--ink);padding:6px 8px}
 .v9tb td{padding:7px 8px;border-bottom:1px solid var(--hair)}
 .v9tb td:last-child,.v9tb th:last-child{text-align:right;font-family:var(--mono,monospace)}
 

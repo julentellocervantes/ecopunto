@@ -3,7 +3,7 @@
    las listas largas van por páginas y los desplegables se abren encima.
    Utilidades de empresa: entregas a gestor, próximas recogidas, ahorro.
    ===================================================================== */
-const FITL=["#rl","#ilist","#lg","#bt","#bz","#bc2","#dout .steps","#gl","#pv .pl"];
+const FITL=["#rl","#ilist","#lg","#bt","#bz","#dout .steps","#gl","#pv .pl"];
 let fitBusy=false,fitT=0;
 function fitList(L){if(!L)return;const card=L.closest(".box,.w,.rcol,.cols>*");if(!card)return;
  const its=[...L.children].filter(x=>!x.classList.contains("lpg"));let pg=L.nextElementSibling&&L.nextElementSibling.classList.contains("lpg")?L.nextElementSibling:null;
@@ -50,10 +50,12 @@ function gesInit(){if(!$("#gform")||$("#gform").dataset.ok)return;$("#gform").da
 /* v50 · Las entregas más recientes primero, y solo unas pocas a la vista: con un año de datos la lista ocupaba nueve pantallas */
 let GESV=false;const gesN=()=>innerWidth>=900?14:8;
 function gesRender(){gesInit();const l=$("#gl");if(!l)return;const tot={};GES.forEach(x=>tot[x.t]=(tot[x.t]||0)+x.kg);const GO=GES.slice().sort((a,b)=>String(b.f).localeCompare(String(a.f)));
- l.innerHTML=GO.slice(0,GESV?1e6:gesN()).map(x=>`<div class="rec"><span aria-hidden="true">${T[x.t]?T[x.t].e:"🗑️"}</span><span>${esc(T[x.t]?T[x.t].n:x.t)} · ${fmt(x.kg)} kg<small>${new Date(x.f).toLocaleDateString("es-ES")} · ${esc(x.g)}${x.n?" · doc. "+esc(x.n):""}${x.s&&sdNom(x.s)?" · "+esc(sdNom(x.s)):""}</small></span><button type="button" class="x" data-gid="${esc(x.id)}" aria-label="Borrar entrega">×</button></div>`).join("")||'<p class="empty">Aún no hay entregas. Registra aquí cada retirada de un gestor autorizado (RAEE, tóner, pilas, químicos…) con su documento.</p>';
+ l.innerHTML=GO.slice(0,GESV?1e6:gesN()).map(x=>`<div class="rec"><span aria-hidden="true">${T[x.t]?T[x.t].e:"🗑️"}</span><span>${esc(T[x.t]?T[x.t].n:x.t)}<small>${new Date(x.f).toLocaleDateString("es-ES")} · ${esc(x.g)}${x.n?" · doc. "+esc(x.n):""}${x.s&&sdNom(x.s)?" · "+esc(sdNom(x.s)):""}</small></span><b>${fmt(x.kg)} kg</b><button type="button" class="x" data-gid="${esc(x.id)}" aria-label="Borrar entrega: ${esc(T[x.t]?T[x.t].n:x.t)}, ${fmt(x.kg)} kg">×</button></div>`).join("")||'<p class="empty">Aún no hay entregas. Registra aquí cada retirada de un gestor autorizado (RAEE, tóner, pilas, químicos…) con su documento.</p>';
  if(GO.length>gesN()){l.insertAdjacentHTML("beforeend",`<button type="button" class="btn ghost" id="glm">${GESV?"Ver solo las últimas":`Ver todas las entregas (${GO.length})`}</button>`);
   $("#glm").onclick=()=>{GESV=!GESV;gesRender();try{tbSoon(30)}catch(e){}const b=$("#glm");if(b)b.focus({preventScroll:GESV})}}
- $$("#gl [data-gid]").forEach(b=>b.onclick=async()=>{if(!(await askPin("Escribe el PIN para borrar la entrega.")))return;GES=GES.filter(x=>x.id!==b.dataset.gid);S.set("ep_ges",GES);gesRender()});
+ $$("#gl [data-gid]").forEach(b=>b.onclick=async()=>{if(!(await askPin("Escribe el PIN para borrar la entrega.")))return;const x=GES.find(g=>g.id===b.dataset.gid);if(!x)return;GES=GES.filter(g=>g!==x);S.set("ep_ges",GES);gesRender();
+  /* v51 · Es un documento oficial y se borraba con un toque, sin vuelta atrás */
+  dshShow(null,()=>{GES.push(Object.assign({},x,{id:"g"+Date.now()}));S.set("ep_ges",GES);gesRender();toast("✓ Entrega recuperada")},`<b>Entrega borrada: ${fmt(x.kg)} kg de ${esc((T[x.t]?T[x.t].n:x.t).toLowerCase())}</b><small>${new Date(x.f).toLocaleDateString("es-ES")} · ${esc(x.g)}</small>`)});
  $("#gsum").innerHTML=Object.keys(tot).length?Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="gch" style="--c:${T[k]?T[k].c:"#777"}">${esc(T[k]?T[k].n:k)} <b>${fmt(v)} kg</b></span>`).join(""):"";bizRender()}
 function bizCalc(L){L=L||recs;const rec=L.filter(r=>r.tipo!=="resto").reduce((a,r)=>a+r.kg,0),reu=L.filter(r=>r.tipo==="electronica"&&r.reuse).reduce((a,r)=>a+r.kg,0);return{eur:rec*BIZ.tasa+reu*BIZ.reu,rec,reu}}
 function bizRender(){const b=$("#bizk");if(!b)return;const n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),m=bizCalc(recs.filter(r=>r.ts>=M0)),t=bizCalc(),s=stats();
@@ -88,6 +90,8 @@ function ritmo(L,f,fijo){const n=f<7?diasAb():9;if(!L.length)return{last:0,el:0,
  return{last,el:diasHab(last,Date.now(),n),ev,n:ds.length}}
 /* Un solo día anotado no marca un ritmo: se espera el triple, y lo ocasional (una caja de electrónica) no se reclama */
 const tarde=(r,x)=>r.last>0&&(r.n>1||(r.ev<14&&r.el>r.ev*3))&&r.el>Math.max(r.ev*(x||1.15),r.ev+.5);
+/* Lo de cada día no va con retraso si la última fue ayer: hoy aún no se ha cerrado */
+const tardeT=r=>tarde(r)&&(r.ev>=2||isoD(r.last)<isoD(Date.now()-DAY));
 const ritTipo=k=>ritmo(recs.filter(r=>r.tipo===k),FRQ[T[k].f]);
 /* Momento en que vencerá (para el aviso en segundo plano) */
 function vence(r,f){const n=f<7?diasAb():9;let t=r.last,q=r.ev*DAY;for(let i=0;i<800&&q>0;i++){const d=new Date(t),e=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime(),h=e-t;if(cierra(t,n)){t=e;continue}if(h>=q)return t+q;q-=h;t=e}return t}
@@ -105,14 +109,13 @@ const ORGM=true;
 function qToday(){const d0=new Date();d0.setHours(0,0,0,0);const L=recs.filter(r=>r.ts>=d0.getTime());return{n:L.length,kg:L.reduce((a,r)=>a+r.kg,0)}}
 function qBuild(b){if(!b)return;if(!WQK||!TON.includes(WQK.t))WQK={t:TON.includes(R.t)?R.t:TON[0]};
  if(!b.dataset.ok){b.dataset.ok=1;
-  b.innerHTML=`<div class="qtd"><span class="qtn2"></span><span class="qtk"></span></div>
-  <div class="qt" role="radiogroup" aria-label="¿Qué has recogido?">${TON.map(k=>`<button type="button" role="radio" data-k="${k}" style="--c:${T[k].c}" aria-label="${esc(T[k].n)}"><span class="qti" aria-hidden="true">${T[k].e}</span><small>${esc(T[k].n.split(/ y | \(| de cocina| usad/)[0])}</small></button>`).join("")}</div>
+  b.innerHTML=`<div class="qt" role="radiogroup" aria-label="¿Qué has recogido?">${TON.map(k=>`<button type="button" role="radio" data-k="${k}" style="--c:${T[k].c}" aria-label="${esc(T[k].n)}"><span class="qti" aria-hidden="true">${T[k].e}</span><small>${esc(T[k].n.split(/ y | \(| de cocina| usad/)[0])}</small></button>`).join("")}</div>
   <div class="qkw"><div class="qkr"><button type="button" class="kb" data-qd="-0.5" aria-label="Medio kilo menos">−</button><label class="qkin"><input class="qkg" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Kilos"><span>kg</span></label><button type="button" class="kb" data-qd="0.5" aria-label="Medio kilo más">+</button></div>
   <div class="qps">${[0.5,1,2,5,10].map(v=>`<button type="button" data-qp="${v}">${fmt(v)}</button>`).join("")}</div></div>
   <div class="qbg"><span class="qbl">Sin báscula, por bolsas:</span><div class="qbs"></div></div>
   <div class="qre" hidden><span id="${b.id||"q"}rel">¿Qué va a pasar con la electrónica?</span><div class="qreb" role="radiogroup" aria-labelledby="${b.id||"q"}rel"><button type="button" role="radio" data-re="0">Se recicla</button><button type="button" role="radio" data-re="1">Se reutiliza o repara</button></div></div>
   ${(`<div class="qsel"><label><span class="qgl"></span><select class="qg"></select></label><label><span>Zona</span><select class="qz"></select></label></div>`)}
-  <div class="qact"><button type="button" class="btn qsv"><span>Guardar registro</span></button>${(`<button type="button" class="qqr" aria-label="Escanear el QR del contenedor"><span aria-hidden="true">🔳</span></button>`)}</div><div class="qrec" aria-live="polite"></div>`;
+  <div class="qact"><button type="button" class="btn qsv"><span>Guardar registro</span></button>${(`<button type="button" class="qqr" aria-label="Escanear el QR del contenedor"><span aria-hidden="true">🔳</span></button>`)}</div>`;
   b.addEventListener("click",e=>{const x=e.target.closest("button");if(!x)return;const i=b.querySelector(".qkg");
    if(x.dataset.re){WQK.re=x.dataset.re==="1";$$(".qform").forEach(qSync);return}
    if(x.dataset.qb){/* v49 · suma el peso estimado de una bolsa, un cubo o una unidad */
@@ -137,10 +140,7 @@ function qSync(b){const bg=b.querySelector(".qbg");if(bg){const B=typeof r1==="f
  b.querySelectorAll(".qt button").forEach(x=>{const on=x.dataset.k===WQK.t;x.classList.toggle("on",on);x.setAttribute("aria-checked",String(on))});
  const re=b.querySelector(".qre");if(re){re.hidden=WQK.t!=="electronica";re.querySelectorAll("[data-re]").forEach(x=>{const on=(x.dataset.re==="1")===!!WQK.re;x.classList.toggle("on",on);x.setAttribute("aria-checked",String(on))})}
  const g=b.querySelector(".qg"),z=b.querySelector(".qz");if(g){g.innerHTML=CLASES.map(c=>`<option${c===R.c?" selected":""}>${esc(c)}</option>`).join("");b.querySelector(".qgl").textContent=GL}
- if(z)z.innerHTML=Z.map(c=>`<option value="${esc(c)}"${c===R.z?" selected":""}>${esc(zonaC(c))}</option>`).join("");
- const t=qToday();b.querySelector(".qtn2").innerHTML=`<b>${t.n}</b> ${t.n===1?"registro":"registros"} hoy`;b.querySelector(".qtk").innerHTML=`<b>${fmt(t.kg)}</b> kg`;
- const L=recs.slice(0,3),qr=b.querySelector(".qrec");if(qr)qr.innerHTML=L.length?`<span class="qrh">Últimos</span>`+L.map(r=>`<span class="qri" style="--c:${(T[r.tipo]||T.resto).c}"><i aria-hidden="true"></i><b>${fmt(r.kg)} kg</b> ${esc((T[r.tipo]||{n:r.tipo}).n.split(/ y | \(| de cocina| usad/)[0])}<small>${qAgo(r.ts)}</small></span>`).join(""):`<span class="qrh">Aún no hay registros. ¡Anota el primero!</span>`}
-function qAgo(ts){const m=Math.round((Date.now()-ts)/6e4);return m<1?"ahora":m<60?"hace "+m+" min":m<1440?"hace "+Math.round(m/60)+" h":new Date(ts).toLocaleDateString("es",{day:"numeric",month:"short"})}
+ if(z)z.innerHTML=Z.map(c=>`<option value="${esc(c)}"${c===R.z?" selected":""}>${esc(zonaC(c))}</option>`).join("");}
 function qSave2(b){const i=b.querySelector(".qkg"),raw=i.value.trim().replace(",","."),kg=parseFloat(raw);
  if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>10000){i.classList.add("bad");i.closest(".qkr").animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:260,iterations:2});toast("Escribe los kilos, por ejemplo 2,5");i.focus();return}
  i.classList.remove("bad");i.value="";const t=WQK.t,it={id:rid(),ts:Date.now(),clase:R.c,zona:R.z,tipo:t,kg,reuse:t==="electronica"&&!!WQK.re,est:!!WQK.est},sv=b.querySelector(".qsv");fx(sv);
@@ -170,18 +170,6 @@ function wApp(){const b=$("#w-app");if(!b)return;
   ...(([["📄","Informe PDF","Listo para dirección y auditoría",()=>wGo(3,"inf")],["🗑","Gestores","Archivo de entregas y DI",()=>wGo(3,"ges")],["📺","Modo pantalla","Para la tele de la oficina",()=>kioOpen()]]))];
  if(!b.dataset.ok){b.dataset.ok=1;b.innerHTML=`<div class="wapp">${L.map((x,i)=>`<button type="button" data-ai="${i}"><span class="wai" aria-hidden="true">${x[0]}</span><b>${esc(x[1])}</b><small>${esc(x[2])}</small></button>`).join("")}</div>`;
   b.addEventListener("click",e=>{const x=e.target.closest("[data-ai]");if(x){vib(8);L[+x.dataset.ai][3]()}})}}
-/* Este mes: une los antiguos «Este mes», «Semana a semana» e «Impacto» en un solo widget */
-function wMes(){const b=$("#w-mes");if(!b)return;const n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),P0=new Date(n.getFullYear(),n.getMonth()-1,1).getTime();
- const cur=recs.filter(r=>r.ts>=M0),prv=recs.filter(r=>r.ts>=P0&&r.ts<M0),day=n.getDate(),pk=prv.filter(r=>new Date(r.ts).getDate()<=day).reduce((a,r)=>a+r.kg,0);
- const by={};cur.forEach(r=>by[r.tipo]=(by[r.tipo]||0)+r.kg);const tot=cur.reduce((a,r)=>a+r.kg,0),arr=Object.entries(by).sort((a,b)=>b[1]-a[1]);
- const dv=pk>0?Math.round((tot/pk-1)*100):null,c2=cur.reduce((a,r)=>a+co2(r),0);
- const w0=wkStart(Date.now()),W=[];for(let i=7;i>=0;i--){const a=w0-i*7*DAY;W.push({a,kg:recs.filter(r=>r.ts>=a&&r.ts<a+7*DAY).reduce((x,r)=>x+r.kg,0)})}const mx=Math.max(1,...W.map(x=>x.kg));
- const wk=`<div class="wkb wmk" aria-label="Kilos por semana, últimas 8 semanas">${W.map((x,i)=>{const dt=new Date(x.a);return `<div class="${i===7?"now":""}" title="Semana del ${dt.getDate()}/${dt.getMonth()+1}: ${fmt(x.kg)} kg"><i style="--h:${Math.max(3,x.kg/mx*100)}%"></i><small>${i===7?"Hoy":dt.getDate()+"/"+(dt.getMonth()+1)}</small></div>`}).join("")}</div>`;
- b.innerHTML=tot>0?`<div class="wmg"><div class="wmc"><div class="wn">${fmt(tot)}<small> kg en ${MES[n.getMonth()]}</small></div>${dv===null?"":`<span class="wdv ${dv>=0?"up":"dn"}">${dv>=0?"▲":"▼"} ${Math.abs(dv)} % vs. ${MES[(n.getMonth()+11)%12]} a estas alturas</span>`}
-  <div class="wstk" role="img" aria-label="Reparto por tipo: ${esc(arr.map(([k,v])=>(T[k]||T.resto).n+" "+fmt(v)+" kg").join(", "))}">${arr.map(([k,v])=>`<i style="--c:${(T[k]||T.resto).c};flex:${v}"></i>`).join("")}</div>
-  <ul class="wleg">${arr.slice(0,4).map(([k,v])=>`<li><i style="--c:${(T[k]||T.resto).c}"></i>${esc((T[k]||{n:k}).n.split(/ y | \(| de cocina| usad/)[0])}<b>${Math.round(v/tot*100)} %</b></li>`).join("")}</ul></div>
-  <div class="wmc"><div class="wmco"><b>${fmt(c2)}</b><small> kg CO<sub>2</sub>e evitados</small></div><div class="weq">${EQV.map(([e,t,f])=>`<div><span aria-hidden="true">${e}</span><b>${fq(c2/f)}</b><small>${esc(t)}</small></div>`).join("")}</div>${wk}</div></div>`
-  :`<p class="wempty">Aún no hay kilos este mes. Lo que anotes aparecerá aquí: reparto por tipo, CO2 evitado y las últimas 8 semanas.</p>${wk}`}
 function wInf(){const b=$("#w-inf");if(!b)return;const n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),L=recs.filter(r=>r.ts>=M0),s=stats(L);
  b.innerHTML=`<div class="wrep"><div class="wrep-h"><b>${("Informe")} de ${MES[n.getMonth()]}</b><small>${esc((meta.centro||CFG.nombre||"Organización"))}</small></div><div class="wrep-k"><span><b>${fmt(s.tot)}</b>kg</span><span><b>${fmt(s.co2)}</b>kg CO2e</span><span><b>${L.length}</b>registros</span></div></div>
  <div class="wrow"><button type="button" class="wmini wpri" id="wipdf">${("Descargar PDF")}</button><button type="button" class="wmini" id="wiver">Ver informe</button></div>`;
@@ -195,15 +183,17 @@ function pvr(){const pe=PER(),s=stats(pe.L),mm=(()=>{let m=monthly(6);while(m.le
  <div class="rpp-k">${[[fmt(s.tot),"kg totales"],[fmt(s.co2),"kg CO2e evitados"],...(s.ek?[[fmt(s.sl),"kg con 2.ª vida"]]:[[pe.L.length,"recogidas"]]),[(s.tot?Math.round((s.tot-s.resto)/s.tot*100):0)+" %","separado del resto"]].map(k=>`<div><b>${k[0]}</b><small>${k[1]}</small></div>`).join("")}</div>
  <div class="rpp-c"><div><h4>Por tipo</h4><div class="wstk">${s.bt.map(([k,v])=>`<i style="--c:${(T[k]||T.resto).c};flex:${v}"></i>`).join("")}</div><ul class="wleg">${s.bt.slice(0,4).map(([k,v])=>`<li><i style="--c:${(T[k]||T.resto).c}"></i>${esc((T[k]||{n:k}).n.split(/ y | \(| de cocina| usad/)[0])}<b>${s.tot?Math.round(v/s.tot*100):0} %</b></li>`).join("")}</ul></div>
  <div><h4>Evolución mensual</h4><div class="rpp-m">${mm.map(x=>`<span><i style="--h:${Math.max(3,x.kg/mx*76).toFixed(1)}%"></i><small>${x.k.split(" ")[0]}</small></span>`).join("")}</div></div></div>
- <ol class="rpp-t">${["Resumen ejecutivo","Indicadores y objetivos","Impacto climático","Kilos por tipo y zona","Liga de "+GP.toLowerCase(),"Evolución mensual","Conclusiones","Anexo: detalle de registros"].map(t=>`<li>${esc(t)}</li>`).join("")}</ol></div>`}
+ <ol class="rpp-t">${infSecc(pe.L).map(a=>`<li>${esc(a[1])}</li>`).join("")}<li>Anexo: detalle de registros</li></ol></div>`}
 (function(){const s=S.get("ep_home",null);if(s&&s.o&&!s.q9){s.q9=1;const o=s.o.filter(k=>!["app","mes","inf","inv"].includes(k)),i=Math.min(2,o.length);o.splice(i,0,"app","mes");s.o=o.concat(["inf","inv"]);S.set("ep_home",s);WST=null}})();
 /* =====================================================================
    v5.5 · Bienvenida, logo, modo pantalla renovado y widgets sin cortes
    ===================================================================== */
 const LOGO=`<svg class="bm lgm" viewBox="0 0 48 48" aria-hidden="true"><rect class="lb" x="1.5" y="1.5" width="45" height="45" rx="13"/><g class="lr"><path class="la la0" d="M27.4 10.4A14 14 0 0 1 37.5 27.9"/><path class="lh la0" d="M33.8 26.8L36.3 31.9L41.1 28.9z"/><path class="la la1" d="M34.1 33.7A14 14 0 0 1 13.9 33.7"/><path class="lh la1" d="M16.7 31.1L11.0 30.7L11.2 36.4z"/><path class="la la2" d="M10.5 27.9A14 14 0 0 1 20.6 10.4"/><path class="lh la2" d="M21.5 14.1L24.7 9.4L19.7 6.7z"/></g><circle class="ld" cx="24" cy="24" r="5"/></svg>`;
-/* Bienvenida: al tocar se difumina y desaparece */
-(function(){const i=$("#intro");if(!i)return;let gone=false;const go2=()=>{if(gone)return;gone=true;try{sessionStorage.setItem("ep_intro","1")}catch(e){}vib(10);i.classList.add("out");document.documentElement.classList.remove("introon");setTimeout(()=>{i.remove();try{wPack()}catch(e){}},calm?250:1000)};
- i.addEventListener("click",go2);i.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "||e.key==="Escape"){e.preventDefault();go2()}});setTimeout(()=>{try{i.focus({preventScroll:true})}catch(e){}},50)})();
+/* La entrada con el logo. v51 · Se va sola en cuanto la app está lista (antes había que tocarla cada vez que se abría la app); con un
+   toque o una tecla, antes */
+(function(){const i=$("#intro");if(!i)return;let gone=false;const go2=()=>{if(gone)return;gone=true;try{sessionStorage.setItem("ep_intro","1")}catch(e){}removeEventListener("keydown",go2,true);i.classList.add("out");document.documentElement.classList.remove("introon");setTimeout(()=>{i.remove();try{wPack()}catch(e){}},calm?60:420)};
+ i.addEventListener("click",go2);addEventListener("keydown",go2,true);
+ const lista=()=>setTimeout(go2,calm?0:Math.max(0,1350-performance.now()));if(document.readyState==="complete")lista();else addEventListener("load",lista);setTimeout(go2,6000)})();
 /* Widgets sin cortes: se vuelve a medir cuando terminan de cargar letras e iconos */
 (function(){const wp0=wPack;let busy=false;const again=()=>{if(busy)return;busy=true;try{wp0()}finally{busy=false}};
  wPack=function(){wp0();clearTimeout(wPack.a);clearTimeout(wPack.b);wPack.a=setTimeout(again,350);wPack.b=setTimeout(again,1500)};
@@ -212,22 +202,24 @@ const LOGO=`<svg class="bm lgm" viewBox="0 0 48 48" aria-hidden="true"><rect cla
 (function(){const fa0=fitAll;fitAll=function(){fa0();if(!boardOn())return;$$(FITC+",#p4 .dash .stat").forEach(c=>{if(c.offsetParent&&c.scrollHeight>c.clientHeight+2)fitScale(c,.6)})}})();
 /* Modo pantalla para la tele */
 function kioClock(){if(!KIO)return;const n=new Date(),t=KIO.querySelector(".kclock time");if(t)t.textContent=n.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}
-function kioRender(){if(!KIO)return;const s=stats(),n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),mr=recs.filter(r=>r.ts>=M0),g={};mr.forEach(r=>g[r.clase]=(g[r.clase]||0)+r.kg);
- const e=Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=e.length?e[0][1]:1,pr=Math.min(1,s.mes/goal),ids=TON.length?TON:Object.keys(T),t=T[ids[(Math.floor(Date.now()/DAY)+TIPI)%ids.length]],nm=(cloud()?ORG.name:CFG.nombre)||"EcoPunto";
- const td=qToday(),mm=(()=>{let m=monthly(6);while(m.length>2&&!m[0].n)m=m.slice(1);return m})(),mmx=Math.max(1,...mm.map(x=>x.kg)),last=recs.slice(0,5),first=!KIO.dataset.r,R=54,C=2*Math.PI*R,qr=cloud()?(()=>{try{return qrSVG(invUrl(),"M")}catch(x){return""}})():"";
+function kioRender(){if(!KIO)return;const s=stats(),n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),mr=recs.filter(r=>r.ts>=M0);
+ /* Sin departamentos no hay liga: se enseña de qué es lo recogido, con el color de cada contenedor */
+ const sg=sinGrupos(),P={},ML=n.toLocaleDateString("es-ES",{month:"long"});if(sg)mr.forEach(r=>P[r.tipo]=(P[r.tipo]||0)+r.kg);
+ const e=(sg?Object.entries(P).sort((a,b)=>b[1]-a[1]):ligaDe(mr)).slice(0,10),mx=e.length?e[0][1]:1,pr=Math.min(1,s.mes/goal),ids=TON.length?TON:Object.keys(T),t=T[ids[(Math.floor(Date.now()/DAY)+TIPI)%ids.length]],nm=(cloud()?ORG.name:CFG.nombre)||"EcoPunto";
+ const td=qToday(),mm=(()=>{let m=monthly(6);while(m.length>2&&!m[0].n)m=m.slice(1);return m})(),mmx=Math.max(1,...mm.map(x=>x.kg)),last=recs.slice(0,12),first=!KIO.dataset.r,R=54,C=2*Math.PI*R,qr=cloud()?(()=>{try{return qrSVG(invUrl(),"M")}catch(x){return""}})():"";
  KIO.dataset.r=1;KIO.classList.toggle("kfirst",first);KIO.classList.toggle("kwq",!!qr);
  const row=Array(6).fill(esc(nm.toUpperCase())).join("<i>✦</i>");
  KIO.innerHTML=`<div class="kmq" aria-hidden="true">${[0,1,2,3].map(i=>`<div class="omr${i%2?" rv":""}" style="--d:${160+i*30}s"><span>${row}<i>✦</i></span><span>${row}<i>✦</i></span></div>`).join("")}</div>
  <button type="button" class="kx" aria-label="Salir del modo pantalla">×</button>
- <header class="kh"><div class="kbrand">${LOGO}<div><span class="kw">EcoPunto · en directo</span><b>${esc(nm)}</b></div></div><div class="kclock"><time>${n.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}</time><small>${n.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})}</small></div></header>
+ <header class="kh"><div class="kbrand">${LOGO}<div><span class="kw">EcoPunto · en directo</span><b>${esc(nm)}</b></div></div><div class="kclock"><time>${n.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}</time><small>${cap(n.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}))}</small></div></header>
  <section class="kgrid">
- <div class="kc kring" style="--i:0"><p>Meta de ${MES[n.getMonth()]}</p><div class="krg"><svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="${R}" class="kt"/><circle cx="64" cy="64" r="${R}" class="kp" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-pr)}"/></svg><span class="kn">${Math.round(pr*100)}<small>%</small></span></div><small>${fmt(s.mes)} de ${fmt(goal)} kg</small></div>
- <div class="kc kk" style="--i:1"><p>Hoy</p><span class="kn">${fmt(td.kg)}<small> kg</small></span><small>${td.n} ${td.n===1?"registro":"registros"} desde esta mañana</small></div>
+ <div class="kc kring" style="--i:0"><p>Meta de ${ML}</p><div class="krg"><svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="${R}" class="kt"/><circle cx="64" cy="64" r="${R}" class="kp" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-pr)}"/></svg><span class="kn">${Math.round(pr*100)}<small>%</small></span></div><small>${fmt(s.mes)} de ${fmt(goal)} kg</small></div>
+ <div class="kc kk" style="--i:1"><p>Hoy</p><span class="kn">${fmt(td.kg)}<small> kg</small></span><small>${td.n?`${td.n} ${td.n===1?"recogida":"recogidas"} desde esta mañana`:"Todavía nada anotado hoy"}</small></div>
  <div class="kc kk kco" style="--i:2"><p>CO<sub>2</sub> evitado</p><span class="kn">${fmt(s.co2)}<small> kg</small></span><small>como ${fq(s.co2/0.15)} km sin coche</small></div>
  ${qr?`<div class="kc kqr" style="--i:3"><p>Únete y anota</p><div class="kq">${qr}</div><span class="kcode">${esc(ORG.code)}</span></div>`:""}
- <div class="kc klg" style="--i:4"><p>Liga de ${esc(GP.toLowerCase())} · ${MES[n.getMonth()]}</p>${e.length?e.map(([c,v],i)=>`<div class="kr" style="--w:${v/mx*100}%;--d:${i*90}ms"><span>${i+1}</span><b>${esc(c)}</b><em>${fmt(v)} kg</em></div>`).join(""):"<small>Aún sin registros este mes</small>"}</div>
- <div class="kc kch" style="--i:5"><p>Evolución mensual</p><div class="kbars">${mm.map((x,i)=>`<span><em>${fmt(x.kg)}</em><i style="--h:${Math.max(2,x.kg/mmx*100)}%;--d:${i*80}ms"></i><small>${x.k.split(" ")[0]}</small></span>`).join("")}</div></div>
- <div class="kc klast" style="--i:6"><p>Últimas recogidas</p>${last.length?`<ul>${last.map(r=>`<li style="--c:${(T[r.tipo]||T.resto).c}"><i></i><b>${fmt(r.kg)} kg</b><span>${esc((T[r.tipo]||{n:r.tipo}).n.split(/ y | \(| de cocina| usad/)[0])} · ${esc(r.clase)}</span><em>${ago(r.ts)}</em></li>`).join("")}</ul>`:"<small>Todavía no hay recogidas</small>"}</div>
+ <div class="kc klg${sg?" ktp":""}" style="--i:4"><p>${sg?`Residuos de ${ML}`:`Liga de ${esc(GP.toLowerCase())} · ${ML}`}</p>${e.length?e.map(([c,v],i)=>`<div class="kr" style="--w:${v/mx*100}%;--d:${i*90}ms${sg?`;--c:${(T[c]||T.resto).c}`:""}"><span>${sg?"":i+1}</span><b>${esc(sg?tipoC(c):c)}</b><em>${fmt(v)} kg</em></div>`).join(""):"<small>Aún sin registros este mes</small>"}</div>
+ <div class="kc kch" style="--i:5"><p>Evolución mensual</p><div class="kbars">${mm.map((x,i)=>`<span><em>${kgCorto(x.kg,mmx)}</em><i style="--h:${Math.max(2,x.kg/mmx*100)}%;--d:${i*80}ms"></i><small>${x.k.split(" ")[0]}</small></span>`).join("")}</div></div>
+ <div class="kc klast" style="--i:6"><p>Últimas recogidas</p>${last.length?`<ul>${last.map(r=>`<li style="--c:${(T[r.tipo]||T.resto).c}"><i></i><b>${fmt(r.kg)} kg</b><span>${esc((T[r.tipo]||{n:r.tipo}).n.split(/ y | \(| de cocina| usad/)[0])}${sg?"":` · ${esc(r.clase)}`}</span><em>${ago(r.ts)}</em></li>`).join("")}</ul>`:"<small>Todavía no hay recogidas</small>"}</div>
  <div class="kc ktip" style="--c:${t.c};--i:7"><p>¿Sabías que…?</p><b>${esc(t.n)}</b><span>${esc(t.t)}</span></div>
  </section><footer class="kft"><span>Se actualiza solo cada 15 segundos</span><span>Esc o × para salir</span></footer>`;
  KIO.querySelector(".kx").onclick=kioClose}

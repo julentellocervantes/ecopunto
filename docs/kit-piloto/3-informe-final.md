@@ -2,7 +2,7 @@
 
 **Periodo:** [fecha inicio] – [fecha fin] · **Sede:** [ ] · **Personas:** [ ] · **Departamentos:** [ ]
 
-> Cómo rellenarlo: las cifras salen de la app (Balance → Informe → PDF del mes, y Balance → ESG en modo avanzado) y del panel de administración (Exportar → Registros CSV). Las de la encuesta, de [2-encuesta.md](2-encuesta.md).
+> Cómo rellenarlo: las cifras salen de la app (Carpeta → Informe → PDF del mes, y Carpeta → ESG) y del panel de administración (Exportar → Registros CSV). Las de la encuesta, de [2-encuesta.md](2-encuesta.md).
 
 ## 1. Resumen en tres líneas
 En [N] semanas, [N] personas de [N] departamentos anotaron [N] recogidas, [N] kg de residuos separados. Eso evitó unos [N] kg de CO2. Preparar el informe del mes pasó de [N] horas a [N] minutos.

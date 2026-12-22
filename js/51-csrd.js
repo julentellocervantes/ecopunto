@@ -42,7 +42,7 @@ function csrdXLSX(y){if(typeof pilNo==="function"&&pilNo(4))return;const D=csrdD
  sh.push({n:"Metodología",w:[110],rows:csrdMetodo(D).map(t=>[t])});
  dlBlob(xlsx(sh),`ecopunto-csrd-esrs-e5-${D.y}.xlsx`);toast("✓ Excel CSRD descargado")}
 const csrdParc=D=>`En ${D.y-1} se empezó a anotar el ${new Date(D.parc).toLocaleDateString("es-ES")}: ese año no está completo y no se calcula la variación.`;
-function csrdMetodo(D){return[...(D.parc?[csrdParc(D)]:[]),"Datos: recogidas anotadas en EcoPunto por la organización, con báscula o estimadas por recipiente (bolsas o cubos), y entregas a gestor autorizado registradas en Balance › Gestores.",
+function csrdMetodo(D){return[...(D.parc?[csrdParc(D)]:[]),"Datos: recogidas anotadas en EcoPunto por la organización, con báscula o estimadas por recipiente (bolsas o cubos), y entregas a gestor autorizado registradas en Carpeta › Gestores.",
  "Clasificación: cada residuo se asigna a su código LER orientativo (Lista Europea de Residuos, Decisión 2014/955/UE) y a un destino: preparación para la reutilización (electrónica reutilizada o reparada), reciclaje, otras valorizaciones (compostaje, biocombustible) u otras operaciones de eliminación (resto y químicos).",
  "Eliminación: EcoPunto no distingue entre incineración y vertedero; todo se informa como «otras operaciones de eliminación». Confirmad el destino final con los documentos de identificación del gestor.",
  "Residuos peligrosos: los marcados con asterisco en la Lista Europea de Residuos. Residuos radiactivos: EcoPunto no los registra.",
@@ -54,7 +54,7 @@ function csrdPDF(y){if(typeof pilNo==="function"&&pilNo(4))return;const J=window
  const fl=c=>d.setFillColor(...c),chk=h=>{if(yy+h>276){d.addPage();yy=22;return true}return false};
  const H=t=>{chk(30);yy+=6;tx(t,M,yy,14,1,[17,20,18]);fl([22,163,74]);d.rect(M,yy+2.2,16,1.3,"F");yy+=10};
  const P=t=>{d.setFont("helvetica","normal");d.setFontSize(10);const l=d.splitTextToSize(t,CW);chk(l.length*5+2);d.setTextColor(50,62,56);d.text(l,M,yy);yy+=l.length*4.8+2};
- const tbl=(cols,rows)=>{const head=()=>{fl([17,20,18]);d.roundedRect(M,yy-4.6,CW,7.4,1.5,1.5,"F");let x=M+2;cols.forEach(c=>{tx(c[0],c[2]?x+c[1]-4:x,yy,8.5,1,[255,255,255],c[2]?"right":0);x+=c[1]});yy+=6};chk(16);head();
+ const tbl=(cols,rows)=>{const head=()=>{fl([17,20,18]);d.roundedRect(M,yy-4.6,CW,7.4,1.5,1.5,"F");let x=M+2;cols.forEach(c=>{tx(c[0],c[2]?x+c[1]-4:x,yy,8.5,1,[255,255,255],c[2]?"right":0);x+=c[1]});yy+=7.4};chk(18);head();
   rows.forEach((r,i)=>{d.setFont("helvetica","normal");d.setFontSize(8.5);const L=r.map((v,j)=>d.splitTextToSize(String(v),cols[j][1]-4).slice(0,3)),n=Math.max(1,...L.map(l=>l.length)),rh=6.4+(n-1)*3.8;
    if(chk(rh+.6))head();if(i%2){fl([244,246,243]);d.rect(M,yy-4.4,CW,rh,"F")}let x=M+2;L.forEach((l,j)=>{const c=cols[j];l.forEach((s,k)=>tx(s,c[2]?x+c[1]-4:x,yy+k*3.8,8.5,0,[30,40,34],c[2]?"right":0));x+=c[1]});yy+=rh});yy+=3};
  const kg=v=>typeof v==="number"?fmt(v):v;

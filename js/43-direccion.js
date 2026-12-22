@@ -139,14 +139,16 @@ function dirView(){const box=$("#dirsum");if(!box)return;const per=dirAuto(),d=d
  box.innerHTML=`<div class="dirbar"><label for="dirper">Periodo</label><select id="dirper">${dirOpc().map(([k,l])=>`<option value="${k}"${k===per?" selected":""}>${l}</option>`).join("")}</select>
   <span class="dircmp">${d.cmp?"Comparado con "+esc(dirCmpLabel(d.p)):"Aún no hay un periodo anterior completo con el que comparar"}</span></div>${dirKpis(d)}
   <p class="dirfr" id="dirfr">${esc(dirFrase(d))}</p>${ly}${proj}
-  <div class="dirbt"><button type="button" class="btn" id="dirpdf">PDF de una página</button><button type="button" class="btn ghost" id="dircp">Copiar resumen</button><button type="button" class="btn ghost" id="dircsv">CSV de 12 meses</button><button type="button" class="btn ghost" id="dircsvg">CSV por ${esc(GL.toLowerCase())} y mes</button></div>`;
+  <div class="dirbt"><button type="button" class="btn" id="dirpdf">PDF de una página</button><button type="button" class="btn ghost" id="dircp">Copiar resumen</button><button type="button" class="btn ghost" id="dircsv">CSV de 12 meses</button>${CLASES.length>1?`<button type="button" class="btn ghost" id="dircsvg">CSV por ${esc(GL.toLowerCase())} y mes</button>`:""}</div>`;
  $("#dirper").onchange=e=>{DIRPER=e.target.value;S.set("ep_dirp",DIRPER);dirView()};
  $("#dircp").onclick=async()=>{const t=dirFrase(d)+"\n"+dirAcciones(d).map(a=>"· "+a[1].replace(/<[^>]+>/g,"").replace(/&[a-z]+;/g,m=>({"&laquo;":"«","&raquo;":"»","&amp;":"&","&quot;":'"',"&lt;":"<","&gt;":">"}[m]||m))).join("\n");
   try{await navigator.clipboard.writeText(t);toast("✓ Resumen copiado: pégalo en un correo o en Teams")}catch(e){toast("No se pudo copiar")}};
- $("#dirpdf").onclick=()=>dirPdf(d);$("#dircsv").onclick=dirCsv12;$("#dircsvg").onclick=dirCsvGrupos;
+ $("#dirpdf").onclick=()=>dirPdf(d);$("#dircsv").onclick=dirCsv12;{const x=$("#dircsvg");if(x)x.onclick=dirCsvGrupos}$("#dirgr").closest(".box").toggleAttribute("data-sin",CLASES.length<2);
  dirTrend();dirAccView(d);dirGrView(d);dirCostView(d);dirCumView();dirCalView(d)}
-function dirTrend(){const b=$("#dirtr");if(!b)return;const M=dirMeses(12),mx=Math.max(1,...M.map(x=>x.kg));
- b.innerHTML=M.some(x=>x.n)?`<div class="dirtr" role="img" aria-label="Kilos de los últimos 12 meses: ${M.map(x=>x.lab+" "+fmt(x.kg)+" kg").join(", ")}">${M.map(x=>`<div class="dirm"><span class="dirv">${kgCorto(x.kg,mx)}</span><i style="--k:${(x.kg/mx).toFixed(3)}"><s style="--r:${x.kg?x.resto/x.kg*100:0}%"></s></i><small>${esc(x.lab)}</small>${x.sep!==null?`<em>${Math.round(x.sep)} %</em>`:"<em></em>"}</div>`).join("")}</div>
+function dirTrend(){const b=$("#dirtr");if(!b)return;const M0=dirMeses(12),M=M0.slice(Math.max(0,M0.findIndex(x=>x.n))),mx=Math.max(1,...M.map(x=>x.kg)),box=b.closest(".box");
+ /* v51 · Empieza en el primer mes con recogidas (antes, una empresa nueva veía nueve meses vacíos) y con un solo mes no hay tendencia que enseñar */
+ const con=M.filter(x=>x.n).length;box.toggleAttribute("data-sin",con===1);const h=box.querySelector("h3");if(h)h.textContent=con>11?"Tendencia de 12 meses":"Tendencia mes a mes";
+ b.innerHTML=con?`<div class="dirtr" style="--n:${M.length}" role="img" aria-label="Kilos de los últimos ${M.length} meses: ${M.map(x=>x.lab+" "+fmt(x.kg)+" kg").join(", ")}">${M.map(x=>`<div class="dirm"><span class="dirv">${kgCorto(x.kg,mx)}</span><i style="--k:${(x.kg/mx).toFixed(3)}"><s style="--r:${x.kg?x.resto/x.kg*100:0}%"></s></i><small>${esc(x.lab)}</small>${x.sep!==null?`<em>${Math.round(x.sep)} %</em>`:"<em></em>"}</div>`).join("")}</div>
  <p class="dirleg"><b><span class="dl1"></span>Separado</b><b><span class="dl2"></span>Resto</b><i>Debajo, la tasa de separación de cada mes</i></p>`:'<p class="empty">Aún no hay meses con recogidas.</p>'}
 /* a[4]: lo dice también la carpeta de auditoría, que en la pantalla está al lado (en el PDF y al copiar, no) */
 function dirAccView(d){const b=$("#diracc");if(!b)return;const L=dirAcciones(d),A=L.filter(a=>!a[4]);
@@ -163,7 +165,7 @@ function dirCostView(d){const b=$("#dircost");if(!b)return;const od=b.querySelec
   <div class="field"><label for="dirsepm">Objetivo de separación (%)</label><input id="dirsepm" type="text" inputmode="numeric" value="${biz.sepm}" autocomplete="off"></div></div>
   <div class="f2"><div class="field"><label for="dirgest">Factura de gestores (€/mes)</label><input id="dirgest" type="text" inputmode="decimal" value="${biz.gest?String(biz.gest).replace(".",","):""}" placeholder="120" autocomplete="off"></div>
   <div class="field"><label for="dircuota">Cuota de EcoPunto (€/mes)</label><input id="dircuota" type="text" inputmode="decimal" value="${String(biz.cuota).replace(".",",")}" autocomplete="off"></div></div>
-  <p class="hint">El ahorro usa los € por kg de Balance › Gestores. Todo es una estimación que podéis ajustar con vuestras cifras.</p></details>`;
+  <p class="hint"></p></details>`;
  const num=v=>{const x=String(v).trim().replace(",",".");return /^\d+(\.\d+)?$/.test(x)?parseFloat(x):NaN};
  [["dirpers","pers",v=>v>=0&&v<1e6],["dirsepm","sepm",v=>v>0&&v<=100],["dirgest","gest",v=>v>=0&&v<1e7],["dircuota","cuota",v=>v>=0&&v<1e6]].forEach(([id,k,ok])=>{const i=$("#"+id);if(!i)return;
   i.onchange=()=>{const v=i.value.trim()===""?0:num(i.value);if(!ok(v)&&!(k!=="sepm"&&v===0)){i.setAttribute("aria-invalid","true");toast("Revisa ese número");return}i.removeAttribute("aria-invalid");
@@ -175,7 +177,7 @@ function dirCumView(){const b=$("#dircum");if(!b)return;const C=dirCumple();
  ${typeof negNotas==="function"?negNotas():""}
  <p class="hint">Orientativo, según la Ley 7/2022 de residuos. No sustituye el asesoramiento de vuestro gestor o de la administración.</p>`}
 function dirCalView(d){const b=$("#dircal");if(!b)return;const q=dirCalidad(d);
- b.innerHTML=`<div class="dircal"><b class="n${q.nota}">${q.nota}</b><div><p><b>${q.s}/100</b></p><p class="dirnt">cuanto mejor es la nota, más fiable es el informe.</p><ul><li>${q.pes} % de los kilos pesados con báscula</li><li>${q.dias>q.lab?`Recogidas en ${q.dias} días`:`Recogidas en ${q.dias} de ~${q.lab} días laborables`}</li><li>${q.grp} de ${q.G} ${esc(GP.toLowerCase())} anotan</li></ul></div></div>`}
+ b.innerHTML=`<div class="dircal"><b class="n${q.nota}">${q.nota}</b><div><p><b>${q.s}/100</b></p><p class="dirnt">Cuanto mejor es la nota, más fiable es el informe.</p><ul><li>${q.pes} % de los kilos pesados con báscula</li><li>${q.dias>q.lab?`Recogidas en ${q.dias} días`:`Recogidas en ${q.dias} de ~${q.lab} días laborables`}</li>${q.G>1?`<li>${q.grp} de ${q.G} ${esc(GP.toLowerCase())} anotan</li>`:""}</ul></div></div>`}
 {const sv=setView;setView=function(v){sv.apply(this,arguments);try{S.set("ep_bv",v);if(v==="dir")dirView();if(curTab===3&&location.hash.indexOf("#resultados")===0)history.replaceState(history.state,"","#resultados"+(v&&v!=="res"?"/"+v:""))}catch(e){}}}
 {const p0=panel;panel=function(){const r=p0.apply(this,arguments);try{if($("#p4").dataset.v==="dir")dirView()}catch(e){}return r}}
 /* Balance recuerda la última vista y abre la que diga el enlace (#resultados/esg) */
@@ -192,12 +194,12 @@ function dirPdf(d){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>d
  doc.setFillColor(18,22,20);doc.rect(0,0,W,34,"F");tx("ECOPUNTO · RESUMEN PARA DIRECCIÓN",M,13,9,true,[74,222,128]);tx(v9org(),M,24,18,true,[255,255,255]);
  tx(dirPLabel(d.p)+" · "+new Date(d.w.a).toLocaleDateString("es-ES")+" – "+new Date(Math.min(d.w.b,Date.now())).toLocaleDateString("es-ES"),M,30,9,false,[200,210,205]);y=46;
  const K=[["Residuos gestionados",fmt(c.kg)+" kg",d.pr.kg],["Tasa de separación",c.sep===null?"—":Math.round(c.sep)+" %"],["CO2e evitado",fmt(c.co2)+" kg",d.pr.co2],["Ahorro estimado",dirEur(c.eur),d.pr.eur],c.ele?["Segunda vida",fmt(c.reu)+" kg"]:["Recogidas",String(c.n)],["Peligrosos",fmt(c.pel)+" kg"]];
- K.forEach((k,i)=>{const x=M+(i%3)*60,yy=y+Math.floor(i/3)*26;doc.setDrawColor(210,215,212);doc.roundedRect(x,yy,56,22,2,2);tx(k[0].toUpperCase(),x+4,yy+6,7,true,[90,95,92]);tx(k[1],x+4,yy+15,14,true)});
- y+=58;const fr=doc.splitTextToSize(dirFrase(d),W-2*M);tx("",M,y,10);doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(20,30,25);doc.text(fr,M,y);y+=fr.length*5+6;
- tx("TENDENCIA DE 12 MESES",M,y,8,true,[90,95,92]);y+=4;const MM=dirMeses(12),mx=Math.max(1,...MM.map(x=>x.kg)),bw=(W-2*M)/12;
- MM.forEach((x,i)=>{const h=x.kg/mx*32,rh=x.kg?x.resto/x.kg*h:0,xx=M+i*bw+1.5;doc.setFillColor(43,129,80);doc.rect(xx,y+32-h,bw-3,h-rh,"F");doc.setFillColor(140,143,138);doc.rect(xx,y+32-rh,bw-3,rh,"F");tx(x.lab,xx+(bw-3)/2,y+37,7,false,[90,95,92],"center")});y+=46;
- tx(GP.toUpperCase(),M,y,8,true,[90,95,92]);y+=6;dirGrupos(d).filter(g=>g.c.n).slice(0,8).forEach(g=>{tx(g.k,M,y,9);tx(fmt(g.c.kg)+" kg",M+90,y,9,true,null,"right");tx(g.c.sep===null?"—":Math.round(g.c.sep)+" %",M+115,y,9,false,null,"right");y+=5.5});y+=4;
- const A=dirAcciones(d);if(A.length){tx("QUÉ HACER AHORA",M,y,8,true,[90,95,92]);y+=6;A.forEach(a=>{const t=doc.splitTextToSize("• "+a[1].replace(/<[^>]+>/g,"").replace(/&laquo;/g,"«").replace(/&raquo;/g,"»").replace(/&amp;/g,"&"),W-2*M);doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text(t,M,y);y+=t.length*4.6+1})}
+ K.forEach((k,i)=>{const x=M+(i%3)*60,yy=y+Math.floor(i/3)*26;doc.setDrawColor(210,215,212);doc.roundedRect(x,yy,56,22,2,2);tx(k[0],x+4,yy+6,8,false,[90,95,92]);tx(k[1],x+4,yy+15.5,15,true)});
+ y+=58;doc.setFont("helvetica","normal");doc.setFontSize(10);const fr=doc.splitTextToSize(dirFrase(d),W-2*M);doc.setTextColor(20,30,25);doc.text(fr,M,y);y+=fr.length*5+6;
+ tx("Tendencia mes a mes",M,y,13,true);y+=5;const M12=dirMeses(12),MM=M12.slice(Math.max(0,M12.findIndex(x=>x.n))),mx=Math.max(1,...MM.map(x=>x.kg)),bw=Math.min(30,(W-2*M)/MM.length);
+ MM.forEach((x,i)=>{const h=x.kg/mx*32,rh=x.kg?x.resto/x.kg*h:0,xx=M+i*bw+1.5;doc.setFillColor(43,129,80);doc.rect(xx,y+32-h,bw-3,h-rh,"F");doc.setFillColor(140,143,138);doc.rect(xx,y+32-rh,bw-3,rh,"F");tx(x.lab,xx+(bw-3)/2,y+37,7,false,[90,95,92],"center")});y+=48;
+ if(!sinGrupos()){tx(GP,M,y,13,true);y+=7;dirGrupos(d).filter(g=>g.c.n).slice(0,8).forEach(g=>{tx(g.k,M,y,9);tx(fmt(g.c.kg)+" kg",M+90,y,9,true,null,"right");if(g.c.sep!==null)tx(Math.round(g.c.sep)+" % separado",M+128,y,9,false,null,"right");y+=5.5});y+=5}
+ const A=dirAcciones(d);if(A.length){tx("Qué hacer ahora",M,y,13,true);y+=7;A.forEach(a=>{doc.setFont("helvetica","normal");doc.setFontSize(10);const t=doc.splitTextToSize("• "+a[1].replace(/<[^>]+>/g,"").replace(/&laquo;/g,"«").replace(/&raquo;/g,"»").replace(/&amp;/g,"&"),W-2*M);doc.setTextColor(20,30,25);doc.text(t,M,y);y+=t.length*4.8+1.5})}
  const q=dirCalidad(d);tx(`Calidad de los datos: ${q.nota} (${q.s}/100) · ${q.pes} % pesado con báscula. Generado con EcoPunto el ${new Date().toLocaleDateString("es-ES")}.`,M,287,7.5,false,[110,115,112]);
  if(recs.some(r=>String(r.id).startsWith("s")))tx("Incluye datos de demostración.",W-M,287,7.5,true,[180,60,40],"right");
  saveFile("EcoPunto_"+fslug()+"_direccion_"+d.p+".pdf",doc.output("blob"))}
@@ -227,7 +229,7 @@ const WDESC={find:"Busca dónde va cualquier residuo o hazle una foto.",meta:"El
  try{if(typeof ICO!=="undefined"&&ICO.apply)ICO.apply(g)}catch(e){}
  /* A quien ya usaba la app, los widgets nuevos le aparecen en Personalizar (sin desordenar su Inicio), salvo el de dirección */
  if(!S.get("ep_w38",0)){S.set("ep_w38",1);if(S.get("ep_home",null))["valor","tend","cumple","cal"].forEach(k=>{if(!s.h.includes(k))s.h.push(k)});else ["tend","cumple","cal"].forEach(k=>{if(!s.h.includes(k))s.h.push(k)});wSave()}
- g.addEventListener("click",e=>{const b=e.target.closest("[data-wn]");if(!b)return;const k=b.dataset.wn;tab(3);setView(k==="cumple"||k==="cal"||k==="dir"||k==="tend"?"dir":"res");
+ g.addEventListener("click",e=>{const b=e.target.closest("[data-wn]");if(!b)return;const k=b.dataset.wn;if(k==="cumple"){cpIr();return}tab(3);setView(k==="cumple"||k==="cal"||k==="dir"||k==="tend"?"dir":"res");
   if(k!=="dir")setTimeout(()=>{const t=$({cumple:"#dircum",cal:"#dircal",tend:"#dirtr"}[k]);if(t)t.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"})},350)})})();
 function wDir(){const b=$("#w-dir");if(!b)return;const d=dirData(dirMes()),c=d.c,p=d.pr;
  b.innerHTML=`<div class="wdk">${[["kg",fmt(c.kg),dirDelta(c.kg,p.kg,false,false,true)],["separación",c.sep===null?"—":Math.round(c.sep)+" %",dirDelta(c.sep,p.sep,true)],["kg CO2e",fmt(c.co2),dirDelta(c.co2,p.co2)],["ahorro",dirEur(c.eur),dirDelta(c.eur,p.eur)]].map(x=>`<div><b>${x[1]}</b><small>${x[0]}</small>${x[2]}</div>`).join("")}</div><p class="wsub">${d.p==="pmes"?"Datos del mes anterior: este mes aún no hay recogidas.":"Frente a los mismos días del mes anterior."}</p>`}
@@ -235,8 +237,6 @@ function wValor(){const b=$("#w-valor");if(!b)return;const d=dirData("mes"),c=d.
  b.innerHTML=`<ul class="wval"><li><b>${c.n}</b><span>recogidas registradas con fecha, ${esc(GL.toLowerCase())} y zona</span></li><li><b>${fmt(c.co2)} kg</b><span>de CO2e evitado, listos para la memoria ESG</span></li><li><b>${dirEur(c.eur)}</b><span>de ahorro estimado</span></li><li><b>${mins>=60?fmt(mins/60)+" h":mins+" min"}</b><span>de hojas de cálculo e informes que no habéis tenido que hacer</span></li></ul>`}
 function wTend(){const b=$("#w-tend");if(!b)return;const M=dirMeses(6),mx=Math.max(1,...M.map(x=>x.kg));
  b.innerHTML=`<div class="dirtr dirtr6" role="img" aria-label="Kilos de los últimos 6 meses: ${M.map(x=>x.lab+" "+fmt(x.kg)+" kg").join(", ")}">${M.map(x=>`<div class="dirm"><span class="dirv">${kgCorto(x.kg,mx)}</span><i style="--k:${(x.kg/mx).toFixed(3)}"><s style="--r:${x.kg?x.resto/x.kg*100:0}%"></s></i><small>${esc(x.lab)}</small></div>`).join("")}</div>`}
-function wCumple(){const b=$("#w-cumple");if(!b)return;const C=dirCumple();
- b.innerHTML=`<div class="wn big">${C.ok}<small> de ${C.tot} fracciones al día</small></div>${C.pel.length?`<p class="wsub dirwarn">${esc(T[C.pel[0].k].n)}: ${C.pel[0].dd} días sin entrega a gestor${C.pel[0].dd>=150?" (máximo 6 meses)":""}.</p>`:`<p class="wsub">Sin residuos peligrosos pendientes de entregar.</p>`}`}
 function wCal(){const b=$("#w-cal");if(!b)return;const q=dirCalidad(dirData("mes"));
  b.innerHTML=`<div class="dircal"><b class="n${q.nota}">${q.nota}</b><div><p><b>${q.s}/100</b></p><ul><li>${q.pes} % pesado</li><li>${q.dias} días con datos</li><li>${q.grp}/${q.G} ${esc(GP.toLowerCase())}</li></ul></div></div>`}
 {const wr=wRender;wRender=function(){const r=wr.apply(this,arguments);try{wDir();wValor();wTend();wCumple();wCal()}catch(e){}return r};try{wDir();wValor();wTend();wCumple();wCal()}catch(e){}}
