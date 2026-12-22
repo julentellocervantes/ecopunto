@@ -16,9 +16,9 @@
 /* ---------- 1. Tipos opcionales ---------- */
 /* Pone los tipos en pantalla sin recargar */
 function tonAdd(ks){const N=ks.filter(k=>EXTRA.includes(k)&&!TON.includes(k));if(!N.length)return[];
- const ord=Object.keys(T);TON.push(...N);TON.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));
+ const ord=Object.keys(T);TON.push(...N);buildKW();TON.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));
  seg("#rt",TON.map(k=>[k,T[k].e+" "+T[k].n]),R.t,v=>{R.t=v;$("#rre").style.display=v==="electronica"?"block":"none";if(estOn)eCalc()});
- const tile=k=>`<button type="button" role="radio" data-k="${k}" style="--c:${T[k].c}" aria-label="${esc(T[k].n)}"><span class="qti" aria-hidden="true">${T[k].e}</span><small>${esc(T[k].n.split(/ y | \(/)[0])}</small></button>`;
+ const tile=k=>`<button type="button" role="radio" data-k="${k}" style="--c:${T[k].c}" aria-label="${esc(T[k].n)}"><span class="qti" aria-hidden="true">${T[k].e}</span><small>${esc(T[k].n.split(/ y | \(| de cocina| usad/)[0])}</small></button>`;
  $$(".qform").forEach(b=>{const q=b.querySelector(".qt");if(q){q.innerHTML=TON.map(tile).join("");qSync(b)}});
  const cs=$("#cats");if(cs){N.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="bt";b.style.setProperty("--c",T[id].c);
   b.innerHTML=`<span class="bti" aria-hidden="true">${T[id].e}</span><span><b>${esc(T[id].n)}</b><small>${esc(T[id].cont)}</small></span>`;b.onclick=()=>{q.value=T[id].n;pick(id)};cs.appendChild(b)})}
@@ -41,26 +41,26 @@ const SECT={
  oficina:{n:"Oficina",ex:[],kg:3,g:null,z:null},
  hosteleria:{n:"Hotel o restaurante",ex:["aceite","textil"],kg:50,g:["Cocina","Sala y bar","Pisos","Recepción","Mantenimiento"],z:["Cocina","Comedor y bar","Plantas","Lavandería","Almacén"]},
  taller:{n:"Taller o industria",ex:["metal","madera"],kg:15,g:["Producción","Mantenimiento","Almacén","Oficina"],z:["Nave","Taller","Almacén","Oficinas"]},
- tienda:{n:"Tienda",ex:["textil"],kg:15,g:["Ventas","Almacén","Administración"],z:["Tienda","Almacén","Trastienda"]},
+ tienda:{n:"Tienda o comercio",ex:["textil"],kg:15,g:["Ventas","Almacén","Administración"],z:["Tienda","Almacén","Trastienda"]},
  otro:{n:"Otra actividad",ex:[],kg:10,g:null,z:null}};
 /* Números redondos: 60, 90, 250, 1.200… */
 const redon=v=>{if(v<10)return Math.max(1,Math.round(v));const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p};
-function metaProp(pers,sec){const s=SECT[sec]||SECT.oficina;return pers>0?redon(pers*s.kg):0}
+function metaProp(pers,sec){const s=(typeof sec==="object"&&sec)||SECT[sec]||SECT.oficina;return pers>0?redon(pers*s.kg):0}
 {const o0=openOnb;openOnb=function(){const r=o0.apply(this,arguments);
  OB.sec=CFG.sec;OB.sec0=CFG.sec;OB.gtoc=S.get("ep_goal",null)!==null||cloud();
  seg("#obsec",Object.keys(SECT).map(k=>[k,SECT[k].n]),OB.sec,v=>{OB.sec=v;obSector()});const f=$("#obsec button");if(f&&!OB.sec)f.tabIndex=0;return r};
  const g=$("#obg"),p=$("#obpe");g.addEventListener("input",()=>{if(OB)OB.gtoc=true});p.addEventListener("input",obMeta)}
-function obSector(){const s=SECT[OB.sec],E0=PRE.emp;if(!s)return;
+function obSector(){const s=obNeg(),E0=PRE.emp;if(!s)return;
  /* Solo se cambian las listas que nadie ha tocado */
- const fab=k=>[E0[k==="g"?"grupos":"zonas"]].concat(Object.values(SECT).map(x=>x[k]).filter(Boolean)).map(a=>a.join("\n"));
- [["#obgr","g",E0.grupos],["#obz","z",E0.zonas]].forEach(([id,k,d])=>{const i=$(id);if(fab(k).includes(lines(i.value).join("\n")))i.value=(s[k]||d).join("\n")});
+ const fab=k=>[E0[k==="g"?"grupos":"zonas"]].concat(obListas(k).filter(Boolean)).map(a=>a.join("\n"));
+ [["#obgr","g",E0.grupos],["#obz","z",E0.zonas]].forEach(([id,k,d])=>{const i=$(id);if(fab(k).includes(lines(i.value).join("\n")))i.value=(obMini()?[k==="g"?MINI.g:MINI.z]:s[k]||(obPoco()?POCO[k]:d)).join("\n")});
  const x=$("#obsech");x.textContent=s.ex.length?"También podréis anotar: "+s.ex.map(k=>T[k].n).join(", "):"Con los tipos de residuo habituales. Podéis añadir más en Ajustes.";obMeta()}
-function obMeta(){if(!OB||OB.gtoc)return;const pe=Math.round(parseFloat($("#obpe").value)),v=metaProp(pe,OB.sec);if(!v)return;$("#obg").value=v;
- $("#obgh").textContent=`Objetivo orientativo: unos ${(SECT[OB.sec]||SECT.oficina).kg} kg por persona al mes. En dos semanas lo ajustamos con vuestros datos.`}
-{const c0=obCfg;obCfg=function(){const c=c0.apply(this,arguments);if(OB.sec&&OB.sec!==OB.sec0){const s=SECT[OB.sec];c.sec=OB.sec;c.ex=[...new Set((c.ex||[]).concat(s.ex))]}return c}}
+function obMeta(){if(!OB||OB.gtoc)return;const pe=Math.round(parseFloat($("#obpe").value)),v=metaProp(pe,obNeg());if(!v)return;$("#obg").value=v;
+ $("#obgh").textContent=`Objetivo orientativo: unos ${(obNeg()||SECT.oficina).kg} kg por persona al mes. En dos semanas lo ajustamos con vuestros datos.`}
+{const c0=obCfg;obCfg=function(){const c=c0.apply(this,arguments);if(OB.sec&&(OB.sec!==OB.sec0||(OB.neg||"")!==(CFG.neg||""))){const s=obNeg();c.sec=OB.sec;c.neg=OB.neg||"";if(s.off)c.off=[...new Set(c.off.concat(s.off))];c.ex=[...new Set((c.ex||[]).concat(s.ex))]}return c}}
 
 /* ---------- 3. Objetivo según el ritmo real ---------- */
-function metaSug(){const L=recs.filter(r=>String(r.id)[0]!=="s");if(!L.length||(cloud()&&!ORG.is_admin))return null;
+function metaSug(){if(parado())return null;const L=recs.filter(r=>String(r.id)[0]!=="s");if(!L.length||(cloud()&&!ORG.is_admin))return null;
  const now=Date.now(),t0=Math.min(...L.map(r=>r.ts)),d=(now-t0)/DAY;if(d<14)return null;
  const w=Math.min(28,d),kg=L.filter(r=>r.ts>=now-w*DAY).reduce((s,r)=>s+r.kg,0),v=redon(kg/w*30.4*1.05);
  if(kg<=0||new Set(L.filter(r=>r.ts>=now-w*DAY).map(r=>isoD(r.ts))).size<4)return null;

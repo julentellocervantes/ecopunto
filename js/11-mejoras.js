@@ -66,12 +66,19 @@ function diasAb(){if(CFG.dias)return CFG.dias;const k=recs.length+":"+(recs[0]?r
  /* Hasta que pasa el primer fin de semana, lo normal del sector; después, lo que digan los registros */
  const t0=recs.reduce((a,r)=>r.ts>=d0?Math.min(a,r.ts):a,Date.now()),sm=Math.floor(Math.round((new Date().setHours(12)-new Date(t0).setHours(12))/DAY)/7),min=sm>=3?2:1;
  DIASQ={k,v:sm<1?({hosteleria:7,tienda:6}[CFG.sec]||(w[0]?7:w[6]?6:5)):w[0]>=min?7:w[6]>=min?6:5};return DIASQ.v}
-const cierra=(ms,n)=>{const x=new Date(ms).getDay();return n<7&&(x===0||(n<6&&x===6))};
+/* v49 · Días de cierre entre semana (bares que cierran los lunes, heladerías de fin de semana): si en las últimas
+   semanas anotadas un día no tiene ninguna recogida, cuenta como cerrado. Hacen falta dos semanas de datos. */
+let CERQ={k:"",v:new Set()};
+function diasCer(){const k=recs.length+":"+(recs[0]?recs[0].ts:0)+":"+CFG.dias;if(CERQ.k===k)return CERQ.v;const v=new Set();
+ if(!CFG.dias&&recs.length>5){let a=Infinity,z=0;recs.forEach(r=>{if(r.ts<a)a=r.ts;if(r.ts>z)z=r.ts});a=Math.max(a,z-28*DAY);
+  if(z-a>=13*DAY){const w=Array(7).fill(0);recs.forEach(r=>{if(r.ts>=a)w[new Date(r.ts).getDay()]++});w.forEach((x,i)=>{if(!x)v.add(i)})}}
+ CERQ={k,v};return v}
+const cierra=(ms,n)=>{const x=new Date(ms).getDay();return (n<7&&(x===0||(n<6&&x===6)))||(n<9&&diasCer().has(x))};/* n=9: días de calendario, para lo semanal o más */
 /* Días abiertos entre dos momentos: fuera las horas de los días cerrados */
-function diasHab(a,b,n){n=n||diasAb();let t=(b-a)/DAY;if(n>=7||t<=0)return Math.max(0,t);if(t>400)return t*n/7;
+function diasHab(a,b,n){n=n||diasAb();let t=(b-a)/DAY;if(n>=9||(n===7&&!diasCer().size)||t<=0)return Math.max(0,t);if(t>400)return t*n/7;
  let s=a;while(s<b){const d=new Date(s),e=Math.min(b,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime());if(cierra(s,n))t-=(e-s)/DAY;s=e}return Math.max(0,t)}
 /* L = registros de un residuo o contenedor · f = frecuencia teórica en días → {last,el,ev} */
-function ritmo(L,f,fijo){const n=f<7?diasAb():7;if(!L.length)return{last:0,el:0,ev:f,n:0};
+function ritmo(L,f,fijo){const n=f<7?diasAb():9;if(!L.length)return{last:0,el:0,ev:f,n:0};
  const ds=[...new Set(L.map(r=>isoD(r.ts)))].sort().slice(-13),last=L.reduce((a,r)=>Math.max(a,r.ts),0);let ev=f;
  if(!fijo&&ds.length>=2){const m=x=>new Date(x+"T12:00:00").getTime(),g=ds.slice(1).map((x,i)=>diasHab(m(ds[i]),m(x),n)).sort((a,b)=>a-b);ev=Math.min(f*4,Math.max(f,g[g.length>>1]))}
  return{last,el:diasHab(last,Date.now(),n),ev,n:ds.length}}
@@ -79,7 +86,7 @@ function ritmo(L,f,fijo){const n=f<7?diasAb():7;if(!L.length)return{last:0,el:0,
 const tarde=(r,x)=>r.last>0&&(r.n>1||(r.ev<14&&r.el>r.ev*3))&&r.el>Math.max(r.ev*(x||1.15),r.ev+.5);
 const ritTipo=k=>ritmo(recs.filter(r=>r.tipo===k),FRQ[T[k].f]);
 /* Momento en que vencerá (para el aviso en segundo plano) */
-function vence(r,f){const n=f<7?diasAb():7;let t=r.last,q=r.ev*DAY;for(let i=0;i<800&&q>0;i++){const d=new Date(t),e=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime(),h=e-t;if(cierra(t,n)){t=e;continue}if(h>=q)return t+q;q-=h;t=e}return t}
+function vence(r,f){const n=f<7?diasAb():9;let t=r.last,q=r.ev*DAY;for(let i=0;i<800&&q>0;i++){const d=new Date(t),e=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime(),h=e-t;if(cierra(t,n)){t=e;continue}if(h>=q)return t+q;q-=h;t=e}return t}
 function wReco(){const b=$("#w-reco");if(!b)return;const now=Date.now(),L=TON.filter(k=>FRQ[T[k].f]).map(k=>{const R0=ritTipo(k),last=R0.last,due=last?vence(R0,FRQ[T[k].f]):0;return{k,last,due,d:!last?-999:tarde(R0)?Math.min(-1,Math.ceil((due-now)/DAY)):Math.max(0,Math.ceil((due-now)/DAY))}}).sort((a,b)=>a.d-b.d).slice(0,5);
  b.innerHTML=`<ul class="wrc">${L.map(x=>`<li style="--c:${T[x.k].c}"><span class="dot" aria-hidden="true">${T[x.k].e}</span><span><b>${esc(T[x.k].n)}</b><small>${esc(T[x.k].f)} · ${esc(T[x.k].r)}</small></span><em class="${x.d<0?"late":x.d===0?"today":""}">${!x.last?"Sin registros":x.d<0?"Atrasada "+(-x.d)+" d":x.d===0?"Hoy":x.d===1?"Mañana":"En "+x.d+" d"}</em></li>`).join("")}</ul>`}
 function wAhorro(){const b=$("#w-ahorro");if(!b)return;const n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),m=bizCalc(recs.filter(r=>r.ts>=M0)),t=bizCalc(),s=stats();
@@ -94,35 +101,46 @@ function qToday(){const d0=new Date();d0.setHours(0,0,0,0);const L=recs.filter(r
 function qBuild(b){if(!b)return;if(!WQK||!TON.includes(WQK.t))WQK={t:TON.includes(R.t)?R.t:TON[0]};
  if(!b.dataset.ok){b.dataset.ok=1;
   b.innerHTML=`<div class="qtd"><span class="qtn2"></span><span class="qtk"></span></div>
-  <div class="qt" role="radiogroup" aria-label="¿Qué has recogido?">${TON.map(k=>`<button type="button" role="radio" data-k="${k}" style="--c:${T[k].c}" aria-label="${esc(T[k].n)}"><span class="qti" aria-hidden="true">${T[k].e}</span><small>${esc(T[k].n.split(/ y | \(/)[0])}</small></button>`).join("")}</div>
+  <div class="qt" role="radiogroup" aria-label="¿Qué has recogido?">${TON.map(k=>`<button type="button" role="radio" data-k="${k}" style="--c:${T[k].c}" aria-label="${esc(T[k].n)}"><span class="qti" aria-hidden="true">${T[k].e}</span><small>${esc(T[k].n.split(/ y | \(| de cocina| usad/)[0])}</small></button>`).join("")}</div>
   <div class="qkw"><div class="qkr"><button type="button" class="kb" data-qd="-0.5" aria-label="Medio kilo menos">−</button><label class="qkin"><input class="qkg" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Kilos"><span>kg</span></label><button type="button" class="kb" data-qd="0.5" aria-label="Medio kilo más">+</button></div>
   <div class="qps">${[0.5,1,2,5,10].map(v=>`<button type="button" data-qp="${v}">${fmt(v)}</button>`).join("")}</div></div>
+  <div class="qbg"><span class="qbl">Sin báscula, por bolsas:</span><div class="qbs"></div></div>
   <div class="qre" hidden><span id="${b.id||"q"}rel">¿Qué va a pasar con la electrónica?</span><div class="qreb" role="radiogroup" aria-labelledby="${b.id||"q"}rel"><button type="button" role="radio" data-re="0">Se recicla</button><button type="button" role="radio" data-re="1">Se reutiliza o repara</button></div></div>
   ${(`<div class="qsel"><label><span class="qgl"></span><select class="qg"></select></label><label><span>Zona</span><select class="qz"></select></label></div>`)}
   <div class="qact"><button type="button" class="btn qsv"><span>Guardar registro</span></button>${(`<button type="button" class="qqr" aria-label="Escanear el QR del contenedor"><span aria-hidden="true">🔳</span></button>`)}</div><div class="qrec" aria-live="polite"></div>`;
   b.addEventListener("click",e=>{const x=e.target.closest("button");if(!x)return;const i=b.querySelector(".qkg");
    if(x.dataset.re){WQK.re=x.dataset.re==="1";$$(".qform").forEach(qSync);return}
-   if(x.dataset.k){WQK.t=x.dataset.k;WQK.re=false;$$(".qform").forEach(qSync);vib(6);return}
-   if(x.dataset.qp){i.value=String(x.dataset.qp).replace(".",",");i.classList.remove("bad");return}
-   if(x.dataset.qd){const v=parseFloat(i.value.replace(",","."));i.value=String(Math.max(.5,Math.round(((isNaN(v)?0:v)+ +x.dataset.qd)*10)/10)).replace(".",",");return}
+   if(x.dataset.qb){/* v49 · suma el peso estimado de una bolsa, un cubo o una unidad */
+     const v=WQK.est?parseFloat(i.value.replace(",","."))||0:0;i.value=String(Math.round((v+ +x.dataset.qb)*10)/10).replace(".",",");WQK.est=true;i.classList.remove("bad");vib(6);return}
+   if(x.dataset.k){if(WQK.est){i.value="";WQK.est=false}WQK.t=x.dataset.k;WQK.re=false;$$(".qform").forEach(qSync);vib(6);return}
+   if(x.dataset.qp){WQK.est=false;i.value=String(x.dataset.qp).replace(".",",");i.classList.remove("bad");return}
+   if(x.dataset.qd){WQK.est=false;const v=parseFloat(i.value.replace(",","."));i.value=String(Math.max(.5,Math.round(((isNaN(v)?0:v)+ +x.dataset.qd)*10)/10)).replace(".",",");return}
    if(x.classList.contains("qsv"))qSave2(b);if(x.classList.contains("qqr")){qlClose();$("#rsc").click()}});
+  b.querySelector(".qkg").addEventListener("input",()=>{WQK.est=false});
   b.querySelector(".qkg").addEventListener("keydown",e=>{if(e.key==="Enter")qSave2(b)});
   b.addEventListener("change",e=>{if(e.target.classList.contains("qg")){R.c=e.target.value;S.set("ep_rc",R.c)}if(e.target.classList.contains("qz")){R.z=e.target.value;S.set("ep_rz",R.z)}$$(".qform").forEach(qSync)})}
  b.classList.add("qform");qSync(b)}
-function qSync(b){b.querySelectorAll(".qt button").forEach(x=>{const on=x.dataset.k===WQK.t;x.classList.toggle("on",on);x.setAttribute("aria-checked",String(on))});
+/* v49 · Pesos orientativos para quien no tiene báscula: kilos por litro de 13-anotar-qr.js (o los calibrados en Ajustes).
+   SUPOSICIÓN: un palé europeo pesa unos 25 kg y un neumático de coche, unos 8 kg y un saco de obra, unos 25 kg. */
+const QUN={madera:[["Palé",25]],neumaticos:[["Neumático",8]],escombros:[["Saco de obra",25]],aceite:[["Garrafa 5 L",4.5],["Bidón 25 L",22.5]],pilas:[],metal:[],electronica:[],toner:[],bombillas:[],quimicos:[],voluminosos:[],sanitario:[]};
+function qBolsas(t){return QUN[t]||[["Bolsa 30 L",30],["Saco 100 L",100],["Cubo 240 L",240]].map(([n,l])=>[n,r1(l*kgL(t))])}
+function qSync(b){const bg=b.querySelector(".qbg");if(bg){const B=typeof r1==="function"?qBolsas(WQK.t):[];bg.hidden=!B.length;bg.querySelector(".qbl").textContent=QUN[WQK.t]?"Sin báscula:":"Sin báscula, por bolsas:";
+  bg.querySelector(".qbs").innerHTML=B.map(([n,k])=>`<button type="button" data-qb="${k}">+ ${n}<small>≈ ${fmt(k)} kg</small></button>`).join("")}
+ const qs=b.querySelector(".qsel");if(qs){const g1=CLASES.length<2,z1=ZONAS.length<2;qs.hidden=g1&&z1;qs.children[0].hidden=g1;qs.children[1].hidden=z1}
+ b.querySelectorAll(".qt button").forEach(x=>{const on=x.dataset.k===WQK.t;x.classList.toggle("on",on);x.setAttribute("aria-checked",String(on))});
  const re=b.querySelector(".qre");if(re){re.hidden=WQK.t!=="electronica";re.querySelectorAll("[data-re]").forEach(x=>{const on=(x.dataset.re==="1")===!!WQK.re;x.classList.toggle("on",on);x.setAttribute("aria-checked",String(on))})}
  const g=b.querySelector(".qg"),z=b.querySelector(".qz");if(g){g.innerHTML=CLASES.map(c=>`<option${c===R.c?" selected":""}>${esc(c)}</option>`).join("");b.querySelector(".qgl").textContent=GL}
  if(z)z.innerHTML=ZONAS.map(c=>`<option${c===R.z?" selected":""}>${esc(c)}</option>`).join("");
  const t=qToday();b.querySelector(".qtn2").innerHTML=`<b>${t.n}</b> ${t.n===1?"registro":"registros"} hoy`;b.querySelector(".qtk").innerHTML=`<b>${fmt(t.kg)}</b> kg`;
- const L=recs.slice(0,3),qr=b.querySelector(".qrec");if(qr)qr.innerHTML=L.length?`<span class="qrh">Últimos</span>`+L.map(r=>`<span class="qri" style="--c:${(T[r.tipo]||T.resto).c}"><i aria-hidden="true"></i><b>${fmt(r.kg)} kg</b> ${esc((T[r.tipo]||{n:r.tipo}).n.split(/ y | \(/)[0])}<small>${qAgo(r.ts)}</small></span>`).join(""):`<span class="qrh">Aún no hay registros. ¡Anota el primero!</span>`}
+ const L=recs.slice(0,3),qr=b.querySelector(".qrec");if(qr)qr.innerHTML=L.length?`<span class="qrh">Últimos</span>`+L.map(r=>`<span class="qri" style="--c:${(T[r.tipo]||T.resto).c}"><i aria-hidden="true"></i><b>${fmt(r.kg)} kg</b> ${esc((T[r.tipo]||{n:r.tipo}).n.split(/ y | \(| de cocina| usad/)[0])}<small>${qAgo(r.ts)}</small></span>`).join(""):`<span class="qrh">Aún no hay registros. ¡Anota el primero!</span>`}
 function qAgo(ts){const m=Math.round((Date.now()-ts)/6e4);return m<1?"ahora":m<60?"hace "+m+" min":m<1440?"hace "+Math.round(m/60)+" h":new Date(ts).toLocaleDateString("es",{day:"numeric",month:"short"})}
 function qSave2(b){const i=b.querySelector(".qkg"),raw=i.value.trim().replace(",","."),kg=parseFloat(raw);
  if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>10000){i.classList.add("bad");i.closest(".qkr").animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:260,iterations:2});toast("Escribe los kilos, por ejemplo 2,5");i.focus();return}
- i.classList.remove("bad");i.value="";const t=WQK.t,it={id:rid(),ts:Date.now(),clase:R.c,zona:R.z,tipo:t,kg,reuse:t==="electronica"&&!!WQK.re,est:false},sv=b.querySelector(".qsv");fx(sv);
+ i.classList.remove("bad");i.value="";const t=WQK.t,it={id:rid(),ts:Date.now(),clase:R.c,zona:R.z,tipo:t,kg,reuse:t==="electronica"&&!!WQK.re,est:!!WQK.est},sv=b.querySelector(".qsv");fx(sv);
  sv.classList.add("ok");sv.querySelector("span").textContent="✓ Guardado";setTimeout(()=>{sv.classList.remove("ok");sv.querySelector("span").textContent="Guardar registro"},1400);
  const tile=b.querySelector(`.qt [data-k="${t}"]`);if(tile&&!calm)tile.animate([{transform:"translateY(-3px) scale(1)"},{transform:"translateY(-18px) scale(1.18) rotate(-8deg)"},{transform:"translateY(-3px) scale(1)"}],{duration:520,easing:"cubic-bezier(.3,1.5,.5,1)"});
- if(cloud()){cloudAdd(it)}else{recs.unshift(it);saveLocal();rsum();home();const c=co2(it);toast("✓ "+fmt(kg)+" kg de "+T[t].n.toLowerCase()+(c>0?" · "+fmt(c)+" kg CO2 evitados":""))}
- WQK.re=false;$$(".qform").forEach(qSync);if(b.closest(".qlm"))setTimeout(qlClose,700)}
+ if(cloud()){cloudAdd(it)}else{recs.unshift(it);saveLocal();rsum();home();const c=co2(it);toast("✓ "+(it.est?"≈ ":"")+fmt(kg)+" kg de "+T[t].n.toLowerCase()+(c>0?" · "+fmt(c)+" kg CO2 evitados":""))}
+ WQK.re=false;WQK.est=false;$$(".qform").forEach(qSync);if(b.closest(".qlm"))setTimeout(qlClose,700)}
 /* Botón flotante y ventana rápida */
 function qlOpen(){let m=$("#qlm");if(!m){m=document.createElement("div");m.id="qlm";m.className="qlm";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-labelledby","qlt");
   m.innerHTML=`<div class="qlc"><div class="top"><h2 id="qlt">Anotar</h2><button type="button" class="cl" aria-label="Cerrar">×</button></div><div class="qlb"></div></div>`;document.body.appendChild(m);
@@ -154,7 +172,7 @@ function wMes(){const b=$("#w-mes");if(!b)return;const n=new Date(),M0=new Date(
  const wk=`<div class="wkb wmk" aria-label="Kilos por semana, últimas 8 semanas">${W.map((x,i)=>{const dt=new Date(x.a);return `<div class="${i===7?"now":""}" title="Semana del ${dt.getDate()}/${dt.getMonth()+1}: ${fmt(x.kg)} kg"><i style="--h:${Math.max(3,x.kg/mx*100)}%"></i><small>${i===7?"Hoy":dt.getDate()+"/"+(dt.getMonth()+1)}</small></div>`}).join("")}</div>`;
  b.innerHTML=tot>0?`<div class="wmg"><div class="wmc"><div class="wn">${fmt(tot)}<small> kg en ${MES[n.getMonth()]}</small></div>${dv===null?"":`<span class="wdv ${dv>=0?"up":"dn"}">${dv>=0?"▲":"▼"} ${Math.abs(dv)} % vs. ${MES[(n.getMonth()+11)%12]} a estas alturas</span>`}
   <div class="wstk" role="img" aria-label="Reparto por tipo: ${esc(arr.map(([k,v])=>(T[k]||T.resto).n+" "+fmt(v)+" kg").join(", "))}">${arr.map(([k,v])=>`<i style="--c:${(T[k]||T.resto).c};flex:${v}"></i>`).join("")}</div>
-  <ul class="wleg">${arr.slice(0,4).map(([k,v])=>`<li><i style="--c:${(T[k]||T.resto).c}"></i>${esc((T[k]||{n:k}).n.split(/ y | \(/)[0])}<b>${Math.round(v/tot*100)} %</b></li>`).join("")}</ul></div>
+  <ul class="wleg">${arr.slice(0,4).map(([k,v])=>`<li><i style="--c:${(T[k]||T.resto).c}"></i>${esc((T[k]||{n:k}).n.split(/ y | \(| de cocina| usad/)[0])}<b>${Math.round(v/tot*100)} %</b></li>`).join("")}</ul></div>
   <div class="wmc"><div class="wmco"><b>${fmt(c2)}</b><small> kg CO<sub>2</sub>e evitados</small></div><div class="weq">${EQV.map(([e,t,f])=>`<div><span aria-hidden="true">${e}</span><b>${fq(c2/f)}</b><small>${esc(t)}</small></div>`).join("")}</div>${wk}</div></div>`
   :`<p class="wempty">Aún no hay kilos este mes. Lo que anotes aparecerá aquí: reparto por tipo, CO2 evitado y las últimas 8 semanas.</p>${wk}`}
 function wInf(){const b=$("#w-inf");if(!b)return;const n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),L=recs.filter(r=>r.ts>=M0),s=stats(L);
@@ -168,7 +186,7 @@ function wInv(){const b=$("#w-inv");if(!b)return;const inn=INV.filter(i=>!i.sal)
 function pvr(){const pe=PER(),s=stats(pe.L),mm=(()=>{let m=monthly(6);while(m.length>2&&!m[0].n)m=m.slice(1);return m})(),mx=Math.max(1,...mm.map(x=>x.kg)),org=meta.centro||CFG.nombre||"Organización";
  $("#pv").innerHTML=`<div class="rpp"><div class="rpp-h"><small>EcoPunto · Informe de gestión de residuos</small><b>${esc(org)}</b><span>${esc(pe.lb)}${s.demo?" · incluye datos de ejemplo":""}</span></div><i class="rpp-bar"></i>
  <div class="rpp-k">${[[fmt(s.tot),"kg totales"],[fmt(s.co2),"kg CO2e evitados"],[fmt(s.sl),"kg con 2.ª vida"],[Math.round(s.pc)+" %","electrónica reutilizada"]].map(k=>`<div><b>${k[0]}</b><small>${k[1]}</small></div>`).join("")}</div>
- <div class="rpp-c"><div><h4>Por tipo</h4><div class="wstk">${s.bt.map(([k,v])=>`<i style="--c:${(T[k]||T.resto).c};flex:${v}"></i>`).join("")}</div><ul class="wleg">${s.bt.slice(0,4).map(([k,v])=>`<li><i style="--c:${(T[k]||T.resto).c}"></i>${esc((T[k]||{n:k}).n.split(/ y | \(/)[0])}<b>${s.tot?Math.round(v/s.tot*100):0} %</b></li>`).join("")}</ul></div>
+ <div class="rpp-c"><div><h4>Por tipo</h4><div class="wstk">${s.bt.map(([k,v])=>`<i style="--c:${(T[k]||T.resto).c};flex:${v}"></i>`).join("")}</div><ul class="wleg">${s.bt.slice(0,4).map(([k,v])=>`<li><i style="--c:${(T[k]||T.resto).c}"></i>${esc((T[k]||{n:k}).n.split(/ y | \(| de cocina| usad/)[0])}<b>${s.tot?Math.round(v/s.tot*100):0} %</b></li>`).join("")}</ul></div>
  <div><h4>Evolución mensual</h4><div class="rpp-m">${mm.map(x=>`<span><i style="--h:${Math.max(3,x.kg/mx*100)}%"></i><small>${x.k}</small></span>`).join("")}</div></div></div>
  <ol class="rpp-t">${["Resumen ejecutivo","Indicadores y objetivos","Impacto climático","Kilos por tipo y zona","Liga de "+GP.toLowerCase(),"Evolución mensual","Conclusiones","Anexo: detalle de registros"].map(t=>`<li>${esc(t)}</li>`).join("")}</ol></div>`}
 (function(){const s=S.get("ep_home",null);if(s&&s.o&&!s.q9){s.q9=1;const o=s.o.filter(k=>!["app","mes","inf","inv"].includes(k)),i=Math.min(2,o.length);o.splice(i,0,"app","mes");s.o=o.concat(["inf","inv"]);S.set("ep_home",s);WST=null}})();
@@ -202,7 +220,7 @@ function kioRender(){if(!KIO)return;const s=stats(),n=new Date(),M0=new Date(n.g
  ${qr?`<div class="kc kqr" style="--i:3"><p>Únete y anota</p><div class="kq">${qr}</div><span class="kcode">${esc(ORG.code)}</span></div>`:""}
  <div class="kc klg" style="--i:4"><p>Liga de ${esc(GP.toLowerCase())} · ${MES[n.getMonth()]}</p>${e.length?e.map(([c,v],i)=>`<div class="kr" style="--w:${v/mx*100}%;--d:${i*90}ms"><span>${i+1}</span><b>${esc(c)}</b><em>${fmt(v)} kg</em></div>`).join(""):"<small>Aún sin registros este mes</small>"}</div>
  <div class="kc kch" style="--i:5"><p>Evolución mensual</p><div class="kbars">${mm.map((x,i)=>`<span><em>${fmt(x.kg)}</em><i style="--h:${Math.max(2,x.kg/mmx*100)}%;--d:${i*80}ms"></i><small>${x.k.split(" ")[0]}</small></span>`).join("")}</div></div>
- <div class="kc klast" style="--i:6"><p>Últimas recogidas</p>${last.length?`<ul>${last.map(r=>`<li style="--c:${(T[r.tipo]||T.resto).c}"><i></i><b>${fmt(r.kg)} kg</b><span>${esc((T[r.tipo]||{n:r.tipo}).n.split(/ y | \(/)[0])} · ${esc(r.clase)}</span><em>${ago(r.ts)}</em></li>`).join("")}</ul>`:"<small>Todavía no hay recogidas</small>"}</div>
+ <div class="kc klast" style="--i:6"><p>Últimas recogidas</p>${last.length?`<ul>${last.map(r=>`<li style="--c:${(T[r.tipo]||T.resto).c}"><i></i><b>${fmt(r.kg)} kg</b><span>${esc((T[r.tipo]||{n:r.tipo}).n.split(/ y | \(| de cocina| usad/)[0])} · ${esc(r.clase)}</span><em>${ago(r.ts)}</em></li>`).join("")}</ul>`:"<small>Todavía no hay recogidas</small>"}</div>
  <div class="kc ktip" style="--c:${t.c};--i:7"><p>¿Sabías que…?</p><b>${esc(t.n)}</b><span>${esc(t.t)}</span></div>
  </section><footer class="kft"><span>Se actualiza solo cada 15 segundos</span><span>Esc o × para salir</span></footer>`;
  KIO.querySelector(".kx").onclick=kioClose}

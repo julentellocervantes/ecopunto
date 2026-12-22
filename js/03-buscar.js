@@ -11,7 +11,9 @@ const MATER=[[/\b(metalic[oa]s?|hierro|acero|inox|inoxidable|chapa|cobre|laton)\
 /* v48 · Un parecido solo se da por bueno si es una errata clara; si no, se pregunta antes de enseñar un destino */
 const fzClaro=(r,txt)=>!r.fz||(r.d<=1&&r.k.length>=6&&norm(txt).split(" ").length<=r.k.split(" ").length);
 function classify(txt){const n=norm(txt);if(!n)return null;let best=null,bl=0;
- for(const [k,id] of KWX){if(k.length>bl&&new RegExp("(^| )"+reEsc(k)+"(s|es)?( |$)").test(n)){best={id,k};bl=k.length}}
+ /* v49 · También con cada palabra en singular: «cajas de zapatos» = «caja de zapatos» */
+ const ns=n.split(" ").map(sing).join(" ");
+ for(const [k,id] of KWX){if(k.length>bl&&(new RegExp("(^| )"+reEsc(k)+"(s|es)?( |$)").test(n)||new RegExp("(^| )"+reEsc(k.split(" ").map(sing).join(" "))+"( |$)").test(ns))){best={id,k};bl=k.length}}
  const mt=MATER.find(([re])=>re.test(n));if(best&&best.k==="caja"&&mt)best={id:mt[1],k:n};
  if(best){if(AMB[best.k])return{amb:best.k};return best}
  if(AMB[n]||AMB[sing(n)])return{amb:AMB[n]?n:sing(n)};

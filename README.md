@@ -44,6 +44,18 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v49 · Comercios
+
+Preparada para negocios pequeños de muchos tipos. Probada simulando un mes en 40 empresas distintas.
+
+- **Alta por tipo de negocio** (25: bar, panadería, carnicería, peluquería, farmacia, clínica, taller de coches, reformas…). Cada uno llega con sus residuos, grupos, zonas y objetivo. Los kilos por persona son una suposición orientativa.
+- **Equipos de hasta 5 personas:** sin departamentos ni zonas. Se salta ese paso del alta, no se pregunta al anotar y no se ven liga ni retos.
+- **Sin báscula:** en Inicio se suma una bolsa, un saco, un cubo, un palé o un neumático, y el registro queda como estimado.
+- **Tipos nuevos opcionales:** restos de carne y pescado, neumáticos, residuos sanitarios y escombros. Necesita `supabase/v49_comercios.sql` **antes** de publicar.
+- **Avisos:** si un negocio cierra un día fijo entre semana, ese día no cuenta como retraso (con dos semanas de datos). Parado, tampoco se sugiere otro objetivo.
+- **Cumplimiento:** las fracciones que solo salen de vez en cuando no restan si no han aparecido, y hay notas según el negocio.
+- **Buscador:** vocabulario de comercios, y entiende plurales en medio («cajas de zapatos»).
+
 ## v48 · Lo que falló al simular cinco empresas
 
 Se simuló un mes de uso en una gestoría, un hotel, un taller, una consultora y tres tiendas. Esto es lo que se arregló:

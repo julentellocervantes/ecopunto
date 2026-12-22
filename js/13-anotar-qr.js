@@ -8,7 +8,7 @@ const litName=l=>{const x=LITROS.find(y=>y[2]==l);return x?x[1]:l+" L"};
 /* kg por litro de residuo suelto, sin compactar. SUPOSICIÓN: valores orientativos
    a partir de tablas de conversión volumen-peso (EPA 2016 y similares).
    Cada organización puede calibrarlos pesando una papelera llena. */
-const DENS={papel:.09,envases:.03,vidrio:.35,organico:.55,pilas:1.2,electronica:.25,toner:.15,bombillas:.1,quimicos:.8,metal:.3,madera:.2,aceite:.9,textil:.15,voluminosos:.1,resto:.12};
+const DENS={papel:.09,envases:.03,vidrio:.35,organico:.55,pilas:1.2,electronica:.25,toner:.15,bombillas:.1,quimicos:.8,metal:.3,madera:.2,aceite:.9,textil:.15,voluminosos:.1,animal:.6,neumaticos:.1,sanitario:.12,escombros:1.2,resto:.12};
 const kgL=t=>(CFG.cal&&CFG.cal[t]>0?CFG.cal[t]:DENS[t]||.1);
 const r1=n=>Math.max(.1,Math.round(n*10)/10);
 const FR=[[.25,"¼"],[.5,"½"],[.75,"¾"],[1,"Lleno"]];
@@ -44,7 +44,7 @@ function openQL(b){if(!b||!T[b.t]){toast("Este QR no es de EcoPunto");return}
  const qf=$("#qf");qf.innerHTML="";FR.forEach(([f,l])=>{const x=document.createElement("button");x.type="button";x.setAttribute("role","radio");x.setAttribute("aria-checked","false");x.style.setProperty("--f",f*100+"%");x.style.setProperty("--c",t.c);
   x.innerHTML=`<i aria-hidden="true"></i>${l}<small>≈ ${fmt(r1(binKg(b)*f))} kg</small>`;x.setAttribute("aria-label",(f===1?"Lleno":l+" lleno")+", unos "+fmt(r1(binKg(b)*f))+" kilos");
   x.onclick=()=>{QF=f;QK=false;$("#qkw").hidden=true;$$("#qf button").forEach(y=>{y.classList.toggle("sel",y===x);y.setAttribute("aria-checked",String(y===x))});vib(8);qcalc()};qf.appendChild(x)});
- const g=$("#qg"),last=S.get("ep_rc","");$("#qgl").textContent=GL;
+ const g=$("#qg"),last=CLASES.length===1?CLASES[0]:S.get("ep_rc","");$("#qgl").textContent=GL;
  g.innerHTML=(CLASES.includes(last)?"":`<option value="">Elige…</option>`)+CLASES.map(c=>`<option${c===last?" selected":""}>${esc(c)}</option>`).join("");
  $("#qre").hidden=b.t!=="electronica";if(b.t==="electronica")seg("#qres",[[false,"Reciclado"],[true,"Reutilizado o reparado"]],false,v=>qre=v);
  $("#qkw").hidden=true;$("#qk").value="";$("#qerr").textContent="";qcalc();qlSoloUI();$("#ql").hidden=false;$("#ql").scrollTop=0;setTimeout(()=>qf.firstChild.focus({preventScroll:true}),60)}
