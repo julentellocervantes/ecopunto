@@ -51,6 +51,7 @@ test("web: la calculadora recomienda plan y el formulario lo recoge", async ({ p
   await page.fill("#do", "Red Sur");
   await page.fill("#de", "ana@example.com");
   await page.check("#dok");
+  await page.hover("#dsend"); // el ratón llega antes que el clic, como en una persona: si van en el mismo milisegundo se pierde
   await page.click("#dsend");
   await expect(page.locator("#dokm")).toBeVisible();
   expect(enviado.p_data.msg).toContain("[Plan: Corporativo]");
