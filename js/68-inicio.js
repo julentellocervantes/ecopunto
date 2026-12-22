@@ -17,7 +17,7 @@ const INI_ORD=["dia","quick","cumple","mes","find","last","liga","sedes","reto",
 {const g=$("#wg");INI_ORD.slice().reverse().forEach(k=>{const w=g.querySelector(`:scope>.w[data-w="${k}"]`);if(w)g.prepend(w)});
  ["quick","mes"].forEach(k=>{const w=g.querySelector(`:scope>.w[data-w="${k}"]`);if(w)w.dataset.fijo="1"})}
 /* Ancho en columnas (24): lo que se rellena o se compara necesita sitio; el cierre es estrecho, como un tique */
-tbDef("ini").w=e=>({quick:2,mes:2,mapa:MAP&&MAP.pl.length?2:1,bins:2,app:2}[e.dataset.w]||(e.dataset.w==="find"&&$("#out")&&$("#out").children.length?2:1));
+tbDef("ini").w=e=>({quick:2,mes:2,mapa:MAP&&MAP.pl.length?2:1,bins:2,app:2}[e.dataset.w]||1);
 /* Una vez: el Inicio nuevo para todos. Quien lo tenía a su gusto puede recuperarlo en Personalizar */
 function iniPon(){const s=wState(),ini=Object.keys(TBP).filter(k=>k.indexOf("ini")===0),nadie=wIds().filter(k=>!INI_ORD.includes(k));if(s.q51)return;
  if(s.pre||s.o.length||ini.length)s.antes={o:s.o,h:s.eq||s.h,pre:s.pre||"",tb:Object.fromEntries(ini.map(k=>[k,TBP[k]]))};
@@ -61,11 +61,14 @@ function iniHoy(t){if(!recs.length)return[];
 /* ---------- 3. Anotar: lo que más usáis, delante ---------- */
 /* Orden de los residuos: por uso en los últimos 60 días. Se rehace como mucho una vez por semana, para que cada uno siga
    en el sitio que la mano ya conoce */
+/* Sin uso que mirar: los cinco contenedores de siempre, luego lo propio del negocio (la carne de una carnicería, el metal de
+   un taller) y al final lo que sale de vez en cuando */
+function iniBase(){const c=k=>["papel","envases","vidrio","organico","resto"].includes(k)?0:EXTRA.includes(k)?1:2;return TON.map((k,i)=>[k,i]).sort((a,b)=>c(a[0])-c(b[0])||a[1]-b[1]).map(x=>x[0])}
 function iniTipos(){const w=wkStart(Date.now()),g=S.get("ep_qo",null);
  if(g&&g.w===w&&Array.isArray(g.o)&&TON.every(k=>g.o.includes(k)))return g.o.filter(k=>TON.includes(k));
  const d=Date.now()-60*DAY,N={};let n=0;for(const r of recs)if(r.ts>=d){N[r.tipo]=(N[r.tipo]||0)+1;n++}
- if(n<10)return TON.slice();
- const o=TON.map((k,i)=>[k,i]).sort((a,b)=>(N[b[0]]||0)-(N[a[0]]||0)||a[1]-b[1]).map(x=>x[0]);S.set("ep_qo",{w,o});return o}
+ if(n<10)return iniBase();
+ const o=iniBase().map((k,i)=>[k,i]).sort((a,b)=>(N[b[0]]||0)-(N[a[0]]||0)||a[1]-b[1]).map(x=>x[0]);S.set("ep_qo",{w,o});return o}
 const QMAX={mv:8,pc:10};/* dos filas en el móvil (4 × 2) y en el ordenador (5 × 2) */
 /* Los kilos rápidos, a la medida de lo que se suele anotar de ese residuo */
 const QESC=[[.5,1,2,5,10],[1,2,5,10,20],[5,10,15,20,30],[10,20,30,40,50],[25,50,75,100,150],[50,100,200,300,500]];

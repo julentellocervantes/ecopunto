@@ -4,8 +4,9 @@ function ejPinta(){ejSet();$("#ex").replaceChildren(...EJ.map(x=>{const b=docume
 ejPinta();
 let FORCE=null;const toRes=()=>$("#out").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"});
 let PHOTO=null;/* {url,obj,conf,via,alt} si el resultado viene de una foto */
-/* Un contenedor con su color de verdad y su dibujo: en la respuesta y en el alta */
-const cubo=k=>`<span class="alb${tc(T[k].c)==="#fff"?"":" albc"}" style="--b:${T[k].c}"><svg class="bin" viewBox="0 0 30 36" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span aria-hidden="true">${T[k].e}</span></span>`;
+/* Un contenedor con su color de verdad y su dibujo: en la respuesta y en el alta. Los medicamentos y el cristal de ventana se
+   buscan, pero no se anotan: están en CAT y no en T */
+const cubo=k=>{const t=CAT[k]||T[k];return`<span class="alb${tc(t.c)==="#fff"?"":" albc"}" style="--b:${t.c}"><svg class="bin" viewBox="0 0 30 36" aria-hidden="true"><rect class="tr" x="11" y="3" width="8" height="8" rx="1"/><path class="bd" d="M5 14h20l-2 19.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 7 33.5z"/><rect class="lid" x="3" y="8" width="24" height="5" rx="1.5"/></svg><span aria-hidden="true">${t.e}</span></span>`};
 /* El destino solo se repite cuando dice algo más que el nombre del contenedor */
 function card(id,extra){const t=CAT[id];return `<div class="box res" style="--c:${t.c};--tc:${tc(t.c)}">${extra||""}<div class="rcab">${cubo(id)}<div><span class="tag">${esc(t.cont)}</span><h2>${esc(t.n)}</h2></div></div><dl class="kv">${norm(t.d).startsWith(norm(t.cont))?"":`<dt>Destino</dt><dd>${esc(t.d)}</dd>`}<dt>Vaciado</dt><dd>${esc(t.f)}</dd>${sinGrupos()?"":`<dt>Responsable</dt><dd>${esc(t.r)}</dd>`}</dl><div class="tip" id="tp"></div></div>`}
 function pick(id){FORCE=id;show();FORCE=null;toRes()}

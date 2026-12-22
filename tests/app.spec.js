@@ -6,8 +6,10 @@ test("la app abre por primera vez sin errores", async ({ page }) => {
   await page.goto("/index.html");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await expect(page.locator("#intro")).toBeVisible();
-  await page.waitForTimeout(800);
+  // v51 · la portada se va sola y deja la bienvenida, con cuatro negocios para probar
+  await expect(page.locator("#wl")).toBeVisible();
+  await expect(page.locator("#wejs .ej")).toHaveCount(4);
+  await expect(page.locator("#intro")).toHaveCount(0);
   await sinErrores(err);
 });
 

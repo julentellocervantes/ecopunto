@@ -1,0 +1,243 @@
+// v51: la app, más clara para empresas y comercios
+const { test, expect } = require("@playwright/test");
+const AxeBuilder = require("@axe-core/playwright").default;
+const { vigilar, abrirEmpresa, sinErrores } = require("./ayuda");
+const { nubeFalsa } = require("./nube");
+
+const AHORA = new Date("2026-03-17T19:00:00+01:00"), DIA = 864e5; // martes por la tarde
+const TIENDA = { v: 1, tp: "emp", nombre: "Frutería Carmen", sec: "tienda", neg: "fruteria", ex: ["madera"], off: ["toner", "quimicos"], zonas: ["Local"], grupos: ["Equipo"] };
+const HOTEL = { v: 1, tp: "emp", nombre: "Hotel Miramar", sec: "hosteleria", neg: "hotel", ex: ["aceite"], off: [], zonas: ["Cocina", "Plantas"], grupos: ["Cocina", "Pisos"] };
+const DE_TIENDA = [["organico", 9], ["papel", 6], ["resto", 3]].map(([t, kg]) => [t, kg, "Equipo", "Local"]);
+/** Lo mismo cada día que se abre (todos menos el domingo), desde hace `dias` hasta ayer */
+const rutina = (dias, reglas = DE_TIENDA, { falta = [], est = false } = {}) => {
+  const L = [];
+  for (let i = 1; i <= dias; i++) {
+    const t = +AHORA - i * DIA; if (new Date(t + 36e5).getUTCDay() === 0 || falta.includes(i)) continue;
+    reglas.forEach(([tipo, kg, clase, zona], j) => L.push({ id: `r${i}x${j}`, ts: t + j, tipo, kg, clase, zona, reuse: false, est }));
+  }
+  return L;
+};
+const abrir = async (page, { cfg = TIENDA, R = rutina(20), extra = {} } = {}) => {
+  await page.clock.setFixedTime(AHORA);
+  await abrirEmpresa(page, { extra: { ep_cfg: cfg, ep_recs: R, ep_biz: { pers: cfg === TIENDA ? 3 : 45 }, ep_goal: 400, ep_plan: { id: "empresa", ini: "2026-01-01", src: "mano" }, ...extra } });
+};
+const hoy = page => page.evaluate(() => recs.filter(r => r.ts >= new Date(Date.now()).setHours(0, 0, 0, 0)).map(r => [r.tipo, r.kg, r.est]).sort());
+const cierre = page => page.locator('#wg>.w[data-w="dia"]');
+const ve = (page, v) => page.evaluate(v => ["carp", "ges", "inf", "esg"].includes(v) ? cpAbre(v) : (tab(3), setView(v)), v);
+
+/* ---------- Cierre del día ---------- */
+
+test("cierre del día: lo de siempre sale puesto, se corrige, se cierra con un toque y se puede deshacer", async ({ page }) => {
+  const err = vigilar(page); await abrir(page); const w = cierre(page);
+  await expect(w.locator("#tktot")).toHaveText("18 kg");
+  await w.locator('li[data-k="organico"] .tkq input').fill("12,5");
+  await w.locator('li[data-k="resto"] input[type=checkbox]').uncheck();
+  await expect(w.locator("#tktot")).toHaveText("18,5 kg");
+  await w.getByRole("button", { name: "Cerrar el día" }).click();
+  await expect(w).toContainText("Hoy está anotado");
+  // lo escrito a mano es un peso; lo que nadie ha tocado es un cálculo, y se guarda como tal
+  expect(await hoy(page)).toEqual([["organico", 12.5, false], ["papel", 6, true]]);
+  await expect(page.locator("#p1 h1")).toContainText("18,5 kg");
+  await w.getByRole("button", { name: "Deshacer" }).click();
+  await expect(w.getByRole("button", { name: "Cerrar el día" })).toBeVisible();
+  expect(await hoy(page)).toEqual([]); await sinErrores(err);
+});
+
+test("un día olvidado se ve en el calendario y se cierra desde ahí, con su fecha", async ({ page }) => {
+  await abrir(page, { R: rutina(20, DE_TIENDA, { falta: [4] }) }); const w = cierre(page); // el viernes 13
+  await w.getByRole("button", { name: "Viernes 13: sin anotar" }).click();
+  await expect(w.getByRole("heading")).toHaveText("Cierre del viernes 13");
+  await w.getByRole("button", { name: "Cerrar el día" }).click();
+  await expect(w.getByRole("button", { name: "Viernes 13: anotado" })).toBeVisible();
+  expect(await page.evaluate(() => recs.filter(r => new Date(r.ts).getDate() === 13).map(r => r.tipo).sort())).toEqual(["organico", "papel", "resto"]);
+  expect(await hoy(page)).toEqual([]);
+  // un día que no se abre no cuenta como olvidado
+  await w.getByRole("button", { name: "Hoy no abrimos" }).click();
+  await expect(w).toContainText("Hoy no abrís"); await w.getByRole("button", { name: "Sí abrimos" }).click();
+  await expect(w.getByRole("button", { name: "Cerrar el día" })).toBeVisible();
+});
+
+test("sin costumbre todavía no se inventa nada: dice cuántos días faltan", async ({ page }) => {
+  await abrir(page, { R: rutina(3) }); const w = cierre(page); // sábado, lunes: dos días
+  await expect(w).toContainText("Con 5 días anotados, aquí saldrá lo de siempre"); await expect(w).toContainText("Lleváis 2.");
+  await expect(w.locator("#tkok")).toHaveCount(0);
+});
+
+test("con departamentos, cada uno cierra lo suyo", async ({ page }) => {
+  const R = rutina(20, [["organico", 30, "Cocina", "Cocina"], ["resto", 14, "Pisos", "Plantas"]]);
+  await abrir(page, { cfg: HOTEL, R }); const w = cierre(page), chip = n => w.locator(".tkg button", { hasText: n });
+  await expect(chip("Cocina")).toHaveAttribute("aria-pressed", "true"); await expect(w.locator("#tktot")).toHaveText("30 kg");
+  await w.locator("#tkok").click();
+  await expect(chip("Cocina")).toHaveClass("ok"); // y pasa al que falta
+  await expect(chip("Pisos")).toHaveAttribute("aria-pressed", "true"); await expect(w.locator("#tktot")).toHaveText("14 kg");
+  await w.locator("#tkok").click(); await expect(w).toContainText("Hoy está anotado");
+  expect(await page.evaluate(() => recs.slice(0, 2).map(r => r.clase + " " + r.kg).sort())).toEqual(["Cocina 30", "Pisos 14"]);
+});
+
+/* ---------- Bienvenida, ejemplos y alta ---------- */
+
+test("la bienvenida abre la app con un negocio como el vuestro", async ({ page }) => {
+  const err = vigilar(page);
+  await page.addInitScript(() => { try { sessionStorage.setItem("ep_intro", "1"); } catch (e) {} });
+  await page.goto("/index.html"); await expect(page.locator("#wejs .ej")).toHaveCount(4);
+  await page.locator("#wejs .ej", { hasText: "Hotel" }).click();
+  await expect(page.locator("#demob")).toContainText("Un hotel con 45 personas. Los datos son inventados.");
+  expect(await page.evaluate(() => ({ n: CFG.nombre, muchas: recs.length > 200, ids: recs.every(r => r.id[0] === "s"), carpeta: cpData().tot > 3 }))).toEqual({ n: "Hotel (demo)", muchas: true, ids: true, carpeta: true });
+  await page.click("#demoot"); await page.locator('[role=dialog] .ej', { hasText: "Tienda" }).click();
+  await expect(page.locator("#demob")).toContainText("Una frutería con 3 personas");
+  expect(await page.evaluate(() => CLASES.length)).toBe(1); await sinErrores(err);
+});
+
+test("alta: el negocio se elige con botones y salen sus contenedores; departamentos y zonas, con un toque", async ({ page }) => {
+  const err = vigilar(page);
+  await page.addInitScript(() => { try { sessionStorage.setItem("ep_intro", "1"); } catch (e) {} });
+  await page.goto("/index.html"); await page.click("#enter2"); await expect(page.locator("#obn")).toBeFocused();
+  await expect(page.locator("#alcub")).toBeHidden(); await page.fill("#obn", "Bar Lolita"); await expect(page.locator("#alrot")).toHaveText("Bar Lolita");
+  await page.locator("#obsec button").first().click(); await page.locator('#alneg [data-n="restaurante"]').click(); await page.fill("#obpe", "9");
+  const cubos = page.locator("#alcub li"); await expect(cubos.filter({ hasText: "Aceite" })).toHaveCount(1); await expect(cubos.filter({ hasText: "Tóner" })).toHaveCount(0);
+  await expect(page.locator("#almeta")).toContainText("Objetivo para empezar"); await page.click("#obf");
+  const g = page.locator('.alq[data-k="g"]'), z = page.locator('.alq[data-k="z"]'), n = await g.locator(".alcl li").count(), quitado = await g.locator(".alcl li span").nth(1).innerText();
+  await g.locator(".alcl button").nth(1).click(); await expect(g.locator(".alcl li")).toHaveCount(n - 1);
+  await expect(g.locator(".alsug button").first()).toHaveText("+ " + quitado); // lo quitado se recupera con un toque
+  await z.locator(".aladd input").fill("Sótano"); await z.locator(".aladd input").press("Enter"); await expect(z.locator(".alcl li").last()).toContainText("Sótano");
+  await page.click("#obf"); await Promise.all([page.waitForEvent("load"), page.click("#obf")]);
+  await page.waitForFunction(() => typeof CFG !== "undefined" && CFG.nombre === "Bar Lolita" && typeof TON !== "undefined");
+  const c = await page.evaluate(() => ({ g: CFG.grupos.length, z: CFG.zonas.slice(-1)[0], neg: CFG.neg, aceite: TON.includes("aceite"), toner: TON.includes("toner"), pers: BIZ.pers }));
+  expect(c).toEqual({ g: n - 1, z: "Sótano", neg: "restaurante", aceite: true, toner: false, pers: 9 }); await sinErrores(err);
+});
+
+/* ---------- Balance y carpeta ---------- */
+
+test("Balance: se toca un mes y las cifras pasan a ser de ese mes", async ({ page }) => {
+  await abrir(page, { R: rutina(60) }); await ve(page, "res");
+  const m = page.locator("#bm .bmb"); await expect(m).toHaveCount(3); // de enero a marzo: antes no hay nada
+  const kg = () => page.evaluate(() => new Promise(r => setTimeout(() => r($("#s1").textContent), 900)));
+  await expect(page.locator("#btodo")).toBeHidden(); const todo = await kg();
+  await m.nth(1).click(); await expect(m.nth(1)).toHaveAttribute("aria-pressed", "true"); await expect(page.locator("#bper")).toHaveText(/Febrero de 2026/);
+  expect(await kg()).toBe("432"); // 24 días abiertos de 18 kg
+  await page.click("#btodo"); await expect(m.nth(1)).toHaveAttribute("aria-pressed", "false"); expect(await kg()).toBe(todo);
+});
+
+test("la liga cuenta lo que se separa: quien más resto hace no va primero", async ({ page }) => {
+  await abrir(page, { cfg: HOTEL, R: rutina(15, [["resto", 60, "Pisos", "Plantas"], ["papel", 4, "Pisos", "Plantas"], ["organico", 20, "Cocina", "Cocina"]]) });
+  await ve(page, "cla"); await expect(page.locator("#lg .lgrow, #lg .rec").first()).toContainText("Cocina");
+});
+
+test("cada vista de Balance y de Carpeta enseña solo lo suyo", async ({ page }) => {
+  await abrir(page, { cfg: HOTEL, R: rutina(40, [["organico", 30, "Cocina", "Cocina"], ["resto", 14, "Pisos", "Plantas"]]) });
+  for (const v of ["res", "dir", "cla", "carp", "ges", "inf", "esg"]) {
+    await ve(page, v);
+    const mal = await page.evaluate(v => [...document.querySelectorAll("#p4 [data-s]")].filter(x => x.checkVisibility() && !x.dataset.s.split(/\s+/).includes(v)).map(x => x.id || x.className), v);
+    expect(mal, "de más en " + v).toEqual([]);
+  }
+  await expect(page.locator("#pv")).toBeHidden(); await ve(page, "inf"); await expect(page.locator("#pv")).toBeVisible();
+});
+
+test("la carpeta se pone al día al anotar, sin recargar", async ({ page }) => {
+  await abrir(page, { R: [] }); await ve(page, "carp"); const b = page.locator("#dircum");
+  await expect(b).toContainText("Aún no hay recogidas de los últimos 12 meses");
+  await page.evaluate(() => { tab(1); recs.unshift({ id: "n1", ts: Date.now(), tipo: "papel", kg: 4, clase: "Equipo", zona: "Local" }); saveLocal(); home(); });
+  await ve(page, "carp"); await expect(b).not.toContainText("Aún no hay recogidas");
+});
+
+test("con una cuenta, la carpeta es la de la organización; quien solo anota no la ve", async ({ page, context, browser, baseURL }) => {
+  const err = vigilar(page), CU = { email: "ana@ejemplo.com", password: "clave-larga-1" }, R = rutina(20, [["organico", 30, "Cocina", "Cocina"], ["resto", 14, "Pisos", "Plantas"]]);
+  const filas = R.map((r, i) => ({ id: "00000000-0000-4000-8000-" + String(i).padStart(12, "0"), client_id: r.id, ts: new Date(r.ts + (Date.now() - AHORA)).toISOString(), grp: r.clase, zona: r.zona, tipo: r.tipo, kg: r.kg, reuse: false, est: false }));
+  const N = await nubeFalsa(context, { cuentas: [CU], orgs: [{ code: "HOTEL1", name: "Hotel Miramar", duenos: [CU.email], groups: HOTEL.grupos, zones: HOTEL.zonas, goal: 900, plan: "empresa", plan_status: "active" }], xs: { HOTEL1: { v: 1, sedes: [], retos: [], ex: ["aceite"], mis: [], neg: { s: "hosteleria", n: "hotel", off: [] } } }, recs: { HOTEL1: filas } });
+  const limpio = p => p.addInitScript(() => { try { sessionStorage.setItem("ep_intro", "1"); localStorage.setItem("ep_tour", "1"); } catch (x) {} });
+  const listo = p => p.waitForFunction(() => document.readyState === "complete" && typeof ORG !== "undefined" && ORG && ORG.acc && recs.length > 0);
+  await limpio(page); await page.goto("/index.html?entrar=1"); await page.fill("#cue", CU.email); await page.fill("#cup", CU.password); await page.click("#cub"); await listo(page);
+  await ve(page, "carp"); await expect(page.locator("#dircum")).toContainText("Recogidas de los últimos 12 meses"); await expect(page.locator("#dircum")).not.toContainText("Aún no hay recogidas");
+  const c = await browser.newContext({ baseURL, serviceWorkers: "block", locale: "es-ES", timezoneId: "Europe/Madrid" }); await N.en(c); const m = await c.newPage(); await limpio(m);
+  await m.goto("/index.html?org=HOTEL1"); await listo(m);
+  await expect(cierre(m)).toBeVisible(); await expect(m.locator('#wg>.w[data-w="cumple"]')).toBeHidden(); await expect(m.locator("[data-cp]:visible")).toHaveCount(0);
+  await ve(m, "res"); await expect(m.locator("#tor")).toBeHidden(); await c.close(); await sinErrores(err);
+});
+
+test("una entrega borrada se recupera", async ({ page }) => {
+  await abrir(page, { cfg: HOTEL, extra: { ep_ges: [{ id: "g1", f: "2026-03-10", t: "organico", kg: 210, g: "Gestor Ejemplo", n: "DI-1", o: "" }] } });
+  await ve(page, "ges"); await page.locator("#gl [data-gid]").click(); await expect(page.locator("#gl [data-gid]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Deshacer" }).click(); await expect(page.locator("#gl .rec")).toContainText("DI-1");
+  expect(await page.evaluate(() => S.get("ep_ges", []).map(x => x.kg))).toEqual([210]);
+});
+
+/* ---------- Un comercio pequeño ---------- */
+
+test("sin departamentos no se habla de ligas ni de tablas de una fila", async ({ page }) => {
+  await abrir(page, { R: rutina(40) });
+  await expect(page.locator('#wg>.w[data-w="liga"]')).toBeHidden(); await ve(page, "inf");
+  const s = await page.locator("#pv").innerText(); expect(s).not.toMatch(/Liga|Kilos por zona/); expect(s).toContain("Kilos por tipo de residuo");
+  await page.evaluate(() => kioOpen()); await expect(page.locator(".kio .klg")).toContainText("Residuos de marzo"); await expect(page.locator(".kio .klg")).toContainText("Orgánico");
+});
+
+test("el modo pantalla cabe en un móvil, en un monitor y en una tele", async ({ page }) => {
+  await abrir(page, { cfg: HOTEL, R: rutina(40, [["organico", 30, "Cocina", "Cocina"], ["resto", 14, "Pisos", "Plantas"], ["vidrio", 9, "Cocina", "Cocina"]]) });
+  await page.evaluate(() => { document.documentElement.requestFullscreen = async () => {}; kioOpen(); }); // a pantalla completa no se puede cambiar el tamaño
+  for (const [width, height] of [[360, 740], [1366, 768], [1920, 1080]]) {
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(250);
+    expect(await page.evaluate(() => { const W = innerWidth; return [...document.querySelectorAll(".kio .kc, .kio .kh, .kio .kc *")].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > W + 1 || r.left < -1); }).map(e => e.className || e.tagName); }), width + " px").toEqual([]);
+  }
+});
+
+test("los avisos no se repiten ni se contradicen", async ({ page }) => {
+  await abrir(page, { R: rutina(28), extra: { ep_goal: 150 } }); // el objetivo ya está cumplido
+  const L = await page.evaluate(() => avList().map(x => x.t)); expect(new Set(L).size).toBe(L.length);
+  expect(L.filter(t => /copia|dispositivo/i.test(t)).length).toBeLessThan(2); expect(L.join(" ")).not.toMatch(/por detrás|gestor/i);
+});
+
+/* ---------- «¿Dónde va?», plan y aspecto ---------- */
+
+test("«¿Dónde va?» responde con el contenedor, a la vista y con tildes", async ({ page }) => {
+  await abrir(page); await page.fill("#q", "plat"); const s = page.locator("#sug button");
+  await expect(s.filter({ hasText: "plátano" })).toHaveCount(1);
+  const w = page.locator('#wg>.w[data-w="find"]'), x0 = (await w.boundingBox()).x;
+  await page.fill("#q", "lata"); await page.press("#q", "Enter"); const r = page.locator("#out .res").first();
+  // también lo que se busca y no se anota: medicamentos, cristal de ventana…
+  expect(await page.evaluate(() => Object.keys(CAT).filter(k => { try { return !/<svg/.test(card(k)); } catch (e) { return true; } }))).toEqual([]);
+  await expect(r).toContainText("Contenedor amarillo"); await expect(r.locator(".rcab svg.bin")).toBeVisible(); await expect(r).toBeInViewport({ ratio: .5 });
+  // la tarjeta no salta a otro sitio, y el consejo sale entero
+  await page.waitForTimeout(500); expect((await w.boundingBox()).x).toBe(x0); await expect(r).toContainText("Vacía y aplasta el envase");
+});
+
+test("«Tu plan» enseña los 30 días del piloto y recomienda el plan que encaja", async ({ page }) => {
+  await abrir(page, { extra: { ep_plan: { id: "piloto", ini: "2026-03-01" } } }); await page.evaluate(() => planAbre());
+  const d = page.locator("#pldlg"); await expect(d.locator(".pldias i")).toHaveCount(30); await expect(d.locator(".pldias i.on")).toHaveCount(17);
+  await expect(d.locator(".pgplan", { hasText: "El que os encaja" })).toContainText("Esencial");
+  // con un plan ya elegido no se vuelve a vender el mismo
+  await page.evaluate(() => { xDlgClose(); planSet("empresa"); planAbre(); });
+  await expect(page.locator("#pldlg .pgrec")).toHaveCount(0);
+});
+
+test("en ninguna pantalla sale un hueco del código, ni se corta nada en un móvil de 320", async ({ page }) => {
+  test.setTimeout(90000); const err = vigilar(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const lang of ["es", "eu"]) {
+    await abrir(page, { cfg: HOTEL, R: rutina(40, [["organico", 30, "Cocina", "Cocina"], ["resto", 14, "Pisos", "Plantas"]]) });
+    await page.evaluate(l => localStorage.setItem("ep_lang", l), lang); await page.reload(); await page.waitForFunction(() => typeof LANG !== "undefined" && !document.getElementById("app").inert && recs.length);
+    const mira = async n => {
+      await page.waitForTimeout(120);
+      expect(await page.evaluate(() => {
+        const o = [], W = innerWidth, t = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let x;
+        while ((x = t.nextNode())) if (/\bundefined\b|\bNaN\b|\[object/.test(x.nodeValue) && !/SCRIPT|STYLE/.test(x.parentElement.tagName)) o.push("hueco: " + x.nodeValue.trim().slice(0, 40));
+        if (document.documentElement.scrollWidth > W + 1) o.push("página de " + document.documentElement.scrollWidth);
+        document.querySelectorAll("#p4 .subtabs button, .tabbar button span:last-child").forEach(b => { if (b.checkVisibility() && b.scrollWidth > b.clientWidth + 1 && b.clientWidth) o.push("cortado: " + b.textContent); });
+        return o;
+      }), lang + " · " + n).toEqual([]);
+    };
+    for (const i of [0, 1, 2]) { await page.evaluate(i => tab(i), i); await mira("sección " + i); }
+    for (const v of ["res", "dir", "cla", "sed", "carp", "ges", "inf", "esg"]) { await ve(page, v); await mira(v); }
+    await page.evaluate(() => mvOpen()); await mira("más"); await page.keyboard.press("Escape");
+    await page.evaluate(() => planAbre()); await mira("plan"); await page.evaluate(() => xDlgClose());
+  }
+  await sinErrores(err);
+});
+
+test("el tema oscuro se lee: plan, menú y carpeta", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await abrir(page, { extra: { ep_th: "noche", ep_plan: { id: "piloto", ini: "2026-02-20" } } });
+  for (const f of ["cpAbre('carp')", "planAbre()"]) {
+    await page.evaluate(f => { (0, eval)(f); }, f); await page.waitForTimeout(500);
+    const { violations } = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+    expect(violations.flatMap(v => v.nodes.map(n => n.target.join(" "))), f).toEqual([]);
+  }
+});

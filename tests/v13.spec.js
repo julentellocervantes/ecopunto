@@ -2,14 +2,18 @@
 const { test, expect } = require("@playwright/test");
 const { vigilar, abrirEmpresa, abrirAjustes, sinErrores } = require("./ayuda");
 
-test("todas las funciones se ven siempre, también con el antiguo modo sencillo guardado", async ({ page }) => {
+test("todas las funciones se ven siempre, también con el antiguo modo sencillo guardado", async ({ page, isMobile }) => {
   const err = vigilar(page);
   await abrirEmpresa(page, { demo: true, extra: { ep_adv: false } });
   await expect(page.locator("html")).not.toHaveClass(/epbasic/);
   expect(await page.evaluate(() => localStorage.getItem("ep_adv"))).toBeNull();
-  await expect(page.locator('.nv [data-t="2"]:visible').first()).toBeVisible();
+  // v51 · en el móvil, «Equipos» está en «Más»: su sitio en la barra es de la carpeta
+  if (isMobile) { await page.click("#tbmas"); await expect(page.locator(".mvov")).toContainText("Equipos"); await page.keyboard.press("Escape"); }
+  else await expect(page.locator('.nv [data-t="2"]:visible').first()).toBeVisible();
   await page.evaluate(() => tab(3));
-  for (const v of ["inf", "ges", "esg", "sed"]) await expect(page.locator(`#p4 .subtabs [data-v="${v}"]`)).toBeVisible();
+  for (const v of ["res", "dir", "cla", "sed"]) await expect(page.locator(`#p4 .subtabs [data-v="${v}"]`)).toBeVisible();
+  await page.evaluate(() => cpAbre("carp"));
+  for (const v of ["carp", "ges", "inf", "esg"]) await expect(page.locator(`#p4 .subtabs [data-v="${v}"]`)).toBeVisible();
   await abrirAjustes(page);
   await expect(page.locator("#sheet")).toBeVisible();
   await expect(page.locator("#sheet")).not.toContainText("Modo avanzado");

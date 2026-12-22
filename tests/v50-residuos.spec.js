@@ -99,7 +99,7 @@ test("con el ayuntamiento y residuos peligrosos, la carpeta pide también el ges
 test("la etiqueta de cada bidón sale con su código, sus peligros y desde cuándo se guarda", async ({ page }) => {
   const err = vigilar(page); await page.addInitScript(() => { window.print = () => { window.IMPRESO = document.getElementById("printv").innerHTML; }; });
   await taller(page, { ep_recs: [rec("a", 30, "ler130208", 90), rec("b", 12, "ler160107", 9)] });
-  await page.evaluate(() => { tab(3); setView("dir"); });
+  await page.evaluate(() => cpAbre("carp"));
   await expect(page.locator('[data-cp="etq"]')).not.toHaveClass(/cp-ok/); await page.locator('[data-cp="etq"] button').click();
   await expect(page.locator(".rpl > li").filter({ hasText: "Aceite de motor usado" }).locator("[data-on]")).toBeChecked();
   await page.fill("#rprs", "Taller Prueba S. L."); await page.fill("#rpdi", "Calle Mayor 1, Getafe"); await page.fill("#rpte", "910000000"); await page.click("#rpok");

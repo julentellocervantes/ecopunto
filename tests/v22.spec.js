@@ -10,7 +10,7 @@ test("una organización nueva ve los primeros pasos y se van marcando", async ({
   await expect(arr).toContainText("0 de 5 hechos");
   await expect(arr.locator(".arrl li")).toHaveCount(5);
   // Sin registros no se enseñan indicadores a cero ni una «previsión 0 %» en rojo
-  await expect(page.locator("#kpis .kpt")).toHaveCount(0);
+  await expect(page.locator("#w-mes")).toBeHidden();
   // Primera recogida
   await page.evaluate(() => tab(1));
   await page.locator("#rt button").first().click();
@@ -19,7 +19,8 @@ test("una organización nueva ve los primeros pasos y se van marcando", async ({
   await page.evaluate(() => go(0));
   await expect(arr).toContainText("1 de 5 hechos");
   await expect(arr.locator(".arrl li").first()).toHaveClass(/ok/);
-  await expect(page.locator("#kpis .kpt").first()).toBeVisible();
+  await expect(page.locator("#w-mes")).toBeVisible();
+  await expect(page.locator("#w-mes")).toContainText("2 kg");
   // Ocultar se recuerda
   await arr.getByRole("button", { name: "Ocultar" }).click();
   await expect(arr).toHaveCount(0);
@@ -32,7 +33,7 @@ test("una organización nueva ve los primeros pasos y se van marcando", async ({
 test("con datos de demostración no salen los primeros pasos", async ({ page }) => {
   const err = vigilar(page);
   await abrirEmpresa(page, { demo: true });
-  await expect(page.locator("#kpis .kpt").first()).toBeVisible();
+  await expect(page.locator("#w-mes")).toBeVisible();
   await expect(page.locator("#arr")).toHaveCount(0);
   await sinErrores(err);
 });

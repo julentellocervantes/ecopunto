@@ -22,7 +22,7 @@ function balMeses(){const n=new Date(),d0=recDesde(),out=[];
  return out}
 function balMesesEl(M,x){const el=$("#bm"),box=$("#bmbox"),con=M.filter(m=>m.kg).length;box.toggleAttribute("data-sin",con<2);if(con<2)return;
  const mx=Math.max(1,...M.map(m=>m.kg)),pon=m=>M.length<7||m===x||m.en||m.kg===mx;
- el.innerHTML=`<div class="bmm" role="group" aria-label="Elegir un mes" style="--n:${M.length}">${M.map(m=>`<button type="button" class="bmb${m.en?" en":""}" data-m="${m.a}" aria-pressed="${m===x}" aria-label="${esc(m.nm)}: ${fmt(m.kg)} kg"${m.kg?"":" disabled"}><b${pon(m)?"":' class="oc"'}>${kgCorto(m.kg,mx)}</b><i style="--k:${(m.kg/mx).toFixed(3)}"></i><small>${m.m}</small></button>`).join("")}</div><p class="hint">Tocad un mes para ver solo ese mes. El de rayas aún no ha acabado.</p>`}
+ el.innerHTML=`<div class="bmm" role="group" aria-label="Elegir un mes" style="--n:${M.length}">${M.map(m=>`<button type="button" class="bmb${m.en?" en":""}" data-m="${m.a}" aria-pressed="${m===x}"${m.kg?"":" disabled"}><span class="vh">${esc(m.nm)}: ${fmt(m.kg)} kg</span><b${pon(m)?"":' class="oc"'}>${kgCorto(m.kg,mx)}</b><i style="--k:${(m.kg/mx).toFixed(3)}"></i><small>${m.m}</small></button>`).join("")}</div><p class="hint">Tocad un mes para ver solo ese mes. El de rayas aún no ha acabado.</p>`}
 function balMira(a){BMES=BMES===a?0:a;panel();const f=$(`#bm [data-m="${a}"]`);if(f)f.focus({preventScroll:true})}
 $("#bm").addEventListener("click",e=>{const b=e.target.closest(".bmb");if(b)balMira(+b.dataset.m)});
 $("#btodo").onclick=()=>balMira(BMES);

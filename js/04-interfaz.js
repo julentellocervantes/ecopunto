@@ -20,7 +20,8 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clea
 {const t=$("#toast");if(t){t.addEventListener("click",()=>{clearTimeout(toast.h);t.classList.remove("on")});
  t.addEventListener("mouseenter",()=>clearTimeout(toast.h));t.addEventListener("mouseleave",()=>{if(t.classList.contains("on"))toast.h=setTimeout(()=>t.classList.remove("on"),1500)})}}
 function count(el,to,dec,suf){suf=suf||"";if(calm){el.textContent=fmt(to)+suf;return}const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/800),e=1-Math.pow(1-p,3);el.textContent=fmt(to*e)+suf;if(p<1)requestAnimationFrame(f)})(t0)}
-function type(el,txt){clearInterval(el.h);if(calm){el.textContent=txt;return}el.textContent="";let i=0;el.h=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(el.h)},14)}
+/* v51 · el consejo sale entero: letra a letra se tardaba en leer, movía la tarjeta y en otro idioma empezaba en castellano */
+function type(el,txt){el.textContent=txt}
 function seg(id,opts,val,cb){const w=$(id),lb=w.parentNode.querySelector(".lb");w.setAttribute("role","radiogroup");if(lb){lb.id=lb.id||id.slice(1)+"L";w.setAttribute("aria-labelledby",lb.id)}w.innerHTML="";
  const bs=opts.map(([v,l])=>{const b=document.createElement("button"),on=v===val;b.type="button";b.setAttribute("role","radio");b.setAttribute("aria-checked",on);b.tabIndex=on?0:-1;b.className=on?"sel":"";b.textContent=l;b.onclick=()=>{bs.forEach(x=>{const o=x===b;x.classList.toggle("sel",o);x.setAttribute("aria-checked",o);x.tabIndex=o?0:-1});cb(v)};w.appendChild(b);return b});
  w.onkeydown=e=>{const k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!k)return;e.preventDefault();const i=bs.indexOf(document.activeElement);if(i<0)return;const n=bs[(i+k+bs.length)%bs.length];n.focus();n.click()}}

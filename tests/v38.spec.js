@@ -9,11 +9,15 @@ test("Balance › Dirección: indicadores, periodo, tendencia, acciones y export
   await expect(page.locator("#dirsum .dirkt")).toHaveCount(6);
   await expect(page.locator("#dirsum .dirkt").first()).toContainText("kg");
   await expect(page.locator("#dirfr")).toContainText("Pruebas S. L.");
-  await expect(page.locator("#dirtr .dirm")).toHaveCount(12);
-  // v50 · Las fracciones están dentro de la carpeta de auditoría, en un desplegable
+  // v51 · la gráfica empieza en el primer mes con registros, no en meses vacíos
+  const meses = await page.evaluate(() => { const a = new Date(Math.min(...recs.map(r => r.ts))), n = new Date(); return (n.getFullYear() - a.getFullYear()) * 12 + n.getMonth() - a.getMonth() + 1; });
+  await expect(page.locator("#dirtr .dirm")).toHaveCount(Math.min(12, meses));
+  // v51 · Las fracciones están en la carpeta de auditoría, que tiene su sección, en un desplegable
+  await page.evaluate(() => cpAbre("carp"));
   await expect(page.locator("#dircum [data-cp]").first()).toBeVisible();
-  await page.locator("#dircum .cpdet summary").click();
-  await expect(page.locator("#dircum .dircu li").first()).toBeVisible();
+  await page.locator("#cpside .cpdet summary").click();
+  await expect(page.locator("#cpside .dircu li").first()).toBeVisible();
+  await page.evaluate(() => { tab(3); setView("dir"); });
   await expect(page.locator("#dircal .dircal>b")).toHaveText(/^[ABCD]$/);
   await page.selectOption("#dirper", "12m");
   // v50 · solo se compara con periodos completos: los datos de ejemplo empiezan hace tres meses

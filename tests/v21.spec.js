@@ -47,8 +47,8 @@ test("avisa si los kilos son mucho más de lo habitual", async ({ page }) => {
 test("en un dispositivo nuevo el Inicio enseña lo esencial y el resto está en Personalizar", async ({ page }) => {
   const err = vigilar(page);
   await abrirEmpresa(page, { demo: true });
-  for (const k of ["app", "tip", "mes", "ahorro"]) await expect(page.locator(`#wg>.w[data-w="${k}"]`)).toBeHidden();
-  for (const k of ["quick", "find", "aten"]) await expect(page.locator(`#wg>.w[data-w="${k}"]`)).toBeVisible();
+  for (const k of ["app", "tip", "ahorro", "aten"]) await expect(page.locator(`#wg>.w[data-w="${k}"]`)).toBeHidden();
+  for (const k of ["dia", "quick", "mes", "find", "cumple"]) await expect(page.locator(`#wg>.w[data-w="${k}"]`)).toBeVisible();
   await page.click("#wedit");
   await expect(page.locator("#wtrc [data-wa=app]")).toBeVisible();
   await sinErrores(err);

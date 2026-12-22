@@ -23,8 +23,9 @@ test("el piloto terminado avisa y recomienda un plan según el uso", async ({ pa
   await abrirEmpresa(page, { extra: { ep_plan: { id: "piloto", ini: "2026-01-01" } } });
   await page.evaluate(() => planAbre());
   await expect(page.locator("#pldlg .plest.fin")).toBeVisible();
-  await expect(page.locator("#pldlg .plav")).toContainText("ha terminado");
-  await expect(page.locator("#pldlg .plsg b")).toHaveText("Esencial");
+  await expect(page.locator("#pldlg .plup")).toContainText("ha terminado");
+  // v51 · la recomendación está en la propia tarjeta del plan
+  await expect(page.locator("#pldlg .pgplan", { hasText: "El que os encaja" }).locator(".pgnom")).toHaveText("Esencial");
 });
 
 test("cambiar a Esencial muestra precio, límites y lo que no incluye; la cuota de Coste y retorno lo sigue", async ({ page }) => {

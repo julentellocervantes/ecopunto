@@ -77,7 +77,7 @@ function alTodo(){if(!OB)return;alSectores();alNeg();alCalle();alMeta();$$(".obs
   if(i===1){alPinta("g");alPinta("z");alNombres()}if(i===2&&sb)$("#obf").textContent="Ahora no";return r};
  const o0=openOnb;openOnb=function(){$("#almetaf").classList.add("vh");$("#obg").tabIndex=-1;const r=o0.apply(this,arguments);
   /* quien viene de mirar un negocio de ejemplo suele ser de ese ramo */
-  let de="";try{de=sessionStorage.getItem("ep_de")||"";sessionStorage.removeItem("ep_de")}catch(e){}if(!OB.sec&&de&&SECT[de]){OB.sec=de;const b=$$("#obsec button")[Object.keys(SECT).indexOf(de)];if(b)b.click()}
+  let de="";try{de=sessionStorage.getItem("ep_de")||"";sessionStorage.removeItem("ep_de")}catch(e){}if(!OB.sec&&de&&SECT[de])obPonSec(de);
   alTodo();return r}}
 $("#obn").addEventListener("input",alCalle);$("#obg").addEventListener("input",alMeta);$("#obpe").addEventListener("input",alMeta);
 {const b=$("#demox"),e=NEJ[S.get("ep_ej","")];if(b&&e)b.addEventListener("click",()=>{try{sessionStorage.setItem("ep_de",e.sec||"")}catch(x){}},true)}

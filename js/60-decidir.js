@@ -89,7 +89,7 @@ function planPide(k,per){const p=PLANES[k],org=orgName(),cod=cloud()?ORG.code:""
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pide]");if(!b)return;e.preventDefault();const[k,per]=b.dataset.pide.split(":");planPide(k,per)});
 /* Con la petición ya enviada, «Tu plan» lo dice */
 function decPedido(){const q=S.get("ep_pide",null);return q&&PLANES[q.k]&&planGet().src!=="pago"&&planGet().id!==q.k&&(Date.now()-new Date(q.f))/DAY<15?q:null}
-{const a0=planAbre;planAbre=function(){const r=a0.apply(this,arguments);try{const q=decPedido(),w=$("#pldlg .plcuerpo");if(q&&w&&!w.querySelector(".plpide")){const p=document.createElement("p");p.className="pgok plpide";p.setAttribute("role","status");p.innerHTML=`<b>Plan ${esc(PLANES[q.k].n)} pedido.</b> <span>Os escribimos en menos de 2 días laborables a</span> <span data-noi18n>${esc(q.e)}</span>.`;w.querySelector(".plcab").after(p)}}catch(e){}return r}}
+{const a0=planAbre;planAbre=function(){const r=a0.apply(this,arguments);try{const q=decPedido(),w=$("#pldlg .plcuerpo");if(q&&w&&!w.querySelector(".plpide")){const p=document.createElement("p");p.className="pgok plpide";p.setAttribute("role","status");p.innerHTML=`<b>Plan ${esc(PLANES[q.k].n)} pedido.</b> <span>Os escribimos en menos de 2 días laborables a</span> <span data-noi18n>${esc(q.e)}</span>.`;const c=w.querySelector(".plcab,.plup");c?c.after(p):w.prepend(p)}}catch(e){}return r}}
 
 /* Alta sin salida: si el correo de confirmación no sale, la organización compartida nos la piden y siguen en su dispositivo */
 function obFallo(error,email){if(!/email_address_not_authorized|not authorized|over_email_send_rate_limit|email rate limit/i.test((error.code||"")+" "+(error.message||"")))return;
@@ -99,15 +99,19 @@ function obFallo(error,email){if(!/email_address_not_authorized|not authorized|o
   catch(x){m.innerHTML=`<span>No se ha podido enviar. Escribidnos y lo hacemos a mano:</span> ${decMail("Organización compartida · "+nom,txt)}`}}}
 
 /* ---------- 4. Alta desde la web ---------- */
+/* El orden de los botones en pantalla no es el de SECT (js/72): se buscan por su clave */
+function obPonSec(k){const b=$(`#obsec [data-k="${k}"]`)||$$("#obsec button")[Object.keys(SECT).indexOf(k)];if(b)b.click()}
 function altaWeb(P){const reales=recs.some(r=>String(r.id)[0]!=="s")||(S.get("ep_cfg",null)&&!/\(demo\)$/.test(CFG.nombre)&&CFG.nombre);
  enter();if(cloud()||reales){toast("Ya tenéis una organización en este dispositivo");return}
  const k=NEG[P.get("neg")]?P.get("neg"):"",sec=k?NEG[k].s:SECT[P.get("sec")]?P.get("sec"):"",pers=Math.round(+P.get("pers")),sed=Math.round(+P.get("sedes")),rec=P.get("rec");
  setTimeout(()=>{openOnb();OB.web={q:CP_Q.some(x=>x[0]===rec)?rec:""};if(sed>1&&sed<1000)$("#obns").value=sed;
   if(pers>0&&pers<1e5){$("#obpe").value=pers;$("#obpe").dispatchEvent(new Event("input",{bubbles:true}))}
-  if(sec){const b=[...document.querySelectorAll("#obsec button")][Object.keys(SECT).indexOf(sec)];if(b)b.click()}
+  if(sec)obPonSec(sec);
   if(k){$("#obneg").value=k;$("#obneg").dispatchEvent(new Event("change",{bubbles:true}))}},calm?0:320)}
 {const s0=obSave;obSave=function(){const w=OB&&OB.web;if(w&&w.q){BIZ.aud=Object.assign({},BIZ.aud,{q:w.q});S.set("ep_biz",BIZ)}return s0.apply(this,arguments)}}
-{const P=new URLSearchParams(location.search);if(P.has("alta")){try{history.replaceState(null,"",location.pathname+location.hash);sessionStorage.setItem("ep_intro","1")}catch(e){}altaWeb(P)}}
+{const P=new URLSearchParams(location.search);if(P.has("alta")){try{history.replaceState(null,"",location.pathname+location.hash);sessionStorage.setItem("ep_intro","1")}catch(e){}
+ /* con la app entera cargada: el alta la terminan de montar archivos posteriores a este */
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>altaWeb(P));else altaWeb(P)}}
 
 /* ---------- 5. Ejemplos en lo que el piloto no trae ---------- */
 const PIL_EJ={4:`<div class="plej"><p class="plejt">Así sale, con datos de ejemplo</p><table><tbody><tr><th scope="row">GRI 306-3 · Residuos generados</th><td>14.820 kg</td></tr><tr><th scope="row">GRI 306-4 · No destinados a eliminación</th><td>11.410 kg</td></tr><tr><th scope="row">GRI 306-5 · Destinados a eliminación</th><td>3.410 kg</td></tr></tbody></table></div>`,

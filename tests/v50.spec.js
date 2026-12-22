@@ -22,7 +22,7 @@ function recogidas(dias = 28) {
 }
 /** Cuántas hojas tiene un PDF */
 const hojas = pdf => (pdf.toString("latin1").match(/\/Type\s*\/Page(?![a-z])/g) || []).length;
-const direccion = async page => { await page.evaluate(() => { tab(3); setView("dir"); }); await page.locator("#dircum [data-cp]").first().waitFor(); };
+const carpeta = async page => { await page.evaluate(() => cpAbre("carp")); await page.locator("#dircum [data-cp]").first().waitFor(); };
 
 test.describe("Carpeta de auditoría", () => {
   test("dice qué falta, se completa desde ahí y se descarga entera", async ({ page }) => {
@@ -31,7 +31,7 @@ test.describe("Carpeta de auditoría", () => {
       ep_cfg: HOTEL, ep_recs: recogidas(), ep_plan: { id: "empresa", ini: iso(hace(40)) }, ep_biz: { pers: 45, aud: { q: "gestor" } },
       ep_ges: [{ id: "g1", f: iso(hace(9)), t: "aceite", kg: 24, g: "Gestor Ejemplo S. L.", n: "DI-1", o: "" }, { id: "g2", f: iso(hace(6)), t: "vidrio", kg: 80, g: "Gestor Ejemplo S. L.", n: "", o: "" }]
     } });
-    await direccion(page);
+    await carpeta(page);
     await expect(page.locator('[data-cp="reg"]')).toHaveClass(/cp-ok/);
     // una de las dos entregas no tiene documento y el gestor no tiene su n.º de autorización
     await expect(page.locator('[data-cp="ent"]')).not.toHaveClass(/cp-ok/);
@@ -52,7 +52,7 @@ test.describe("Carpeta de auditoría", () => {
   test("en el piloto se ve lo que falta y la descarga explica qué plan la trae", async ({ page }) => {
     const err = vigilar(page);
     await abrirEmpresa(page, { extra: { ep_cfg: HOTEL, ep_recs: recogidas(12), ep_plan: { id: "piloto", ini: iso(hace(12)) } } });
-    await direccion(page);
+    await carpeta(page);
     await expect(page.locator("#dircum [data-cp]")).not.toHaveCount(0);
     await page.click('[data-cpq="ayto"]');
     await expect(page.locator("#cpqs")).toHaveValue("ayto");
@@ -363,7 +363,7 @@ test.describe("Varias sedes", () => {
     const err = vigilar(page), N = await nube(context); await limpio(page);
     await page.goto("/index.html?org=BRASA1&sede=puerto1"); await conectado(page);
     await expect(page.locator("#w-quick .qz option")).toHaveText(["Cocina", "Sala"]);
-    await expect(page.locator("#kpis .kpt b").first()).toHaveText("20 kg");
+    await expect(page.locator("#w-mes")).toContainText("20 kg");
     await expect(page.locator("#w-quick .qsd")).toHaveCount(0);
     await page.locator('#w-quick .qt button[data-k="vidrio"]').click();
     await page.locator("#w-quick .qz").selectOption({ label: "Sala" });
@@ -397,6 +397,7 @@ test.describe("Varias sedes", () => {
     await page.selectOption("#sdvers", { label: "Puerto" });
     await expect(page.locator(".dirkt").first()).toContainText("20 kg");
     await expect(page.locator("#dirfr")).toContainText("Grupo Brasa · Puerto");
+    await page.evaluate(() => setView("carp"));
     const [zip] = await Promise.all([page.waitForEvent("download", { timeout: 30000 }), page.click("#cpzip")]);
     expect(zip.suggestedFilename()).toMatch(/^Carpeta_auditoria_Grupo_Brasa_Puerto_/);
     await page.evaluate(() => setView("inf"));

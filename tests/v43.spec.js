@@ -221,7 +221,9 @@ test("«Tu plan» anima a subir: aviso del piloto, Empresa destacado con el ahor
   await expect(page.locator("#pldlg .plnoh")).toHaveText("Lo que desbloqueáis con Empresa");
   // solo de Corporativo: la formación en cada sede (el contrato de datos va con todos desde la v50)
   await expect(page.locator("#pldlg .plno li.plcorp")).toHaveCount(1);
-  await page.click("#plupcta");
+  // v51 · los 30 días del piloto, a la vista: van 21
+  await expect(page.locator("#pldlg .pldias i")).toHaveCount(30);
+  await expect(page.locator("#pldlg .pldias i.on")).toHaveCount(21);
   await expect(page.locator("#pgw")).toBeInViewport();
   await sinErrores(err);
 });
