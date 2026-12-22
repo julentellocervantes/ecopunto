@@ -57,17 +57,23 @@ Cada pantalla vuelve a empezar por la pregunta de quien la abre: ¿qué toca hoy
 - **Balance**: se toca un mes de la gráfica y todo lo de debajo pasa a ser de ese mes. La liga cuenta lo que se separa, sin el resto: antes subía quien más basura hacía.
 - **«¿Dónde va?»** responde con el contenedor de su color, en grande, justo debajo de lo que se escribe.
 - **Bienvenida y ejemplos** (`js/70-ejemplo.js`): cuatro cubos que abren la app como frutería, bar, hotel o asesoría, con semanas de datos inventados y un aviso para salir y crear la vuestra.
-- **Alta** (`js/72-alta.js`): a qué os dedicáis se elige con dibujos y, según se rellena, aparecen vuestro rótulo y los contenedores que quedan listos. Departamentos y zonas se ponen y se quitan con un toque, o se pegan en una lista.
-- **Anotar** cabe entero en un portátil; **Gestores** se lee en el móvil y tiene «Deshacer»; **Ajustes** empieza por la organización.
-- **Modo pantalla** (`js/71-pantallas.js`): cabe en un móvil, un monitor y una tele, y a un comercio sin departamentos le enseña sus residuos en vez de una liga de uno.
+- **Alta** (`js/72-alta.js`): a qué os dedicáis se elige con dibujos y, según se rellena, aparecen vuestro rótulo y los contenedores que quedan listos. Departamentos y zonas se ponen y se quitan con un toque, o se pegan en una lista, y solo se sugieren los propios de ese negocio. «Siguiente» está siempre a la vista.
+- **Sedes** (`js/50-sedes.js`): una fila por local, con su reparto en los colores de los contenedores, la raya del objetivo, sus cifras, sus avisos y su carpeta. Antes, las mismas cifras salían en una frase, en una clasificación y en una tarjeta.
+- **Retos** por «mejor separación», que es lo que se propone: gana quien menos tira al resto, no quien más kilos hace. Cuenta a partir de 10 kg.
+- **Inventario de equipos** (`js/06-equipos.js`): la lista va primero, cada aparato es una ficha con su estado y su siguiente paso, eliminar se deshace y el certificado de borrado lleva la cabecera de los demás informes.
+- **Anotar** cabe entero en un portátil; **Gestores** se lee en el móvil (el cuadre se cortaba por la derecha) y tiene «Deshacer»; **Ajustes** empieza por la organización.
+- **Modo pantalla** (`js/71-pantallas.js`): cabe en un móvil, un monitor y una tele, y a un comercio sin departamentos le enseña sus residuos en vez de una liga de uno. Las filas que no caben enteras no se pintan, y la maqueta gira sin salirse.
+- **Kilos por zona** dice también cuánto separa cada una, y **ESG** lleva sus cifras en una sola tabla de fichas.
 - **«Tu plan»**: los 30 días del piloto a la vista, el plan que encaja en su propia tarjeta y nada de ofrecer el que ya se tiene.
 - **La página ya no salta sola hacia arriba** al recolocarse las tarjetas. En el iPhone pasaba siempre: Safari no guarda el sitio de quien está leyendo más abajo, y ahora lo guarda `tbLayout` (`js/24-tablero.js`).
+- **Tarjetas que encajan**: en el ordenador, Inicio, «Para dirección» y Gestores ya no dejan medio panel en blanco.
 - **Informes en PDF** con la letra de la marca (`fonts/pdf-*.ttf`, recortada con `scripts/letra-pdf.py`) y sin apartados vacíos; la hoja se ve antes de descargarla.
 
 **Por dentro**
 
 - El estilo de esta versión está en `css/claridad.css`. `js/33-vida.js` (animaciones de entrada) ya no existe: en un móvil modesto, abrir Balance o Anotar tarda menos de la mitad. Cambiar de sección coloca la página dos veces menos (`go0` sube arriba antes de cambiar, no después).
 - El orden de los botones de sector en el alta no es el de `SECT`: se buscan por su clave con `obPonSec("hosteleria")`.
+- Una cifra que no cambia no se anima (`count()` en `js/04-interfaz.js`): al tocar un mes en Balance bailaban todas.
 - Un residuo que se busca pero no se anota (medicamentos, cristal de ventana, varios) está en `CAT`, no en `T`.
 - Revisado en los cuatro idiomas, de 320 a 1440 px, en los tres temas (0 fallos WCAG A y AA con axe) y como quien lleva la organización y como quien solo anota.
 

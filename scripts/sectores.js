@@ -148,6 +148,11 @@ const cab = fuera(trozo('<header class="top"', "</header>")), pie = fuera(trozo(
 const nota = trozo('<p class="ley-note">', "</p>");
 const plano = h => h.replace(/<[^>]+>/g, "");
 
+/* El vídeo de cada página: la carpeta de auditoría, y en una tienda el cierre del día en el móvil del mostrador */
+const video = s => s.f === "comercios.html"
+  ? `<video class="sh-v mov" src="video/movil.mp4" poster="video/movil.jpg" width="390" height="844" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el móvil de una frutería se cierra el día con lo de siempre ya puesto, y al preguntar dónde va un brik de leche sale el contenedor amarillo"></video>`
+  : `<video class="sh-v" src="video/carpeta.mp4" poster="video/carpeta.jpg" width="1280" height="800" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: la carpeta de auditoría con lo que está listo y lo que falta; se añade la autorización del gestor y queda completa"></video>`;
+
 function comprobador(s) {
   let h = comp.replace(/ selected(?=>)/g, "").replace(`value="${s.neg}"`, `value="${s.neg}" selected`)
     .replace(/(id="lfp"[^>]*value=")\d+/, "$1" + s.pers).replace(/(id="lfs"[^>]*value=")\d+/, "$1" + s.sedes)
@@ -195,7 +200,7 @@ ${cab.replace('href="../index.html?alta=1"', `href="${app}"`)}
   <div class="btns"><a class="btn pri" href="${app}" data-app>Empezar gratis</a><a class="btn alt" href="#ley">¿Qué os pide la ley?</a></div>
   <p class="sh-n">Un mes gratis y sin tarjeta. Después, desde 29 € al mes.</p>
  </div>
- <video class="sh-v" src="video/carpeta.mp4" poster="video/carpeta.jpg" width="1280" height="800" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: la carpeta de auditoría con lo que está listo y lo que falta; se añade la autorización del gestor y queda completa"></video>
+ ${video(s)}
 </section>
 
 <section class="szon" aria-labelledby="h-zon">

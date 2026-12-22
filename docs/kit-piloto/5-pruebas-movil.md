@@ -20,12 +20,13 @@ Prepara antes: imprime 2 etiquetas QR (Ajustes → Organización, contenedores y
 ## 2. Lo esencial
 | # | Paso | Resultado esperado | iPhone | Android |
 |---|---|---|---|---|
-| 2.1 | Mira la barra de abajo | Inicio, Anotar, Equipos, Balance y Más | | |
-| 2.2 | En «Anotar recogida», elige Papel, pulsa + dos veces y Guardar | Sale el aviso de guardado y aparece en «Últimos» | | |
-| 2.3 | Escribe «cápsula de café» en ¿Dónde va? | Dice Envases | | |
-| 2.4 | Balance → Informe → descarga el PDF | Se abre o se descarga un PDF legible | | |
+| 2.1 | Mira la barra de abajo | Inicio, Anotar, Carpeta, Balance y Más | | |
+| 2.2 | En «Anotar recogida», elige Papel, pulsa + dos veces y Guardar | Sale el aviso de guardado y aparece en «Últimas recogidas» | | |
+| 2.3 | Escribe «lata de refresco» en ¿Dónde va? | Sale el contenedor amarillo: Envases | | |
+| 2.4 | Carpeta → Informe → descarga el PDF | Se abre o se descarga un PDF legible | | |
 | 2.5 | Toca rápido entre pestañas 10 veces | Sin parpadeos ni saltos raros | | |
 | 2.6 | Ajustes → Apariencia → Tamaño del texto «Muy grande» | Todo se lee y nada queda cortado | | |
+| 2.7 | Cuando lleves una semana anotando, pulsa «Cerrar el día» en Inicio | Trae puesto lo de siempre, se puede corregir y sale en «Últimas recogidas» | | |
 
 ## 3. Cámara
 | # | Paso | Resultado esperado | iPhone | Android |

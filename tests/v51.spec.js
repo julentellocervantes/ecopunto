@@ -356,6 +356,9 @@ test("reto entre locales: gana quien mejor separa, no quien más kilos hace", as
   // con cuatro kilos no se gana nada
   await page.evaluate(() => { recs = recs.filter(r => !/Playa/.test(r.zona)); recs.unshift({ id: "uno", ts: Date.now() - 1000, tipo: "papel", kg: 4, clase: "Sala", zona: "Barra · Playa" }); retView(); });
   await expect(page.locator("#retb .rtl li").last()).toContainText("Playa"); await expect(page.locator("#retb .rtl b").last()).toHaveText("—");
+  // recién empezado no hay ni primero ni lista de ceros
+  await page.evaluate(() => { Object.assign(XS.retos[0], { m: "kg", d0: "2026-03-17" }); recs = recs.filter(r => r.ts < Date.now() - 864e5); retView(); });
+  await expect(page.locator("#retb .rtl")).toHaveCount(0); await expect(page.locator("#retb .rtc")).toContainText("Todavía no suma nadie. Cuenta lo que se anote desde el 17 de marzo.");
   await sinErrores(err);
 });
 

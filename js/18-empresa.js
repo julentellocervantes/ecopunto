@@ -165,10 +165,12 @@ const rUnit=(r,v)=>r.m==="sep"?(v?Math.round(v)+" %":"—"):r.m==="regs"?v+(v===
 function retWhen(r){const s=retState(r),n=Date.now();if(s==="prox"){const d=Math.ceil((dms(r.d0)-n)/DAY);return d<=1?"Empieza mañana":"Empieza en "+d+" días"}
  if(s==="fin")return"Terminó el "+new Date(dms(r.d1)).toLocaleDateString("es-ES",{day:"numeric",month:"long"});const d=Math.ceil((dms(r.d1)+DAY-n)/DAY);return d<=1?"Último día":"Quedan "+d+" días"}
 function retCard(r,big){const L=retScore(r),s=retState(r),top=L[0],mx=Math.max(1e-9,...L.map(x=>x.v));
+ /* v51 · recién empezado no hay clasificación que enseñar: una lista de ceros con un primero parecía un fallo */
+ const nadie=!(top&&top.v>0),desde=new Date(dms(r.d0)).toLocaleDateString("es-ES",{day:"numeric",month:"long"});
  return`<article class="rtc rt-${s}"><header><b>${esc(r.n)}</b><span class="rtw">${esc(retWhen(r))}</span></header>
  <p class="rtm">${esc(RMET[r.m])}${r.t!=="all"&&r.m!=="sep"?" · "+esc(T[r.t].n):""}</p>${r.pr?`<p class="rtp">${xic("trophy")}<span><small>Premio</small>${esc(r.pr)}</span></p>`:""}
  ${s==="fin"&&top&&top.v>0?`<p class="rtwin">Ganador: <b>${esc(top.g)}</b> con ${esc(rUnit(r,top.v))}</p>`:""}
- <ol class="rtl">${L.slice(0,big?(boardOn()?5:10):3).map((x,i)=>`<li style="--w:${x.v/mx*100}%"><span class="rk">${i+1}</span><span class="nm">${esc(x.g)}</span><b>${esc(rUnit(r,x.v))}</b></li>`).join("")}</ol>
+ ${nadie?s==="prox"?"":`<p class="rtno">${s==="fin"?"Nadie llegó a sumar.":`Todavía no suma nadie. Cuenta lo que se anote desde el ${desde}.`}</p>`:`<ol class="rtl">${L.slice(0,big?(boardOn()?5:10):3).map((x,i)=>`<li style="--w:${x.v/mx*100}%"><span class="rk">${i+1}</span><span class="nm">${esc(x.g)}</span><b>${esc(rUnit(r,x.v))}</b></li>`).join("")}</ol>`}
  ${big&&xsCanEdit()?`<div class="rtb"><button type="button" class="wmini" data-re="${esc(r.id)}">Editar</button><button type="button" class="wmini" data-rd="${esc(r.id)}">Borrar</button></div>`:""}</article>`}
 function retView(){const box=$("#retb");if(!box)return;xsLoad();const L=XS.retos.slice().sort((a,b)=>({act:0,prox:1,fin:2}[retState(a)]-{act:0,prox:1,fin:2}[retState(b)])||(a.d1<b.d1?1:-1));
  box.innerHTML=(L.length?L.map(r=>retCard(r,true)).join(""):`<p class="empty">Proponed un reto entre ${esc(GP.toLowerCase())}: quién separa más papel este mes, quién anota más días… y un premio que pone la empresa.</p>`)+(xsCanEdit()?`<button type="button" class="btn ghost" id="retnew">Nuevo reto</button>`:"");
