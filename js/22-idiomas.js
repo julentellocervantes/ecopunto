@@ -78,7 +78,12 @@ function i18nStart(){if(I18N.ready)return;const R=window.I18N_TEXTOS||[],col={en
   .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:I18N_ATTR});
  i18nDocs();
  /* Palabras de búsqueda en el idioma */
- const KW=(window.I18N_KW||{})[LANG];if(KW&&typeof buildKW==="function"){const add=()=>Object.entries(KW).forEach(([k,id])=>{if(CAT[id])KWX.push([norm(k),id])});const b0=buildKW;buildKW=function(){b0.apply(this,arguments);add()};add()}}
+ const KW=(window.I18N_KW||{})[LANG],KL=(window.I18N_KWL||{})[LANG]||{};if(KW&&typeof buildKW==="function"){
+  /* v50 · Las palabras de los residuos con código LER solo cuentan si la organización los usa, y entonces mandan: en un taller, «oil» es el de motor */
+  const add=()=>{const L=Object.keys(KL).filter(k=>TON.includes(KL[k])),ya=new Set(L);L.forEach(k=>KWX.push([norm(k),KL[k]]));Object.entries(KW).forEach(([k,id])=>{if(CAT[id]&&!ya.has(k))KWX.push([norm(k),id])})};
+  const b0=buildKW;buildKW=function(){b0.apply(this,arguments);add()};add()}}
+/* Un residuo añadido con la app abierta también es un nombre propio para las plantillas de frases */
+if(typeof lerEach==="function")lerEach(()=>{I18N_NR=null});
 /* PDF y Excel: los textos pasan por el diccionario antes de escribirse */
 function i18nDocs(){const tr=x=>Array.isArray(x)?x.map(tr):typeof x==="string"?i18nStr(x):x;
  const J=window.jspdf&&window.jspdf.jsPDF;if(J&&!J.__i18n){const W=function(...a){const d=new J(...a);const t0=d.text,s0=d.splitTextToSize;

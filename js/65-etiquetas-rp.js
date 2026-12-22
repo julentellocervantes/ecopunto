@@ -33,7 +33,7 @@ function rpDlg(){rpCarga().then(()=>{RP.estilo();const A=cpA(),P=A.prod||{},ks=r
   <div class="field"><label for="rpf${i}">Se guarda desde el</label><input id="rpf${i}" data-f="${i}" type="date" max="${isoD()}" value="${x.f}"><p class="hint">Sale de la primera recogida después de la última entrega. Vacía, se escribe a mano.</p></div></details></li>`).join("")}</ul>
  <h4 class="v9h">Productor</h4>
  <div class="f2"><div class="field"><label for="rprs">Nombre o razón social</label><input id="rprs" type="text" maxlength="80" autocomplete="organization" value="${esc(P.rs||orgName())}"></div><div class="field"><label for="rpni">NIMA</label><input id="rpni" type="text" maxlength="40" autocomplete="off" value="${esc((A.pro||{}).n||"")}"></div></div>
- <div class="field"><label for="rpdi">Dirección</label><input id="rpdi" type="text" maxlength="120" autocomplete="street-address" value="${esc(P.dir||"")}"></div>
+ <div class="field"><label for="rpdi">Dirección postal</label><input id="rpdi" type="text" maxlength="120" autocomplete="street-address" value="${esc(P.dir||"")}"></div>
  <div class="f2"><div class="field"><label for="rpte">Teléfono</label><input id="rpte" type="tel" maxlength="30" autocomplete="tel" value="${esc(P.tel||"")}"></div><div class="field"><label for="rpma">Correo</label><input id="rpma" type="email" maxlength="80" autocomplete="email" value="${esc(P.mail||"")}"></div></div>
  <div class="rpv" id="rpv" role="img" aria-label="Así queda la primera etiqueta"></div>
  <p class="err" id="rper" role="alert"></p><button type="button" class="btn" id="rpok">Imprimir</button><p class="hint">Dos por hoja A4. Pegadla bien sujeta y a la vista, y quitad la anterior.</p>`,{wide:true});
