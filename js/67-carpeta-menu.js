@@ -38,10 +38,14 @@ function cpNav(){cpTabs();const c=curTab===3&&cpFam(vistaP4())==="carp",eq=esEqu
 function cpHash(){if(curTab!==3||location.hash.indexOf("#resultados")!==0)return;const h=vistaHash(vistaP4());try{if(location.hash!==h)history.replaceState(history.state,"",h)}catch(e){}}
 {const g0=go0;go0=function(i){const r=g0.apply(this,arguments);if(i===3&&cpFam(vistaP4())==="bal")BALV=vistaP4();cpHash();cpNav();return r}}
 {const s0=setView;setView=function(){const r=s0.apply(this,arguments),v=vistaP4();if(cpFam(v)==="bal")BALV=v;else S.set("ep_bv",BALV);cpNav();return r}}
+/* La carpeta se repinta al entrar en ella, y también si los datos cambian mientras se mira (al anotar, o al llegar los de la organización) */
+function cpFresca(){if(vistaP4()==="carp"&&!esEquipo())try{dirCumView()}catch(e){}}
+{const s0=setView;setView=function(){const r=s0.apply(this,arguments);cpFresca();return r}}
+{const p0=panel;panel=function(){const r=p0.apply(this,arguments);cpFresca();return r}}
 /* Pasar de una sección a la otra deja la anterior en el historial: el botón Atrás del móvil vuelve a ella */
 const tabCp=tab;
 function cpAbre(v){
- if(curTab!==3){if(vistaP4()!==v)setView(v);tabCp(3);cpHash();return}
+ if(curTab!==3){if(vistaP4()!==v)setView(v);else cpFresca();tabCp(3);cpHash();return}
  if(vistaP4()===v){$("#main").scrollTop=0;return}
  vib(8);try{history.pushState({i:3},"",vistaHash(v))}catch(e){}
  setView(v);const h=$("#h4p");if(h)h.focus({preventScroll:true})}

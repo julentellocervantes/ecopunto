@@ -26,7 +26,8 @@ html[data-pro] :is(.field>.lb,.field>label,.pane .field>.lb,.pane .field>label,.
 html[data-pro] :is(.field>.lb,.field>label,.pane .field>.lb,.pane .field>label){font-size:.95rem!important;font-weight:700;color:var(--ink)!important}
 
 /* ---------- 4. Menú y pestañas ---------- */
-#p4 .subtabs button[hidden],.sidenav button[hidden]{display:none!important}
+/* Lo oculto, oculto: ninguna regla de esta hoja puede volver a enseñarlo */
+[hidden]{display:none!important}
 #p4 .subtabs:not(:has(button:not([hidden])~button:not([hidden]))){display:none!important}
 .nv [data-cp] .gl{stroke:var(--canto);opacity:.85}
 .nv [data-cp]{--b:var(--amar)}
@@ -431,12 +432,13 @@ html[data-pro] #p3 #rt button.sel{background:var(--c)!important;border-color:var
 /* En el ordenador, las fichas ocupan todo el ancho y el resto del formulario va en dos columnas, sin media pantalla vacía */
 @media (min-width:1000px){
  #p3 .cols>.box>:is(.anq,.field:has(#rt),#rre,#rdup){grid-column:1/-1}
- #p3 #rt{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #p3 #rt{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
  /* La fecha va bajo los kilos: así cabe todo en una pantalla y «Guardar» no la tapa */
  #p3 .cols>.box>.fBB{display:contents}
  #p3 .cols>.box>.fBB>.field{grid-column:2}
  #p3 .cols>.box>.fBB>.rfch{grid-column:1}
 }
+@media (min-width:1000px) and (max-width:1279px){#p3 .cols>.box>.fBB>.rfch{grid-column:1/-1}html[data-pro] :is(#p2,#p3) .seg button{padding-inline:4px}html[data-pro] #p3 .anq>.qa{flex-basis:170px;padding-inline:10px;font-size:.86rem}}
 /* Guardar, siempre a mano */
 #p3 #radd{position:sticky;bottom:10px;z-index:4;box-shadow:0 0 0 8px var(--paper)}
 
@@ -585,3 +587,7 @@ html:is([data-th="noche"],[data-th="lima"]){--verdeB:#1F7A45}
 html:is([data-th="noche"],[data-th="lima"]) .plchip.pronto .plsub{color:#F0A35E}
 html:is([data-th="noche"],[data-th="lima"]) .plchip.fin .plsub{color:#FF9A8E}
 html:is([data-th="noche"],[data-th="lima"])[data-pro] #p4 .cpbox>h3 small{opacity:.95}
+#almetab.lnk{min-height:32px}
+html[data-pro] #p1 .w-find .quick .qa{white-space:normal}
+/* Quien solo anota: sin el botón del informe, que no puede abrir, ni una caja de retos vacía que no puede llenar */
+.equipo #tor,.equipo #p4 .dash>.box:has(>#retb>.empty){display:none!important}
