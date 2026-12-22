@@ -5,9 +5,9 @@
    Códigos y asteriscos comprobados uno a uno con la Orden MAM/304/2002 (BOE) y con la taxonomía de residuos de EFRAG.
    Las descripciones de los códigos nuevos de fabricación y reciclado de pilas están resumidas.
    No se carga al abrir la app: solo al buscar un código en Ajustes o al importar del gestor (js/64-residuos-ler.js).
-   La usan también web/codigos-ler.html (la escribe scripts/sectores.js) y web/etiqueta-residuo-peligroso.html. */
+   La usan también las herramientas gratuitas de la web (scripts/herramientas.js y web/herramientas.js). */
 const LER_CAP={"10":"Hornos, fundición y centrales térmicas","11":"Tratamiento químico de metales","12":"Mecanizado de metales y plásticos","13":"Aceites y combustibles líquidos","14":"Disolventes y gases refrigerantes","15":"Envases, trapos, absorbentes y filtros","16":"Vehículos, equipos, baterías y productos caducados","17":"Construcción y demolición","18":"Servicios médicos y veterinarios","19":"Plantas de tratamiento de residuos y aguas","20":"Oficinas, comercios y residuos municipales","01":"Minas y canteras","02":"Agricultura, ganadería y alimentación","03":"Madera, muebles, papel y cartón","04":"Cuero, piel y textil","05":"Petróleo, gas y carbón","06":"Química inorgánica","07":"Química orgánica","08":"Pinturas, barnices, adhesivos y tintas","09":"Fotografía y revelado"};
-/* Cómo lo llama la gente → código. El primero es el más habitual */
+/* Cómo lo llama la gente → código. El primero es el más habitual. Las líneas con «+» solo sirven para buscar: no dan nombre al código */
 const LER_PAL=`aceite de motor|aceite usado de coche|aceite lubricante|aceite de caja de cambios=130208 130205
 aceite hidráulico=130113 130110
 filtro de aceite|filtros de coche=160107
@@ -120,7 +120,48 @@ plástico agrícola|manguera de riego=020104
 lodos de depuradora=190805
 ceniza de caldera|cenizas=100101 100103
 limpieza de calle=200303
-mezcla de basura de mercado=200302`;
+mezcla de basura de mercado=200302
++trapos con tinta|trapos con disolvente|trapos con grasa|trapos con pintura=150202
++filtros de campana|filtros de la campana extractora=150203
++amortiguador=160121 160117
++agua sucia|aguas de limpieza|agua de lavado=120301 161002 130507
++cargador|disco duro|router|cámara|altavoz|teléfono=200136 160214 160216
++tubos led|paneles led|focos led=200136 160214
++chatarra electrónica|aparatos electrónicos|electrónica|equipos informáticos=200135 200136 160213 160214
++placa solar|panel solar|panel fotovoltaico=160214 200136
++cuero|piel|recortes de cuero=040108 040109
++ramas|hojas|plantas|hierba=200201
++tablones|melamina|contrachapado=030105 170201 200138
++poliespán|porexpan|corcho blanco|poliestireno|plástico de burbujas|precinto|cinta adhesiva|garrafa de agua=150102 200139
++flejes|fleje|tapones|tapas=150102 150104
++IBC|GRG|contenedor de mil litros|depósito de 1000 litros=150110 150102
++bombona|botella de gas|butano|cartucho de gas=160504 160505
++cloro|productos de piscina|agua fuerte|salfumán=200129 160507
++amoniaco=200129 060203
++sosa|sosa cáustica|desatascador=060204 200115
++planchas de imprenta|planchas offset=170402 200140
++compresas|pañales|papel higiénico=200301 180104
++animales muertos|cadáver de animal=020102 020202
++leche|lácteos|yogures=200108 020501
++pan|bollería|masa de pan=200108 020601
++vasos de papel|vasos de cartón|platos de cartón=150105 150101
++servilletas|papel de cocina|papel de manos=200108 200301
++barreduras|polvo de barrer|colillas|velas|pelo|tickets|papel térmico=200301
++libros|archivos|documentos|revistas|folletos|catálogos=200101
++papel de aluminio|bandejas de aluminio=150104 200140
++cápsulas de café=200140 200139 200301
++juguetes|perchas|lonas|carteles de plástico|vinilos|cubos rotos=200139
++bicicletas|sillas|mesas|estanterías|alfombras|moqueta=200307 200140
++cosméticos|perfume|maquillaje|esmalte de uñas|tinte de pelo|tinte=160305 150110 160306
++termómetro de mercurio|termómetro=200121 060404
++polvo de lijado|polvo de lijar|decapado de pintura=080117 080118 030105
++jabón|champú|gel de ducha=200130
++vajilla|loza|platos rotos=200301 170103
++purines=020106
++aceite de oliva|aceite de girasol|aceite de fritura|aceite de freír=200125
++somier|canapé|butaca|armario|cama=200307
++jeringas|catéter|vacunas=180103
++luces|focos|halógenos=200121 200136`;
 const LER_LISTA=`010101 Residuos de la extracción de minerales metálicos
 010102 Residuos de la extracción de minerales no metálicos
 010304* Estériles que generan ácido procedentes de la transformación de minerales sulfurados
@@ -1004,17 +1045,22 @@ const LER_LISTA=`010101 Residuos de la extracción de minerales metálicos
 /* Buscar por el código o por como lo llama la gente. Lo usan la app (64-residuos-ler.js) y las páginas gratuitas de la web */
 const LERX=(()=>{const M=new Map(LER_LISTA.split("\n").map(l=>{const m=l.match(/^(\d{6})(\*?) (.*)$/);return[m[1],{p:m[2]?1:0,n:m[3]}]})),
  nr=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim(),
- sg=w=>w.length>4&&/es$/.test(w)&&!/[aeiou]es$/.test(w.slice(-4))?w.slice(0,-2):w.length>3&&/s$/.test(w)?w.slice(0,-1):w,
- P=LER_PAL.split("\n").map(l=>{const[a,b]=l.split("=");return{o:a.split("|")[0],a:a.split("|").map(nr),b:b.split(" ")}}),
+ /* Singular y plural iguales: envase y envases, palé y palés, solar y solares */
+ sg=w=>{if(w.length>3)w=w.replace(/s$/,"");return w.length>3?w.replace(/e$/,""):w},
+ P=LER_PAL.split("\n").map(l=>{const[a,b]=l.replace("+","").split("=");return{x:l[0]==="+",o:a.split("|")[0],a:a.split("|").map(nr),b:b.split(" ")}}),
  cod=c=>c.slice(0,2)+" "+c.slice(2,4)+" "+c.slice(4)+(M.has(c)&&M.get(c).p?"*":"");
 /* Un nombre que cabe en un botón: cómo lo llama la gente («Lodos de rectificado», «Amianto») o el principio del oficial */
-function corto(c){const n=M.get(c).n,Q=P.filter(x=>x.b[0]===c);if(Q.length===1)return Q[0].o.charAt(0).toUpperCase()+Q[0].o.slice(1);
+function corto(c){const n=M.get(c).n,Q=P.filter(x=>!x.x&&x.b[0]===c);if(Q.length===1)return Q[0].o.charAt(0).toUpperCase()+Q[0].o.slice(1);
  let s=n.replace(/\s*\([^)]*\)/g,"").split(/,| distint[oa]s? | procedentes? de| de los códigos| especificad[oa]s? en| que (contienen|contiene|consisten)| no especificad/)[0].trim();if(s.length>44)s=s.slice(0,44).replace(/\s+\S*$/,"");return s||n.slice(0,44)}
 function busca(v,max){const n=nr(v),c=v.replace(/\D/g,""),R=[],pon=x=>{if(M.has(x)&&!R.includes(x))R.push(x)};
  if(/^[\d\s.\-*]+$/.test(v.trim())&&c.length>=2)M.forEach((x,k)=>{if(k.startsWith(c))pon(k)});
- else if(n.length>2){const w=n.split(" ").filter(x=>x.length>2||n.length<4).map(sg),va=txt=>{const t=" "+txt.split(" ").map(sg).join(" ");return w.every(x=>t.includes(" "+x))};
-  P.forEach(x=>{if(x.a.some(y=>y===n||y.split(" ").map(sg).join(" ")===w.join(" ")))x.b.forEach(pon)});
-  P.forEach(x=>{if(x.a.some(va))x.b.forEach(pon)});
-  M.forEach((x,k)=>{if(va(nr(x.n)))pon(k)})}
- return R.slice(0,max||8)}
-return{M,cod,corto,busca}})();
+ else if(n.length>2){const w=n.split(" ").filter(x=>x.length>2||n.length<4).map(sg),sin=t=>t.split(" ").map(sg).join(" "),va=(t,z)=>{t=" "+sin(t)+" ";return w.every(x=>t.includes(" "+x+z))};
+  P.forEach(x=>{if(x.a.some(y=>y===n||sin(y)===w.join(" ")))x.b.forEach(pon)});
+  /* Primero las palabras enteras y luego lo que empieza igual, para quien aún está escribiendo. Una palabra corta que ya
+     se ha encontrado entera no se busca a medias: «pan» no es «pantalla» ni «palé» es «paladio» */
+  [" ",""].forEach(z=>{if(!z&&R.length&&w.some(x=>x.length<5))return;P.forEach(x=>{if(x.a.some(y=>va(y,z)))x.b.forEach(pon)});M.forEach((x,k)=>{if(va(nr(x.n),z))pon(k)})})}
+ /* «Palés rotos» o «nevera vieja»: si con todas las palabras no sale, se quita la última */
+ return!R.length&&n.includes(" ")&&/[a-z]/.test(n)?busca(n.replace(/ \S+$/,""),max):R.slice(0,max||8)}
+/* Retirados el 9 de diciembre de 2026 y lo que se usa ahora (el primero es el más habitual) */
+const fuera={"160605":["160607","160608","160615"],"190211":["190213"],"200133":["200142","200143"],"200134":["200142","200144"]};
+return{M,cod,corto,busca,fuera}})();

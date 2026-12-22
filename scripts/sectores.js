@@ -1,13 +1,14 @@
-/* Páginas por sector de la web (web/hoteles.html, web/restaurantes.html…).
+/* Páginas por sector de la web (web/hoteles.html, web/restaurantes.html…) y las dos herramientas gratuitas
+   (web/codigos-ler.html y web/etiqueta-residuo-peligroso.html, con su texto en scripts/herramientas.js).
    La cabecera, el comprobador «¿Qué os pide la ley?» y el pie se copian de web/index.html, así que
    solo se mantienen allí. Aquí va lo propio de cada sector.
 
-     node scripts/sectores.js              escribe las seis páginas y sitemap.xml
+     node scripts/sectores.js              escribe las ocho páginas y sitemap.xml
      node scripts/sectores.js --comprobar  no escribe: falla si alguna no está al día (lo usa tests/v50.spec.js)
 
    Los códigos LER son los habituales; el que vale es el del documento de cada gestor.
    Tasas: «Las tasas de residuos en España 2026», Fundació ENT (134 municipios). */
-const fs = require("fs"), path = require("path");
+const fs = require("fs"), path = require("path"), { HERR, paginas } = require("./herramientas.js");
 const WEB = path.join(__dirname, "..", "web"), URL_WEB = "https://julentellocervantes.github.io/ecopunto/web/";
 const ENT = "https://www.fiscalidadresiduos.org/wp-content/uploads/2026/10/tasas_2026.pdf";
 const MAPA = "https://servicio.mapa.gob.es/ca/alimentacion/temas/desperdicio/cuestionariodepreguntasyrespuestassobrelaleydeldesperdicio_tcm34-707324.pdf";
@@ -21,7 +22,7 @@ const S = [
   ht: "Qué se tira en un hotel y dónde",
   zonas: [
     ["Cocina", "Restos de comida", "20 01 08"], ["Cocina", "Aceite de freír", "20 01 25"], ["Bar y comedor", "Botellas de vidrio", "15 01 07"], ["Bar y comedor", "Envases de plástico, lata y brik", "15 01 06"],
-    ["Pisos", "Papel, folletos y cartón", "20 01 01"], ["Lavandería", "Sábanas y toallas viejas", "20 01 11"], ["Mantenimiento", "Fluorescentes y bombillas", "20 01 21*"], ["Mantenimiento", "Pilas y baterías", "20 01 33*"],
+    ["Pisos", "Papel, folletos y cartón", "20 01 01"], ["Lavandería", "Sábanas y toallas viejas", "20 01 11"], ["Mantenimiento", "Fluorescentes y bombillas", "20 01 21*"], ["Mantenimiento", "Pilas y baterías", "20 01 42*"],
     ["Habitaciones", "Televisores, neveras y secadores rotos", "20 01 35*"], ["Habitaciones", "Colchones y muebles", "20 03 07"]],
   hd: "Un día cualquiera",
   dia: [["09:30", "Mantenimiento cambia tres fluorescentes.", "Los anota y empieza la cuenta de seis meses: EcoPunto avisa un mes antes de que se pasen."],
@@ -33,7 +34,7 @@ const S = [
   plan: "Un hotel que tiene que demostrarlo va con el plan <b>Empresa, 79 € al mes</b>: carpeta para descargar, informe anual y hasta cinco hoteles. Si solo queréis medir en uno, el Esencial cuesta 29 €.",
   faq: [["¿Qué superficie cuenta para el plan contra el desperdicio de comida?", `La de restauración, no la de todo el hotel. Si varios hoteles comparten CIF, se suma la de todos: por encima de 1.300 m² os toca. Lo aclara el <a href="${MAPA}" target="_blank" rel="noopener">Ministerio de Agricultura</a>.`],
     ["¿El personal de pisos necesita una cuenta?", "No. Escanea el QR del cuarto de basuras con su móvil o con el de la empresa, elige el tipo y las bolsas y guarda. No se pide nombre ni correo."],
-    ["Tenemos varios hoteles. ¿Cómo se ven?", "Cada hotel es una sede, con sus zonas y su mapa. El Balance los compara por kilos y por persona, y la carpeta se descarga con todos."],
+    ["Tenemos varios hoteles. ¿Cómo se ven?", "Cada hotel es una sede, con sus zonas, su enlace para anotar y su carpeta de auditoría. El Balance los compara por kilos y por persona."],
     ["¿Sirve si el gestor nos manda un Excel cada mes?", "Sí. Se importa y las entregas se rellenan solas. También vale con fotos de los albaranes."]] },
 
 { f: "restaurantes.html", c: "#F2C21F", t: "#16181A", neg: "restaurante", pers: 14, sedes: 2, rec: "mixto", nav: "Restaurantes y bares",
@@ -55,6 +56,7 @@ const S = [
   faq: [["Somos seis en el equipo. ¿Nos toca el plan contra el desperdicio?", "No, si facturáis hasta 2 millones de euros al año: las empresas de menos de 10 personas quedan fuera. A partir de ahí solo os toca si vuestros locales suman más de 1.300 m²."],
     ["¿Tenemos que dejar que el cliente se lleve las sobras?", `Sí, sin cobrar más que el envase. No se aplica al bufé libre. Lo explica el <a href="${MAPA}" target="_blank" rel="noopener">Ministerio de Agricultura</a>.`],
     ["¿Qué hay que guardar del aceite usado?", "La fecha, los kilos, la empresa que se lo lleva con su número de autorización y el justificante. EcoPunto lo saca de una foto."],
+    ["Tenemos varios locales. ¿Cómo se lleva?", "Cada local es una sede, con sus zonas, su enlace para anotar y su cartel. El Balance los compara por kilos y por persona, y cada uno tiene su carpeta de auditoría."],
     ["¿Y si en un turno no se apunta nada?", "Se puede anotar después con su fecha. Y la carpeta avisa si un residuo lleva demasiado tiempo sin salir."]] },
 
 { f: "comercios.html", c: "#1F5FAF", t: "#fff", neg: "ropa", pers: 6, sedes: 1, rec: "ayto", nav: "Comercios",
@@ -63,7 +65,7 @@ const S = [
   h1: "El cartón de la tienda, con su prueba",
   lead: "Si os recoge el ayuntamiento, hay que separar y guardar el recibo. Si contratáis una empresa, hay que demostrar qué se lleva. EcoPunto sirve para las dos cosas, también si sois tres.",
   ht: "Qué se tira en una tienda y dónde",
-  zonas: [["Almacén", "Cajas de cartón", "15 01 01"], ["Almacén", "Plástico de los embalajes", "15 01 02"], ["Almacén", "Palés y cajas de madera", "15 01 03"], ["Tienda", "Ropa que no se vende", "20 01 10"], ["Tienda", "Bombillas y focos", "20 01 21*"], ["Caja", "Pilas de los clientes y del local", "20 01 33*"],
+  zonas: [["Almacén", "Cajas de cartón", "15 01 01"], ["Almacén", "Plástico de los embalajes", "15 01 02"], ["Almacén", "Palés y cajas de madera", "15 01 03"], ["Tienda", "Ropa que no se vende", "20 01 10"], ["Tienda", "Bombillas y focos", "20 01 21*"], ["Caja", "Pilas de los clientes y del local", "20 01 42*"],
     ["Frescos", "Fruta, pan y comida caducada", "20 01 08"], ["Frescos", "Restos de carne y pescado", "02 02 02"]],
   hd: "Una semana cualquiera",
   dia: [["Lunes", "Llega la mercancía.", "Se pliegan las cajas y se anota un cubo de 240 litros. EcoPunto calcula los kilos sin báscula."],
@@ -83,7 +85,7 @@ const S = [
   h1: "Los residuos de la oficina, listos para la memoria",
   lead: "El dato que falta cada diciembre: cuántos kilos, de qué y adónde han ido. EcoPunto lo recoge durante el año y lo entrega con los indicadores GRI 306, los equipos retirados y su borrado de datos.",
   ht: "Qué se tira en una oficina y dónde",
-  zonas: [["Mesas y salas", "Papel y cartón", "20 01 01"], ["Office", "Envases de plástico, lata y brik", "15 01 06"], ["Office", "Restos de comida y posos de café", "20 01 08"], ["Impresoras", "Tóner y cartuchos", "08 03 18"], ["Informática", "Portátiles, pantallas y móviles", "20 01 35*"], ["Informática", "Pilas y baterías", "20 01 33*"], ["Mantenimiento", "Fluorescentes y bombillas", "20 01 21*"], ["Mudanzas", "Mesas y sillas", "20 03 07"]],
+  zonas: [["Mesas y salas", "Papel y cartón", "20 01 01"], ["Office", "Envases de plástico, lata y brik", "15 01 06"], ["Office", "Restos de comida y posos de café", "20 01 08"], ["Impresoras", "Tóner y cartuchos", "08 03 18"], ["Informática", "Portátiles, pantallas y móviles", "20 01 35*"], ["Informática", "Pilas y baterías", "20 01 42*"], ["Mantenimiento", "Fluorescentes y bombillas", "20 01 21*"], ["Mudanzas", "Mesas y sillas", "20 03 07"]],
   hd: "Un año cualquiera",
   dia: [["Enero", "Se pone un QR en cada contenedor.", "La empresa de limpieza escanea y anota al vaciar. No hay que perseguir a nadie."],
     ["Marzo", "Informática retira doce portátiles.", "Cada uno con su destino y su certificado de borrado, antes de salir del edificio."],
@@ -104,15 +106,17 @@ const S = [
   ht: "Qué se tira en un taller y dónde",
   zonas: [["Foso", "Aceite de motor usado", "13 02 08*"], ["Foso", "Filtros de aceite", "16 01 07*"], ["Foso", "Baterías de plomo", "16 06 01*"], ["Pintura", "Disolventes", "14 06 03*"], ["Pintura", "Botes con restos de pintura", "15 01 10*"], ["Taller", "Trapos y absorbentes sucios", "15 02 02*"], ["Taller", "Chatarra y piezas", "16 01 17"], ["Almacén", "Neumáticos", "16 01 03"], ["Almacén", "Palés y cajas de madera", "15 01 03"], ["Almacén", "Cajas de cartón", "15 01 01"]],
   hd: "Un trimestre cualquiera",
-  dia: [["Día 1", "Se llena el bidón de aceite.", "Se anota y empieza la cuenta."],
+  dia: [["Día 1", "Se estrena el bidón de aceite.", "Se anota, empieza la cuenta y la app hace su etiqueta de residuo peligroso con la fecha puesta."],
     ["Cada semana", "Trapos, filtros y chatarra.", "Un QR en cada bidón. Se apunta con guantes: dos toques."],
-    ["Día 80", "Viene el gestor de peligrosos.", "Foto al documento de identificación: código LER, kilos y número quedan en la carpeta."],
+    ["Día 80", "Viene el gestor de peligrosos.", "Foto al documento de identificación: código LER, kilos y número quedan en la carpeta. La app recuerda cambiar la etiqueta del bidón vacío."],
     ["Mes 5", "Queda disolvente sin recoger.", "EcoPunto avisa: falta un mes para el límite."]],
   dato: ["6 meses", "es lo máximo que se puede guardar un residuo peligroso desde que se empieza a almacenar; la comunidad autónoma puede ampliarlo otros seis en casos justificados. Los no peligrosos tienen dos años si se van a reciclar y uno si van a vertedero."],
   plan: "Si generáis residuos peligrosos, el plan que os encaja es <b>Empresa, 79 € al mes</b>: carpeta para descargar, archivo en Excel y varias naves. El Esencial, 29 €, sirve para medir en una.",
-  faq: [["¿Qué es el archivo cronológico y quién lo lleva?", "Un registro por fechas de lo que generáis y entregáis. Os toca si estáis registrados como productores de residuos peligrosos o si pasáis de 10 toneladas de no peligrosos al año. Se guarda cinco años."],
+  faq: [["¿Hace las etiquetas de los bidones?", `Sí: con el código LER, los peligros, los pictogramas, vuestros datos y la fecha, y con un QR para anotar. Si solo queréis una suelta, <a href="etiqueta-residuo-peligroso.html">hacedla gratis aquí</a>, sin cuenta.`],
+    ["¿Qué es el archivo cronológico y quién lo lleva?", "Un registro por fechas de lo que generáis y entregáis. Os toca si estáis registrados como productores de residuos peligrosos o si pasáis de 10 toneladas de no peligrosos al año. Se guarda cinco años."],
     ["¿EcoPunto sustituye al documento de identificación?", "No. El documento lo hace el gestor o el operador del traslado. EcoPunto lo guarda junto a la entrega y os dice de cuáles falta."],
-    ["¿Hay que avisar a la comunidad autónoma?", "Sí, quien produce residuos peligrosos tiene que comunicarlo antes de empezar. Es un trámite de vuestra comunidad; EcoPunto no lo hace por vosotros."],
+    ["¿Hay que avisar a la comunidad autónoma?", "Sí, quien produce residuos peligrosos tiene que comunicarlo antes de empezar. Es un trámite de vuestra comunidad; EcoPunto no lo hace por vosotros, pero guarda el número que os dan (NIMA) y lo pone en las etiquetas."],
+    ["¿Y la memoria anual de residuos peligrosos?", "La ley la pide antes del 1 de marzo a quien los produce. Varias comunidades la dan por hecha con los traslados que ya constan en el sistema del Ministerio (eSIR): preguntad en la vuestra. Los kilos por código LER salen de EcoPunto en Excel."],
     ["¿Funciona en una nave sin cobertura?", "Sí. Se anota sin conexión y se envía cuando el móvil vuelve a tener red."]] },
 
 { f: "consultoras.html", c: "#2B8150", t: "#fff", neg: "industria", pers: 60, sedes: 1, rec: "gestor", nav: "Consultoras y gestores",
@@ -201,7 +205,7 @@ ${cab.replace('href="../index.html?alta=1"', `href="${app}"`)}
   <tbody>
 ${s.zonas.map((z, i) => `   <tr${i && z[0] === s.zonas[i - 1][0] ? ' class="ig"' : ""}><th scope="row">${z[0]}</th><td>${z[1]}</td><td>${z[2]}</td></tr>`).join("\n")}
   </tbody></table></div>${s.cols ? "" : `
- <p class="szon-n">Los códigos con asterisco son residuos peligrosos. El código que vale es el que ponga vuestro gestor en su documento.</p>`}
+ <p class="szon-n">Los códigos con asterisco son residuos peligrosos. El código que vale es el que ponga vuestro gestor en su documento. ¿Os falta alguno? Está en el <a href="codigos-ler.html">buscador de códigos LER</a>.</p>`}
 </section>
 
 <section class="ley" id="ley" aria-labelledby="h-ley">
@@ -246,14 +250,14 @@ ${pie}
 `;
 }
 
-const salida = S.map(s => [path.join(WEB, s.f), pagina(s)]);
+const salida = [...S.map(s => [s.f, pagina(s)]), ...paginas({ cab, pie, URL_WEB, V: 50 })].map(([f, h]) => [path.join(WEB, f), h]);
 salida.push([path.join(__dirname, "..", "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${["", ...S.map(s => s.f)].map(f => ` <url><loc>${URL_WEB}${f}</loc></url>`).join("\n")}
+${["", ...S.map(s => s.f), ...HERR.map(s => s.f)].map(f => ` <url><loc>${URL_WEB}${f}</loc></url>`).join("\n")}
 </urlset>
 `]);
 if (process.argv.includes("--comprobar")) {
   const mal = salida.filter(([f, h]) => !fs.existsSync(f) || fs.readFileSync(f, "utf8") !== h).map(([f]) => path.basename(f));
   if (mal.length) { console.error("Sin actualizar: " + mal.join(", ") + ". Ejecuta: node scripts/sectores.js"); process.exit(1) }
-  console.log("Las páginas por sector están al día.");
+  console.log("Las páginas por sector y las herramientas están al día.");
 } else { salida.forEach(([f, h]) => fs.writeFileSync(f, h)); console.log("Escritas: " + salida.map(([f]) => path.basename(f)).join(", ")) }
