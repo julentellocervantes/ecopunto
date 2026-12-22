@@ -5,12 +5,16 @@ $("#sins").onclick=async()=>{if(!bip)return;bip.prompt();try{await bip.userChoic
 window.addEventListener("appinstalled",()=>{$("#sins").hidden=true;toast("✓ App instalada")});
 {const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  if(ios&&!sa){const h=$("#sinh");h.hidden=false;h.textContent="En iPhone o iPad: pulsa Compartir y después «Añadir a pantalla de inicio». Luego registra con el botón Escanear de la app, para que los datos se queden en la app instalada."}}
-/* Actualización automática: busca versión nueva al abrir y al volver a la app; si llega, recarga sola (o avisa si estás escribiendo). */
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>{
- const had=!!navigator.serviceWorker.controller;let done=false;
- navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{const up=()=>reg.update().catch(()=>{});up();document.addEventListener("visibilitychange",()=>{if(!document.hidden)up()});setInterval(up,30*60e3)}).catch(()=>{});
- navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||done)return;done=true;const ae=document.activeElement,busy=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.value;
-  if(busy){const t=$("#toast");t.textContent="Hay una versión nueva. Toca aquí para verla.";t.classList.add("on");t.style.pointerEvents="auto";t.onclick=()=>location.reload()}else location.reload()})});
+/* Actualización automática: busca versión nueva al abrir y al volver a la app; si llega, recarga sola (o avisa si estás escribiendo).
+   Quien abre la app ya publicada la nueva tiene la página entera en esa versión: no hay nada que recargar. Hasta la 50 podían
+   mezclarse archivos de dos versiones, así que al venir de ellas sí se recarga. */
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+ const SW=navigator.serviceWorker,had=!!SW.controller,copias=()=>window.caches?caches.keys().then(k=>k.filter(x=>/^ecopunto-v\d/.test(x)).map(x=>x.slice(10))).catch(()=>[]):Promise.resolve([]);let done=false,entera=false;
+ /* al cambiar, la copia de la anterior todavía está: la recién llegada es la de número más alto */
+ if(had)copias().then(k=>{entera=k.length>0&&k.every(v=>parseInt(v,10)>50)});
+ SW.addEventListener("controllerchange",async()=>{if(!had||done)return;if(entera&&(await copias()).sort((a,b)=>a.localeCompare(b,"es",{numeric:true})).pop()===window.EP_VER)return;done=true;const ae=document.activeElement,busy=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.value;
+  if(busy){const t=$("#toast");t.textContent="Hay una versión nueva. Toca aquí para verla.";t.classList.add("on");t.style.pointerEvents="auto";t.onclick=()=>location.reload()}else location.reload()});
+ window.addEventListener("load",()=>{SW.register("sw.js",{updateViaCache:"none"}).then(reg=>{const up=()=>reg.update().catch(()=>{});up();document.addEventListener("visibilitychange",()=>{if(!document.hidden)up()});setInterval(up,30*60e3)}).catch(()=>{})})}
 window.addEventListener("online",()=>toast("Conexión recuperada"));window.addEventListener("offline",()=>toast("Sin conexión: la app sigue funcionando"));
 
 /* ---------- Abrir desde un QR o un enlace ---------- */

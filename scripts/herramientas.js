@@ -137,7 +137,7 @@ function pagina(s, { cab, pie, URL_WEB, V }) {
 <link rel="canonical" href="${u}">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="web.css?v=${V}">${s.f === ETQ.f ? "\n<style>@page{size:A4;margin:8mm 10mm}</style>" : ""}
+<link rel="stylesheet" href="web.css">${s.f === ETQ.f ? "\n<style>@page{size:A4;margin:8mm 10mm}</style>" : ""}
 </head>
 <body class="sector herr" style="--c:${s.c};--t:${s.t}">
 <!-- Generada con «node scripts/sectores.js». No la edites a mano. -->
@@ -171,9 +171,9 @@ ${junto(s.faq.map(([q, a]) => `  <details><summary>${q}</summary><p>${a}</p></de
 
 ${pie}
 ${s.f === ETQ.f ? '<div id="printv" class="rps"></div>\n' : ""}<script src="../js/00-errores.js"></script>
-<script src="web.js?v=${V}"></script>
-${s.js.split(",").map(f => `<script src="../js/${f}?v=${V}"></script>`).join("\n")}
-<script src="herramientas.js?v=${V}"></script>
+<script src="web.js"></script>
+${s.js.split(",").map(f => `<script src="../js/${f}"></script>`).join("\n")}
+<script src="herramientas.js"></script>
 </body>
 </html>
 `;

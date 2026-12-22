@@ -427,3 +427,45 @@ test("Gestores: el cuadre no se corta en el móvil y en el ordenador va a lo anc
   }
   await sinErrores(err);
 });
+
+/* ---------- Publicar una versión nueva ---------- */
+
+/** Un servidor que, como GitHub Pages, deja guardar los archivos diez minutos. Con `v` distinta de la actual sirve la misma app como si fuera
+ *  esa versión, con una función nueva que está en un archivo y se usa en otro: si se mezclan los de dos versiones, da error. */
+const servidor = () => new Promise(ok => {
+  const fs = require("fs"), path = require("path"), raiz = path.join(__dirname, ".."), v0 = require("../scripts/version.js").actual(), s = { v: v0, v0, lenta: false };
+  const TIPO = { html: "text/html; charset=utf-8", js: "text/javascript", css: "text/css", woff2: "font/woff2", webmanifest: "application/manifest+json", png: "image/png" };
+  const h = require("http").createServer(async (q, r) => {
+    let u = decodeURIComponent(new URL(q.url, "http://x").pathname); if (u.endsWith("/")) u += "index.html";
+    const f = path.join(raiz, u); if (!f.startsWith(raiz) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+    let b = fs.readFileSync(f); const v = s.v;
+    if (v !== v0 && /\.(html|js)$/.test(f)) { b = b.toString().split(v0).join(v); if (u === "/js/01-base.js") b += "\nconst deLaNueva=()=>1;"; if (u === "/js/69-cierre-dia.js") b += "\ndeLaNueva();"; }
+    if (s.lenta && u === "/index.html") await new Promise(z => setTimeout(z, 6000));
+    r.writeHead(200, { "content-type": TIPO[f.split(".").pop()] || "application/octet-stream", "cache-control": "max-age=600" }); r.end(b);
+  });
+  h.listen(0, "localhost", () => ok(Object.assign(s, { url: `http://localhost:${h.address().port}`, cierra: () => { h.close(); h.closeAllConnections(); } })));
+});
+
+test("al publicar una versión, la app la carga entera: sin mezclar archivos, sin recargarse sola y también sin conexión", async ({ playwright }, info) => {
+  test.skip(info.project.name === "movil", "es el mismo service worker en los dos"); test.setTimeout(90000);
+  // con su propio navegador: cortar la salida a internet con «route» le quitaría también la caché, que es lo que se prueba
+  const s = await servidor(), b = await playwright.chromium.launch({ args: ["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost"] });
+  try {
+    const c = await b.newContext({ baseURL: s.url, serviceWorkers: "allow", locale: "es-ES", timezoneId: "Europe/Madrid" });
+    const p = await c.newPage(), err = vigilar(p); let cargas = 0; p.on("framenavigated", f => { if (f === p.mainFrame()) cargas++; });
+    const ver = () => p.evaluate(() => window.EP_VER), copias = () => p.evaluate(async () => (await caches.keys()).filter(k => /^ecopunto-v\d/.test(k)).join());
+    const lista = () => p.waitForFunction(() => document.readyState === "complete" && typeof setView === "function" && !document.getElementById("app").inert);
+    await abrirEmpresa(p); await p.evaluate(() => navigator.serviceWorker.ready); await expect.poll(() => p.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true); await p.reload(); await lista(); expect(await ver()).toBe(s.v0);
+
+    // se publica la 99 y se recarga enseguida, con los archivos de la anterior todavía guardados en el navegador
+    s.v = "99.0.0"; cargas = 0; await p.reload(); await lista(); expect(await ver()).toBe("99.0.0");
+    await expect.poll(copias, { timeout: 20000 }).toBe("ecopunto-v99.0.0"); await p.waitForTimeout(700); expect(cargas).toBe(1);
+    await c.setOffline(true); await p.reload(); await lista(); expect(await ver()).toBe("99.0.0"); await c.setOffline(false);
+
+    // se publica la 100 y la red va tan lenta que la página sale de la copia guardada: sus archivos también, aunque los nuevos lleguen antes
+    s.v = "100.0.0"; s.lenta = true; await p.reload(); await lista(); expect(await ver()).toBe("99.0.0"); s.lenta = false;
+    // cuando termina de llegar, se recarga sola y ya es la nueva
+    await expect.poll(() => ver().catch(() => ""), { timeout: 20000 }).toBe("100.0.0"); await lista(); expect(await copias()).toBe("ecopunto-v100.0.0");
+    await sinErrores(err);
+  } finally { await b.close(); s.cierra(); }
+});

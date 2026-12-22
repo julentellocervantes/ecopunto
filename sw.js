@@ -1,8 +1,10 @@
 /* EcoPunto: service worker.
    La página siempre se pide primero a la red: quien abre el enlace ve la última versión publicada.
    Sin conexión, se usa la copia guardada. El código de css/ y js/ también se pide primero a la red.
-   Sube VERSION cuando cambies archivos de vendor/, fonts/ o icons/, o añadas archivos nuevos a css/ o js/. */
+   Cada versión se carga entera: la página nunca mezcla archivos de dos (index.html los pide con «?v=» y su versión).
+   Para cambiar de versión: node scripts/version.js 52.0.0, que la escribe aquí y en todas las páginas. */
 const VERSION = "ecopunto-v51.0.0";
+const V = VERSION.slice("ecopunto-v".length);
 const CORE = [
   "./", "index.html", "admin.html", "manifest.webmanifest",
   "css/admin.css", "css/ajustes-temas.css", "css/mapa.css", "css/empresa.css", "css/v9.css", "css/tablero.css", "css/pulido.css", "css/movil.css", "css/base.css", "css/organizacion.css", "css/secciones.css", "css/vivo.css", "css/widgets.css", "js/01-base.js", "js/02-iconos.js", "js/03-buscar.js", "js/04-interfaz.js", "js/05-clasificar.js", "js/06-equipos.js", "js/07-balance.js", "js/08-animacion.js", "js/09-nube.js", "js/10-widgets.js", "js/11-mejoras.js", "js/12-ajustes.js", "js/13-anotar-qr.js", "js/14-configuracion.js", "js/15-arranque.js", "js/16-mapa.js", "js/17-plano.js", "js/18-empresa.js", "js/19-albaran.js", "js/20-informe-anual.js", "js/21-tutorial.js", "js/22-idiomas.js", "js/23-v9.js", "js/24-tablero.js", "js/25a-maqueta3d.js", "js/25-mapa3d.js", "js/26-pulido.js", "js/27-movil.js", "js/28-organizacion.js", "js/29-automatico.js", "css/automatico.css", "js/00-errores.js", "css/armonia.css", "css/profesional.css", "css/vida.css", "js/32-profesional.js", "js/34-enfoque.js", "js/35-historial.js", "js/36-anotar-fecha.js", "js/37-copia.js", "js/38-duplicados.js", "js/39-atajos.js", "js/40-deshacer-borrado.js", "js/41-rutina.js", "js/42-mejoras37.js", "css/mejoras37.css", "js/43-direccion.js", "css/direccion.css", "js/44-orden.js", "css/orden.css", "js/45-plan.js", "css/plan.css", "js/46-contratar.js", "js/47-piloto.js", "js/48-pulido.js", "js/49-gestores.js", "js/50-sedes.js", "js/51-csrd.js", "js/52-equipo.js", "js/53-pagos.js", "css/empresas.css", "js/54-simplificar.js", "js/55-nube-datos.js", "js/56-subir.js", "js/57-arreglos.js", "css/arreglos.css", "js/58-comercios.js", "css/carpeta.css", "js/59-carpeta.js", "js/60-decidir.js", "js/61-cuenta.js", "js/62-quien-anota.js","js/63-cada-sede.js","js/64-residuos-ler.js", "js/65-etiquetas-rp.js", "js/66-mismos-ajustes.js","js/ler.js", "js/etiqueta-rp.js", "css/comercios.css", "css/simplificar.css", "css/claridad.css", "impacto.html", "js/i18n/textos.js", "js/admin.js", "js/67-carpeta-menu.js", "js/68-inicio.js", "js/69-cierre-dia.js", "js/70-ejemplo.js", "js/71-pantallas.js", "js/72-alta.js",
@@ -26,6 +28,12 @@ self.addEventListener("activate", e => {
   );
 });
 
+// Cuándo se abrió la app por última vez con la copia guardada, por falta de red o por ir muy lenta
+let lenta = 0;
+// La página de una versión más nueva no se guarda con los archivos de esta: sin conexión no funcionaría. Se la guarda la suya al instalarse.
+async function guarda(c, r) {
+  if ((await r.clone().text()).includes(`js/00-errores.js?v=${V}"`)) await c.put("index.html", r);
+}
 const timeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("lento")), ms))]);
 
 self.addEventListener("fetch", e => {
@@ -74,9 +82,10 @@ self.addEventListener("fetch", e => {
       const c = await caches.open(VERSION);
       try {
         const r = await timeout(fetch("index.html", { cache: "no-cache" }), 4000);
-        if (r.ok) { c.put("index.html", r.clone()); return r; }
+        if (r.ok) { lenta = 0; guarda(c, r.clone()).catch(() => {}); return r; }
         throw new Error(String(r.status));
       } catch (err) {
+        lenta = Date.now();
         return (await c.match("index.html")) || (await c.match("./")) || new Response("Sin conexión", { status: 503 });
       }
     })());
@@ -84,15 +93,20 @@ self.addEventListener("fetch", e => {
   }
 
   // Código de la app (css/ y js/): también primero la red, para que cada cambio publicado se vea al momento.
-  if (/\/(css|js|web)\/[^/]+\.(css|js)$/.test(url.pathname)) {
+  if (/\/(css|js|web)\/(i18n\/)?[^/]+\.(css|js)$/.test(url.pathname)) {
+    // Una página más nueva que esta copia: sus archivos, solo de la red
+    const v = url.searchParams.get("v");
+    if (v && v !== V) return;
     e.respondWith((async () => {
-      const c = await caches.open(VERSION);
+      const c = await caches.open(VERSION), k = url.origin + url.pathname;
+      // La página ha salido de la copia guardada: sus archivos también, sin volver a esperar a la red
+      if (Date.now() - lenta < 20000) { const g = await c.match(k); if (g) return g; }
       try {
         const r = await timeout(fetch(req, { cache: "no-cache" }), 4000);
-        if (r.ok) { c.put(req, r.clone()); return r; }
+        if (r.ok) { c.put(k, r.clone()); return r; }
         throw new Error(String(r.status));
       } catch (err) {
-        return (await c.match(req, { ignoreSearch: true })) || new Response("", { status: 504 });
+        return (await c.match(k)) || new Response("", { status: 504 });
       }
     })());
     return;
@@ -107,7 +121,7 @@ self.addEventListener("fetch", e => {
     if (hit) return hit;
     try {
       const r = await fetch(req);
-      if (r.ok) c.put(req, r.clone());
+      if (r.status === 200) c.put(req, r.clone());
       return r;
     } catch (err) {
       return new Response("", { status: 504 });

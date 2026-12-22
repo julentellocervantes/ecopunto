@@ -8,6 +8,9 @@ test("la versión de los avisos de error es la de la app publicada", async () =>
   const err = fs.readFileSync(path.join(__dirname, "../js/00-errores.js"), "utf8");
   const v1 = sw.match(/VERSION = "ecopunto-v([\d.]+)"/)[1], v2 = err.match(/var VER="([\d.]+)"/)[1];
   expect(v2).toBe(v1);
+  // y la llevan todos los archivos en su dirección: si no, al publicar se mezclan con los que el navegador tenía guardados
+  const { conVersion } = require("../scripts/version.js"), sin = ["index.html", "admin.html", "web/index.html"].filter(f => { const h = fs.readFileSync(path.join(__dirname, "..", f), "utf8"); return conVersion(h) !== h; });
+  expect(sin, "Ejecuta: node scripts/version.js").toEqual([]);
 });
 
 test("Ajustes enseña la versión de la app", async ({ page }) => {

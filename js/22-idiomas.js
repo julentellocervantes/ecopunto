@@ -91,7 +91,7 @@ function i18nDocs(){const tr=x=>Array.isArray(x)?x.map(tr):typeof x==="string"?i
   Object.assign(W,J);W.API=J.API;W.__i18n=true;window.jspdf.jsPDF=W}
  if(typeof xlsx==="function"&&!xlsx.__i18n){const x0=xlsx;xlsx=function(sh){return x0.call(this,sh.map(z=>Object.assign({},z,{n:typeof z.n==="string"?i18nStr(z.n).slice(0,31):z.n,
    rows:z.rows.map(r=>r.map(c=>typeof c==="string"?i18nStr(c):c&&typeof c==="object"&&typeof c.v==="string"?Object.assign({},c,{v:i18nStr(c.v)}):c))})))};xlsx.__i18n=true}}
-const I18N_SRC=(document.currentScript&&document.currentScript.src||"js/22-idiomas.js").replace(/22-idiomas\.js.*$/,"i18n/textos.js");
+const I18N_SRC=(document.currentScript&&document.currentScript.src||"js/22-idiomas.js").replace("22-idiomas.js","i18n/textos.js");
 function i18nLoad(){if(LANG==="es")return;const s=document.createElement("script");s.src=I18N_SRC;s.onload=i18nStart;document.head.appendChild(s)}
 i18nLoad();
 /* Selector de idioma en Ajustes → Apariencia (y uno pequeño para el panel y la web) */

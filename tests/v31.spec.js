@@ -73,7 +73,7 @@ test("cambiar el formulario o pulsar Escape descarta la pregunta", async ({ page
 test("v32 · cada script, estilo y librería que usa la app está en la caché sin conexión", async () => {
   const fs = require("fs"), path = require("path"), raiz = path.join(__dirname, "..");
   const h = fs.readFileSync(path.join(raiz, "index.html"), "utf8"), sw = fs.readFileSync(path.join(raiz, "sw.js"), "utf8");
-  const locales = [...h.matchAll(/<(?:script[^>]*\ssrc|link[^>]*\shref)="([^"]+)"/g)].map(m => m[1]).filter(u => !/^(https?:|data:|#)/.test(u));
+  const locales = [...h.matchAll(/<(?:script[^>]*\ssrc|link[^>]*\shref)="([^"]+)"/g)].map(m => m[1].split("?")[0]).filter(u => !/^(https?:|data:|#)/.test(u));
   // Librerías que se cargan bajo demanda desde el código
   const js = fs.readdirSync(path.join(raiz, "js")).filter(f => f.endsWith(".js")).map(f => fs.readFileSync(path.join(raiz, "js", f), "utf8")).join("\n");
   const bajoDemanda = [...js.matchAll(/["'](vendor\/[^"']+\.js)["']/g)].map(m => m[1]);

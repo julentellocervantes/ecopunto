@@ -39,7 +39,9 @@ Sin servidor, cada móvil guarda sus propios registros. Para que toda la organiz
 
 La app es estática (sin compilación) y se publica con GitHub Pages desde la rama `main`, que es la principal y siempre tiene la última versión: **https://julentellocervantes.github.io/ecopunto/**
 
-Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno o dos minutos. La app pide la página a la red cada vez que se abre, así que el enlace muestra siempre la última versión. Sin conexión, usa la copia guardada. Si cambias archivos de `vendor/`, `fonts/` o `icons/`, sube `VERSION` en `sw.js`.
+Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno o dos minutos. La app pide la página a la red cada vez que se abre, así que el enlace muestra siempre la última versión. Sin conexión, usa la copia guardada.
+
+Cada publicación lleva su número: `node scripts/version.js 52.0.0` lo escribe en `sw.js`, en los avisos de error y en la dirección de cada archivo (`js/01-base.js?v=52.0.0`), y rehace las páginas de la web. Sin él, quien recarga en los diez minutos siguientes mezcla la página nueva con los archivos que su navegador tenía guardados. Al añadir un archivo a `index.html`, el mismo comando sin número le pone la versión; si falta en algún sitio, las pruebas lo dicen.
 
 ## Licencias de terceros
 
@@ -77,6 +79,7 @@ Cada pantalla vuelve a empezar por la pregunta de quien la abre: ¿qué toca hoy
 - Una cifra que no cambia no se anima (`count()` en `js/04-interfaz.js`): al tocar un mes en Balance bailaban todas.
 - Un residuo que se busca pero no se anota (medicamentos, cristal de ventana, varios) está en `CAT`, no en `T`.
 - Con el teclado, el foco no se sale de la ventana abierta (`ventana()` en `js/71-pantallas.js`): Ajustes, el alta, el QR, el mapa y el modo pantalla lo dejaban seguir por la página de detrás.
+- **Publicar ya no mezcla dos versiones.** Quien recargaba la app justo después de publicar abría la página nueva con archivos de la anterior, y daba errores hasta que se recargaba sola a los tres segundos. Ahora cada archivo lleva la versión en su dirección (`scripts/version.js`), el service worker no guarda la página de una versión con los archivos de otra y, si lo abierto ya es lo nuevo, no se recarga nada. Con tan poca cobertura que la página tarda más de 4 s, sale entera de la copia guardada, sin volver a esperar por cada archivo.
 - Revisado en los cuatro idiomas, de 320 a 1440 px, en los tres temas (0 fallos WCAG A y AA con axe) y como quien lleva la organización y como quien solo anota.
 
 ## v50 · Que una empresa llegue, pruebe, contrate y siga
