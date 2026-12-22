@@ -22,9 +22,13 @@ const cpDias=f=>{const h=new Date();h.setHours(0,0,0,0);return Math.round((new D
 /* Quién se lleva los residuos: gestor privado, ayuntamiento o los dos */
 const CP_Q=[["gestor","Un gestor privado"],["ayto","El ayuntamiento"],["mixto","Los dos"]];
 const cpQuien=()=>cpA().q||((GES||[]).length?"gestor":"");
-/* Código LER habitual de cada residuo. Manda el que ponga el gestor en el documento (el de la última entrega). */
-const LER_DEF={papel:"20 01 01",envases:"15 01 06",vidrio:"20 01 02",organico:"20 01 08",pilas:"20 01 33*",electronica:"20 01 35*",toner:"08 03 18",bombillas:"20 01 21*",quimicos:"20 01 29*",metal:"20 01 40",madera:"20 01 38",aceite:"20 01 25",textil:"20 01 11",voluminosos:"20 03 07",animal:"02 02 02",neumaticos:"16 01 03",sanitario:"18 01 03*",escombros:"17 09 04",resto:"20 03 01"};
-const cpLer=k=>((GES||[]).find(g=>g.t===k&&g.l)||{}).l||LER_DEF[k]||"";
+/* Código LER habitual de cada residuo: la misma tabla que la vista ESG (js/23-v9.js), para que la carpeta y los
+   informes digan lo mismo. Manda el que ponga el gestor en el documento (el de la última entrega).
+   En comercio, hostelería y talleres el «papel» son sobre todo cajas, que van con los envases (15 01 01),
+   y el textil de un hotel o una lavandería son tejidos (20 01 11), no ropa. */
+Object.defineProperty(ESG.papel,0,{configurable:true,enumerable:true,get:()=>["tienda","hosteleria","taller"].includes(CFG.sec)?"15 01 01":"20 01 01"});
+Object.defineProperty(ESG.textil,0,{configurable:true,enumerable:true,get:()=>["hotel","lavanderia","residencia"].includes(CFG.neg)?"20 01 11":"20 01 10"});
+const cpLer=k=>((GES||[]).find(g=>g.t===k&&g.l)||{}).l||(ESG[k]||[""])[0];
 /* Gestores: los de las entregas y los apuntados a mano, con su autorización y el fin del contrato */
 function cpGestores(){const m=new Map(),gs=cpA().gs||{},add=(n,g)=>{n=String(n||"").trim();if(!n)return;const k=norm(n);if(!m.has(k))m.set(k,{k,n,kg:0,e:0,a:"",v:""});if(g){const x=m.get(k);x.kg+=g.kg;x.e++}};
  (GES||[]).forEach(g=>add(g.g,g));Object.values(gs).forEach(x=>add(x.n));
@@ -41,7 +45,7 @@ function cpData(){const A=cpA(),now=Date.now(),y=new Date().getFullYear(),d1=now
   add("ent","Entregas al gestor, con su documento",!G.length?"falta":s?"ojo":"ok",!G.length?"Pedid los albaranes a vuestro gestor o importad su Excel.":s?`Entregas sin n.º de documento: ${s} de ${G.length}.`:`Entregas de los últimos 12 meses: ${G.length}, todas con su documento.`,!G.length?["Añadir",ir("ges")]:s?["Completar",cpDocDlg]:null);
   const T0=cpGestores(),sa=T0.filter(g=>!g.a).length,fin=T0.find(g=>g.v&&cpDias(g.v)<0);
   add("gst","Gestor autorizado",!T0.length||sa===T0.length?"falta":sa||fin?"ojo":"ok",!T0.length?"Poned quién es y su n.º de autorización.":sa?(T0.length===1?"Falta su n.º de autorización: viene en el contrato o en el documento.":`Gestores sin n.º de autorización: ${sa} de ${T0.length}.`):fin?`Un contrato terminó el ${cpFecha(fin.v)}.`:`Gestores con su n.º de autorización: ${T0.length}.`,[!T0.length||sa||fin?"Completar":"Ver",cpGesDlg])}
- if(q==="ayto"||q==="mixto")add("tas","Recibo de la tasa de residuos",A.tasa===y?"ok":"falta",A.tasa===y?`Guardado el de ${y}.`:`Guardad el de ${y}: demuestra que usáis el servicio del ayuntamiento.`,A.tasa===y?["Quitar",()=>cpSet({tasa:0})]:["Lo tenemos",()=>cpSet({tasa:y})]);
+ if(q==="ayto"||q==="mixto")add("tas","Recibo de la tasa de residuos",A.tasa===y?"ok":"falta",A.tasa===y?`Guardado el de ${y}. Preguntad si vuestro ayuntamiento la rebaja por separar bien: lo hace uno de cada cuatro.`:`Guardad el de ${y}: demuestra que usáis el servicio del ayuntamiento.`,A.tasa===y?["Quitar",()=>cpSet({tasa:0})]:["Lo tenemos",()=>cpSet({tasa:y})]);
  const C=dirCumple(),B=C.F.filter(f=>CP_BASE.includes(f.k)),no=B.filter(f=>!f.ok);
  if(B.length)add("fra","Separación por fracciones",no.length===B.length?"falta":no.length?"ojo":"ok",no.length?["Sin recogidas en 90 días:",...no.map(f=>T[f.k].n)]:`Las ${B.length} fracciones básicas, con recogidas en los últimos 90 días.`,no.length?["Anotar",()=>tab(1)]:null);
  if(R.some(r=>DIR_PEL.includes(r.tipo))||G.some(g=>DIR_PEL.includes(g.t))){const p=C.pel[0];

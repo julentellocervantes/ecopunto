@@ -65,3 +65,5 @@ body.pilfin #arr{display:none}
 .plej th,.plej td{padding:6px 0;border-top:1px solid var(--hair,var(--line));text-align:left;font-weight:500}
 .plej td{text-align:right;font-weight:800}
 @media(max-width:560px){.cpl li{flex-wrap:wrap;row-gap:6px}.cpl li .cpt{flex:1 1 calc(100% - 40px)}.cpl li>button{margin:0 0 0 38px}.cpl li>.lnk{padding:0}.cpn b{font-size:2.2rem}.plnota.plbq{flex-direction:column;padding:18px}}
+/* «= igual» heredaba la caja de las equivalencias (.eq): es una línea, como las subidas y bajadas */
+.kpd.eq{background:none;border:0;padding:0;border-radius:0}
