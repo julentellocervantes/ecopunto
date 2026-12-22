@@ -41,7 +41,8 @@ test("con datos vuelve todo y el tablero de Balance no deja huecos sueltos", asy
     await page.evaluate(v => { tab(3); setView(v); }, v);
     await page.waitForTimeout(700);
     if (v === "res") { await expect(page.locator("#s1")).toBeVisible(); await expect(page.locator(".ordcap")).toBeVisible(); }
-    expect(await huecos(page), "hueco en Balance › " + v).toBeLessThan(40);
+    // las cajas entran con una animación: se mide cuando ya están en su sitio
+    await expect.poll(() => huecos(page), { message: "hueco en Balance › " + v, timeout: 5000 }).toBeLessThan(40);
   }
   await sinErrores(err);
 });
