@@ -44,6 +44,19 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v48 · Lo que falló al simular cinco empresas
+
+Se simuló un mes de uso en una gestoría, un hotel, un taller, una consultora y tres tiendas. Esto es lo que se arregló:
+
+- **QR sin compartir:** antes de imprimir etiquetas se avisa si la organización no está compartida. Un móvil sin organización que abre un QR sin código ve que la empresa no recibirá el registro y puede escribir el código.
+- **Electrónica:** el formulario de Inicio pregunta si se recicla o se reutiliza. Por defecto, reciclada (antes se contaba como reutilizada e inflaba el ahorro y el CO2).
+- **Para dirección:** los primeros días del mes se abre en el mes anterior, y al acabar el piloto, en «Todo el piloto».
+- **Tipos opcionales:** metales, madera, aceite de cocina, textil y voluminosos. Se activan en el alta (por sector), en Ajustes o al importar un listado del gestor, que reconoce más códigos LER. Necesita `supabase/v48_tipos.sql` **antes** de publicar.
+- **Buscador:** vocabulario de talleres, hostelería y tiendas. Si solo se parece a algo, pregunta en vez de dar un destino equivocado.
+- **Avisos:** los días cerrados no cuentan y el plazo sigue el ritmo real. Si nadie anota en 7 días, un solo aviso.
+- **Objetivo:** se propone por personas y sector, y a las dos semanas se sugiere otro si no encaja. Los kilos por persona del alta son una suposición orientativa.
+- **Inicio:** sin recogidas solo se ve lo que sirve para empezar.
+
 ## v47 · Subir los datos de este dispositivo y descargar todo
 
 - Al conectarse a una organización compartida como responsable, si el dispositivo tiene registros anotados antes (solo en local), la app ofrece **subirlos de una vez**. No duplica y los datos de ejemplo no suben; dice cuántos eran nuevos, cuántos ya estaban y cuántos no encajan con los grupos o zonas de la organización.

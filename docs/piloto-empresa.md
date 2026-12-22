@@ -4,7 +4,7 @@ Guía para probar EcoPunto durante un mes en una oficina real y salir con datos 
 
 Plantillas listas para usar (acuerdo, encuesta antes y después, informe final, caso de éxito y pruebas en móviles reales): [kit-piloto/](kit-piloto/README.md).
 
-La app enseña todas sus funciones desde el principio: anotar, contenedores, balance e informe, y también la liga de departamentos, Equipos/RAEE, ESG, gestores, piloto automático y modo pantalla.
+En el piloto (un mes, una sede y hasta 100 personas) se puede anotar, usar el mapa y los contenedores con QR, y ver el balance, la liga con retos y el resumen para dirección. Los indicadores ESG, el informe anual, Equipos/RAEE, el control de cumplimiento y el panel de administración se activan al contratar un plan.
 
 ## Qué se quiere demostrar
 

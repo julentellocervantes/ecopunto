@@ -54,7 +54,7 @@ function auBehind(O){const el=auPace();return el<.33?[]:O.filter(o=>o.v<o.t*el*.
 
 /* ---------- Contenedores por vaciar y pedido al gestor ---------- */
 function auDue(){const L=[];try{mapLoad();MAP.pl.forEach(p=>p.it.forEach(b=>{const s=binSt(b);if(s.s==="due")L.push((b.n||T[b.t].n)+(b.n&&b.n!==T[b.t].n?" ("+T[b.t].n.toLowerCase()+")":"")+" · "+p.n)}))}catch(e){}
- if(!L.length){const now=Date.now();TON.forEach(k=>{const f=FRQ[T[k].f];if(!f)return;const last=recs.filter(r=>r.tipo===k).reduce((a,r)=>Math.max(a,r.ts),0);if(last&&now-last>f*DAY*1.15)L.push(T[k].n)})}
+ if(!L.length){TON.forEach(k=>{const f=FRQ[T[k].f];if(!f)return;if(tarde(ritTipo(k)))L.push(T[k].n)})}
  return L}
 function auPedText(L){const c=auCfg();return`${auF("Hola")}${c.gn?" "+c.gn:""}:\n\n${auF("Os escribimos de {0}. Necesitamos una recogida de:",auOrg())}\n${L.map(x=>"- "+auTx(x)).join("\n")}\n\n${auF("La dirección y el horario son los de siempre. Si necesitáis algo más, decídnoslo.")}\n\n${auF("Gracias.")}`}
 function auPed(){const c=auCfg(),L=auDue();

@@ -5,10 +5,11 @@
    La foto no sale del dispositivo ni se guarda.
    ===================================================================== */
 /* Códigos LER (Lista Europea de Residuos) más habituales → tipo de residuo de la app */
-const LER={"200101":"papel","150101":"papel","191201":"papel","150102":"envases","150104":"envases","150105":"envases","150106":"envases","200139":"envases","200140":"envases","150107":"vidrio","200102":"vidrio","191205":"vidrio",
- "200108":"organico","200201":"organico","200302":"organico","200125":"organico","160601":"pilas","160602":"pilas","160603":"pilas","160604":"pilas","160605":"pilas","200133":"pilas","200134":"pilas",
+const LER={"200101":"papel","150101":"papel","191201":"papel","150102":"envases","150104":"envases","120101":"metal","120102":"metal","120103":"metal","120104":"metal","120113":"metal","160117":"metal","160118":"metal","170401":"metal","170402":"metal","170403":"metal","170404":"metal","170405":"metal","170406":"metal","170407":"metal","191001":"metal","191002":"metal","191202":"metal","191203":"metal","150103":"madera","030105":"madera","170201":"madera","191207":"madera","200138":"madera","200110":"textil","200111":"textil","150109":"textil","191208":"textil","040222":"textil",
+ "150105":"envases","150106":"envases","200139":"envases","200140":"metal","150107":"vidrio","200102":"vidrio","191205":"vidrio",
+ "200108":"organico","200201":"organico","200302":"organico","200125":"aceite","160601":"pilas","160602":"pilas","160603":"pilas","160604":"pilas","160605":"pilas","200133":"pilas","200134":"pilas",
  "160213":"electronica","160214":"electronica","160216":"electronica","200135":"electronica","200136":"electronica","200123":"electronica","080318":"toner","080317":"toner","160216t":"toner","200121":"bombillas",
- "200127":"quimicos","200128":"quimicos","200129":"quimicos","200113":"quimicos","200114":"quimicos","200115":"quimicos","200119":"quimicos","150110":"quimicos","150111":"quimicos","070601":"quimicos","200301":"resto","200307":"resto","150203":"resto"};
+ "200127":"quimicos","200128":"quimicos","200129":"quimicos","200113":"quimicos","200114":"quimicos","200115":"quimicos","200119":"quimicos","150110":"quimicos","150111":"quimicos","070601":"quimicos","120107":"quimicos","120109":"quimicos","120114":"quimicos","120118":"quimicos","130110":"quimicos","130113":"quimicos","130205":"quimicos","130208":"quimicos","140603":"quimicos","080111":"quimicos","080409":"quimicos","150202":"quimicos","160107":"quimicos","160113":"quimicos","160114":"quimicos","160504":"quimicos","170204":"quimicos","200126":"quimicos","200137":"quimicos","200301":"resto","200307":"voluminosos","150203":"resto"};
 const fmtLER=c=>c.slice(0,2)+" "+c.slice(2,4)+" "+c.slice(4,6);
 const numES=s=>{s=String(s).replace(/\s/g,"");if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replace(/,/g,"");else s=s.replace(",",".");return parseFloat(s)};
 /* Lee los datos de un texto de albarán. Devuelve {f,kg,ler,t,n,g} con lo que encuentre. */
@@ -30,8 +31,8 @@ function albParse(txt){const o={},raw=String(txt||""),L=raw.split(/\r?\n/).map(x
  const lm=[...all.matchAll(/\b(\d{2})[\s.\-]?(\d{2})[\s.\-]?(\d{2})\s?\*?(?!\d)/g)].map(m=>m[1]+m[2]+m[3]).filter(c=>+c.slice(0,2)>=1&&+c.slice(0,2)<=20&&+c.slice(2,4)<=99);
  const near=[...all.matchAll(/(?:LER|C[oó]digo|CER|residuo)[^\n\d]{0,25}(\d{2}[\s.\-]?\d{2}[\s.\-]?\d{2})/gi)].map(m=>m[1].replace(/\D/g,""));
  const ler=near.find(c=>LER[c])||lm.find(c=>LER[c])||near[0]||null;if(ler){o.ler=fmtLER(ler);if(LER[ler])o.t=LER[ler]}
- if(!o.t){const n=norm(all);const kw=[["papel","papel|carton"],["envases","envase|plastico|lata"],["vidrio","vidrio"],["pilas","pila|bateria|acumulador"],["electronica","raee|electric|electronic|aparato"],["toner","toner|cartucho"],["bombillas","lampara|fluorescente|bombilla"],["quimicos","quimic|disolvente|aerosol|pintura"],["organico","organic|biorresiduo"]];
-  const h=kw.find(([k,r])=>TON.includes(k)&&new RegExp(r).test(n));if(h)o.t=h[0]}
+ if(!o.t){const n=norm(all);const kw=[["quimicos","taladrina|contaminad|absorbente|aceites? (de )?(motor|mecaniz|hidraulic|industrial|lubric)|peligros"],["madera","madera|palet"],["metal","metal|chatarra|viruta|acero|hierro|cobre"],["textil","textil|ropa"],["aceite","aceite"],["voluminosos","voluminos|mueble"],["papel","papel|carton"],["envases","envase|plastico|lata"],["vidrio","vidrio"],["pilas","pila|bateria|acumulador"],["electronica","raee|electric|electronic|aparato"],["toner","toner|cartucho"],["bombillas","lampara|fluorescente|bombilla"],["quimicos","quimic|disolvente|aerosol|pintura"],["organico","organic|biorresiduo"]];
+  const h=kw.find(([k,r])=>GTON().includes(k)&&new RegExp(r).test(n));if(h)o.t=h[0]}
  /* N.º de documento */
  const dm=all.match(/(?:N[ºo°.]?\s*(?:de\s*)?(?:documento|albar[aá]n|doc\.?|DI)|Albar[aá]n\s*(?:n[ºo°.]*)?|Documento de identificaci[oó]n\s*(?:n[ºo°.]*)?|DI\s*n[ºo°.]*|Ref(?:erencia)?\.?)\s*[:#.]?\s*([A-Z0-9][A-Z0-9\-\/.]{2,30})/i);
  if(dm&&/\d/.test(dm[1]))o.n=dm[1].replace(/[.\-\/]+$/,"").slice(0,40);
@@ -61,13 +62,13 @@ function albInit(){const f=$("#gform");if(!f||$("#albph"))return;const h=f.query
  (hint||h).after(bar);const st=document.createElement("div");st.id="albst";st.className="albst";st.setAttribute("aria-live","polite");bar.after(st);
  const gn=$("#gn").closest(".field"),lf=document.createElement("div");lf.className="field";lf.innerHTML=`<label for="gler">Código LER (opcional)</label><input id="gler" type="text" autocomplete="off" inputmode="numeric" placeholder="Ejemplo: 20 01 01" maxlength="12">`;
  const gg=$("#gg").closest(".field");gg.before(lf);
- $("#gler").addEventListener("change",e=>{const c=e.target.value.replace(/\D/g,"");if(c.length===6){e.target.value=fmtLER(c);if(LER[c]&&TON.includes(LER[c]))$("#gt").value=LER[c]}});
+ $("#gler").addEventListener("change",e=>{const c=e.target.value.replace(/\D/g,"");if(c.length===6){e.target.value=fmtLER(c);if(LER[c]&&GTON().includes(LER[c]))$("#gt").value=LER[c]}});
  $("#albph").addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];e.target.value="";if(!file)return;
   const pv=URL.createObjectURL(file);st.innerHTML=`<img class="albimg" src="${pv}" alt="Foto del albarán"><p>Leyendo el albarán… <span id="albpc"></span></p><progress id="albpr" max="1" value="0"></progress>`;
   $$("#gform input.auto").forEach(i=>i.classList.remove("auto"));
   try{const txt=await albOCR(file,(s,p)=>{const pr=$("#albpr"),pc=$("#albpc");if(pr)pr.value=s==="recognizing text"?p:Math.min(.3,p*.3);if(pc)pc.textContent=s==="recognizing text"?Math.round(p*100)+" %":"preparando el lector (solo la primera vez)"});
    const o=albParse(txt),set=(id,v)=>{if(v===undefined||v===null||v==="")return 0;const el=$(id);el.value=v;el.classList.add("auto");return 1};
-   let n=0;n+=set("#gf",o.f);n+=set("#gk",o.kg!==undefined?String(o.kg).replace(".",","):"");if(o.t&&TON.includes(o.t)){$("#gt").value=o.t;$("#gt").classList.add("auto");n++}n+=set("#gn",o.n);n+=set("#gg",o.g);n+=set("#gler",o.ler);
+   let n=0;n+=set("#gf",o.f);n+=set("#gk",o.kg!==undefined?String(o.kg).replace(".",","):"");if(o.t&&GTON().includes(o.t)){$("#gt").value=o.t;$("#gt").classList.add("auto");n++}n+=set("#gn",o.n);n+=set("#gg",o.g);n+=set("#gler",o.ler);
    if(!$("#go").value)$("#go").value="Datos leídos de la foto del albarán";
    st.innerHTML=`<p>${n?`✓ Se han rellenado ${n} ${n===1?"dato":"datos"} (en verde). <b>Revísalos</b> antes de registrar la entrega.`:"No se han encontrado datos claros. Prueba con una foto más cerca, recta y con buena luz, o escríbelos a mano."}</p><details><summary>Ver el texto leído</summary><div class="albtx">${esc(txt.trim()||"(sin texto)")}</div></details>`;
    const first=$("#gform input.auto");(first||$("#gk")).focus()}

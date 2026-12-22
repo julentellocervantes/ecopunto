@@ -9,7 +9,7 @@
 **Fecha de inicio:** [dd/mm/aaaa] · **Fecha de fin:** [dd/mm/aaaa] (un mes)
 
 ## 1. Qué se prueba
-La Empresa usará EcoPunto (https://julentellocervantes.github.io/ecopunto/) en [sede o edificio] para anotar las recogidas de residuos, ver el balance y sacar el informe del mes. Funciones incluidas: todas, sin límites.
+La Empresa usará EcoPunto (https://julentellocervantes.github.io/ecopunto/) en [sede o edificio] para anotar las recogidas de residuos, ver el balance y sacar el informe del mes. Funciones incluidas en el piloto: una sede y hasta 100 personas, anotar recogidas, mapa con contenedores y QR, balance, liga y retos, y resumen para dirección. Los indicadores ESG, el informe anual, Equipos/RAEE, el control de cumplimiento y el panel de administración se activan al contratar un plan.
 
 ## 2. Coste
 El piloto es **gratuito**. No hay tarjeta, permanencia ni renovación automática. Al terminar, la Empresa decide si sigue con un plan de pago, y si no sigue no paga nada.

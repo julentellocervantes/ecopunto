@@ -7,12 +7,18 @@ const tol=L=>L<=3?0:L<=5?1:2;
 const ZONAS0=ZONAS.slice(),CLASES0=CLASES.slice();let GL=CFG.gL,GP=cap(CFG.gP);
 /* Conexión por defecto: rellena estas dos líneas para que nadie tenga que escribirla en Ajustes. */
 const SB_URL="https://dzznmsfskcuzsteofvnj.supabase.co",SB_KEY="sb_publishable_qRfbWDM6DjIav2M1Aa8QBQ_JHZQbzZK";
+const MATER=[[/\b(metalic[oa]s?|hierro|acero|inox|inoxidable|chapa|cobre|laton)\b/,"metal"],[/\bmadera\b/,"madera"],[/\b(tela|algodon|lana)\b/,"textil"]];
+/* v48 · Un parecido solo se da por bueno si es una errata clara; si no, se pregunta antes de enseñar un destino */
+const fzClaro=(r,txt)=>!r.fz||(r.d<=1&&r.k.length>=6&&norm(txt).split(" ").length<=r.k.split(" ").length);
 function classify(txt){const n=norm(txt);if(!n)return null;let best=null,bl=0;
  for(const [k,id] of KWX){if(k.length>bl&&new RegExp("(^| )"+reEsc(k)+"(s|es)?( |$)").test(n)){best={id,k};bl=k.length}}
+ const mt=MATER.find(([re])=>re.test(n));if(best&&best.k==="caja"&&mt)best={id:mt[1],k:n};
  if(best){if(AMB[best.k])return{amb:best.k};return best}
  if(AMB[n]||AMB[sing(n)])return{amb:AMB[n]?n:sing(n)};
  /* búsqueda tolerante: compara cada palabra clave con trozos de la frase del mismo número de palabras */
  const qt=n.split(" ").map(sing);let fb=null;
+ /* v48 · «tubo de hierro», «caja de madera»…: si no se conoce el objeto, cuenta el material */
+ if(mt)return{id:mt[1],k:n};
  for(const [k,id] of KWX){const kt=k.split(" "),L=kt.length;if(L>qt.length)continue;const kj=kt.map(sing).join(" "),kc=kj.replace(/ /g,"");
   for(let i=0;i+L<=qt.length;i++){const w=qt.slice(i,i+L).join(" "),dd=Math.min(dl(w,kj),dl(w.replace(/ /g,""),kc)),t=tol(kc.length);
    if(dd<=t&&(!fb||dd<fb.d||(dd===fb.d&&k.length>fb.k.length)))fb={id,k,d:dd,fz:true}}}

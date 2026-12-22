@@ -96,7 +96,7 @@ async function v9Pub(){if(!cloud()){xDlg("Página pública de impacto",`<p class
 
 /* ---------- 4. Indicadores ESG (GRI 306) ---------- */
 /* Código LER orientativo, si es peligroso y operación de destino por tipo. Revisadlo con vuestro gestor. */
-const ESG={papel:["20 01 01",0,"rec"],envases:["15 01 06",0,"rec"],vidrio:["15 01 07",0,"rec"],organico:["20 01 08",0,"val"],pilas:["20 01 33*",1,"rec"],electronica:["20 01 35*",1,"rec"],toner:["08 03 18",0,"rec"],bombillas:["20 01 21*",1,"rec"],quimicos:["20 01 13*",1,"eli"],resto:["20 03 01",0,"eli"],aceite:["20 01 25",0,"val"]};
+const ESG={papel:["20 01 01",0,"rec"],envases:["15 01 06",0,"rec"],vidrio:["15 01 07",0,"rec"],organico:["20 01 08",0,"val"],pilas:["20 01 33*",1,"rec"],electronica:["20 01 35*",1,"rec"],toner:["08 03 18",0,"rec"],bombillas:["20 01 21*",1,"rec"],quimicos:["20 01 13*",1,"eli"],resto:["20 03 01",0,"eli"],aceite:["20 01 25",0,"val"],metal:["20 01 40",0,"rec"],madera:["20 01 38",0,"rec"],textil:["20 01 10",0,"rec"],voluminosos:["20 03 07",0,"eli"]};
 const ESGD={reu:"Preparación para la reutilización",rec:"Reciclaje",val:"Otras operaciones de valorización (compostaje, biocombustible)",eli:"Eliminación (vertedero, incineración o tratamiento)"};
 function v9Esg(y){const a=y==="12m"?Date.now()-365*DAY:new Date(+y,0,1).getTime(),b=y==="12m"?Infinity:new Date(+y+1,0,1).getTime(),L=recs.filter(r=>r.ts>=a&&r.ts<b);
  const rows={},by={reu:0,rec:0,val:0,eli:0};let tot=0,haz=0,c2=0;

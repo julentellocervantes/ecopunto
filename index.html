@@ -41,6 +41,7 @@
 <link rel="stylesheet" href="css/orden.css">
 <link rel="stylesheet" href="css/plan.css">
 <link rel="stylesheet" href="css/empresas.css">
+<link rel="stylesheet" href="css/arreglos.css">
 <link rel="stylesheet" href="css/simplificar.css">
 
 <style>
@@ -222,6 +223,7 @@
 <div class="ov" id="ql" hidden role="dialog" aria-modal="true" aria-labelledby="qlt"><div class="in">
 <div class="top"><span class="lb" style="margin:0">Registro rápido</span><button id="qlx" type="button" class="cl" aria-label="Cerrar registro rápido">×</button></div>
 <div class="box res qhd" id="qhd"><span class="tag" id="qtag"></span><h2 id="qlt"></h2><p id="qz"></p></div>
+<div class="box res warn qsolo" id="qsolo" hidden role="note"><b>Tu empresa no verá esta recogida</b><p>Este QR no lleva el código de ninguna organización: lo que guardes se queda solo en este móvil. Avisa a quien gestiona EcoPunto en tu empresa.</p><div class="qsc" id="qsolocod"><input id="qsoloc" type="text" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Ejemplo: K7P3QX" aria-label="Código de la organización"><button type="button" class="btn ghost" id="qsolob">Tengo el código</button></div></div>
 <div class="box">
 <span class="lb" id="qfl">1. ¿Cómo estaba de lleno?</span>
 <div class="qf" id="qf" role="radiogroup" aria-labelledby="qfl"></div>
@@ -259,7 +261,8 @@
 </div>
 <div class="box"><h3>2. Zonas</h3><label for="cfz">Una por línea</label><textarea id="cfz"></textarea></div>
 <div class="box"><h3 id="cfgh">3. Grupos</h3><label for="cfg2" id="cfg2l">Uno por línea</label><textarea id="cfg2"></textarea></div>
-<div class="box"><h3>4. Tipos de residuo</h3><p class="hint" style="margin:0 0 10px">Marca los que recogéis. Abre cada uno para cambiar dónde va, quién lo vacía y cuánto pesa lleno.</p><div class="tl" id="cfty"></div></div>
+<div class="box"><h3>4. Tipos de residuo</h3><p class="hint" style="margin:0 0 10px">Marca los que recogéis. Abre cada uno para cambiar dónde va, quién lo vacía y cuánto pesa lleno.</p><div class="tl" id="cfty"></div>
+<div class="field" style="margin:14px 0 0"><label for="cfdias">Días que abrís</label><select id="cfdias"><option value="0">Automático (según los registros)</option><option value="5">De lunes a viernes</option><option value="6">De lunes a sábado</option><option value="7">Todos los días</option></select><p class="hint" style="margin:6px 0 0">Los días cerrados no cuentan para los avisos de recogida atrasada.</p></div></div>
 <div class="box"><h3>5. Impacto climático (CO2)</h3><p class="hint" style="margin:0 0 10px">Kilos de CO2 evitados por cada kilo recogido. Vienen de EPA WARM v16 o son estimaciones prudentes. Cámbialos solo si vuestro gestor de residuos os da cifras propias. Un campo vacío vuelve al valor por defecto.</p><div class="facs" id="cffac"></div></div>
 <div class="box bins"><h3>6. Contenedores con QR</h3>
 <div id="cfbl"></div>
@@ -287,9 +290,10 @@
 <div class="box" data-ob="0">
 <div class="field" hidden><span class="lb">¿Qué sois?</span><div class="seg seg3" id="obtp"></div></div>
 <div class="field"><label for="obn">Nombre</label><input id="obn" type="text" maxlength="80" autocomplete="organization" placeholder="Ejemplo: Oficinas Norte"></div>
+<div class="field"><span class="lb">¿A qué os dedicáis?</span><div class="seg obsec" id="obsec"></div><p class="hint" id="obsech" aria-live="polite" style="margin:6px 0 0">Prepara los tipos de residuo, los grupos y el objetivo para vosotros.</p></div>
 <div class="field"><span class="lb">Logo (opcional)</span><div class="lgrow"><span class="lgp" id="oblgp">Sin logo</span><label class="btn ghost lgb" for="oblg">Subir logo</label><input id="oblg" type="file" accept="image/png,image/jpeg,image/webp" class="vh"></div></div>
 <div class="bf"><div class="field" style="margin:0"><label for="obpe">Personas en la plantilla</label><input id="obpe" type="number" min="1" max="99999" inputmode="numeric" placeholder="Ejemplo: 45"></div><div class="field" style="margin:0"><label for="obg">Objetivo de kilos al mes</label><input id="obg" type="number" min="1" inputmode="numeric" value="60"></div></div>
-<p class="hint" style="margin:10px 0 0">Con las personas calculamos los kilos por persona. Todo se puede cambiar después en Ajustes.</p>
+<p class="hint" id="obgh" aria-live="polite" style="margin:10px 0 0">Con las personas calculamos los kilos por persona. Todo se puede cambiar después en Ajustes.</p>
 </div>
 <div class="box" data-ob="1" hidden>
 <div class="bf"><div class="field" style="margin:0"><label for="obgl">Cada grupo se llama</label><input id="obgl" type="text" maxlength="20" autocomplete="off"></div><div class="field" style="margin:0"><label for="obgp">En plural</label><input id="obgp" type="text" maxlength="24" autocomplete="off"></div></div>
@@ -379,6 +383,7 @@
 <script src="js/54-simplificar.js"></script>
 <script src="js/55-nube-datos.js"></script>
 <script src="js/56-subir.js"></script>
+<script src="js/57-arreglos.js"></script>
 <script src="js/22-idiomas.js"></script>
 </body>
 </html>
