@@ -43,6 +43,20 @@ for (const [nombre, tam] of [["el móvil", MOVIL], ["el ordenador", PC]]) {
   });
 }
 
+test("mientras llega la maqueta no se asoma la imagen de respaldo; si tarda, sale", async ({ page }) => {
+  await page.setViewportSize(PC); await con3d(page);
+  let suelta; const espera = new Promise(r => suelta = r);
+  await page.route("**/three-ep.min.js*", async r => { await espera; await r.continue(); });
+  await page.goto("/web/");
+  const imagen = page.locator("#recorrido .x3-poster");
+  await expect(page.locator("#recorrido")).toHaveClass(/\bcon3\b/);
+  await expect(imagen).toHaveCSS("opacity", "0");
+  await expect(imagen).toHaveCSS("opacity", "1", { timeout: 6000 });
+  suelta();
+  await expect(page.locator("#recorrido")).toHaveClass(/\bon\b/, { timeout: 30000 });
+  await expect(imagen).toHaveCSS("opacity", "0");
+});
+
 test("sin tarjeta gráfica la web no deja huecos: vídeos en el recorrido y la página de siempre en lo demás", async ({ page }) => {
   await page.setViewportSize(MOVIL);
   await page.goto("/web/");
@@ -76,6 +90,7 @@ test("cada contenedor se abre con la maqueta de su negocio, y tocar la maqueta l
 
 test("la carpeta de auditoría se abre al bajar y la hoja de la fila que se toca sale delante", async ({ page }) => {
   await page.setViewportSize(PC);
+  await page.route("**/three-ep.min.js*", r => r.abort()); // la carpeta es CSS: se mueve igual sin la librería de 3D
   const err = vigilar(page);
   await page.goto("/web/"); await aLaZona(page, ".ens", -640);
   const tapa = () => page.evaluate(() => new DOMMatrix(document.querySelector(".cp3-t").style.transform).m11); // 1: cerrada; por debajo de 0: vuelta del revés
@@ -90,8 +105,8 @@ test("la carpeta de auditoría se abre al bajar y la hoja de la fila que se toca
     /* la hoja que se ve en el centro de esa hoja es ella misma: nada la tapa */
     await expect.poll(() => page.evaluate(n => {
       const h = [...document.querySelectorAll(".hj3")].find(h => h.textContent.includes(n)), r = h.getBoundingClientRect();
-      return [.2, .5, .8].every(v => document.elementsFromPoint(r.left + r.width / 2, r.top + r.height * v).find(e => e.closest(".cp3")).closest(".hj3") === h);
-    }, titulo), { message: "hoja de «" + titulo + "» tapada", timeout: 8000 }).toBe(true);
+      return [.12, .3, .5, .7, .88].every(v => [.2, .5, .8].every(u => { const e = document.elementFromPoint(r.left + r.width * u, r.top + r.height * v); return e && e.closest(".hj3") === h; }));
+    }, titulo), { message: "hoja de «" + titulo + "» tapada", timeout: 12000 }).toBe(true);
   }
   await sinErrores(err);
 });

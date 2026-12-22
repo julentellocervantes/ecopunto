@@ -56,8 +56,8 @@ mide();readScroll();P=p;kick();
 
 const no3d=()=>{sec.classList.remove("ld");sec.classList.add("no3d");mide()};
 if(typeof gl3!=="function"||!gl3()||typeof m3Lib!=="function"||typeof MAP==="undefined"){no3d();return}
-sec.classList.add("ld","con3");mide();
-listo3().then(L=>{scene=build(L,P3(L));return scene.lista()}).then(()=>{sec.classList.remove("ld");sec.classList.add("on");scene.replay();kick()}).catch(e=>{console.warn(e);scene=null;sec.classList.remove("con3");no3d()});
+sec.classList.add("ld","con3");mide();const tarda=setTimeout(()=>sec.classList.add("tarda"),1800);
+listo3().then(L=>{scene=build(L,P3(L));return scene.lista()}).then(()=>{clearTimeout(tarda);sec.classList.remove("ld");sec.classList.add("on");scene.replay();kick()}).catch(e=>{console.warn(e);clearTimeout(tarda);scene=null;sec.classList.remove("con3");no3d()});
 
 function build(L,G3){
  const lowGPU=matchMedia("(pointer:coarse)").matches,{Molde,TINTA,BLANCO}=G3;

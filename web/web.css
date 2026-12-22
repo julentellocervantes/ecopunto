@@ -231,6 +231,9 @@ video{background:#E9EDE7}
 .x3.on .x3-gl{opacity:1}
 .x3-gl canvas{display:block;width:100%!important;height:100%!important}
 .x3-poster{position:absolute;right:var(--pad);top:50%;width:min(46vw,720px);translate:0 -42%;border:3px solid var(--ink);border-radius:22px;box-shadow:12px 12px 0 var(--ink);transition:opacity .6s}
+/* La imagen es el respaldo: si va a haber maqueta no se ve, salvo que la maqueta tarde */
+.x3-poster{animation:pon .5s .5s backwards}@keyframes pon{from{opacity:0}}
+.x3.con3:not(.tarda) .x3-poster{opacity:0;transition:none;animation:none}
 .x3.on .x3-poster,.x3.no3d:not([data-k="0"]) .x3-poster{opacity:0}
 .x3.ld .x3-stick::after{content:"";position:absolute;right:28px;bottom:28px;width:28px;height:28px;border-radius:50%;border:4px solid #16181A33;border-top-color:var(--ink);animation:sp .8s linear infinite}
 .x3-act{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:120px var(--pad) 70px;pointer-events:none}
