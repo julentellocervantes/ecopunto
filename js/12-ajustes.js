@@ -62,7 +62,7 @@ function closeSheet(){sheet.hidden=true;stb.setAttribute("aria-expanded","false"
 stb.onclick=openSheet;$("#shx").onclick=closeSheet;$("#scrim").onclick=closeSheet;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sheet.hidden)closeSheet()});
 relabel();invForm();home();rsum();{const h=HID.indexOf(location.hash.slice(1));if(h>0)go(h)}
-sbInit();{const c=S.get("ep_org",""),oc=c&&S.get("ep_orgc_"+c,null);if(c&&sb&&oc&&Array.isArray(oc.groups)){applyOrg(oc);recs=S.get("ep_cache_"+c,[])}if(c)connect(c,true)}
+sbInit();{const c=S.get("ep_org",""),oc=c&&S.get("ep_orgc_"+c,null);if(c&&sb&&oc&&Array.isArray(oc.groups)){applyOrg(oc);recs=S.get("ep_cache_"+c,[])}if(c)conecta(c,true)}
 /* ---------- Inicio ---------- */
 fit();["resize","orientationchange","pageshow","focusin","focusout"].forEach(e=>window.addEventListener(e,()=>{fitSoon();if(e==="orientationchange")setTimeout(fit,250)}));
 if(window.visualViewport){visualViewport.addEventListener("resize",fitSoon)}document.addEventListener("visibilitychange",()=>{if(!document.hidden)fitSoon()});
@@ -80,7 +80,7 @@ $("#demox").onclick=()=>{if(SP.id==="demo"){spNew($("#demox"));SP.del("demo");re
 /* ---------- Primeros pasos: 3 pasos para dejarlo listo ---------- */
 let OB=null;
 function openOnb(){const b=CFG.tp;OB={st:0,tp:b,logo:/\(demo\)$/.test(CFG.nombre)?"":CFG.logo,logoR:CFG.logoR,touched:false};
- $("#obn").value=/\(demo\)$/.test(CFG.nombre)?"":CFG.nombre;$("#obg").value=goal;$("#obpe").value=BIZ.pers||"";obFill(b,true);obLogo();obGo(0);$("#onb").hidden=false;$("#onb").scrollTop=0;setTimeout(()=>$("#obn").focus(),60)}
+ $("#obn").value=/\(demo\)$/.test(CFG.nombre)?"":CFG.nombre;$("#obg").value=goal;$("#obpe").value=BIZ.pers||"";obFill(b,true);obLogo();obGo(0);$("#onb").hidden=false;$("#onb").scrollTop=0;setTimeout(()=>{if(!$("#onb").contains(document.activeElement))$("#obn").focus()},60)}
 function obFill(tp){const p=PRE[tp],same=tp===CFG.tp;$("#obgl").value=same?CFG.gL:p.gL;$("#obgp").value=same?CFG.gP:p.gP;$("#obgr").value=(same?CFG.grupos:p.grupos).join("\n");$("#obz").value=(same?CFG.zonas:p.zonas).join("\n");
  seg("#obtp",Object.keys(PRE).map(k=>[k,PRE[k].n]),tp,v=>{OB.tp=v;obFill(v,false)})}
 function obLogo(){$("#oblgp").innerHTML=OB.logo?`<img src="${OB.logo}" alt="Logo">`:"Sin logo"}

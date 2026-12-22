@@ -325,7 +325,7 @@ function mpQR(b){const base=(typeof defBase==="function"&&defBase())||location.h
 function mpDlg(html,cls){mpDlgClose();const d=document.createElement("div");d.className="mpdlg"+(cls?" "+cls:"");d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
  d.innerHTML=`<div class="mpdi"><button type="button" class="mpx mpdx" aria-label="Cerrar">×</button>${html}</div>`;MPO.el.appendChild(d);d.querySelector(".mpdx").onclick=mpDlgClose;d.addEventListener("pointerdown",e=>{if(e.target===d)mpDlgClose()});
  if(!calm)d.querySelector(".mpdi").animate([{opacity:0,transform:"translateY(16px) scale(.98)"},{opacity:1,transform:"none"}],{duration:240,easing:"cubic-bezier(.2,.8,.2,1)"});
- setTimeout(()=>{const f=d.querySelector("button:not(.mpdx),input");f&&f.focus({preventScroll:true})},30);return d}
+ setTimeout(()=>{if(d.contains(document.activeElement))return;const f=d.querySelector("button:not(.mpdx),input");f&&f.focus({preventScroll:true})},30);return d}
 function mpDlgClose(){const d=$(".mpdlg");if(d)d.remove()}
 /* Más opciones de la planta */
 function mpMore(){const p=mpCur();

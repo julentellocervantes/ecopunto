@@ -83,8 +83,9 @@ test("un bar que cierra los lunes no tiene avisos los martes, pero sí si de ver
 
 test("cumplimiento: lo ocasional no resta y el listado del gestor reconoce los tipos nuevos", async ({ page }) => {
   const now = Date.now();
-  await abrirEmpresa(page, { extra: { ep_recs: [rec({ ts: now - 1e6 }), rec({ ts: now - 2e6, tipo: "envases" })] } });
+  await abrirEmpresa(page, { extra: { ep_plan: { id: "empresa", ini: "2026-01-10" }, ep_recs: [rec({ ts: now - 1e6 }), rec({ ts: now - 2e6, tipo: "envases" })] } });
   await page.evaluate(() => { tab(3); setView("dir"); });
+  await page.locator("#dircum .cpdet summary").click();
   await expect(page.locator("#dircum .dirok2")).toContainText("2 de 4 fracciones");
   await expect(page.locator("#dircum li.oc").first()).toContainText("solo si se genera");
   expect(await page.evaluate(() => [gImpTipo("160103", "Neumáticos fuera de uso"), gImpTipo("180103", ""), gImpTipo("", "Escombros limpios"), gImpTipo("020202", "Tejidos animales")])).toEqual(["neumaticos", "sanitario", "escombros", "animal"]);

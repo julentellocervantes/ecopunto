@@ -124,10 +124,37 @@ test.describe("La cuenta", () => {
     expect(N.orgs[0].name).toBe("Hotel Miramar");
     // creada una vez: al volver a abrir no se repite
     await page.click("#cuno"); await page.reload();
-    await expect.poll(() => page.evaluate(() => typeof ORG !== "undefined" && ORG && ORG.name)).toBe("Hotel Miramar");
+    await page.waitForFunction(() => typeof ORG !== "undefined" && ORG && ORG.name === "Hotel Miramar");
     await expect(page.locator("#cuav")).toHaveCount(0);
     expect(N.pedidas("ep_create_org")).toHaveLength(1);
     await sinErrores(err);
+  });
+
+  test("quien abre la invitación trae su papel, y si hace falta cuenta se lo dice con un botón", async ({ page, context }) => {
+    const err = vigilar(page);
+    const N = await nubeFalsa(context, { cuentas: [{ email: "ana@ejemplo.com", password: "clave-larga-1" }], orgs: [{ code: "MARSOL", name: "Hotel Sol", duenos: ["ana@ejemplo.com"], perms: { anotar: "cuenta" } }] });
+    await limpio(page); await page.goto("/index.html?org=MARSOL");
+    await page.waitForFunction(() => typeof ORG !== "undefined" && ORG && ORG.acc);
+    expect(N.pedidas("ep_access").length).toBeGreaterThan(0);
+    await page.evaluate(() => tab(1));
+    await expect(page.locator("#eqnota")).toContainText("hace falta una cuenta");
+    await page.click("#eqentra");
+    await expect(page.locator("#ae")).toBeFocused();
+    await sinErrores(err);
+  });
+
+  test("con mala cobertura, el fallo tardío de un intento no tapa la conexión buena", async ({ page, context }) => {
+    await nubeFalsa(context, { orgs: [{ code: "MARSOL", name: "Hotel Sol", perms: {} }] });
+    await limpio(page); await page.goto("/index.html?org=MARSOL");
+    await page.waitForFunction(() => typeof ORG !== "undefined" && ORG && ORG.acc);
+    const r = await page.evaluate(async () => {
+      // el primer intento se queda colgado y falla cuando el segundo ya ha conectado
+      const bueno = sb.rpc.bind(sb); let suelta; const lento = new Promise(r => { suelta = r; });
+      sb.rpc = fn => fn === "ep_org" ? lento : bueno(fn, { p_code: "MARSOL" }); const a = connect("MARSOL", true);
+      sb.rpc = bueno; await connect("MARSOL", true); suelta({ data: null, error: { message: "Failed to fetch" } }); await a;
+      return [syncOff, !!(ORG && ORG.acc), ORG && ORG.name];
+    });
+    expect(r).toEqual([false, true, "Hotel Sol"]);
   });
 
   test("el enlace también vale en otro dispositivo", async ({ page, context }) => {
@@ -150,7 +177,7 @@ test.describe("La cuenta", () => {
     await expect(page.locator("#cuer")).toHaveText("El correo o la contraseña no coinciden.");
     await page.fill("#cup", "clave-larga-1"); await page.click("#cub");
     await page.locator(".xdlg [data-cu]", { hasText: "Hotel Mar" }).click();
-    await expect.poll(() => page.evaluate(() => typeof ORG !== "undefined" && ORG && [ORG.name, ORG.is_admin].join())).toBe("Hotel Mar,true");
+    await page.waitForFunction(() => typeof ORG !== "undefined" && ORG && ORG.name === "Hotel Mar" && ORG.is_admin); // la app se recarga al entrar
     await sinErrores(err);
   });
 
@@ -165,7 +192,7 @@ test.describe("La cuenta", () => {
     await page.fill("#cunp", "corta"); await page.click("#cunb");
     await expect(page.locator("#cuner")).toHaveText("Escribe 8 caracteres o más.");
     await page.fill("#cunp", "clave-nueva-2"); await page.click("#cunb");
-    await expect.poll(() => page.evaluate(() => typeof ORG !== "undefined" && ORG && ORG.name)).toBe("Hotel Sol");
+    await page.waitForFunction(() => typeof ORG !== "undefined" && ORG && ORG.name === "Hotel Sol"); // la app se recarga al entrar
     expect(N.cuentas["ana@ejemplo.com"].password).toBe("clave-nueva-2");
     // un enlace caducado lo dice y deja entrar
     await page.evaluate(() => localStorage.clear()); await page.goto("/icons/icon-192.png");

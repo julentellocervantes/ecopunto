@@ -47,7 +47,7 @@ function ordAncho(L,r,C,tp0){try{const occ={},key=(x,y)=>x+":"+y;let n=0;
 
 /* ---------- 2. Sin recogidas, solo lo que sirve para empezar ---------- */
 /* Balance: cajas que sin datos solo enseñarían ceros o «Sin datos todavía» */
-const ORD_VACIO=["#s1","#co2b","#bt","#bz","#bm","#lg","#bc2","#v9dip","#dirsum","#dirtr","#diracc","#dirgr","#dircum","#dircal","#v9esg","#pv"];
+const ORD_VACIO=["#s1","#co2b","#bt","#bz","#bm","#lg","#bc2","#v9dip","#dirsum","#dirtr","#diracc","#dirgr","#dircal","#v9esg","#pv"];
 function ordMarca(){ORD_VACIO.forEach(s=>{const el=$(s);if(!el)return;const b=el.closest("#p4 .dash>*");if(b)b.dataset.vacio="1"});
  const p=$("#p4");if(p)p.classList.toggle("vacio",!recs.length)}
 /* Inicio: widgets que sin datos salen a cero; vuelven solos con la primera recogida */

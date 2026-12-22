@@ -33,7 +33,7 @@ function fitModal(d){const ov=document.createElement("div");ov.className="fitm";
  const sm=d.querySelector("summary"),kids=[...d.childNodes].filter(n=>n!==sm);ov.innerHTML=`<div class="fitc"><div class="top"><h2>${esc(sm?sm.textContent:"")}</h2><button type="button" class="cl" aria-label="Cerrar">×</button></div><div class="fitb"></div></div>`;
  const b=ov.querySelector(".fitb");kids.forEach(n=>b.appendChild(n));document.body.appendChild(ov);
  const close=()=>{kids.forEach(n=>d.appendChild(n));d.open=false;ov.remove();document.removeEventListener("keydown",k)},k=e=>{if(e.key==="Escape")close()};
- ov.querySelector(".cl").onclick=close;ov.addEventListener("click",e=>{if(e.target===ov)close()});document.addEventListener("keydown",k);setTimeout(()=>{const f=b.querySelector("input,button,select");(f||ov.querySelector(".cl")).focus()},30)}
+ ov.querySelector(".cl").onclick=close;ov.addEventListener("click",e=>{if(e.target===ov)close()});document.addEventListener("keydown",k);setTimeout(()=>{if(ov.contains(document.activeElement))return;const f=b.querySelector("input,button,select");(f||ov.querySelector(".cl")).focus()},30)}
 /* ---------- Empresa: entregas a gestor autorizado ---------- */
 let GES=S.get("ep_ges",[]);if(!Array.isArray(GES))GES=[];
 const BIZ0={pers:0,tasa:0.1,reu:60};let BIZ=Object.assign({},BIZ0,S.get("ep_biz",{}));

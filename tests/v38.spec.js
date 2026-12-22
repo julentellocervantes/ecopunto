@@ -10,6 +10,9 @@ test("Balance › Dirección: indicadores, periodo, tendencia, acciones y export
   await expect(page.locator("#dirsum .dirkt").first()).toContainText("kg");
   await expect(page.locator("#dirfr")).toContainText("Pruebas S. L.");
   await expect(page.locator("#dirtr .dirm")).toHaveCount(12);
+  // v50 · Las fracciones están dentro de la carpeta de auditoría, en un desplegable
+  await expect(page.locator("#dircum [data-cp]").first()).toBeVisible();
+  await page.locator("#dircum .cpdet summary").click();
   await expect(page.locator("#dircum .dircu li").first()).toBeVisible();
   await expect(page.locator("#dircal .dircal>b")).toHaveText(/^[ABCD]$/);
   await page.selectOption("#dirper", "12m");

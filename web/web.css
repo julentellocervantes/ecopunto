@@ -93,7 +93,7 @@ p{margin:0 0 .9em}
 .next{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:14px;counter-reset:n}
 .next li{display:grid;grid-template-columns:44px 1fr;gap:4px 14px;counter-increment:n}
 .next li::before{content:counter(n);grid-row:span 2;width:44px;height:44px;border-radius:12px;background:#fff;color:var(--verde);display:grid;place-items:center;font:900 1.5rem/1 Stencil,sans-serif;box-shadow:4px 4px 0 #0003}
-.next b{font-size:1.12rem}.next span{color:#DDEEE3}
+.next b{font-size:1.12rem}.next span{color:#fff}
 
 /* ---------- Funciones por persona ---------- */
 .roles{background:var(--ink);color:#fff;padding:clamp(64px,9vw,130px) var(--pad)}

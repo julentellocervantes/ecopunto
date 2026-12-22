@@ -100,6 +100,12 @@ let CU_LISTA=false;
 /* Subir lo anotado en este dispositivo se ofrece después, no encima */
 {const u0=upOfrece;upOfrece=function(){if(CU_LISTA)return;return u0.apply(this,arguments)}}
 
+/* Si la organización pide cuenta para anotar, el aviso de Anotar lleva a entrar o a crearla */
+{const n0=eqNotaAnotar;eqNotaAnotar=function(){const r=n0.apply(this,arguments);try{const n=$("#eqnota");
+ if(n&&cloud()&&ORG.perms&&ORG.perms.anotar==="cuenta"&&!(ORG.acc&&ORG.acc.account)){n.textContent="En esta organización, cada recogida va a nombre de alguien: para anotar hace falta una cuenta.";
+  const b=document.createElement("button");b.type="button";b.className="wmini";b.id="eqentra";b.textContent="Entrar o crear mi cuenta";
+  b.onclick=()=>{openSheet();setTimeout(()=>{const a=$("#adm");a.hidden=false;a.open=true;a.scrollIntoView({block:"start"});$("#ae").focus({preventScroll:true})},60)};n.append(" ",b)}}catch(e){}return r}}
+
 /* Bienvenida, Ajustes y enlace «Entrar» de la web */
 {const b=$("#wcu");if(b)b.onclick=()=>{enter();setTimeout(()=>cuEntrar(),calm?0:500)};const o=$("#aol");if(o)o.onclick=()=>{const m=$("#ae").value.trim();closeSheet();setTimeout(()=>cuOlvido(m),60)}}
 {const P=new URLSearchParams(location.search);if(P.has("entrar")){try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}

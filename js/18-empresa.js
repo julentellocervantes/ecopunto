@@ -28,7 +28,7 @@ function xDlg(title,html,o){o=o||{};xDlgClose(true);const back=document.activeEl
   if(e.key!=="Tab")return;const f=[...d.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;
   const a=f[0],z=f[f.length-1];if(!d.contains(document.activeElement)){e.preventDefault();a.focus();return}if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}};document.addEventListener("keydown",kd,true);
  if(!calm)d.querySelector(".mpdi").animate([{opacity:0,transform:"translateY(16px) scale(.98)"},{opacity:1,transform:"none"}],{duration:240,easing:"cubic-bezier(.2,.8,.2,1)"});
- setTimeout(()=>{const f=d.querySelector(o.focus||"input,select,button:not(.mpdx)");(f||d.querySelector(".mpdx")).focus({preventScroll:true})},30);return d}
+ setTimeout(()=>{if(d.contains(document.activeElement))return;const f=d.querySelector(o.focus||"input,select,button:not(.mpdx)");(f||d.querySelector(".mpdx")).focus({preventScroll:true})},30);return d}
 function xDlgClose(silent){if(!XD)return;const x=XD;XD=null;x.d.remove();if(!$(".mpdlg")&&!$("#mpo:not([hidden])"))$("#app").inert=false;if(x.on&&!silent)try{x.on()}catch(e){}if(x.back&&x.back.isConnected&&!silent)x.back.focus({preventScroll:true})}
 
 /* ---------- Ajustes compartidos (XS) ---------- */

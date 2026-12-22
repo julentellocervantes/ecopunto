@@ -55,7 +55,7 @@ test("los PDF y el Excel salen en el idioma elegido", async ({ page }) => {
   sinErrores(errores);
 });
 
-for (const [ruta, texto] of [["/web/", "Request a presentation"], ["/admin.html", "Sign in as manager"]]) {
+for (const [ruta, texto] of [["/web/", "Request the presentation"], ["/admin.html", "Sign in as manager"]]) {
   test(`${ruta} se traduce y tiene selector de idioma`, async ({ page }) => {
     const errores = vigilar(page);
     await page.addInitScript(() => localStorage.setItem("ep_lang", "en"));
