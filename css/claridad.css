@@ -375,14 +375,14 @@ html[data-pro] :is(#main,.qlm) .box>h3:first-child{font:900 1.4rem/1.08 var(--di
 @media (min-width:900px){
  html[data-pro] #p4[data-v="res"] .dash.tb{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-template-rows:none!important;grid-auto-rows:auto!important;gap:16px!important;align-items:stretch}
  html[data-pro] #p4[data-v="res"] .dash.tb>*{grid-row:auto!important;grid-column:span 12!important}
- html[data-pro] #p4[data-v="res"] .dash.tb>#bmbox{grid-column:span 8!important}
- html[data-pro] #p4[data-v="res"] .dash.tb>.ringwrap{grid-column:span 4!important;flex-direction:row!important;gap:14px!important}
+ html[data-pro] #p4[data-v="res"] .dash.tb>#bmbox{order:-2;grid-column:span 8!important}
+ html[data-pro] #p4[data-v="res"] .dash.tb>.ringwrap{order:-1;grid-column:span 4!important;flex-direction:row!important;gap:14px!important}
  html[data-pro] #p4[data-v="res"] .dash.tb>.ringwrap>div[style*="flex:1"]{flex:1 1 0!important;min-width:0}
- html[data-pro] #p4[data-v="res"] .dash.tb>#bmbox[data-sin]+.ringwrap{grid-column:span 12!important}
+ html[data-pro] #p4[data-v="res"] .dash.tb:has(>#bmbox[data-sin])>.ringwrap{grid-column:span 12!important}
  html[data-pro] #p4[data-v="res"] .dash.tb>.stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
  html[data-pro] #p4[data-v="res"] .dash.tb>.box:has(>#bt){grid-column:span 7!important}
  html[data-pro] #p4[data-v="res"] .dash.tb>#bzbox{grid-column:span 5!important}
- html[data-pro] #p4[data-v="res"] .dash.tb>#bzbox[data-sin]+.box{grid-column:span 5!important}
+ html[data-pro] #p4[data-v="res"] .dash.tb>#bzbox[data-sin]~.box:has(>#co2b){grid-column:span 5!important}
  #p4[data-v="res"] .ringwrap .gauge,#p4[data-v="res"] .ringwrap .gauge svg{width:92px!important;height:110px!important}
  .bmm{height:230px}
 }
@@ -407,6 +407,12 @@ html[data-pro] #p3 #rt button.sel{background:var(--c)!important;border-color:var
 #p3 #rt button.sel .ic{color:#fff;--ic:rgba(0,0,0,.38)}
 #p3 #rt button.sel .ic .ink .p{fill:rgba(255,255,255,.18)}
 #p3 #rt button:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+/* En el ordenador, las fichas ocupan todo el ancho y el resto del formulario va en dos columnas, sin media pantalla vacía */
+@media (min-width:1000px){
+ #p3 .cols>.box>:is(.anq,.field:has(#rt),#rre,#rdup){grid-column:1/-1}
+ #p3 #rt{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #p3 .cols>.box>.fBB{grid-row:auto}
+}
 /* Guardar, siempre a mano */
 #p3 #radd{position:sticky;bottom:10px;z-index:4;box-shadow:0 0 0 8px var(--paper)}
 
@@ -425,4 +431,85 @@ html[data-pro] #p3 #rt button.sel{background:var(--c)!important;border-color:var
  .gcut tr.gc-sin td:is(:nth-child(3),:nth-child(4)){display:none}
  html[data-pro] .gcut tr.gc-sin td:nth-child(5){font-weight:600;color:var(--dim)}
  .gcl{display:inline}
+}
+
+/* ---------- 14. Informe: la hoja que se va a descargar, a la vista ---------- */
+.ibt{display:grid;gap:8px;margin-top:18px}
+.ibt .btn{margin:0}
+#ibox .anr{margin-top:20px;padding-top:16px;border-top:1px solid var(--pline,var(--hair))}
+#ibox .anrow .wmini{background:var(--field)}
+/* Es papel: blanco también con el tema oscuro, y con las demás hojas debajo */
+html[data-pro] #p4 .dash>#pv{padding:22px 18px 30px!important;background:var(--field)!important;overflow:hidden!important;display:grid;place-items:start center}
+#pv .rpp{--paper:#fff;--field:#f4f6f3;--ink:#111412;--dim:#59615b;--hair:#dfe4df;--pline:#dfe4df;width:100%;max-width:520px;background:#fff;color:#111412;box-shadow:0 1px 2px rgba(17,20,18,.18),5px 6px 0 -1px #fff,6px 7px 1px -1px rgba(17,20,18,.22),10px 12px 0 -2px #fff,11px 13px 1px -2px rgba(17,20,18,.2),0 24px 40px -18px rgba(17,20,18,.35)}
+#pv .rpp-t{margin-bottom:0;padding-bottom:20px}
+@media (min-width:900px){
+ #p4[data-v="inf"] .tbh{display:none!important}
+ html[data-pro] #p4[data-v="inf"] .dash.tb{display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,7fr)!important;grid-template-rows:none!important;grid-auto-rows:auto!important;gap:16px!important;align-items:stretch}
+ html[data-pro] #p4[data-v="inf"] .dash.tb>*{grid-row:auto!important;grid-column:auto!important}
+ html[data-pro] #p4[data-v="inf"] .dash.tb>.wide{grid-column:1/-1!important}
+}
+
+/* ---------- 15. Alta: vuestro rótulo y vuestros contenedores ---------- */
+#onb .obst li{font-size:.86rem;white-space:nowrap}
+#onb .alp>.box,#onb .alcalle{margin:0 0 12px}
+/* A qué os dedicáis: el dibujo encima */
+html[data-pro] #obsec{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+html[data-pro] #obsec button{grid-column:span 2;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-height:92px;padding:12px 6px 10px;border:1px solid var(--pline,var(--hair));border-radius:var(--r3);background:var(--paper)!important;color:var(--ink)!important;font:700 .92rem/1.15 var(--sans);text-align:center;white-space:normal}
+html[data-pro] #obsec button:nth-child(n+4){grid-column:span 3}
+html[data-pro] #obsec button .ic{width:36px;height:36px;margin:0}
+html[data-pro] #obsec button[aria-checked="true"]{border-color:var(--verde)!important;box-shadow:inset 0 0 0 2px var(--verde)!important;background:color-mix(in srgb,var(--verde) 9%,var(--paper))!important}
+.alneg{display:flex;flex-wrap:wrap;gap:8px}
+.alneg button{min-height:44px;padding:8px 12px;border:1px solid var(--pline,var(--hair));border-radius:999px;background:var(--field);color:var(--ink);font:600 .9rem/1.2 var(--sans);cursor:pointer}
+.alneg button[aria-checked="true"]{background:color-mix(in srgb,var(--verde) 12%,var(--paper));border-color:var(--verde);box-shadow:inset 0 0 0 1px var(--verde);font-weight:800}
+@media (max-width:599px){.alneg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.alneg button{border-radius:var(--r2);text-align:left}}
+:is(.alneg,.alsug,.alcl,#alnoms) button:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.almeta{margin:12px 0 0;font-size:.98rem;line-height:1.45;color:var(--dim)}.almeta b{color:var(--ink)}
+#almetaf:not(.vh){margin:14px 0 0}
+/* La acera: el rótulo del local y, delante, los contenedores que quedan listos */
+.alcalle{display:grid;align-content:start;padding:0 16px 14px;border-radius:var(--r3);background:color-mix(in srgb,var(--verde) 8%,var(--paper));border:1px solid var(--pline,var(--hair));overflow:hidden}
+.alrot{display:block;margin:0 -16px 16px;padding:15px 16px 12px;background:var(--verde);color:#fff;font:900 min(2.5rem,calc((100cqw - 24px)/var(--k,12)*2.35))/1.02 var(--disp);letter-spacing:.01em;text-align:center;overflow-wrap:anywhere}
+.alcalle{container-type:inline-size}
+.alrot.sin{opacity:.55}
+.alcub{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:14px 0;margin:0;padding:0;list-style:none}
+.alcub[hidden]{display:none}
+.alcub li{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}
+.alb{position:relative;display:block;width:50px;border-bottom:3px solid color-mix(in srgb,var(--ink) 34%,transparent);width:100%}
+.alb .bin{display:block;width:50px;height:auto;margin:0 auto -1.5px}
+.alb>span{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);line-height:0}
+.alb .ic{width:23px;height:23px;margin:0;color:#fff;--ic:rgba(0,0,0,.3)}
+.alb .ic .ink .p{fill:rgba(255,255,255,.2)}
+.alb.albc .ic{color:#111412;--ic:rgba(255,255,255,.45)}
+@media (max-width:899px){.alcalle:has(>#alcub[hidden]){display:none}}
+.alcub small{margin-top:5px;padding:0 3px;font:600 .84rem/1.15 var(--sans);color:var(--ink);overflow-wrap:break-word;max-width:100%}
+.alcub .nu .bin{animation:alCae .5s cubic-bezier(.3,1.35,.5,1) both;animation-delay:calc(var(--i,0)*38ms)}
+.alcub .nu .alb>span{animation:alSale .3s ease both;animation-delay:calc(var(--i,0)*38ms + 180ms)}
+@keyframes alCae{from{transform:translateY(-22px);opacity:0}}
+@keyframes alSale{from{opacity:0}}
+:root[data-calm] .alcub *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.alcub *{animation:none!important}}
+#alpie{margin:14px 0 0;font-size:.95rem;line-height:1.4;color:var(--dim)}
+.allogo{display:flex;align-items:center;gap:12px;margin-top:8px}.allogo .lnk{display:inline-flex;align-items:center;min-height:44px;cursor:pointer}
+.allogo:focus-within .lnk{outline:3px solid var(--azul);outline-offset:2px;border-radius:4px}
+.allogo .lgp[hidden]{display:none}
+/* Departamentos y zonas: fichas que se quitan y se ponen */
+.alq+.alq{margin-top:26px;padding-top:20px;border-top:1px solid var(--pline,var(--hair))}
+#onb .alq h3{margin:0;font:900 1.4rem/1.08 var(--disp);letter-spacing:.01em}
+.alq .hint{margin:4px 0 12px}
+.alcl,.alsug{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.alcl li{display:flex;align-items:center;max-width:100%;min-height:44px;padding:0 0 0 14px;border:1px solid var(--ink);border-radius:var(--r2);background:var(--paper);font:700 1rem/1.2 var(--sans)}
+.alcl li>span{padding:8px 0;overflow-wrap:anywhere}.alcl li:not(:has(button)){padding-right:14px}
+.alcl button{flex:none;width:44px;height:44px;border:0;background:none;color:var(--dim);font:700 1.3rem/1 var(--sans);cursor:pointer}
+.alsug{margin-top:10px}
+.alsug button{min-height:44px;padding:6px 12px;border:1px dashed color-mix(in srgb,var(--ink) 40%,transparent);border-radius:var(--r2);background:none;color:var(--dim);font:600 .95rem/1.2 var(--sans);cursor:pointer}
+.aladd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
+.aladd input{min-width:0}.aladd .btn{width:auto;margin:0;padding-inline:18px}
+.lista :is(.alcl,.alsug,.aladd){display:none}
+.alotros{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:18px}.alotros .lnk{min-height:44px;text-align:left}
+#alnom{margin-top:8px}#alnom .bf{margin-top:12px}
+@media (min-width:900px){
+ #onb:has(.alp:not([hidden]))>.in{max-width:980px}
+ .alp:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:stretch}
+ html[data-pro] #obsec{grid-template-columns:repeat(5,minmax(0,1fr))}
+ html[data-pro] #obsec button:nth-child(n){grid-column:auto}
+ .alcub{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 0}
 }

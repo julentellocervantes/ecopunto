@@ -1869,7 +1869,6 @@ window.I18N_TEXTOS=[
 ["Objetivo de separación (%)", "Separation target (%)", "Objectiu de separació (%)", "Bereizketa-helburua (%)"],
 ["Factura de gestores (€/mes)", "Waste handler invoice (€/month)", "Factura de gestors (€/mes)", "Kudeatzaileen faktura (€/hilabete)"],
 ["Cuota de EcoPunto (€/mes)", "EcoPunto fee (€/month)", "Quota d'EcoPunto (€/mes)", "EcoPunturen kuota (€/hilabete)"],
-["El ahorro usa los € por kg de Balance › Gestores. Todo es una estimación que podéis ajustar con vuestras cifras.", "Savings use the € per kg in Results › Handlers. It's all an estimate you can adjust with your own figures.", "L'estalvi fa servir els € per kg de Balanç › Gestors. Tot és una estimació que podeu ajustar amb les vostres xifres.", "Aurrezkiak Balantzea › Kudeatzaileak ataleko kiloko €ak erabiltzen ditu. Zuen zifrekin doi dezakezuen estimazioa da."],
 ["Biorresiduos (orgánico)", "Biowaste (organic)", "Biorresidus (orgànic)", "Biohondakinak (organikoa)"],
 ["Aparatos eléctricos (RAEE)", "Electrical equipment (WEEE)", "Aparells elèctrics (RAEE)", "Gailu elektrikoak (RAEE)"],
 ["Lámparas y fluorescentes", "Lamps and fluorescent tubes", "Làmpades i fluorescents", "Lanparak eta fluoreszenteak"],

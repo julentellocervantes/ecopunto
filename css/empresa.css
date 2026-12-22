@@ -45,7 +45,7 @@
 .rtc{border:2px solid var(--hair);border-radius:var(--r3);padding:14px;display:grid;gap:6px;background:var(--paper)}
 .rtc.rt-act{border-color:var(--ac)}
 .rtc.rt-fin{opacity:.85}
-.rtc header{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.rtc header{padding:0;display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
 .rtc header b{font:900 1.25rem/1.05 var(--disp)}
 .rtw{font:700 .78rem var(--sans);color:var(--dim);white-space:nowrap}
 .rt-act .rtw{color:var(--ac)}

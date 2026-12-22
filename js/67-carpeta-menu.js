@@ -14,8 +14,6 @@ const CPV=["carp","ges","inf","esg"];
 const cpFam=v=>CPV.includes(v)?"carp":"bal";
 const vistaP4=()=>$("#p4").dataset.v||"res";
 const vistaHash=v=>"#resultados"+(v&&v!=="res"?"/"+v:"");
-/* Un solo grupo: no hay departamentos que comparar */
-const sinGrupos=()=>CLASES.length<2;
 const conSedes=()=>(typeof XS!=="undefined"&&XS&&XS.sedes||[]).length>1||+BIZ.nsed>1;
 /* La última vista de Balance: a ella vuelve su botón cuando se viene de la carpeta */
 let BALV="res";
