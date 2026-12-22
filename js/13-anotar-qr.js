@@ -8,7 +8,7 @@ const litName=l=>{const x=LITROS.find(y=>y[2]==l);return x?x[1]:l+" L"};
 /* kg por litro de residuo suelto, sin compactar. SUPOSICIÓN: valores orientativos
    a partir de tablas de conversión volumen-peso (EPA 2016 y similares).
    Cada organización puede calibrarlos pesando una papelera llena. */
-const DENS={papel:.09,envases:.03,vidrio:.35,organico:.55,pilas:1.2,electronica:.25,toner:.15,bombillas:.1,quimicos:.8,resto:.12};
+const DENS={papel:.09,envases:.03,vidrio:.35,organico:.55,pilas:1.2,electronica:.25,toner:.15,bombillas:.1,quimicos:.8,metal:.3,madera:.2,aceite:.9,textil:.15,voluminosos:.1,resto:.12};
 const kgL=t=>(CFG.cal&&CFG.cal[t]>0?CFG.cal[t]:DENS[t]||.1);
 const r1=n=>Math.max(.1,Math.round(n*10)/10);
 const FR=[[.25,"¼"],[.5,"½"],[.75,"¾"],[1,"Lleno"]];
@@ -30,10 +30,15 @@ $("#enm").onclick=()=>{E.n=Math.max(1,E.n-1);eCalc()};$("#enp").onclick=()=>{E.n
 $("#rk").addEventListener("input",()=>{estOn=false});$("#km").addEventListener("click",()=>{estOn=false});$("#kp").addEventListener("click",()=>{estOn=false});
 
 /* ---------- Registro rápido (al escanear el QR de un contenedor) ---------- */
-let QB=null,QF=0,QN=1,QK=false,qre=true,qlRet=null;
-function parseBin(P){return{t:P.get("t"),z:(P.get("z")||"").slice(0,60),l:Math.min(1000,Math.max(1,+P.get("l")||30)),n:(P.get("n")||"").slice(0,40),k:Math.min(1000,Math.max(0,parseFloat(P.get("k"))||0))}}
+let QB=null,QF=0,QN=1,QK=false,qre=false,qlRet=null;
+function parseBin(P){return{t:P.get("t"),z:(P.get("z")||"").slice(0,60),l:Math.min(1000,Math.max(1,+P.get("l")||30)),n:(P.get("n")||"").slice(0,40),k:Math.min(1000,Math.max(0,parseFloat(P.get("k"))||0)),o:(P.get("o")||"").toUpperCase().slice(0,12)}}
+/* v48 · Un QR sin código de organización, abierto en un móvil que no tiene ninguna, guardaba en ese móvil y decía
+   «Guardado»: la empresa nunca lo veía. Ahora se avisa antes, y se puede escribir el código. */
+const qlSolo=()=>!cloud()&&!S.get("ep_cfg",null)&&!S.get("ep_org","")&&!(QB&&QB.o);
+function qlSoloUI(){const s=!!QB&&qlSolo(),x=$("#qsolo");if(!x)return;x.hidden=!s;$("#qsolocod").hidden=!sb;$("#qg").closest(".qrow").hidden=s;$("#qok").textContent=s?"Guardar solo en este móvil":"2. Guardar"}
+$("#qsolob").onclick=async()=>{const c=$("#qsoloc").value.trim();if(!c){$("#qsoloc").focus();return}const b=$("#qsolob");b.disabled=true;try{await connect(c)}finally{b.disabled=false}qlSoloUI()};
 function openQL(b){if(!b||!T[b.t]){toast("Este QR no es de EcoPunto");return}
- QB=b;QF=0;QN=1;QK=false;qre=true;qlRet=document.activeElement;const t=T[b.t];
+ QB=b;QF=0;QN=1;QK=false;qre=false;qlRet=document.activeElement;const t=T[b.t];
  $("#qhd").style.setProperty("--c",t.c);const tg=$("#qtag");tg.style.setProperty("--c",t.c);tg.style.setProperty("--tc",tc(t.c));tg.textContent=t.cont.toUpperCase();
  $("#qlt").textContent=t.e+" "+t.n;$("#qz").textContent=[b.n,b.z].filter(Boolean).join(" · ");
  const qf=$("#qf");qf.innerHTML="";FR.forEach(([f,l])=>{const x=document.createElement("button");x.type="button";x.setAttribute("role","radio");x.setAttribute("aria-checked","false");x.style.setProperty("--f",f*100+"%");x.style.setProperty("--c",t.c);
@@ -41,8 +46,8 @@ function openQL(b){if(!b||!T[b.t]){toast("Este QR no es de EcoPunto");return}
   x.onclick=()=>{QF=f;QK=false;$("#qkw").hidden=true;$$("#qf button").forEach(y=>{y.classList.toggle("sel",y===x);y.setAttribute("aria-checked",String(y===x))});vib(8);qcalc()};qf.appendChild(x)});
  const g=$("#qg"),last=S.get("ep_rc","");$("#qgl").textContent=GL;
  g.innerHTML=(CLASES.includes(last)?"":`<option value="">Elige…</option>`)+CLASES.map(c=>`<option${c===last?" selected":""}>${esc(c)}</option>`).join("");
- $("#qre").hidden=b.t!=="electronica";if(b.t==="electronica")seg("#qres",[[true,"Reutilizado o reparado"],[false,"Reciclado"]],true,v=>qre=v);
- $("#qkw").hidden=true;$("#qk").value="";$("#qerr").textContent="";qcalc();$("#ql").hidden=false;$("#ql").scrollTop=0;setTimeout(()=>qf.firstChild.focus({preventScroll:true}),60)}
+ $("#qre").hidden=b.t!=="electronica";if(b.t==="electronica")seg("#qres",[[false,"Reciclado"],[true,"Reutilizado o reparado"]],false,v=>qre=v);
+ $("#qkw").hidden=true;$("#qk").value="";$("#qerr").textContent="";qcalc();qlSoloUI();$("#ql").hidden=false;$("#ql").scrollTop=0;setTimeout(()=>qf.firstChild.focus({preventScroll:true}),60)}
 function qkg(){if(QK){const raw=$("#qk").value.trim().replace(",",".");return /^\d+(\.\d+)?$/.test(raw)?parseFloat(raw):NaN}return QF?r1(binKg(QB)*QF*QN):NaN}
 function qcalc(){const k=qkg();$("#qn").textContent=QN;
  if(QK){$("#qest").textContent=k>0?fmt(k)+" kg":"–";$("#qhow").textContent="Peso exacto de báscula"}
@@ -52,11 +57,13 @@ $("#qkb").onclick=()=>{QK=!QK;$("#qkw").hidden=!QK;$("#qkb").textContent=QK?"Mej
 $("#qk").addEventListener("input",qcalc);$("#qg").addEventListener("change",()=>{$("#qerr").textContent=""});
 function closeQL(){$("#ql").hidden=true;QB=null;try{(qlRet&&qlRet.isConnected?qlRet:$("#main")).focus({preventScroll:true})}catch(e){}}
 $("#qlx").onclick=closeQL;
-$("#qok").onclick=()=>{const k=qkg(),g=$("#qg").value,er=$("#qerr");
+$("#qok").onclick=()=>{const solo=qlSolo(),k=qkg(),g=solo?"Sin "+GL.toLowerCase():$("#qg").value,er=$("#qerr");
  if(!(k>0)||k>10000){er.textContent=QK?"Escribe los kilos con un número mayor que 0, por ejemplo 2,5.":"Toca primero cómo estaba de lleno.";return}
  if(!g){er.textContent="Elige "+GL.toLowerCase()+".";$("#qg").focus();return}
- er.textContent="";S.set("ep_rc",g);const t=QB.t,rec={id:rid(),ts:Date.now(),clase:g,zona:QB.z||ZONAS[0],tipo:t,kg:k,reuse:t==="electronica"&&qre,est:!QK,via:"qr"};
- if(!QK)rec.m={f:QF,n:QN,l:QB.l};addRec(rec);fx($("#qok"));closeQL();toast("✓ Guardado: "+(rec.est?"≈ ":"")+fmt(k)+" kg de "+T[t].n.toLowerCase());
+ /* El QR es de una organización, pero este móvil aún no ha conectado con ella: guardar aquí lo perdería */
+ if(QB.o&&!cloud()){er.textContent="Aún no he conectado con tu organización. Espera un momento y pulsa otra vez; si no tienes internet, vuelve a escanear luego.";if(sb)connect(QB.o,true);return}
+ er.textContent="";if(!solo)S.set("ep_rc",g);const t=QB.t,rec={id:rid(),ts:Date.now(),clase:g,zona:QB.z||ZONAS[0],tipo:t,kg:k,reuse:t==="electronica"&&qre,est:!QK,via:"qr"};
+ if(!QK)rec.m={f:QF,n:QN,l:QB.l};addRec(rec);fx($("#qok"));closeQL();toast((solo?"Guardado solo en este móvil (tu empresa no lo ve): ":"✓ Guardado: ")+(rec.est?"≈ ":"")+fmt(k)+" kg de "+T[t].n.toLowerCase());
  if(curTab===0)home();if(curTab===1)rsum();if(curTab===3)panel()};
 
 /* ---------- Escáner QR dentro de la app ---------- */
@@ -85,7 +92,7 @@ function handleScan(txt){txt=String(txt).trim();
  if(isCode(txt)){vib([20,30,20]);stopScan();showProduct(txt);return true}
  let u=null;try{u=new URL(txt)}catch(e){}
  const P=u&&u.searchParams;
- if(P&&P.has("t")&&T[P.get("t")]){vib([20,30,20]);stopScan();openQL(parseBin(P));return true}
+ if(P&&P.has("t")&&T[P.get("t")]){vib([20,30,20]);stopScan();const qb=parseBin(P);openQL(qb);if(qb.o&&sb&&!ORG&&!S.get("ep_cfg",null))connect(qb.o,true);return true}
  if(P&&P.has("cfg")){const c=decCfg(P.get("cfg"));if(c){stopScan();openCfg(c,true);return true}}
  $("#scm").textContent=scMode==="all"?"Ese código no es de un producto ni de un contenedor de EcoPunto. Prueba otra vez.":"Ese QR no es una etiqueta de EcoPunto. Prueba con otro.";return false}
 $("#scx").onclick=stopScan;$("#hsc").onclick=()=>openScan("qr");$("#qsc").onclick=()=>openScan("all");$("#rsc").onclick=()=>openScan("qr");

@@ -34,6 +34,7 @@ function xDlgClose(silent){if(!XD)return;const x=XD;XD=null;x.d.remove();if(!$("
 /* ---------- Ajustes compartidos (XS) ---------- */
 const xid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function xsFix(x){const o={v:1,sedes:[],retos:[]};if(!x||typeof x!=="object")return o;
+ if(Array.isArray(x.ex))o.ex=x.ex.filter(k=>EXTRA.includes(k));
  o.sedes=(Array.isArray(x.sedes)?x.sedes:[]).filter(s=>s&&s.n).slice(0,30).map(s=>({id:String(s.id||xid()).slice(0,20),n:String(s.n).trim().slice(0,50),p:Math.max(0,Math.min(1e6,Math.round(+s.p||0))),c:String(s.c||"").slice(0,60),z:(Array.isArray(s.z)?s.z:[]).map(z=>String(z).slice(0,60)).slice(0,60)}));
  o.retos=(Array.isArray(x.retos)?x.retos:[]).filter(r=>r&&r.n&&r.d0&&r.d1).slice(0,40).map(r=>({id:String(r.id||xid()).slice(0,20),n:String(r.n).trim().slice(0,60),t:T[r.t]?r.t:"all",m:["kg","regs","dias","kgp"].includes(r.m)?r.m:"kg",d0:String(r.d0).slice(0,10),d1:String(r.d1).slice(0,10),pr:String(r.pr||"").slice(0,120),g:(Array.isArray(r.g)?r.g:[]).map(g=>String(g).slice(0,60)).slice(0,60),np:(r.np&&typeof r.np==="object")?Object.fromEntries(Object.entries(r.np).filter(([k,v])=>+v>0).slice(0,60).map(([k,v])=>[String(k).slice(0,60),Math.round(+v)])):{}}));
  return o}
@@ -183,7 +184,7 @@ const AV0={full:true,idle:true,days:7,reto:true,push:false};
 function avCfg(){return Object.assign({},AV0,S.get("ep_al",{})||{})}
 function avList(){const c=avCfg(),L=[],now=Date.now();
  if(c.full){try{mapLoad();MAP.pl.forEach(p=>p.it.forEach(b=>{const s=binSt(b);if(s.s==="due")L.push({id:"b:"+p.id+":"+b.id+":"+Math.floor((s.last.ts)/DAY),k:"full",ic:"🗑",t:`${b.n||T[b.t].n} · ${p.n}`,d:`Toca vaciarlo: última recogida ${agoD(s.last.ts)}`,a:{bin:b}})}))}catch(e){}
-  if(!L.length)TON.forEach(k=>{const f=FRQ[T[k].f];if(!f)return;const last=recs.filter(r=>r.tipo===k).reduce((a,r)=>Math.max(a,r.ts),0);if(last&&now-last>f*DAY*1.15)L.push({id:"t:"+k+":"+Math.floor(last/DAY),k:"full",ic:"🗑",t:T[k].n,d:`Recogida atrasada: la última fue ${agoD(last)}`,a:{tipo:k}})})}
+  if(!L.length)TON.forEach(k=>{const f=FRQ[T[k].f];if(!f)return;const R0=ritTipo(k),last=R0.last;if(tarde(R0))L.push({id:"t:"+k+":"+Math.floor(last/DAY),k:"full",ic:"🗑",t:T[k].n,d:`Recogida atrasada: la última fue ${agoD(last)}`,a:{tipo:k}})})}
  if(c.idle&&CLASES.length>1&&recs.length){const lg={};recs.forEach(r=>lg[r.clase]=Math.max(lg[r.clase]||0,r.ts));const first=Math.min(...recs.map(r=>r.ts));
   CLASES.forEach(g=>{const l=lg[g]||0;if(now-(l||first)>c.days*DAY)L.push({id:"g:"+g+":"+Math.floor((l||first)/DAY),k:"idle",ic:"⚠",t:g,d:l?`Lleva ${Math.floor((now-l)/DAY)} días sin anotar`:"Aún no ha anotado nada",a:{grupo:g}})})}
  if(c.reto){xsLoad();XS.retos.forEach(r=>{const s=retState(r),left=dms(r.d1)+DAY-now;if(s==="act"&&left<2*DAY)L.push({id:"r:"+r.id+":end",k:"reto",ic:"🏅",t:r.n,d:left<DAY?"Último día del reto":"El reto termina mañana",a:{reto:1}});
@@ -201,7 +202,7 @@ async function avRun(){if(!$("#hav"))return;const L=avList();avBadge(L);const c=
 /* Para el aviso en segundo plano (Chrome con la app instalada): se deja en la caché cuándo vencerá cada contenedor
    y el service worker lo comprueba con la sincronización periódica, sin abrir la app. */
 async function avPlan(){try{if(!("caches" in window))return;const c=avCfg(),nm=(cloud()?ORG.name:CFG.nombre)||"EcoPunto",P=[];
- if(c.push&&c.full){mapLoad();MAP.pl.forEach(p=>p.it.forEach(b=>{const s=binSt(b);if(s.last&&s.s!=="due")P.push({id:"b:"+p.id+":"+b.id+":"+Math.floor(s.last.ts/DAY),at:s.last.ts+s.ev*DAY,t:`${b.n||T[b.t].n} · ${p.n} · ${nm}`,b:"Toca vaciarlo según su frecuencia de recogida"})}))}
+ if(c.push&&c.full){mapLoad();MAP.pl.forEach(p=>p.it.forEach(b=>{const s=binSt(b);if(s.last&&s.s!=="due")P.push({id:"b:"+p.id+":"+b.id+":"+Math.floor(s.last.ts/DAY),at:vence(s.R,binEvery(b)),t:`${b.n||T[b.t].n} · ${p.n} · ${nm}`,b:"Toca vaciarlo según su frecuencia de recogida"})}))}
  const ca=await caches.open("ecopunto-avisos");await ca.put("plan.json",new Response(JSON.stringify({sp:SP.id,P}),{headers:{"Content-Type":"application/json"}}))}catch(e){}}
 function avOpen(){const L=avList(),c=avCfg();S.set("ep_aln",L.map(x=>x.id));avBadge(L);const perm="Notification" in window?Notification.permission:"no";
  const d=xDlg("Avisos",`${L.length?`<ul class="avl">${L.map((x,i)=>`<li><span class="avi" aria-hidden="true">${x.ic}</span><span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span><button type="button" class="wmini" data-av="${i}">${x.a.bk?"Descargar":x.a.grupo?"Recordar":x.a.reto?"Ver":"Anotar"}</button></li>`).join("")}</ul>`:`<p class="wsub wok">✓ No hay avisos. Todo al día.</p>`}

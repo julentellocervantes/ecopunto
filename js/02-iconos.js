@@ -7,6 +7,8 @@ const I={
 pill:["#2E7D6B",`<g class="a"><path ${F} d="M10.6 4.6a4.5 4.5 0 0 1 6.4 6.4l-6 6a4.5 4.5 0 0 1-6.4-6.4z"/><path ${P} d="M7.6 7.6l6.4 6.4-3 3a4.5 4.5 0 0 1-6.4-6.4z"/><path ${S} d="M7.6 7.6l6.4 6.4"/></g>`,"wig"],
 shirt:["#8A4F9E",`<path class="f a" d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a3 3 0 0 1-8 0z"/>`,"pop"],
 chair:["#6B5B45",`<g class="a"><path ${F} d="M7 3h10v8H7z"/><path ${F} d="M5 12h14v3H5z"/><path ${S} d="M7 15v6M17 15v6"/></g>`,"tilt"],
+bolt:["#5F7486",`<g class="a"><path ${F} d="M7 3h10l2 4-2 4H7L5 7z"/><path ${F} d="M10 11h4v9l-2 1.5L10 20z"/><path ${S} d="M10 14h4M10 17h4"/></g>`,"wig"],
+wood:["#A0713D",`<g class="a"><path ${F} d="M3 5h18v3.5H3zM3 15.5h18V19H3z"/><path ${F} d="M5 8.5h3v7H5zM10.5 8.5h3v7h-3zM16 8.5h3v7h-3z"/></g>`,"squash"],
 brick:["#9A6B4F",`<g class="a"><path ${F} d="M3 6h18v12H3z"/><path ${S} d="M3 12h18M9 6v6M15 12v6"/></g>`,"squash"],
 search:["#F2C21F",`<g class="a"><circle ${F} cx="10" cy="10" r="6"/><path ${S} d="M14.5 14.5 20 20"/><path class="s" style="stroke:#fff" d="M7.5 8.6a3 3 0 0 1 2.6-2"/></g>`,"wig"],
 scale:["#1F5FAF",`<path ${S} d="M12 4v16M7 20h10"/><g class="a"><path ${S} d="M5 7h14"/><path ${F} d="M3 13l2-6 2 6a2 2 0 0 1-4 0z"/><path ${F} d="M17 13l2-6 2 6a2 2 0 0 1-4 0z"/></g>`,"tilt"],
@@ -62,7 +64,7 @@ warn:["#F2C21F",`<path ${F} d="M12 3l10 18H2z"/><path class="s a" d="M12 10v5M12
 down:["#1F5FAF",`<path class="s a" d="M12 3v12M7 10l5 5 5-5"/><path ${S} d="M5 20h14"/>`,"bob"],
 qr:["#1F1A14",`<path class="p" d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z"/><path class="s" d="M5.5 5.5h2v2h-2zM16.5 5.5h2v2h-2zM5.5 16.5h2v2h-2zM14 14h2M19 14h2v2M14 18v3M17 17h1v4h3M21 19v2"/><path class="a" style="stroke:#F2C21F;stroke-width:2.2;stroke-linecap:square" d="M2 8h20"/>`,"scan"],
 up:["#1F5FAF",`<path class="s a" d="M12 16V4M7 9l5-5 5 5"/><path ${S} d="M5 20h14"/>`,"bob"]};
-const EM={"🔎":"search","⚖":"scale","🛠":"tools","📷":"camera","⚙":"gear","📄":"paper","🥫":"can","🍾":"bottle","🍎":"apple","🔋":"battery","💻":"laptop","🖨":"printer","💡":"bulb","🧪":"flask","🗑":"trash","🖥":"desktop","📱":"phone","📲":"tablet","💾":"disk","🗄":"server","🎮":"gamepad","⌚":"watch","📺":"tv","📡":"router","🔀":"switch","📽":"projector","🔲":"monitor","⌨":"keyboard","🔌":"plug","🧩":"chip","🔗":"link","🚗":"car","🌳":"tree","🪞":"mirror","🥤":"cup","🥛":"glass","🍯":"jar","🥇":"m1","🥈":"m2","🥉":"m3","🌱":"sprout","♻":"recycle","🎯":"target","🏫":"school","🌍":"globe","🔒":"lock","🏅":"award","✓":"check","➕":"plus","⚠":"warn","⬇":"down","⬆":"up","🔳":"qr","💊":"pill","👕":"shirt","🪑":"chair","🧱":"brick"};
+const EM={"🔎":"search","⚖":"scale","🛠":"tools","📷":"camera","⚙":"gear","📄":"paper","🥫":"can","🍾":"bottle","🍎":"apple","🔋":"battery","💻":"laptop","🖨":"printer","💡":"bulb","🧪":"flask","🗑":"trash","🖥":"desktop","📱":"phone","📲":"tablet","💾":"disk","🗄":"server","🎮":"gamepad","⌚":"watch","📺":"tv","📡":"router","🔀":"switch","📽":"projector","🔲":"monitor","⌨":"keyboard","🔌":"plug","🧩":"chip","🔗":"link","🚗":"car","🌳":"tree","🪞":"mirror","🥤":"cup","🥛":"glass","🍯":"jar","🥇":"m1","🥈":"m2","🥉":"m3","🌱":"sprout","♻":"recycle","🎯":"target","🏫":"school","🌍":"globe","🔒":"lock","🏅":"award","✓":"check","➕":"plus","⚠":"warn","⬇":"down","⬆":"up","🔳":"qr","💊":"pill","👕":"shirt","🪑":"chair","🧱":"brick","🔩":"bolt","🪵":"wood"};
 const RE=new RegExp("("+Object.keys(EM).map(reEsc).join("|")+")\\uFE0F?","gu");
 /* Estilo «serigrafía de plantilla»: una plancha de color plano desplazada (como la sombra dura de las tarjetas)
    y encima el trazo de tinta cortado con los puentes de la letra stencil. Sin degradados. */

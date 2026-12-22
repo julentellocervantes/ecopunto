@@ -42,7 +42,7 @@ create table if not exists public.records (
   ts         timestamptz not null default now(),
   grp        text not null check (char_length(grp) <= 80),
   zona       text not null check (char_length(zona) <= 80),
-  tipo       text not null check (tipo in ('papel','envases','vidrio','organico','resto','electronica','pilas','toner','bombillas','quimicos','aceite')),
+  tipo       text not null check (tipo in ('papel','envases','vidrio','organico','resto','electronica','pilas','toner','bombillas','quimicos','aceite','metal','madera','textil','voluminosos')),
   kg         numeric not null check (kg > 0 and kg <= 10000),
   reuse      boolean not null default false,
   created_by uuid references auth.users(id) on delete set null,
@@ -53,7 +53,7 @@ create index if not exists records_org_ts_idx on public.records(org_id, ts desc)
 -- Actualización desde versiones anteriores: tipo «bombillas» y peso estimado (QR / bolsas).
 alter table public.records add column if not exists est boolean not null default false;
 alter table public.records drop constraint if exists records_tipo_check;
-alter table public.records add constraint records_tipo_check check (tipo in ('papel','envases','vidrio','organico','resto','electronica','pilas','toner','bombillas','quimicos','aceite'));
+alter table public.records add constraint records_tipo_check check (tipo in ('papel','envases','vidrio','organico','resto','electronica','pilas','toner','bombillas','quimicos','aceite','metal','madera','textil','voluminosos'));
 drop function if exists public.ep_records(text, int);
 drop function if exists public.ep_add(text, text, timestamptz, text, text, text, numeric, boolean);
 

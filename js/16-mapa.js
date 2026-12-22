@@ -68,11 +68,11 @@ function mpRefresh(){try{if(MPO){MPO.f=mpClamp(MPO.f,0,Math.max(0,MAP.pl.length-
 /* ---------- Estado de cada contenedor ---------- */
 function binEvery(b){return b.e||FDAY[(T0[b.t]||{}).f]||30}
 function binRecs(b){return recs.filter(r=>r.tipo===b.t&&(r.bn?r.bn===b.n:(!b.z||r.zona===b.z)))}
-function binSt(b){const L=binRecs(b),last=L.reduce((a,r)=>!a||r.ts>a.ts?r:a,null),ev=binEvery(b);
+function binSt(b){const L=binRecs(b),last=L.reduce((a,r)=>!a||r.ts>a.ts?r:a,null),R0=ritmo(L,binEvery(b),!!b.e),ev=R0.ev;
  if(!last)return{s:"none",ev,L,tx:"Sin recogidas anotadas",p:0};
- const d=(Date.now()-last.ts)/DAY,p=d/ev,s=p<.6?"ok":p<1?"soon":"due";
+ const d=(Date.now()-last.ts)/DAY,p=R0.el/ev,s=p<.6?"ok":p<1?"soon":"due";
  const fl=L.filter(r=>r.m&&r.m.f>0),avg=fl.length?fl.reduce((a,r)=>a+r.m.f,0)/fl.length:0;
- return{s,ev,L,last,d,p,avg,tx:s==="due"?"Toca vaciarlo":s==="soon"?"Pronto":"Al día"}}
+ return{s,ev,R:R0,L,last,d,p,avg,tx:s==="due"?"Toca vaciarlo":s==="soon"?"Pronto":"Al día"}}
 const ST_N={ok:"Al día",soon:"Pronto",due:"Toca vaciar",none:"Sin datos"};
 function evName(e){const x=MPFREQ.find(f=>f[0]===e);return x?x[1].toLowerCase():"cada "+e+" días"}
 function agoD(ts){const d=Math.floor((Date.now()-ts)/DAY);return d<=0?"hoy":d===1?"ayer":"hace "+d+" días"}
@@ -308,7 +308,7 @@ function mpAct(a,btn){const p=mpCur(),o=mpSelObj();vib(6);
  if(a==="anotar"&&o){openQL({t:o.t,z:o.z||(mpRoomAt(o)||{}).z||ZONAS[0]||"",l:o.l||30,n:o.n,k:o.k||0});return}
  if(a==="qr"&&o){mpQR(o);return}}
 /* Contenedores: elegir uno de la configuración o crear uno nuevo */
-function mpBinPicker(room){const pend=mpPending(),types=Object.keys(T).filter(k=>!CFG.off.includes(k));
+function mpBinPicker(room){const pend=mpPending(),types=Object.keys(T).filter(k=>tipoOn(CFG,k));
  mpDlg(`<h3>${room?"Añadir contenedor en "+esc(room.n||"la sala"):"Colocar contenedores"}</h3>
  ${pend.length?`<p class="mpsub">Contenedores de tu organización que aún no están en el mapa:</p><div class="mppl">${pend.map((b,i)=>`<button type="button" class="mppb" data-pi="${i}" style="--c:${T[b.t].c}"><span class="mpbi" aria-hidden="true">${T[b.t].e}</span><span><b>${esc(b.n)}</b><small>${esc(b.z||"Sin zona")}</small></span></button>`).join("")}</div><p class="mpor">o crea uno nuevo</p>`:`<p class="mpsub">Todos los contenedores de tu organización están ya en el mapa. Crea uno nuevo:</p>`}
  <div class="mpnb"><div class="mptg" role="radiogroup" aria-label="Tipo de contenedor">${types.map((k,i)=>`<button type="button" role="radio" aria-checked="${i===0}" data-nt="${k}" style="--c:${T[k].c}" title="${esc(T[k].n)}"><span class="mpbi" aria-hidden="true">${T[k].e}</span><small>${esc(T[k].n.split(/ y | \(/)[0])}</small></button>`).join("")}</div>
@@ -320,7 +320,7 @@ function mpBinPicker(room){const pend=mpPending(),types=Object.keys(T).filter(k=
  d.querySelectorAll("[data-pi]").forEach(b=>b.onclick=()=>go(Object.assign({},pend[+b.dataset.pi])));
  $("#mpnok").onclick=()=>{const n=$("#mpnn").value.trim().slice(0,40)||(T[nt].cont+(room&&room.n?" · "+room.n:"")).slice(0,40);go({t:nt,n,z:room&&room.z||"",l:nt==="pilas"?5:30,k:0,nuevo:1})}}
 function mpQR(b){const base=(typeof defBase==="function"&&defBase())||location.href.split(/[?#]/)[0];let svg="";try{svg=qrSVG(binURL({t:b.t,z:b.z,l:b.l||30,n:b.n,k:b.k||0},base),"M")}catch(e){}
- mpDlg(`<h3>QR de ${esc(b.n)}</h3><div class="mpqr" style="--c:${T[b.t].c}">${svg}</div><p class="mpsub">Pégalo en el contenedor: al escanearlo se anota la recogida en dos toques. Para imprimir varios a la vez, usa Ajustes → Organización, contenedores y QR.</p>`)}
+ mpDlg(`<h3>QR de ${esc(b.n)}</h3><div class="mpqr" style="--c:${T[b.t].c}">${svg}</div><p class="mpsub">Pégalo en el contenedor: al escanearlo se anota la recogida en dos toques. Para imprimir varios a la vez, usa Ajustes → Organización, contenedores y QR.</p>${cloud()||!sb?"":`<p class="mpsub mpqrno">La organización no está compartida: con este QR, lo que anote otro móvil no te llegará. Compártela antes de imprimirlo (Ajustes → Organización).</p>`}`)}
 /* Diálogo interno del mapa */
 function mpDlg(html,cls){mpDlgClose();const d=document.createElement("div");d.className="mpdlg"+(cls?" "+cls:"");d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
  d.innerHTML=`<div class="mpdi"><button type="button" class="mpx mpdx" aria-label="Cerrar">×</button>${html}</div>`;MPO.el.appendChild(d);d.querySelector(".mpdx").onclick=mpDlgClose;d.addEventListener("pointerdown",e=>{if(e.target===d)mpDlgClose()});

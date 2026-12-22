@@ -18,7 +18,8 @@ function buildRegSegs(){if(!CLASES.includes(R.c))R.c=CLASES[0];if(!ZONAS.include
 buildRegSegs();
 const kgStep=d=>{const k=$("#rk"),v=parseFloat(k.value.trim().replace(",","."));k.value=String(Math.max(.5,Math.round(((isNaN(v)?0:v)+d)*10)/10)).replace(".",",");k.classList.remove("bad");$("#rerr").textContent=""};
 $("#km").onclick=()=>kgStep(-.5);$("#kp").onclick=()=>kgStep(.5);
-let reuse=true;seg("#rseg",[[true,"Reutilizado o reparado"],[false,"Reciclado"]],true,v=>reuse=v);
+/* v48 · Reciclado de entrada: contarlo como reutilizado multiplica el ahorro y el CO2 */
+let reuse=false;seg("#rseg",[[false,"Reciclado"],[true,"Reutilizado o reparado"]],false,v=>reuse=v);
 
 function add(){const raw=$("#rk").value.trim().replace(",","."),kg=parseFloat(raw),er=$("#rerr"),k=$("#rk");
  if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>10000){er.textContent="Escribe los kilos con un número mayor que 0, por ejemplo 2,5.";k.classList.add("bad");k.setAttribute("aria-invalid","true");k.focus();return}

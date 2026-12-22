@@ -51,11 +51,11 @@ function gImpDate(v){v=String(v==null?"":v).trim();if(!v)return"";
  let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return`${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
  m=v.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);if(m){const y=+m[3]<100?2000+ +m[3]:+m[3];return`${y}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`}return""}
 function gImpNum(v){const s=String(v==null?"":v).replace(/[^\d.,\-]/g,"");if(!s)return NaN;return typeof numES==="function"?numES(s):parseFloat(s.replace(",","."))}
-function gImpTipo(ler,desc){const c=String(ler||"").replace(/\D/g,"");if(c.length===6&&typeof LER!=="undefined"&&LER[c]&&TON.includes(LER[c]))return LER[c];
+function gImpTipo(ler,desc){const c=String(ler||"").replace(/\D/g,"");if(c.length===6&&typeof LER!=="undefined"&&LER[c]&&GTON().includes(LER[c]))return LER[c];
  const d=norm(desc||"");if(!d)return"";
- const K=[["papel",/papel|carton/],["envases",/envase|plastic|lata|brik/],["vidrio",/vidrio/],["organico",/organic|biorresiduo|poda|aliment/],["electronica",/raee|electr|informat|ordenador/],["pilas",/pila|bateri|acumulador/],["toner",/toner|cartucho|tinta/],["bombillas",/lampara|bombilla|fluorescente|led/],["quimicos",/quimic|disolvente|pintura|peligros/],["aceite",/aceite/],["resto",/resto|mezcla|asimilable|urbano/]];
- const k=(K.find(([,re])=>re.test(d))||[])[0];if(k&&TON.includes(k))return k;
- return Object.keys(T).find(k=>TON.includes(k)&&d.includes(norm(T[k].n)))||""}
+ const K=[["quimicos",/taladrina|contaminad|absorbente|aceites? (de )?(motor|mecaniz|hidraulic|industrial|lubric)/],["madera",/madera|palet/],["metal",/metal|chatarra|viruta|acero|hierro|cobre/],["textil",/textil|ropa/],["voluminosos",/voluminos|mueble/],["papel",/papel|carton/],["envases",/envase|plastic|lata|brik/],["vidrio",/vidrio/],["organico",/organic|biorresiduo|poda|aliment/],["electronica",/raee|electr|informat|ordenador/],["pilas",/pila|bateri|acumulador/],["toner",/toner|cartucho|tinta/],["bombillas",/lampara|bombilla|fluorescente|led/],["quimicos",/quimic|disolvente|pintura|peligros/],["aceite",/aceite/],["resto",/resto|mezcla|asimilable|urbano/]];
+ const k=(K.find(([,re])=>re.test(d))||[])[0];if(k&&GTON().includes(k))return k;
+ return Object.keys(T).find(k=>GTON().includes(k)&&d.includes(norm(T[k].n)))||""}
 function gImpRows(R,origen){if(!R.length)return[];
  /* La cabecera es la primera fila (de las 8 primeras) con fecha y kilos */
  let hi=R.slice(0,8).findIndex(r=>{const h=r.map(x=>norm(x));return h.some(x=>GIMP_COL.f.test(x))&&h.some(x=>GIMP_COL.kg.test(x)||GIMP_COL.tn.test(x))});
@@ -68,7 +68,7 @@ function gImpRows(R,origen){if(!R.length)return[];
   let kg=ci.kg>=0?gImpNum(r[ci.kg]):NaN;if(!(kg>0)&&ci.tn>=0){const t=gImpNum(r[ci.tn]);if(t>0)kg=t*1000}
   const c=ler.replace(/\D/g,"");
   return{f:gImpDate(r[ci.f]),t:gImpTipo(ler,desc),l:c.length===6?fmtLER(c):"",kg:kg>0?Math.round(kg*100)/100:0,g:(ci.g>=0?String(r[ci.g]||"").trim():"")||gg,n:ci.n>=0?String(r[ci.n]||"").trim().slice(0,40):"",desc,o:origen,fila:hi+i+2}}).filter(x=>x.f||x.kg||x.desc)}
-function gImpPdfRows(pages,origen){return pages.map((txt,i)=>{const o=albParse(txt);return{f:o.f||"",t:o.t&&TON.includes(o.t)?o.t:"",l:o.ler||"",kg:o.kg||0,g:o.g||S.get("ep_gg",""),n:o.n||"",desc:"",o:origen,fila:i+1,pdf:1}}).filter(x=>x.kg||x.f)}
+function gImpPdfRows(pages,origen){return pages.map((txt,i)=>{const o=albParse(txt);return{f:o.f||"",t:o.t&&GTON().includes(o.t)?o.t:"",l:o.ler||"",kg:o.kg||0,g:o.g||S.get("ep_gg",""),n:o.n||"",desc:"",o:origen,fila:i+1,pdf:1}}).filter(x=>x.kg||x.f)}
 /* Estado de cada fila: nueva, ya estaba o le falta algo */
 function gImpEstado(x){if(!x.f||!(x.kg>0)||!x.t||!x.g)return"falta";
  const dup=GES.some(e=>(x.n&&e.n&&norm(e.n)===norm(x.n)&&e.t===x.t)||(e.f===x.f&&e.t===x.t&&Math.abs(e.kg-x.kg)<0.01));return dup?"dup":"ok"}
@@ -95,7 +95,7 @@ function gImpPinta(){const b=$("#gimpb");if(!b)return;
  <div class="gimpw" tabindex="0" role="region" aria-label="Tabla"><table class="v9tb gimpt"><caption class="vh">Entregas leídas del archivo</caption><thead><tr><th scope="col"><span class="vh">Añadir</span></th><th scope="col">Fecha</th><th scope="col">Residuo</th><th scope="col">LER</th><th scope="col">kg</th><th scope="col">Gestor</th><th scope="col">Documento</th><th scope="col">Estado</th></tr></thead><tbody>
  ${GIMP.map((x,i)=>`<tr class="gi-${x.st}" data-i="${i}"><td><input type="checkbox" aria-label="Añadir la fila ${x.fila}"${x.sel?" checked":""}${x.st==="falta"?" disabled":""}></td>
   <td><input type="date" data-k="f" value="${esc(x.f)}" aria-label="Fecha"></td>
-  <td><select data-k="t" aria-label="Residuo"><option value="">Elige…</option>${TON.map(k=>`<option value="${k}"${k===x.t?" selected":""}>${esc(T[k].n)}</option>`).join("")}</select>${x.desc?`<small>${esc(x.desc.slice(0,50))}</small>`:""}</td>
+  <td><select data-k="t" aria-label="Residuo"><option value="">Elige…</option>${GTON().map(k=>`<option value="${k}"${k===x.t?" selected":""}>${esc(T[k].n)}</option>`).join("")}</select>${x.desc?`<small>${esc(x.desc.slice(0,50))}</small>`:""}</td>
   <td>${esc(x.l||"")}</td><td><input data-k="kg" inputmode="decimal" value="${x.kg?String(x.kg).replace(".",","):""}" aria-label="Kilos" size="6"></td>
   <td><input data-k="g" value="${esc(x.g)}" aria-label="Gestor" maxlength="80"></td><td>${esc(x.n||"")}</td><td>${ESTX[x.st]}</td></tr>`).join("")}</tbody></table></div>
  <p class="hint">Revisa los datos antes de añadirlos. Las filas que ya estaban en el archivo de entregas no se marcan para no duplicarlas.</p>

@@ -16,10 +16,14 @@
 const DIR_BIZ0={gest:0,cuota:79,sepm:80};
 function dirBiz(){return Object.assign({},DIR_BIZ0,{gest:+BIZ.gest||0,cuota:BIZ.cuota===undefined?DIR_BIZ0.cuota:+BIZ.cuota||0,sepm:+BIZ.sepm>0&&+BIZ.sepm<=100?+BIZ.sepm:DIR_BIZ0.sepm})}
 const DIRP=[["mes","Este mes"],["pmes","Mes anterior"],["tri","Este trimestre"],["ytd","Este año"],["12m","Últimos 12 meses"]];
+/* v48 · «Todo el piloto»: solo mientras el plan es el piloto. Al terminar, se queda en sus 30 días */
+const dirPil=()=>{try{const p=planGet();return p.id==="piloto"?planPiloto(p):null}catch(e){return null}};
+const dirOpc=()=>dirPil()?[["pil","Todo el piloto"]].concat(DIRP):DIRP;
 /* Ventana [a,b) del periodo y la del periodo anterior comparable (mismos días) */
 function dirWin(p,now){now=now||new Date();const y=now.getFullYear(),m=now.getMonth(),t=now.getTime(),M=(yy,mm)=>new Date(yy,mm,1).getTime();
  let a,b,pa,pb,yA,yB;
  if(p==="pmes"){a=M(y,m-1);b=M(y,m);pa=M(y,m-2);pb=a}
+ else if(p==="pil"&&dirPil()){const k=dirPil();a=new Date(planGet().ini+"T00:00:00").getTime();b=k.acabado?Math.min(t,k.fin.getTime()+DAY):t;pa=a-(b-a);pb=a}
  else if(p==="tri"){const q=Math.floor(m/3)*3;a=M(y,q);b=t;pa=M(y,q-3);pb=pa+(b-a)}
  else if(p==="ytd"){a=M(y,0);b=t;pa=M(y-1,0);pb=new Date(y-1,m,now.getDate(),now.getHours(),now.getMinutes()).getTime()}
  else if(p==="12m"){a=M(y,m-11);b=t;pa=M(y,m-23);pb=a}
@@ -40,8 +44,8 @@ function dirDelta(a,b,pts,inv){if(a===null||b===null||b===undefined)return"";if(
   return`<em class="kpd ${(d>0)!==!!inv?"up":"dn"}">${d>0?"▲":"▼"} ${fmt(Math.abs(d))} pts</em>`}
  if(!b)return"";const d=(a-b)/b*100;if(Math.abs(d)<1)return`<em class="kpd eq">= igual</em>`;
  return`<em class="kpd ${(d>0)!==!!inv?"up":"dn"}">${d>0?"▲":"▼"} ${Math.abs(d)>300?"×"+fmt(a/b):Math.round(Math.abs(d))+" %"}</em>`}
-function dirPLabel(p){return(DIRP.find(x=>x[0]===p)||DIRP[0])[1]}
-function dirCmpLabel(p){return p==="mes"?"los mismos días del mes anterior":p==="pmes"?"el mes anterior a ese":p==="tri"?"los mismos días del trimestre anterior":p==="ytd"?"el mismo periodo del año pasado":"los 12 meses anteriores"}
+function dirPLabel(p){return p==="pil"?"Todo el piloto":(DIRP.find(x=>x[0]===p)||DIRP[0])[1]}
+function dirCmpLabel(p){return p==="mes"?"los mismos días del mes anterior":p==="pmes"?"el mes anterior a ese":p==="pil"?"los mismos días antes del piloto":p==="tri"?"los mismos días del trimestre anterior":p==="ytd"?"el mismo periodo del año pasado":"los 12 meses anteriores"}
 /* Meses de los últimos n (el actual incluido) */
 function dirMeses(n){const now=new Date(),out=[];for(let i=n-1;i>=0;i--){const a=new Date(now.getFullYear(),now.getMonth()-i,1),b=new Date(now.getFullYear(),now.getMonth()-i+1,1);
  const c=dirCalc(dirIn(a.getTime(),b.getTime()));out.push(Object.assign(c,{a:a.getTime(),lab:a.toLocaleDateString("es-ES",{month:"short"}).replace(".",""),y:a.getFullYear()}))}return out}
@@ -60,7 +64,7 @@ function dirCalidad(d){const c=d.c,w=d.w,dias=Math.max(1,Math.round((Math.min(w.
    Fracciones que la Ley 7/2022 de residuos pide recoger por separado y plazos de almacenamiento
    de los productores: peligrosos, 6 meses como máximo; no peligrosos, 2 años si van a valorización.
    Los productores de residuos peligrosos presentan la memoria resumen antes del 1 de marzo. */
-const DIR_FR=[["papel","Papel y cartón"],["envases","Envases"],["vidrio","Vidrio"],["organico","Biorresiduos (orgánico)"],["pilas","Pilas y baterías"],["electronica","Aparatos eléctricos (RAEE)"],["bombillas","Lámparas y fluorescentes"],["quimicos","Residuos peligrosos (químicos)"]];
+const DIR_FR=[["papel","Papel y cartón"],["envases","Envases"],["vidrio","Vidrio"],["organico","Biorresiduos (orgánico)"],["metal","Metales"],["aceite","Aceite de cocina usado"],["textil","Textiles"],["pilas","Pilas y baterías"],["electronica","Aparatos eléctricos (RAEE)"],["bombillas","Lámparas y fluorescentes"],["quimicos","Residuos peligrosos (químicos)"]];
 function dirCumple(){const now=Date.now(),d90=now-90*DAY,act=TON;
  const F=DIR_FR.filter(([k])=>act.includes(k)).map(([k,n])=>{const L=recs.filter(r=>r.tipo===k);return{k,n,ok:L.some(r=>r.ts>=d90),ever:L.length>0}});
  /* peligrosos recogidos y no entregados a gestor desde hace casi 6 meses */
@@ -74,7 +78,7 @@ function dirAcciones(d){const A=[],c=d.c,biz=dirBiz();
  const sin=(typeof CLASES!=="undefined"?CLASES:[]).filter(g=>!dirIn(d.w.a,d.w.b).some(r=>r.clase===g));
  if(sin.length&&sin.length<((CLASES||[]).length||99))A.push([3,`${sin.length===1?"«"+esc(sin[0])+"» no ha":sin.length+" "+esc(GP.toLowerCase())+" no han"} anotado nada en este periodo.`,"Ver la liga",()=>{setView("cla")}]);
  if(c.sep!==null&&c.sep<biz.sepm)A.push([3,`La tasa de separación (${Math.round(c.sep)} %) está por debajo del objetivo del ${biz.sepm} %: revisa qué acaba en resto.`,"Ver por tipo",()=>setView("res")]);
- try{const late=TON.filter(k=>FRQ[T[k].f]).filter(k=>{const l=recs.filter(r=>r.tipo===k).reduce((a,r)=>Math.max(a,r.ts),0);return l&&Date.now()-l>FRQ[T[k].f]*DAY*1.5});
+ try{const late=TON.filter(k=>FRQ[T[k].f]).filter(k=>tarde(ritTipo(k),1.5));
   if(late.length)A.push([2,`${late.length===1?esc(T[late[0]].n)+" lleva":late.length+" tipos de residuo llevan"} más tiempo del previsto sin vaciarse.`,"Ver próximas recogidas",()=>{tab(0)}])}catch(e){}
  const cu=dirCumple();if(cu.pel.length&&cu.pel[0].dd>=150)A.push([3,`Hay ${esc(T[cu.pel[0].k].n.toLowerCase())} acumulados desde hace ${cu.pel[0].dd} días sin entrega a gestor: los residuos peligrosos no deben almacenarse más de 6 meses.`,"Registrar entrega",()=>setView("ges")]);
  if(d.p==="mes"){try{const f=v9Fcast();if(!f.early&&f.pc<90)A.push([2,`A este ritmo el mes acabará en el ${Math.round(f.pc)} % del objetivo.`,"Ver la meta",()=>setView("res")])}catch(e){}}
@@ -91,7 +95,15 @@ function dirFrase(d){const c=d.c,org=v9org(),pl=dirPLabel(d.p).toLowerCase();if(
   (BIZ.pers>0?`; ${fmt(c.kg/BIZ.pers)} kg por persona`:"")+"."}
 
 /* ---------- Vista Dirección en Balance ---------- */
-let DIRPER=S.get("ep_dirp","mes");if(!DIRP.some(x=>x[0]===DIRPER))DIRPER="mes";
+let DIRPER=S.get("ep_dirp","");if(DIRPER!=="pil"&&!DIRP.some(x=>x[0]===DIRPER))DIRPER="";
+/* v48 · Periodo de entrada. El día 1 «Este mes» salía a cero: si nadie ha elegido periodo (o el elegido aún está
+   vacío), al acabar el piloto se enseña el piloto entero y, los primeros días del mes, el mes anterior. */
+function dirAuto(){const pl=dirPil(),hay=p=>{const w=dirWin(p);return dirIn(w.a,w.b).length};
+ if(DIRPER&&DIRPER!=="mes"&&(DIRPER!=="pil"||pl))return DIRPER;
+ if(DIRPER==="mes"&&hay("mes"))return"mes";
+ if(pl&&(pl.quedan<=5||pl.acabado)&&hay("pil"))return"pil";
+ return new Date().getDate()<=7&&hay("pmes")>hay("mes")?"pmes":"mes"}
+const dirMes=()=>new Date().getDate()<=7&&!dirIn(dirWin("mes").a,Date.now()).length&&dirIn(dirWin("pmes").a,dirWin("pmes").b).length?"pmes":"mes";
 (function(){const st=$("#p4 .subtabs"),dash=$("#p4 .dash");if(!st||!dash||$('#p4 .subtabs [data-v="dir"]'))return;
  const b=document.createElement("button");b.type="button";b.dataset.v="dir";b.className="org-only";b.setAttribute("aria-pressed","false");b.textContent="Para dirección";
  st.prepend(b);b.onclick=()=>setView("dir");
@@ -106,11 +118,11 @@ function dirKpis(d){const c=d.c,p=d.pr,biz=dirBiz(),per=BIZ.pers>0;
   per?["Kilos por persona",fmt(c.kg/BIZ.pers)+" kg",dirDelta(c.kg/BIZ.pers,p.kg/BIZ.pers),`${BIZ.pers} personas`]:["Residuos peligrosos",fmt(c.pel)+" kg",dirDelta(c.pel,p.pel),"pilas, RAEE, lámparas, tóner y químicos"],
   ["Segunda vida",fmt(c.reu)+" kg",dirDelta(c.reu,p.reu),c.ele?`${Math.round(c.reu/c.ele*100)} % de la electrónica`:"electrónica reutilizada o reparada"]];
  return`<div class="dirk">${K.map(k=>`<div class="dirkt"><small>${esc(k[0])}</small><b>${k[1]}</b>${k[2]}<span>${esc(k[3])}</span></div>`).join("")}</div>`}
-function dirView(){const box=$("#dirsum");if(!box)return;const d=dirData(DIRPER),c=d.c,biz=dirBiz();
+function dirView(){const box=$("#dirsum");if(!box)return;const per=dirAuto(),d=dirData(per),c=d.c,biz=dirBiz();
  const ly=d.ly.n&&d.p!=="12m"?`<p class="dirly">Mismo periodo del año pasado: <b>${fmt(d.ly.kg)} kg</b>${d.ly.sep!==null?`, separación del ${Math.round(d.ly.sep)} %`:""} ${dirDelta(c.kg,d.ly.kg)}</p>`:"";
  let proj="";if(d.p==="ytd"||d.p==="mes"){const now=new Date(),y0=new Date(now.getFullYear(),0,1).getTime(),y1=new Date(now.getFullYear()+1,0,1).getTime(),done=(Date.now()-y0)/(y1-y0),yk=dirCalc(dirIn(y0,Date.now()));
   if(done>.08&&yk.kg)proj=`<p class="dirly">A este ritmo, el año cerrará con unos <b>${fmt(yk.kg/done)} kg</b> y <b>${fmt(yk.co2/done)} kg de CO2e</b> evitados.</p>`}
- box.innerHTML=`<div class="dirbar"><label for="dirper">Periodo</label><select id="dirper">${DIRP.map(([k,l])=>`<option value="${k}"${k===DIRPER?" selected":""}>${l}</option>`).join("")}</select>
+ box.innerHTML=`<div class="dirbar"><label for="dirper">Periodo</label><select id="dirper">${dirOpc().map(([k,l])=>`<option value="${k}"${k===per?" selected":""}>${l}</option>`).join("")}</select>
   <span class="dircmp">Comparado con ${esc(dirCmpLabel(d.p))}</span></div>${dirKpis(d)}
   <p class="dirfr" id="dirfr">${esc(dirFrase(d))}</p>${ly}${proj}
   <div class="dirbt"><button type="button" class="btn" id="dirpdf">PDF de una página</button><button type="button" class="btn ghost" id="dircp">Copiar resumen</button><button type="button" class="btn ghost" id="dircsv">CSV de 12 meses</button><button type="button" class="btn ghost" id="dircsvg">CSV por ${esc(GL.toLowerCase())} y mes</button></div>`;
@@ -199,8 +211,8 @@ const WDESC={find:"Busca dónde va cualquier residuo o hazle una foto.",meta:"El
  if(!S.get("ep_w38",0)){S.set("ep_w38",1);if(S.get("ep_home",null))["valor","tend","cumple","cal"].forEach(k=>{if(!s.h.includes(k))s.h.push(k)});else ["tend","cumple","cal"].forEach(k=>{if(!s.h.includes(k))s.h.push(k)});wSave()}
  g.addEventListener("click",e=>{const b=e.target.closest("[data-wn]");if(!b)return;const k=b.dataset.wn;tab(3);setView(k==="cumple"||k==="cal"||k==="dir"||k==="tend"?"dir":"res");
   if(k!=="dir")setTimeout(()=>{const t=$({cumple:"#dircum",cal:"#dircal",tend:"#dirtr"}[k]);if(t)t.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"})},350)})})();
-function wDir(){const b=$("#w-dir");if(!b)return;const d=dirData("mes"),c=d.c,p=d.pr;
- b.innerHTML=`<div class="wdk">${[["kg",fmt(c.kg),dirDelta(c.kg,p.kg)],["separación",c.sep===null?"—":Math.round(c.sep)+" %",dirDelta(c.sep,p.sep,true)],["kg CO2e",fmt(c.co2),dirDelta(c.co2,p.co2)],["ahorro",dirEur(c.eur),dirDelta(c.eur,p.eur)]].map(x=>`<div><b>${x[1]}</b><small>${x[0]}</small>${x[2]}</div>`).join("")}</div><p class="wsub">Frente a los mismos días del mes anterior.</p>`}
+function wDir(){const b=$("#w-dir");if(!b)return;const d=dirData(dirMes()),c=d.c,p=d.pr;
+ b.innerHTML=`<div class="wdk">${[["kg",fmt(c.kg),dirDelta(c.kg,p.kg)],["separación",c.sep===null?"—":Math.round(c.sep)+" %",dirDelta(c.sep,p.sep,true)],["kg CO2e",fmt(c.co2),dirDelta(c.co2,p.co2)],["ahorro",dirEur(c.eur),dirDelta(c.eur,p.eur)]].map(x=>`<div><b>${x[1]}</b><small>${x[0]}</small>${x[2]}</div>`).join("")}</div><p class="wsub">${d.p==="pmes"?"Datos del mes anterior: este mes aún no hay recogidas.":"Frente a los mismos días del mes anterior."}</p>`}
 function wValor(){const b=$("#w-valor");if(!b)return;const d=dirData("mes"),c=d.c,mins=Math.round(c.n*2+(c.n?45:0));/* ~2 min por recogida en hoja de cálculo + ~45 min de informe mensual */
  b.innerHTML=`<ul class="wval"><li><b>${c.n}</b><span>recogidas registradas con fecha, ${esc(GL.toLowerCase())} y zona</span></li><li><b>${fmt(c.co2)} kg</b><span>de CO2e evitado, listos para la memoria ESG</span></li><li><b>${dirEur(c.eur)}</b><span>de ahorro estimado</span></li><li><b>${mins>=60?fmt(mins/60)+" h":mins+" min"}</b><span>de hojas de cálculo e informes que no habéis tenido que hacer</span></li></ul>`}
 function wTend(){const b=$("#w-tend");if(!b)return;const M=dirMeses(6),mx=Math.max(1,...M.map(x=>x.kg));

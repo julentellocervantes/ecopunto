@@ -17,6 +17,7 @@ async function imprimir(page, conLogo, nombre = "Tello SL") {
     openCfg(c, false);
   }, { logo: conLogo ? LOGO : null, nombre });
   await page.click("#bprint");
+  await page.click("#bpsolo"); // v48: sin organización compartida, avisa antes de imprimir
   await page.waitForFunction(() => window.__impreso === 1);
   await page.setViewportSize({ width: 794, height: 1123 }); // como una hoja A4 a 96 ppp
   await page.emulateMedia({ media: "print" });
