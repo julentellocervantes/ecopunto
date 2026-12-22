@@ -87,6 +87,15 @@ test("pasados los seis meses lo dice, y la fecha tope es la misma en el aviso, l
   expect(await page.evaluate(() => { const d = pelTope(new Date(2026, 7, 31, 18)); return [d.getMonth(), d.getDate()]; })).toEqual([1, 28]);
 });
 
+test("con el ayuntamiento y residuos peligrosos, la carpeta pide también el gestor autorizado", async ({ page }) => {
+  const CL = { v: 1, tp: "emp", nombre: "Clínica Ejemplo", sec: "clinica", neg: "dental", ex: ["sanitario"], zonas: ["Consulta"], grupos: ["Consulta"] };
+  await abrirEmpresa(page, { extra: { ep_cfg: CL, ep_plan: { id: "empresa", ini: iso(hace(60)) }, ep_biz: { pers: 6, aud: { q: "ayto" } }, ep_recs: [rec("a", 20, "sanitario", 2), rec("b", 3, "papel", 4)] } });
+  const ids = () => page.evaluate(() => cpData().L.map(x => x.id));
+  expect(await ids()).toEqual(expect.arrayContaining(["gst", "tas", "pro", "etq", "pel"])); expect(await ids()).not.toContain("ent");
+  // y una oficina que solo separa lo de siempre, no
+  await page.evaluate(() => { recs = recs.filter(r => r.tipo === "papel"); tonQuita(["sanitario"]); }); expect(await ids()).not.toContain("gst");
+});
+
 test("la etiqueta de cada bidón sale con su código, sus peligros y desde cuándo se guarda", async ({ page }) => {
   const err = vigilar(page); await page.addInitScript(() => { window.print = () => { window.IMPRESO = document.getElementById("printv").innerHTML; }; });
   await taller(page, { ep_recs: [rec("a", 30, "ler130208", 90), rec("b", 12, "ler160107", 9)] });

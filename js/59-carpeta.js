@@ -43,9 +43,11 @@ function cpData(){const A=cpA(),now=Date.now(),y=new Date().getFullYear(),d1=now
   R=recs.filter(r=>r.ts>=d1),G=(GES||[]).filter(g=>new Date(g.f).getTime()>=d1),add=(id,n,e,d,a,h)=>L.push({id,n,e,d,a,h}),ir=v=>()=>{tab(3);setView(v)};
  const ult=R.reduce((m,r)=>Math.max(m,r.ts),0),dd=Math.floor((now-ult)/DAY);
  add("reg","Registro de recogidas",!R.length?"falta":dd>31?"ojo":"ok",!R.length?"Aún no hay recogidas de los últimos 12 meses.":dd>31?`La última recogida es de hace ${dd} días.`:`Recogidas de los últimos 12 meses: ${N(R.length)}, con fecha, kilos y código LER.`,!R.length||dd>31?["Anotar",()=>tab(1)]:null);
- if(q==="gestor"||q==="mixto"){const s=G.filter(g=>!g.n).length;
-  add("ent","Entregas al gestor, con su documento",!G.length?"falta":s?"ojo":"ok",!G.length?"Pedid los albaranes a vuestro gestor o importad su Excel.":s?`Entregas sin n.º de documento: ${s} de ${G.length}.`:`Entregas de los últimos 12 meses: ${G.length}, todas con su documento.`,!G.length?["Añadir",ir("ges")]:s?["Completar",cpDocDlg]:null);
-  const T0=cpGestores(),sa=T0.filter(g=>!g.a).length,fin=T0.find(g=>g.v&&cpDias(g.v)<0);
+ /* Los peligrosos van siempre con un gestor autorizado, aunque lo demás se lo lleve el ayuntamiento (una clínica dental) */
+ const pg=q==="gestor"||q==="mixto",pe=q==="ayto"&&typeof cpProd==="function"&&cpProd();
+ if(pg||pe&&G.length){const s=G.filter(g=>!g.n).length;
+  add("ent","Entregas al gestor, con su documento",!G.length?"falta":s?"ojo":"ok",!G.length?"Pedid los albaranes a vuestro gestor o importad su Excel.":s?`Entregas sin n.º de documento: ${s} de ${G.length}.`:`Entregas de los últimos 12 meses: ${G.length}, todas con su documento.`,!G.length?["Añadir",ir("ges")]:s?["Completar",cpDocDlg]:null)}
+ if(pg||pe){const T0=cpGestores(),sa=T0.filter(g=>!g.a).length,fin=T0.find(g=>g.v&&cpDias(g.v)<0);
   add("gst","Gestor autorizado",!T0.length||sa===T0.length?"falta":sa||fin?"ojo":"ok",!T0.length?"Poned quién es y su n.º de autorización.":sa?(T0.length===1?"Falta su n.º de autorización: viene en el contrato o en el documento.":`Gestores sin n.º de autorización: ${sa} de ${T0.length}.`):fin?`Un contrato terminó el ${cpFecha(fin.v)}.`:`Gestores con su n.º de autorización: ${T0.length}.`,[!T0.length||sa||fin?"Completar":"Ver",cpGesDlg])}
  if(q==="ayto"||q==="mixto")add("tas","Recibo de la tasa de residuos",A.tasa===y?"ok":"falta",A.tasa===y?`Guardado el de ${y}.`:`Guardad el de ${y}: demuestra que usáis el servicio del ayuntamiento.`,A.tasa===y?["Quitar",()=>cpSet({tasa:0})]:["Lo tenemos",()=>cpSet({tasa:y})],"Preguntad si vuestro ayuntamiento la rebaja por separar bien: lo hace uno de cada cuatro.");
  const C=dirCumple(),B=C.F.filter(f=>CP_BASE.includes(f.k)),no=B.filter(f=>!f.ok);

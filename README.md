@@ -9,7 +9,8 @@ App de residuos para **empresas** (hoteles, hostelería, comercios, oficinas, ta
 - **Equipos.** Te dice si reparar, reutilizar o reciclar un aparato, y lleva un **inventario RAEE** con borrado de datos (NIST SP 800-88) y **certificado PDF**.
 - **Anotar.** Con báscula, o sin ella: calcula los kilos por bolsas o cubos y lo marca como estimado.
 - **QR en cada contenedor.** Se escanea al vaciarlo y se registra en dos toques.
-- **Balance.** Objetivo mensual, gráficos, liga de grupos, logros, **CO2 evitado** con equivalencias, informe PDF y CSV.
+- **Balance.** Objetivo mensual, gráficos, liga de grupos, **CO2 evitado** con equivalencias, informe PDF y CSV.
+- **Carpeta de auditoría.** Lo que hay que poder enseñar sobre los residuos, con su norma y lo que falta, listo para descargar.
 - **Instalable y sin conexión.** Funciona como app en el móvil y sin internet.
 - **Datos compartidos (opcional).** Con un código de 6 letras, todos los móviles de la organización suman en la misma liga e informe (Supabase).
 
@@ -23,11 +24,11 @@ Tipografías incluidas en `fonts/` (no dependen de internet): Big Shoulders Sten
 
 Ajustes → **Organización, contenedores y QR**:
 
-1. Tipo (centro educativo, empresa u oficina, otro), nombre y cómo llamáis a cada grupo (clase, departamento, equipo…).
+1. Nombre, tipo de negocio y cómo llamáis a cada grupo (departamento, equipo, turno…).
 2. Zonas y grupos.
-3. Tipos de residuo que recogéis, dónde va cada uno y quién lo vacía.
+3. Tipos de residuo que recogéis (también por su código LER), dónde va cada uno y quién lo vacía.
 4. Factores de CO2. La electrónica reutilizada cuenta 20 kg de CO2 por kilo por defecto (fabricar un portátil nuevo emite unos 200-300 kg). Si preferís una cifra más prudente, cambiadla aquí.
-5. Contenedores con QR: los dais de alta e imprimís las etiquetas (6 por A4).
+5. Contenedores con QR: los dais de alta e imprimís las etiquetas (4 por A4).
 6. Un QR o enlace copia la misma configuración en otros móviles.
 
 ## Compartir datos entre dispositivos
@@ -42,7 +43,7 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 ## Licencias de terceros
 
-Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
+Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), pictogramas del SGA de @ghs-hazard-pictograms/assets 2.1.0 (MIT, dentro de `js/etiqueta-rp.js`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
 ## v50 · Que una empresa llegue, pruebe, contrate y siga
 
@@ -54,15 +55,29 @@ Pensada para quien tiene que **demostrar** qué hace con sus residuos: hoteles, 
 - **Informe del piloto** (`js/60-decidir.js`): dos páginas para quien decide, con lo recogido, lo que falta en la carpeta y el plan que encaja. Aparece en Inicio los últimos cinco días. Con plan contratado, el mismo informe sirve para renovar.
 - **Contratar sin tarjeta:** el plan se pide desde la app en un minuto y llega por el camino de «Hablemos», con el código de la organización puesto. Los botones de tarjeta solo salen con enlaces reales de Stripe (ver `docs/pagos-stripe.md`).
 - **La cuenta, de principio a fin** (`js/61-cuenta.js`): al abrir el enlace del correo, la organización se crea sola, también en otro dispositivo, y lo siguiente es invitar al equipo. «Ya tenemos cuenta» en la bienvenida, con el código o como responsable, y contraseña olvidada. Los correos necesitan el paso de `docs/correo-cuentas.md`.
+- **Una cuenta, varias empresas:** quien lleva a varios clientes los tiene todos en el menú del logo, con cómo va la carpeta de cada uno, y crea la siguiente sin otra contraseña.
+- **Cada sede, lo suyo** (`js/63-cada-sede.js`): crear una sede es escribir su nombre. Tiene sus zonas, su enlace y su cartel; quien entra por él anota solo en ella. Balance, informes, entregas y carpeta se miran enteros o por sede.
+- **Quien anota ve lo suyo** (`js/62-quien-anota.js`): sin informes, avisos ni menús que no puede usar.
+- **Residuos por su código LER** (`js/64-residuos-ler.js`): los de la lista europea se añaden por su nombre o su código, y el listado o el albarán del gestor crea los que falten. Doce vienen de serie para talleres, imprentas y fábricas. Son tipos `ler` + seis cifras y **no necesitan más SQL** que `supabase/v50_residuos_ler.sql`.
+- **Residuos peligrosos** (`js/65-etiquetas-rp.js`): aviso un mes antes de los seis que se pueden guardar, etiqueta obligatoria de cada envase con lo que la app ya sabe, y ambas cosas en la carpeta. Avisa a quien lleva la organización, no a quien anota.
+- **Los mismos ajustes en todos los dispositivos** (`js/66-mismos-ajustes.js`): contenedores, logo, kilos por bolsa, factores y tipos de residuo viajan con los ajustes compartidos (`XS.cf`). Antes, guardar Ajustes desde un segundo ordenador borraba los residuos de la empresa.
+- **Una sola cifra:** el informe anual, el ESG y el cuadre con el gestor salen del destino de cada residuo y dan lo mismo. El cuadre compara lo anotado hasta la última entrega y, sin báscula, ajusta los kilos por bolsa con lo que certifica el gestor.
+- **Abrir la app pide la mitad:** el arranque y los avisos de la sesión conectaban cada uno por su cuenta.
 - **Con un año de datos:** gráficos a escala con sus kilos, Balance sin huecos, entregas al gestor archivadas por meses y Evolución que compara lo mismo con lo mismo.
 
 **Web**
 
 - **«¿Qué os pide la ley?»** (`web/ley.js`): cuatro respuestas y sale la lista de lo que hay que poder enseñar, con su artículo. Desde ahí se empieza el alta con esos datos puestos (`?alta=1&neg=hotel&pers=45`).
 - **Página por sector** (hoteles, restaurantes, comercios, oficinas, industria y consultoras). Se generan con `node scripts/sectores.js` a partir de la portada; `--comprobar` avisa si se han quedado atrás. No se editan a mano.
+- **Dos herramientas gratis**, para quien busca en Google antes de buscar una app: los [códigos LER](web/codigos-ler.html) y la [etiqueta de residuo peligroso](web/etiqueta-residuo-peligroso.html). Las escribe el mismo `node scripts/sectores.js` (`scripts/herramientas.js` + `web/herramientas.js`), junto con `sitemap.xml`.
 - **Carpeta de ejemplo** en PDF con datos inventados, y vídeos nuevos de la carpeta y del balance.
 
-Si se cambia una norma o un plazo, está en tres sitios: `web/ley.js`, `CP_LEY` en `js/59-carpeta.js` y `scripts/sectores.js`.
+**Para mantenerla**
+
+- `supabase/v50_residuos_ler.sql` se aplica en producción **antes** de publicar: sin él, el servidor rechaza los registros con código LER.
+- Si cambia una norma o un plazo, está en tres sitios: `web/ley.js`, `CP_LEY` en `js/59-carpeta.js` y `scripts/sectores.js`.
+- La lista europea (`js/ler.js`, 880 códigos con los cambios de pilas del 9 de diciembre de 2026) y los datos de la etiqueta (`js/etiqueta-rp.js`) los comparten la app y la web. Si cambian, hay que volver a ejecutar `node scripts/sectores.js`.
+- `tests/nube.js` es un servidor de mentira para probar cuentas, varios dispositivos y varias empresas sin tocar el de verdad.
 
 ## v49 · Comercios
 
