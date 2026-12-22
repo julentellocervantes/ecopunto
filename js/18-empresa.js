@@ -41,6 +41,7 @@ function xsFix(x){const o={v:1,sedes:[],retos:[]};if(!x||typeof x!=="object")ret
  if(x.neg&&/^[a-z]{1,12}$/.test(x.neg.s||""))o.neg={s:x.neg.s,n:/^[a-z]{1,16}$/.test(x.neg.n||"")?x.neg.n:"",off:(Array.isArray(x.neg.off)?x.neg.off:[]).filter(k=>T[k]&&!EXTRA.includes(k)).slice(0,20)};
  if(x.cf&&typeof x.cf==="object"){const f=fixCfg(x.cf);o.cf={};CF_K.forEach(k=>{if(k in x.cf)o.cf[k]=f[k]})}
  if(/^\d{4}-\d\d-\d\d$/.test(x.pil||""))o.pil=x.pil;
+ if(x.ped&&/^(esencial|empresa|corporativo)$/.test(x.ped.k||"")&&/^\d{4}-\d\d-\d\d$/.test(x.ped.f||""))o.ped={k:x.ped.k,f:x.ped.f};/* v53 · el plan que ha pedido un responsable */
  o.sedes=(Array.isArray(x.sedes)?x.sedes:[]).filter(s=>s&&s.n).slice(0,30).map(s=>({id:String(s.id||xid()).slice(0,20),n:String(s.n).trim().slice(0,50),p:Math.max(0,Math.min(1e6,Math.round(+s.p||0))),c:String(s.c||"").slice(0,60),z:(Array.isArray(s.z)?s.z:[]).map(z=>String(z).slice(0,80)).slice(0,60)}));
  o.retos=(Array.isArray(x.retos)?x.retos:[]).filter(r=>r&&r.n&&r.d0&&r.d1).slice(0,40).map(r=>({id:String(r.id||xid()).slice(0,20),n:String(r.n).trim().slice(0,60),t:T[r.t]?r.t:"all",m:["kg","regs","dias","kgp"].includes(r.m)?r.m:"kg",d0:String(r.d0).slice(0,10),d1:String(r.d1).slice(0,10),pr:String(r.pr||"").slice(0,120),g:(Array.isArray(r.g)?r.g:[]).map(g=>String(g).slice(0,60)).slice(0,60),se:r.se?1:0,np:(r.np&&typeof r.np==="object")?Object.fromEntries(Object.entries(r.np).filter(([k,v])=>+v>0).slice(0,60).map(([k,v])=>[String(k).slice(0,60),Math.round(+v)])):{}}));
  return o}

@@ -31,8 +31,8 @@ function equipoUI(){const c=document.body.classList;c.toggle("equipo",esEquipo()
 {const v0=setView;setView=function(v){return v0.call(this,esEquipo()&&!QA_V.includes(v)?"res":v)}}
 {const a0=avList;avList=function(){const L=a0.apply(this,arguments);return esEquipo()?L.filter(x=>QA_AV.includes(x.k)):L}}
 {const a0=v9Acts;v9Acts=function(){const A=a0.apply(this,arguments);return esEquipo()?A.filter(x=>QA_M.includes(x[0])&&!(x[0]==="Equipos e inventario"&&qaSinRaee())):A}}
-/* El final del piloto y el cierre de mes, también de quien la lleva */
-{const d0=decFin;decFin=function(){if(!esEquipo())return d0.apply(this,arguments);const b=$("#pilfin");if(b)b.remove();document.body.classList.remove("pilfin")}}
+/* El final del piloto y el cierre de mes, también de quien la lleva. Cuando ya no se puede anotar, a todos se les dice por qué */
+{const d0=decFin;decFin=function(){if(!esEquipo()||planVer())return d0.apply(this,arguments);const b=$("#pilfin");if(b)b.remove();document.body.classList.remove("pilfin")}}
 {const c0=cierreMes;cierreMes=function(){if(!esEquipo())return c0.apply(this,arguments);const b=$("#cierre");if(b)b.remove()}}
 /* El papel llega del servidor un momento después de conectar */
 {const o0=orgUI;orgUI=async function(){equipoUI();const r=await o0.apply(this,arguments);equipoUI();return r}}

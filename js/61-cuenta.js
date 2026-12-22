@@ -108,14 +108,17 @@ let CU_LISTA=false;
 function orgSube(){if(!xsCloud()||!ORG.is_admin)return;const p=planGet();let c=0;
  if(!XS.neg&&CFG.sec){XS.neg={s:CFG.sec,n:CFG.neg||"",off:CFG.off.filter(k=>!EXTRA.includes(k)).slice(0,20)};c=1}
  if(CFG.mis.some(m=>!(XS.mis||[]).some(x=>x.c===m.c))){XS.mis=misFix((XS.mis||[]).concat(CFG.mis));c=1}
- if(!XS.pil&&p.id==="piloto"&&!p.src){XS.pil=p.ini;c=1}
+ /* v53 · empieza con lo primero que se anota: lo que una versión anterior apuntó antes de eso no cuenta */
+ if(!planAlgo()){if(XS.pil&&!syncOff){delete XS.pil;c=1}}else if(!XS.pil&&p.id==="piloto"&&!p.src){XS.pil=p.ini;c=1}
  if(c)xsSave()}
 function orgBaja(){if(!cloud())return;xsLoad();const n=XS.neg,p=planGet();let c=0;
  if(XS.ex)tonAdd(XS.ex);
  if(n){if(CFG.sec!==n.s||(CFG.neg||"")!==n.n){CFG.sec=n.s;CFG.neg=n.n;c=1}tonQuita(n.off||[])}
- if(XS.pil&&p.id==="piloto"&&!p.src&&p.ini!==XS.pil){S.set("ep_plan",Object.assign({},p,{ini:XS.pil}));c=1}
+ if(XS.pil&&p.id==="piloto"&&!p.src&&p.ini!==XS.pil&&planAlgo()){S.set("ep_plan",{id:"piloto",ini:XS.pil,r:ORG.code});c=1}
  if(c)try{planTodo();plnTodo();refreshViews()}catch(e){}}
 {const x0=xsSync;xsSync=async function(){const r=await x0.apply(this,arguments);try{orgSube();orgBaja()}catch(e){}return r}}
+/* v53 · Con lo primero que se anota empieza el mes: se apunta en ese momento, no la próxima vez que se abra la app */
+{const p0=pull;pull=async function(){const r=await p0.apply(this,arguments);try{if(xsCloud()&&xsListo()&&!XS.pil)orgSube()}catch(e){}return r}}
 try{orgBaja()}catch(e){}
 /* Si la organización pide cuenta para anotar, el aviso de Anotar lleva a entrar o a crearla */
 {const n0=eqNotaAnotar;eqNotaAnotar=function(){const r=n0.apply(this,arguments);try{const n=$("#eqnota");

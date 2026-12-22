@@ -129,3 +129,5 @@
  #pldlg.pgancho .pgdcols{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}
  #pldlg.pgancho .pgdcta{max-width:360px;margin-left:auto}
 }
+/* v53 · Sin plan: se ve y se descarga, no se anota (js/73-limites.js) */
+body.solover #wg>.w:is([data-w="quick"],[data-w="dia"]),body.solover #p3>*:not(h1):not(.lmc),body.solover #gform,#p4:not([data-v="ges"])>#lmg{display:none!important}

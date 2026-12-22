@@ -39,18 +39,28 @@ const PLAN_COL={piloto:1,esencial:2,empresa:3,corporativo:4};
 const PLAN_WEB="web/index.html";
 
 function planFirme(p){return p.src==="pago"&&typeof cloud==="function"&&cloud()}
-function planGet(){const g=S.get("ep_plan",null),p=g&&PLANES[g.id]?g:null;
- if(p&&(p.id==="piloto"||planFirme(p)))return p;
+/* v53 · El mes gratis empieza con lo primero que se anota, no el día en que se abre la app. «r» dice que ya ha empezado y dónde: en este
+   dispositivo (1) o en una organización (su código), porque quien sale de ella no se lleva su mes */
+const planAlgo=()=>recs.some(r=>String(r.id)[0]!=="s")||GES.length>0||INV.length>0;
+function planGet(){const g=S.get("ep_plan",null),en=typeof cloud==="function"&&cloud()?ORG.code:1,ajeno=g&&g.id==="piloto"&&(g.src?en===1:!!g.r&&g.r!==1&&g.r!==en),p=g&&PLANES[g.id]&&!ajeno?g:null;
+ if(p&&planFirme(p))return p;
+ if(p&&p.id==="piloto"){if(p.src||p.r)return p;
+  const n=planAlgo()?Object.assign({},p,{r:en}):p.ini===isoD()?p:{id:"piloto",ini:isoD()};if(n!==p)S.set("ep_plan",n);return n}
  const R=recs.filter(r=>String(r.id)[0]!=="s");
  /* con los datos de ejemplo se enseña el plan Empresa, sin guardarlo */if(!p&&R.length<recs.length)return{id:"empresa",ini:isoD(new Date())};
  /* el piloto empezó con la primera recogida, o el día en que se marcó otro plan a mano, si fue antes */
  const t=p&&!p.src?new Date(p.ini+"T12:00:00").getTime():0,n={id:"piloto",ini:isoD(new Date(R.reduce((a,r)=>Math.min(a,+r.ts||a),t>0?Math.min(t,Date.now()):Date.now())))};
- S.set("ep_plan",n);return n}
+ if(planAlgo())n.r=en;S.set("ep_plan",n);return n}
 function planPuede(){return !(typeof cloud==="function"&&cloud())||!!(typeof ORG!=="undefined"&&ORG&&ORG.is_admin)}
 /* Días del piloto: cuántos van, cuántos quedan y cuándo termina */
 function planPiloto(p){p=p||planGet();const a=new Date(p.ini+"T00:00:00"),hoy=new Date();hoy.setHours(0,0,0,0);
  const fin=new Date(a);fin.setDate(fin.getDate()+PLAN_PIL_DIAS);const van=Math.max(0,Math.round((hoy-a)/864e5)),quedan=Math.max(0,Math.round((fin-hoy)/864e5));
  return{fin,van:Math.min(van,PLAN_PIL_DIAS),quedan,acabado:quedan<=0}}
+/* v53 · Sin plan no se anota: al acabar el mes gratis, o el plan contratado, todo se sigue viendo y descargando. Con un plan ya pedido
+   se anota mientras llega la respuesta. En una organización compartida lo tiene que haber dicho el servidor: si aún no ha contestado,
+   no se cierra nada. Lo que se ve entonces está en js/73-limites.js */
+function planVer(){const p=planGet();if(p.id!=="piloto"||!planPiloto(p).acabado||decPedido()||cloud()&&!ORG.acc&&!S.get("ep_acc_"+ORG.code,null))return"";
+ return p.src==="cancelado"?"cancelado":"fin"}
 function planFecha(d){return d.toLocaleDateString("es-ES",{day:"numeric",month:"long"})}
 function planPrecio(pl){return pl.p===null?"A medida":pl.p===0?"0 €":pl.p+" €/mes"}
 /* Uso frente a los límites del plan */
