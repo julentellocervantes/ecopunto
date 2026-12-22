@@ -109,7 +109,7 @@ test("informe CSRD (ESRS E5-5): cifras coherentes, PDF y Excel; en el piloto se 
 /* Organización compartida simulada: un servidor falso con las funciones de v43 */
 async function conServidor(page, { role = "empleado", account = true, anotar = "todos", acc = {} } = {}) {
   await page.evaluate(({ role, account, anotar, acc }) => {
-    window.__rpc = [];
+    window.__rpc = []; window.__acc = acc; // lo que contesta ep_access: se cambia a mitad de la prueba con «servidor()»
     const members = [
       { user_id: "u1", email: "ana@empresa.es", role: "responsable", since: "2026-01-02", last_seen: "2026-12-01", me: true, records: 12 },
       { user_id: "u2", email: "luis@empresa.es", role: "empleado", since: "2026-02-02", last_seen: "2026-12-02", me: false, records: 30 },
@@ -119,7 +119,7 @@ async function conServidor(page, { role = "empleado", account = true, anotar = "
       rpc: async (fn, a) => { window.__rpc.push([fn, a]);
         if (fn === "ep_org") return { data: org, error: null };
         if (fn === "ep_records" || fn === "ep_inv_list" || fn === "ep_inc_list") return { data: [], error: null };
-        if (fn === "ep_access") return { data: Object.assign({ role, account, plan: "piloto", plan_status: "piloto", perms: org.perms }, acc), error: null };
+        if (fn === "ep_access") return { data: Object.assign({ role, account, plan: "piloto", plan_status: "piloto", perms: org.perms }, window.__acc), error: null };
         if (fn === "ep_members") return { data: members, error: null };
         if (fn === "ep_member_set") { const m = members.find(x => x.user_id === a.p_user); if (m) m.role = a.p_role; return { data: members.filter(x => x.role !== "fuera"), error: null }; }
         if (fn === "ep_admin_perms") { org.perms = a.p_perms; return { data: org, error: null }; }
@@ -128,6 +128,8 @@ async function conServidor(page, { role = "empleado", account = true, anotar = "
   await page.evaluate(() => connect("ABC234", true));
   await page.waitForFunction(() => typeof ORG !== "undefined" && ORG && ORG.acc);
 }
+/** El servidor cambia de respuesta y la app la recibe */
+const servidor = (page, acc) => page.evaluate(async acc => { window.__acc = acc; planServidor(await eqAccess()); }, acc);
 
 test("equipo: dirección no puede anotar y el responsable cambia papeles y permisos", async ({ page }) => {
   const err = vigilar(page);
@@ -176,21 +178,19 @@ test("pagos: con enlaces de Stripe, «Tu plan» ofrece pagar con el código de l
   await expect(page.locator('#pgw [data-pg="empresa:mes"]')).toHaveAttribute("href", "https://buy.stripe.com/empresa?client_reference_id=ABC234");
   await expect(page.locator('#pgw [data-pg="empresa:ano"]')).toHaveText("790 €/año");
   await page.evaluate(() => xDlgClose(true));
-  // El webhook ha guardado el plan: la app lo adopta y no deja cambiarlo a mano
-  await page.evaluate(() => planServidor({ plan: "empresa", plan_status: "active", plan_since: "2026-12-01T10:00:00Z", plan_until: "2027-01-01T10:00:00Z" }));
+  // El webhook ha guardado el plan: la app lo adopta (que no se pueda poner a mano, en v51-plan.spec.js)
+  await servidor(page, { plan: "empresa", plan_status: "active", plan_since: "2026-12-01T10:00:00Z", plan_until: "2027-01-01T10:00:00Z" });
   expect(await page.evaluate(() => [planGet().id, planGet().src])).toEqual(["empresa", "pago"]);
   await page.evaluate(() => planAbre());
   await expect(page.locator("#pldlg .pgok")).toContainText("Pagado con tarjeta");
   await expect(page.locator("#pldlg .pgok")).toContainText("se renueva el 1 de enero de 2027");
   await expect(page.locator("#pgportal")).toBeVisible();
   await expect(page.locator("#pldlg .plcfg")).toHaveCount(0);
-  await page.evaluate(() => planSet("esencial"));
-  expect(await page.evaluate(() => planGet().id)).toBe("empresa");
   // Pago fallido: aviso
-  await page.evaluate(() => planServidor({ plan: "empresa", plan_status: "past_due", plan_since: "2026-12-01T10:00:00Z", plan_until: "2027-01-01T10:00:00Z" }));
+  await servidor(page, { plan: "empresa", plan_status: "past_due", plan_since: "2026-12-01T10:00:00Z", plan_until: "2027-01-01T10:00:00Z" });
   expect(await page.evaluate(() => avList().some(x => x.t === "Pago del plan"))).toBe(true);
   // Cancelado: vuelve al piloto terminado
-  await page.evaluate(() => planServidor({ plan: "empresa", plan_status: "canceled" }));
+  await servidor(page, { plan: "empresa", plan_status: "canceled" });
   expect(await page.evaluate(() => [planGet().id, planPiloto().acabado])).toEqual(["piloto", true]);
   await sinErrores(err);
 });

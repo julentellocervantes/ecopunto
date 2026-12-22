@@ -1,7 +1,7 @@
 // v51: la app, más clara para empresas y comercios
 const { test, expect } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
-const { vigilar, abrirEmpresa, sinErrores } = require("./ayuda");
+const { vigilar, abrirEmpresa, cambiaPlan, sinErrores } = require("./ayuda");
 const { nubeFalsa } = require("./nube");
 
 const AHORA = new Date("2026-03-17T19:00:00+01:00"), DIA = 864e5; // martes por la tarde
@@ -19,7 +19,7 @@ const rutina = (dias, reglas = DE_TIENDA, { falta = [], est = false } = {}) => {
 };
 const abrir = async (page, { cfg = TIENDA, R = rutina(20), extra = {} } = {}) => {
   await page.clock.setFixedTime(AHORA);
-  await abrirEmpresa(page, { extra: { ep_cfg: cfg, ep_recs: R, ep_biz: { pers: cfg === TIENDA ? 3 : 45 }, ep_goal: 400, ep_plan: { id: "empresa", ini: "2026-01-01", src: "mano" }, ...extra } });
+  await abrirEmpresa(page, { extra: { ep_cfg: cfg, ep_recs: R, ep_biz: { pers: cfg === TIENDA ? 3 : 45 }, ep_goal: 400, ep_plan: { id: "empresa", ini: "2026-01-01" }, ...extra } });
 };
 const hoy = page => page.evaluate(() => recs.filter(r => r.ts >= new Date(Date.now()).setHours(0, 0, 0, 0)).map(r => [r.tipo, r.kg, r.est]).sort());
 const cierre = page => page.locator('#wg>.w[data-w="dia"]');
@@ -264,7 +264,7 @@ test("«Tu plan» enseña los 30 días del piloto y recomienda el plan que encaj
   const d = page.locator("#pldlg"); await expect(d.locator(".pldias i")).toHaveCount(30); await expect(d.locator(".pldias i.on")).toHaveCount(17);
   await expect(d.locator(".pgplan", { hasText: "El que os encaja" })).toContainText("Esencial");
   // con un plan ya elegido no se vuelve a vender el mismo
-  await page.evaluate(() => { xDlgClose(); planSet("empresa"); planAbre(); });
+  await page.evaluate(() => xDlgClose()); await cambiaPlan(page, "empresa"); await page.evaluate(() => planAbre());
   await expect(page.locator("#pldlg .pgrec")).toHaveCount(0);
 });
 

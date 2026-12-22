@@ -43,6 +43,19 @@ Si alguien paga desde la web (sin código), el pago llega a Stripe sin organizac
 select public.ep_billing_set('CODIGO', 'sub_…', 'cus_…', 'empresa', 'active', null);
 ```
 
+## Activar un plan sin tarjeta (factura o transferencia)
+
+Un plan de pago solo vale si consta en la cuenta de la organización. Cuando llegue el dinero:
+
+1. Busca el código de 6 letras en el correo de la petición («Contratar desde la app»). Si dice «Aún sin cuenta en la app», pídeles que la creen («Tu plan» › **Crear la cuenta**) y que te digan su código.
+2. En Supabase → SQL Editor:
+
+```sql
+select public.ep_billing_set('CODIGO', null, null, 'empresa', 'active', null);
+```
+
+Vale `esencial`, `empresa` o `corporativo`. La app lo recoge al abrirse o al entrar en «Tu plan», en todos sus dispositivos. Para darlo de baja, lo mismo con `null, 'canceled'` en lugar de `'empresa', 'active'`.
+
 ## Qué ve la organización
 
 - «Tu plan» dice «Pagado con tarjeta», la fecha de renovación y el enlace al portal (cambiar tarjeta, descargar facturas, cancelar).
@@ -54,3 +67,5 @@ select public.ep_billing_set('CODIGO', 'sub_…', 'cus_…', 'empresa', 'active'
 Los botones con enlaces de prueba solo salen añadiendo `?pago=prueba` a la dirección: `…/ecopunto/?pago=prueba` en la app y `…/ecopunto/web/?pago=prueba#planes` en la web.
 
 Usa el modo de prueba de Stripe (enlaces `https://buy.stripe.com/test_…`, tarjeta `4242 4242 4242 4242`) y un endpoint de webhook de prueba con su propio `whsec_…`.
+
+Un pago de prueba no activa ningún plan, salvo en las organizaciones que pongas en el secreto `STRIPE_PRUEBAS` (sus códigos, separados por comas). Pon ahí solo la vuestra y quítala al terminar.

@@ -72,6 +72,14 @@ Cada pantalla vuelve a empezar por la pregunta de quien la abre: ¿qué toca hoy
 - **Tarjetas que encajan**: en el ordenador, Inicio, «Para dirección» y Gestores ya no dejan medio panel en blanco.
 - **Informes en PDF** con la letra de la marca (`fonts/pdf-*.ttf`, recortada con `scripts/letra-pdf.py`) y sin apartados vacíos; la hoja se ve antes de descargarla.
 
+**v51.1 · El plan sale de la cuenta de la organización**
+
+- Un plan de pago cuenta cuando lo confirma el servidor para la organización conectada (`planGet` en `js/45-plan.js`, `planServidor` en `js/53-pagos.js`). Ya no se elige en «Tu plan», ni llega con una copia de seguridad, ni se queda en un dispositivo que sale de la organización. Sin conexión vale la última respuesta del servidor.
+- «Tu plan» pregunta al servidor cada vez que se abre y al volver de pagar, así que lo contratado aparece solo. A quien aún no tiene cuenta le ofrece crearla con lo que ya ha anotado, también después de pedir un plan.
+- El panel de administración no entra en el piloto por ninguna de sus dos puertas (Ajustes y el menú de la organización).
+- Los pagos de prueba de Stripe no activan nada, salvo en las organizaciones de `STRIPE_PRUEBAS`. Cómo activar un plan pagado por transferencia: [docs/pagos-stripe.md](docs/pagos-stripe.md).
+- En las pruebas, `abrirEmpresa` da por confirmado el plan de pago que se le pide (`tests/ayuda.js`); de dónde sale de verdad se prueba en `tests/v51-plan.spec.js`.
+
 **Por dentro**
 
 - El estilo de esta versión está en `css/claridad.css`. `js/33-vida.js` (animaciones de entrada) ya no existe: en un móvil modesto, abrir Balance o Anotar tarda menos de la mitad. Cambiar de sección coloca la página dos veces menos (`go0` sube arriba antes de cambiar, no después).

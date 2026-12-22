@@ -1,6 +1,6 @@
 // v40: contratar con confianza («Incluido en el plan…», aviso de fin de piloto, web)
 const { test, expect } = require("@playwright/test");
-const { vigilar, abrirEmpresa, sinErrores } = require("./ayuda");
+const { vigilar, abrirEmpresa, cambiaPlan, sinErrores } = require("./ayuda");
 
 test("cada vista dice en qué plan está si el vuestro no la incluye", async ({ page }) => {
   const err = vigilar(page);
@@ -12,7 +12,7 @@ test("cada vista dice en qué plan está si el vuestro no la incluye", async ({ 
   await expect(page.locator("#plnb")).toHaveCount(0);
   await page.evaluate(() => tab(2));
   await expect(page.locator("#plne")).toBeVisible();
-  await page.evaluate(() => planSet("empresa"));
+  await cambiaPlan(page, "empresa");
   await expect(page.locator("#plne")).toHaveCount(0);
   await page.evaluate(() => { tab(3); setView("esg"); });
   await expect(page.locator("#plnb")).toHaveCount(0);

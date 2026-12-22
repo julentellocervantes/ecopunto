@@ -7,7 +7,9 @@
    - «Tu plan» enseña el precio, qué incluye, qué no y el uso frente a los
      límites (sedes y personas del plan Esencial).
    - La cuota de «Coste y retorno» sale del plan si nadie la ha cambiado.
-   Se guarda por organización (ep_plan). No bloquea ninguna función: avisa.
+   Se guarda por organización (ep_plan). Lo que bloquea el piloto está en js/47-piloto.js.
+   v51.1 · Un plan de pago solo cuenta si lo confirma el servidor para la organización conectada (planServidor, js/53-pagos.js):
+   ni marcado a mano, como se podía antes, ni traído por una copia de seguridad.
    ===================================================================== */
 SPK.add("ep_plan");
 const PLAN_PIL_DIAS=30;
@@ -36,14 +38,14 @@ const PLAN_INC=[
 const PLAN_COL={piloto:1,esencial:2,empresa:3,corporativo:4};
 const PLAN_WEB="web/index.html";
 
-function planGet(){let p=S.get("ep_plan",null);
- if(!p||!PLANES[p.id]){/* con los datos de ejemplo se enseña el plan Empresa, sin guardarlo */if(recs.some(r=>String(r.id)[0]==="s"))return{id:"empresa",ini:isoD(new Date())};
-  const R=recs.filter(r=>String(r.id)[0]!=="s"),t0=R.length?Math.min(...R.map(r=>+r.ts||Date.now())):Date.now();p={id:"piloto",ini:isoD(new Date(Math.min(t0,Date.now())))};S.set("ep_plan",p)}
- return p}
-function planSet(id){if(!PLANES[id])return;const p=planGet();if(p.id===id)return;const n={id,ini:id==="piloto"?p.ini:isoD(new Date()),prev:p.id};S.set("ep_plan",n);
- /* si la cuota de «Coste y retorno» seguía la del plan, se mueve con él */
- if(BIZ.cuota!==undefined&&+BIZ.cuota===PLANES[p.id].p){delete BIZ.cuota;S.set("ep_biz",BIZ)}
- planTodo();toast("Plan cambiado: "+PLANES[id].n)}
+function planFirme(p){return p.src==="pago"&&typeof cloud==="function"&&cloud()}
+function planGet(){const g=S.get("ep_plan",null),p=g&&PLANES[g.id]?g:null;
+ if(p&&(p.id==="piloto"||planFirme(p)))return p;
+ const R=recs.filter(r=>String(r.id)[0]!=="s");
+ /* con los datos de ejemplo se enseña el plan Empresa, sin guardarlo */if(!p&&R.length<recs.length)return{id:"empresa",ini:isoD(new Date())};
+ /* el piloto empezó con la primera recogida, o el día en que se marcó otro plan a mano, si fue antes */
+ const t=p&&!p.src?new Date(p.ini+"T12:00:00").getTime():0,n={id:"piloto",ini:isoD(new Date(R.reduce((a,r)=>Math.min(a,+r.ts||a),t>0?Math.min(t,Date.now()):Date.now())))};
+ S.set("ep_plan",n);return n}
 function planPuede(){return !(typeof cloud==="function"&&cloud())||!!(typeof ORG!=="undefined"&&ORG&&ORG.is_admin)}
 /* Días del piloto: cuántos van, cuántos quedan y cuándo termina */
 function planPiloto(p){p=p||planGet();const a=new Date(p.ini+"T00:00:00"),hoy=new Date();hoy.setHours(0,0,0,0);
@@ -79,7 +81,6 @@ function planAbre(re){const p=planGet(),pl=PLANES[p.id],col=PLAN_COL[p.id],av=pl
  const inc=PLAN_INC.filter(r=>r[col]),no=PLAN_INC.filter(r=>!r[col]);
  const pil=p.id==="piloto",est=pil?"":`<p class="plest">Desde el ${esc(planFecha(new Date(p.ini+"T00:00:00")))}</p>`,avs=av.filter(a=>!/^El piloto gratuito ha terminado/.test(a));/* eso ya lo dice la cabecera */
  const lim=(pl.sedes||pl.pers)?`<div class="pluso">${pl.sedes?`<div><small>Sedes</small><b>${u.sedes} de ${pl.sedes}</b><span class="sbar"><i style="--p:${Math.min(1,u.sedes/pl.sedes)}"></i></span></div>`:""}${pl.pers?`<div><small>Personas</small><b>${u.pers?u.pers+" de "+pl.pers:"Sin indicar"}</b><span class="sbar"><i style="--p:${Math.min(1,u.pers/pl.pers)}"></i></span></div>`:""}</div>`:"";
- const opts=Object.keys(PLANES).map(k=>`<option value="${k}"${k===p.id?" selected":""}>${esc(PLANES[k].n)} · ${esc(planPrecio(PLANES[k]))}</option>`).join("");
  const upg=p.id==="empresa"?"corporativo":sg==="corporativo"?"corporativo":"empresa",ucol=PLAN_COL[upg];
  const html=`${pil?"":`<div class="plcab"><div><p class="pltag">${esc(pl.tag)}</p><p class="plnom">${esc(pl.n)}</p><p class="plpre">${esc(planPrecio(pl))}</p></div><div class="plestw">${est}</div></div>
  <p class="wsub">${esc(pl.win)}</p>`}
@@ -91,12 +92,19 @@ function planAbre(re){const p=planGet(),pl=PLANES[p.id],col=PLAN_COL[p.id],av=pl
  ${no.length?`<h4 class="v9h plnoh">Lo que desbloqueáis con ${esc(PLANES[upg].n)}</h4><ul class="plno">${no.map(r=>`<li${r[ucol]?"":` class="plcorp"`}>${xic("lock")}<span><b>${esc(r[0])}</b>${PLAN_BEN[r[0]]?`<small>${esc(PLAN_BEN[r[0]])}</small>`:""}</span>${r[ucol]?"":`<em>Corporativo</em>`}</li>`).join("")}</ul>`:""}
  <details class="plya"${pil?"":" open"}><summary>Ya incluido en vuestro plan</summary><ul class="plinc">${inc.map(r=>`<li>${esc(r[0])}</li>`).join("")}</ul></details>
  <div class="plbtns"><a class="btn ghost" href="${PLAN_WEB}#planes" target="_blank" rel="noopener">Comparar todos los planes</a><a class="btn ghost" href="${PLAN_WEB}#contacto" target="_blank" rel="noopener">${p.id==="piloto"?"Hablar con nosotros":"Cambiar de plan o pedir factura"}</a></div>
- ${planPuede()?`<details class="plcfg"><summary>¿Ya tenéis otro plan contratado?</summary><div class="field"><label for="plsel">Plan de la organización</label><select id="plsel">${opts}</select></div><p class="hint">Solo cambia lo que se muestra aquí y la cuota de «Coste y retorno».</p></details>`:""}
+ ${planYa(p)}
  <p class="foot">Precios sin IVA, por organización. El piloto trae lo principal y el resto se activa al contratar. En los planes de pago no se corta nada: si algo no entra, os lo decimos aquí.</p>`;
- if(re){const d=$("#pldlg");if(!d)return;const o=d.querySelector(".plcfg"),ab=o&&o.open;d.querySelector(".plcuerpo").innerHTML=html;const n=d.querySelector(".plcfg");if(n&&ab)n.open=true;planSel();return}
- xDlg("Tu plan",`<div class="plcuerpo">${html}</div>`,{wide:false});const d=$(".xdlg:last-of-type");if(d)d.id="pldlg";planSel()}
-function planSel(){const s=$("#plsel");if(s)s.onchange=()=>planSet(s.value);
- const c=$("#plupcta");if(c)c.onclick=()=>{const w=$("#pgw")||$("#pldlg .plnoh");if(w)w.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})}}
+ if(re){const d=$("#pldlg");if(!d)return;const o=d.querySelector(".plcfg"),ab=o&&o.open;d.querySelector(".plcuerpo").innerHTML=html;const n=d.querySelector(".plcfg");if(n&&ab)n.open=true;planBotones();return}
+ xDlg("Tu plan",`<div class="plcuerpo">${html}</div>`,{wide:false});const d=$(".xdlg:last-of-type");if(d)d.id="pldlg";planBotones()}
+/* Dónde se activa lo que ya se ha contratado: en la cuenta de la organización */
+function planYa(p){return p.src==="pago"||SP.id==="demo"||!planPuede()?"":`<details class="plya plcfg"><summary>¿Ya lo habéis contratado?</summary>${cloud()?
+ `<p class="wsub"><span>El plan se activa solo en cuanto nos llega el pago. Si tarda, escribidnos a</span> ${decMail("Nuestro plan · "+ORG.name,"Código: "+ORG.code+".")} <span>con vuestro código:</span> <b data-noi18n>${esc(ORG.code)}</b></p>`:
+ `<p class="wsub">El plan se activa en la cuenta de vuestra organización. Entrad en ella y aparece aquí solo.</p><div class="plbtns"><button type="button" class="btn ghost" id="plent">Entrar</button><button type="button" class="btn ghost" data-plcta>Crear la cuenta</button></div>`}</details>`}
+/* La cuenta se crea con lo que ya hay en este dispositivo: el alta, en su último paso */
+function planCuenta(correo){xDlgClose(true);openOnb();obGo(2);if(correo)$("#obe").value=correo}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-plcta]");if(b)planCuenta(b.dataset.plcta)});
+function planBotones(){const e=$("#plent"),c=$("#plupcta");if(e)e.onclick=()=>cuEntrar();
+ if(c)c.onclick=()=>{const w=$("#pgw")||$("#pldlg .plnoh");if(w)w.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})}}
 /* Para qué sirve cada cosa que aún no tenéis (lo que se gana, no el nombre técnico) */
 const PLAN_BEN={
  "Anotar recogidas y contenedores con QR":"Cada recogida queda anotada en segundos, escaneando el QR del contenedor.",

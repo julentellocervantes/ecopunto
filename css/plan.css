@@ -32,9 +32,6 @@
 .plno li::before{content:"";position:absolute;left:3px;top:.65em;width:12px;height:2px;background:var(--dim)}
 .plbtns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .plbtns .btn{flex:1 1 200px;margin:0;text-align:center;text-decoration:none}
-.plcfg{margin:6px 0 10px}
-.plcfg summary{cursor:pointer;font:700 .9rem/1.4 var(--sans)}
-.plcfg .field{margin-top:10px}
 :is(.plchip,.plestw,.pluso) .sbar{display:block;height:8px;border:1px solid var(--hair);border-radius:99px;overflow:hidden;background:var(--field)}
 :is(.plchip,.plestw,.pluso) .sbar i{display:block;height:100%;width:calc(var(--p) * 100%);background:var(--verde)}
 .plchip.pronto .sbar i{background:#D9711C}.plchip.fin .sbar i{background:#C0392B}

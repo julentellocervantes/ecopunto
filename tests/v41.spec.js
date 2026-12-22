@@ -1,6 +1,6 @@
 // v41: piloto de un mes, con lo principal; sin plan Hogar
 const { test, expect } = require("@playwright/test");
-const { vigilar, abrirEmpresa, sinErrores } = require("./ayuda");
+const { vigilar, abrirEmpresa, cambiaPlan, sinErrores } = require("./ayuda");
 
 test("el piloto dura 30 días y no hay plan Hogar", async ({ page }) => {
   await abrirEmpresa(page, { extra: { ep_cfg: { v: 1, tp: "otr", nombre: "Asociación", zonas: ["Sala"], grupos: ["Socios"] } } });
@@ -26,7 +26,7 @@ test("en el piloto, ESG, equipos, cumplimiento, informe anual y panel se activan
   await expect(page.locator("#plne")).toContainText("Se activa al contratar");
   await page.evaluate(() => anPDF(2026));
   await expect(page.locator("#pldlg")).toBeVisible();
-  await page.evaluate(() => { xDlgClose(true); planSet("empresa"); tab(3); setView("esg"); });
+  await page.evaluate(() => xDlgClose(true)); await cambiaPlan(page, "empresa"); await page.evaluate(() => { tab(3); setView("esg"); });
   await expect(page.locator('#p4 .box[data-s="esg"]')).toBeVisible();
   await expect(page.locator("#plnb")).toHaveCount(0);
   await sinErrores(err);

@@ -4,6 +4,7 @@
    liga y retos y el resumen para dirección. ESG e informe anual, equipos y RAEE,
    control de cumplimiento y panel de administración se activan al contratar.
    En los planes de pago no se corta nada (solo se avisa, ver 46-contratar.js).
+   Al panel de administración se llega desde Ajustes y desde el menú de la organización: las dos puertas lo respetan.
    ===================================================================== */
 function plnPil(){try{return planGet().id==="piloto"}catch(e){return false}}
 /* La nota dice además que no entra en el piloto */
@@ -20,6 +21,7 @@ function pilBloquea(){const pil=plnPil(),p4=$("#p4"),p2=$("#p2");if(!p4)return;
 function pilNo(fila){if(plnPil()&&plnFalta(fila)){toast("No entra en el piloto: se activa al contratar");planAbre();return true}return false}
 if(typeof anPDF==="function"){const a0=anPDF;anPDF=function(){if(pilNo(4))return;return a0.apply(this,arguments)}}
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("#admpanel");if(a&&pilNo(7)){e.preventDefault();e.stopPropagation()}},true);
+{const o0=orTiles;orTiles=function(){return o0.apply(this,arguments).map(t=>t[0]==="orpanel"?[t[0],t[1],()=>{if(!pilNo(7))t[2]()}]:t)}}
 plnTodo();
 /* v42 · Cuando toda la vista está fuera del piloto, una tarjeta clara en vez de una línea suelta */
 const PIL_DESC={4:"Indicadores GRI 306 y el informe anual en PDF y Excel, listos para la memoria de sostenibilidad.",5:"Inventario de ordenadores y móviles, el destino de cada uno y el certificado de borrado de datos antes de que salgan.",9:"Todo lo que os puede pedir un inspector o un auditor, en una descarga."};

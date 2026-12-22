@@ -9,12 +9,23 @@ function vigilar(page) {
   return errores;
 }
 
+/** Un plan de pago solo lo confirma el servidor, y eso se prueba en v51-plan.spec.js. Donde lo que importa es lo que trae cada
+    plan, se da por confirmado: el plan de prueba se pone al cargar la app y en cada recarga. */
+const ponPlan = () => {
+  const p = JSON.parse(localStorage.getItem("prueba_plan") || "null"); if (!p || typeof planGet !== "function") return;
+  planFirme = () => true; S.set("ep_plan", p); planTodo(); plnTodo(); decFin(); refreshViews();
+};
+/** Cambia de plan con la app abierta, como cuando llega la respuesta del servidor */
+const cambiaPlan = async (page, id) => { await page.evaluate(p => localStorage.setItem("prueba_plan", p), JSON.stringify({ id, ini: "2026-01-01", src: "pago", st: "active" })); await page.evaluate(ponPlan); };
+
 /** Abre la app ya configurada como empresa (sin bienvenida ni asistente). */
 async function abrirEmpresa(page, { demo = false, extra = {} } = {}) {
+  const pagado = extra.ep_plan && extra.ep_plan.id !== "piloto" ? { src: "pago", st: "active", ...extra.ep_plan } : null;
+  if (pagado && !page.conPlan) { page.conPlan = true; await page.addInitScript(`addEventListener("DOMContentLoaded", ${ponPlan})`); }
   // Los datos se preparan desde un archivo sin la app: si está abierta, sus temporizadores pueden guardar algo
   // (el plan del piloto, por ejemplo) justo después de limpiar
   await page.goto("/icons/icon-192.png");
-  await page.evaluate(({ demo, extra }) => {
+  await page.evaluate(({ demo, extra, pagado }) => {
     localStorage.clear();
     sessionStorage.setItem("ep_intro", "1");
     sessionStorage.setItem("ep_skip", "1");
@@ -23,7 +34,8 @@ async function abrirEmpresa(page, { demo = false, extra = {} } = {}) {
     localStorage.setItem("ep_cfg", JSON.stringify({ v: 1, tp: "emp", nombre: "Pruebas S. L.", zonas: ["Planta baja", "Planta 1", "Almacén"], grupos: ["Dirección", "IT", "Comercial"] }));
     localStorage.setItem("ep_recs", JSON.stringify(demo ? "demo" : []));
     for (const [k, v] of Object.entries(extra)) localStorage.setItem(k, JSON.stringify(v));
-  }, { demo, extra });
+    if (pagado) localStorage.setItem("prueba_plan", JSON.stringify(pagado));
+  }, { demo, extra, pagado });
   await page.goto("/index.html");
   await page.waitForFunction(() => typeof recs !== "undefined" && document.getElementById("app") && !document.getElementById("app").inert, null, { timeout: 15000 });
 }
@@ -37,4 +49,4 @@ async function abrirAjustes(page) {
 
 async function sinErrores(errores) { expect(errores, "Errores de JavaScript: " + errores.join(" | ")).toEqual([]); }
 
-module.exports = { vigilar, abrirEmpresa, abrirAjustes, sinErrores };
+module.exports = { vigilar, abrirEmpresa, abrirAjustes, cambiaPlan, sinErrores };

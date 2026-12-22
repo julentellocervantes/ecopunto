@@ -19,7 +19,6 @@ function plnBalance(){const st=$("#p4 .subtabs"),v=$("#p4")&&$("#p4").dataset.v,
 function plnEquipos(){const h=$("#h2e");plnNota(h,"plne",5)}
 function plnTodo(){try{plnBalance();plnEquipos()}catch(e){}}
 {const sv=setView;setView=function(){const r=sv.apply(this,arguments);plnTodo();return r}}
-{const ps=planSet;planSet=function(){const r=ps.apply(this,arguments);plnTodo();return r}}
 {const g0=go;go=function(){const r=g0.apply(this,arguments);plnTodo();return r}}
 
 /* ---------- 2. El piloto avisa antes de terminar ---------- */
