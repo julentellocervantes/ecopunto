@@ -5,7 +5,7 @@ SPK.add("ep_th");
 /* 8 temas, todos con fondo animado. Datos en THX (js/08-animacion.js). Clarita es el de por defecto.
    Los temas retirados se pasan a uno parecido (THOLD). */
 const THEMES=THX.filter(t=>["clarita","noche","contraste"].includes(t[0])),THOLD={auto:"clarita",medianoche:"noche",lima:"noche"};
-const SIC={
+const SIC={award:'<circle cx="12" cy="9" r="5.5"/><path d="M8.6 13.4 7.2 21l4.8-2.6 4.8 2.6-1.4-7.6"/>',
  pal:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1-.1-2.2 1.2-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.8" r="1.2"/>',
  org:'<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-5h6v5M8 8h2M14 8h2M8 12h2M14 12h2"/>',
  qr:'<path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4"/><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM13 13h3v3h-3z"/>',
