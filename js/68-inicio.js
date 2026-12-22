@@ -20,7 +20,9 @@ const INI_ORD=["dia","quick","cumple","mes","find","last","liga","sedes","reto",
 tbDef("ini").w=e=>({quick:2,mes:2,mapa:MAP&&MAP.pl.length?2:1,bins:2,app:2}[e.dataset.w]||1);
 /* Una vez: el Inicio nuevo para todos. Quien lo tenía a su gusto puede recuperarlo en Personalizar */
 function iniPon(){const s=wState(),ini=Object.keys(TBP).filter(k=>k.indexOf("ini")===0),nadie=wIds().filter(k=>!INI_ORD.includes(k));if(s.q51)return;
- if(s.pre||s.o.length||ini.length)s.antes={o:s.o,h:s.eq||s.h,pre:s.pre||"",tb:Object.fromEntries(ini.map(k=>[k,TBP[k]]))};
+ /* a su gusto: con otro orden, otros tamaños, una vista preparada o tarjetas puestas o quitadas (de serie, la 50 escondía estas once) */
+ const serie=["app","tip","mes","ahorro","valor","tend","cumple","cal","meta","part","dir"],suyas=!!s.q44&&(serie.some(k=>!s.h.includes(k))||s.h.some(k=>!serie.includes(k)));
+ if(s.pre||s.o.length||ini.length||suyas)s.antes={o:s.o,h:s.eq||s.h,pre:s.pre||"",tb:Object.fromEntries(ini.map(k=>[k,TBP[k]]))};
  s.o=[];s.h=nadie;delete s.pre;delete s.eq;s.q51=1;ini.forEach(k=>delete TBP[k]);tbSave();wSave()}
 function iniAntes(){const s=wState(),a=s.antes;if(!a)return;Object.keys(TBP).filter(k=>k.indexOf("ini")===0).forEach(k=>delete TBP[k]);Object.assign(TBP,a.tb||{});tbSave();
  s.o=a.o||[];s.h=a.h||[];if(a.pre)s.pre=a.pre;else delete s.pre;delete s.antes;wSave();wLayout();toast("Inicio, como lo teníais antes")}

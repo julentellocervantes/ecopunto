@@ -428,6 +428,23 @@ test("Gestores: el cuadre no se corta en el móvil y en el ordenador va a lo anc
   await sinErrores(err);
 });
 
+/* ---------- Quien ya usaba la versión 50 ---------- */
+
+test("quien tenía el Inicio a su gusto pasa una vez al nuevo y puede volver al suyo", async ({ page }) => {
+  const err = vigilar(page), serie = ["app", "tip", "mes", "ahorro", "valor", "tend", "cumple", "cal", "meta", "part", "dir"], W = k => page.locator(`#wg>.w[data-w="${k}"]`);
+  const casa = h => ({ ep_w38: 1, ep_home: { q8: 1, q9: 1, q44: 1, o: [], h } });
+  // tal como venía de serie no hay nada que recuperar
+  await abrir(page, { cfg: HOTEL, extra: casa(serie) }); await expect(W("mes")).toBeVisible(); await page.click("#wedit"); await expect(page.locator("#wtray")).toBeVisible(); await expect(page.locator("#wantes")).toHaveCount(0);
+  // con una tarjeta quitada y otra puesta, sí
+  await abrir(page, { cfg: HOTEL, extra: casa([...serie.filter(k => k !== "tip"), "quick"]) }); await expect(W("quick")).toBeVisible(); await expect(W("tip")).toBeHidden();
+  await page.click("#wedit"); await page.getByRole("button", { name: "Volver al Inicio que teníais antes" }).click();
+  for (const vez of [1, 2]) {
+    await expect(W("quick"), `vez ${vez}`).toBeHidden(); await expect(W("tip"), `vez ${vez}`).toBeVisible(); await expect(page.locator("#wantes")).toHaveCount(0);
+    if (vez === 1) { await page.reload(); await page.waitForFunction(() => typeof wState === "function" && !document.getElementById("app").inert); }
+  }
+  await sinErrores(err);
+});
+
 /* ---------- Publicar una versión nueva ---------- */
 
 /** Un servidor que, como GitHub Pages, deja guardar los archivos diez minutos. Con `v` distinta de la actual sirve la misma app como si fuera
