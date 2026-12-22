@@ -12,12 +12,12 @@
 ["ep_qo"].forEach(k=>SPK.add(k));
 
 /* ---------- 1. Qué hay en Inicio y en qué orden ---------- */
-const INI_ORD=["dia","quick","cumple","mes","find","last","aten","sedes","liga","reto","mapa"];
+const INI_ORD=["dia","quick","cumple","mes","find","last","liga","sedes","reto","mapa"];
 /* El orden también es el del documento: así lo leen el móvil, el teclado y los lectores de pantalla */
 {const g=$("#wg");INI_ORD.slice().reverse().forEach(k=>{const w=g.querySelector(`:scope>.w[data-w="${k}"]`);if(w)g.prepend(w)});
  ["quick","mes"].forEach(k=>{const w=g.querySelector(`:scope>.w[data-w="${k}"]`);if(w)w.dataset.fijo="1"})}
 /* Ancho en columnas (24): lo que se rellena o se compara necesita sitio; el cierre es estrecho, como un tique */
-tbDef("ini").w=e=>({quick:2,mes:2,mapa:2,bins:2,app:2}[e.dataset.w]||(e.dataset.w==="find"&&$("#out")&&$("#out").children.length?2:1));
+tbDef("ini").w=e=>({quick:2,mes:2,mapa:MAP&&MAP.pl.length?2:1,bins:2,app:2}[e.dataset.w]||(e.dataset.w==="find"&&$("#out")&&$("#out").children.length?2:1));
 /* Una vez: el Inicio nuevo para todos. Quien lo tenía a su gusto puede recuperarlo en Personalizar */
 function iniPon(){const s=wState(),ini=Object.keys(TBP).filter(k=>k.indexOf("ini")===0),nadie=wIds().filter(k=>!INI_ORD.includes(k));if(s.q51)return;
  if(s.pre||s.o.length||ini.length)s.antes={o:s.o,h:s.eq||s.h,pre:s.pre||"",tb:Object.fromEntries(ini.map(k=>[k,TBP[k]]))};
@@ -91,32 +91,54 @@ wCumple=function(){const b=$("#w-cumple");if(!b)return;const C=cpData(),f=C.falt
 /* ---------- 5. El mes, en una tarjeta ---------- */
 /* Un medidor: lo que hay, hasta dónde llegará y la meta */
 const mesMed=(p,q,m)=>`<span class="mmed" aria-hidden="true">${q?`<i class="pr" style="width:${Math.min(100,q)}%"></i>`:""}<i style="width:${Math.min(100,p)}%"></i>${m?`<s style="left:${m}%"></s>`:""}</span>`;
+/* Los días del mes, en el ordenador: ocupa el alto que quede libre en la tarjeta */
+function mesDias(D,n){const mx=Math.max(...D),i=D.indexOf(mx),h=n.getDate();
+ return`<div class="mmx"><p>Kilos por día</p><div class="mmxb" role="img" aria-label="El día con más kilos fue el ${i+1}: ${fmt(mx)} kg">${D.map((v,j)=>`<i${j+1===h?' class="ho"':j+1>h?' class="fu"':""} style="--v:${(v/mx*100).toFixed(1)}%" title="${j+1>h?"":`${j+1}: ${fmt(v)} kg`}"></i>`).join("")}</div><div class="mmxe" aria-hidden="true">${D.map((v,j)=>`<span>${j%7===0?j+1:""}</span>`).join("")}</div></div>`}
 wMes=function(){const b=$("#w-mes");if(!b)return;const n=new Date(),M=n.toLocaleDateString("es-ES",{month:"long"}),ant=new Date(n.getFullYear(),n.getMonth()-1,1).toLocaleDateString("es-ES",{month:"long"}),
   h=b.closest(".w").querySelector(".wh h2"),k=kpiCalc(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),by={};
  if(h){const t=M.charAt(0).toUpperCase()+M.slice(1);if(h.dataset.t!==t){h.dataset.t=t;h.textContent=t}}
  if(!k.kg){b.innerHTML=`<p class="wempty">Aún no hay kilos este mes. Con la primera recogida, aquí saldrán el total, el reparto y cómo vais con el objetivo.</p>`;return}
- recs.forEach(r=>{if(r.ts>=M0)by[r.tipo]=(by[r.tipo]||0)+r.kg});
+ const D=Array(new Date(n.getFullYear(),n.getMonth()+1,0).getDate()).fill(0);recs.forEach(r=>{if(r.ts>=M0){by[r.tipo]=(by[r.tipo]||0)+r.kg;D[new Date(r.ts).getDate()-1]+=r.kg}});
  const A=Object.entries(by).sort((x,y)=>y[1]-x[1]),V=A.length>5?A.slice(0,4):A,o=A.slice(V.length).reduce((s,x)=>s+x[1],0),pc=v=>v/k.kg<.005?"<1":Math.round(v/k.kg*100),
   d=k.cmp&&k.kgP>0?(k.kg-k.kgP)/k.kgP*100:null,sm=dirBiz().sepm||80,p=k.goal?k.kg/k.goal*100:0,f=k.goal&&!k.fce?k.fc/k.goal*100:0,c=x=>(T[x]||T.resto).c;
  b.innerHTML=`<div class="mm"><div class="mm1"><p class="mmk"><b>${fmt(k.kg)}</b> kg</p>
   ${d===null?"":`<p class="mmd">${Math.abs(d)<1?`Igual que en ${ant} a estas alturas`:`${d>0?"▲":"▼"} ${Math.round(Math.abs(d))} % ${d>0?"más":"menos"} que en ${ant} a estas alturas`}</p>`}
   <div class="mmb" aria-hidden="true">${V.map(([x,v])=>`<i style="--c:${c(x)};flex:${v}" title="${esc(tipoC(x))}: ${fmt(v)} kg"></i>`).join("")}${o?`<i class="ot" style="flex:${o}"></i>`:""}</div>
   <ul class="mml">${V.map(([x,v])=>`<li><i style="--c:${c(x)}" aria-hidden="true"></i><span>${esc(tipoC(x))}</span> <b>${pc(v)} %</b></li>`).join("")}${o?`<li><i class="ot" aria-hidden="true"></i><span>Otros</span> <b>${pc(o)} %</b></li>`:""}</ul></div>
- <dl class="mm2"><div><dt>Separado del resto</dt><dd><b>${k.sep===null?"—":Math.round(k.sep)+" %"}</b>${mesMed(k.sep||0,0,sm)}<small>${k.sep>=sm?`Por encima del objetivo, el ${Math.round(sm)} %`:`El objetivo es el ${Math.round(sm)} %`}</small></dd></div>
+ ${mesDias(D,n)}
+ <dl class="mm2"><div><dt>Separado del resto</dt><dd><b>${k.sep===null?"—":Math.round(k.sep)+" %"}</b>${mesMed(k.sep||0,0,sm)}<small>${k.sep>=sm?`Objetivo del ${Math.round(sm)} %, cumplido`:`El objetivo es el ${Math.round(sm)} %`}</small></dd></div>
   ${k.goal?`<div><dt>Objetivo del mes</dt><dd><b>${Math.round(p)} %</b>${mesMed(p,f)}<small>${p>=100?`Cumplido: eran ${fmt(k.goal)} kg`:k.fce?`${fmt(k.kg)} de ${fmt(k.goal)} kg`:`A este ritmo, ${fmt(Math.round(k.fc))} de ${fmt(k.goal)} kg`}</small></dd></div>`:""}
   ${k.co2>0?`<div><dt>CO2 evitado</dt><dd><b>${fmt(k.co2)} kg</b><small>Como ${Math.round(k.co2/EQV[0][2]).toLocaleString("es-ES")} km en coche</small></dd></div>`:""}</dl></div>`};
 
 /* ---------- 6. Últimas recogidas, sin repetir lo que no distingue nada ---------- */
 /* Con un solo grupo o una sola zona, «Equipo · Local» en cada línea no dice nada */
-const dondeDe=r=>[CLASES.length>1||r.clase!==CLASES[0]?r.clase:"",ZONAS.length>1||r.zona!==ZONAS[0]?zonaL(r.zona):""].filter(Boolean).join(" · ");
+const dondeDe=r=>[CLASES.length>1||r.clase!==CLASES[0]?r.clase:"",(ZONAS.length>1||r.zona!==ZONAS[0])&&r.zona!==r.clase?zonaL(r.zona):""].filter(Boolean).join(" · ");
 wLast=function(){const b=$("#w-last");if(!b)return;
- b.innerHTML=recs.slice(0,5).map(r=>{const t=T[r.tipo]||T.resto,d=dondeDe(r);return`<div class="rec"><span aria-hidden="true">${t.e}</span><span>${esc(t.n)}<small>${d?esc(d)+" · ":""}${ago(r.ts)}</small></span><b>${r.est?"≈ ":""}${fmt(r.kg)} kg</b></div>`}).join("")||`<p class="wempty">Aún no hay nada anotado.</p>`};
+ b.innerHTML=recs.slice(0,5).map(r=>{const t=T[r.tipo]||T.resto,d=dondeDe(r);return`<div class="rec"><span aria-hidden="true">${t.e}</span><span>${esc(t.n)}<small>${d?`<span>${esc(d)}</span>, `:""}<span class="hace">${ago(r.ts)}</span></small></span><b>${r.est?"≈ ":""}${fmt(r.kg)} kg</b></div>`}).join("")||`<p class="wempty">Aún no hay nada anotado.</p>`};
 
 /* ---------- 7. Los retos, cuando los hay ----------
    El piloto automático crea uno cada mes: en Inicio sale si alguien participa. Los que crea la organización, siempre */
 {const r0=wReto;wReto=function(){const w=$('#wg>.w[data-w="reto"]');if(!w)return;xsLoad();
  const on=XS.retos.some(r=>retState(r)!=="fin"&&(!r.auto||retState(r)==="act"&&retScore(r).some(x=>x.v>0)));w.toggleAttribute("data-sin",!on);if(on)return r0.apply(this,arguments)}}
 
+/* ---------- 8. Los avisos, una sola lista ----------
+   Había dos: la campana y «Necesita atención», cada una con lo suyo. Ahora todo está en la campana, que se ve desde cualquier
+   pantalla; la tarjeta (en Personalizar) enseña los tres primeros */
+{const l0=avList;avList=function(){const L=l0.apply(this,arguments),mas=(id,k,ic,t,d,au,lb)=>L.push({id,k,ic:xic(ic),t,d,a:{au,lb}});try{
+  const q=cloud()?Q().filter(x=>x.code===ORG.code).length:0;
+  if(q)mas("cola:"+q,"cola","warn",q===1?"1 recogida sin enviar":`${q} recogidas sin enviar`,"Se mandan solas al volver la conexión","cola","Enviar ahora");
+  if(esEquipo())return L;
+  const b=INV.filter(it=>needW(it)&&!it.bor&&!it.sal).length;if(b)mas("bor:"+b,"inv","warn",b===1?"1 equipo sin borrar":`${b} equipos sin borrar`,"Hay que borrar sus datos antes de darles salida","inv","Ver");
+  if(ZONAS.length>1&&recs.length>9&&!parado()){const u={},h=Date.now()-14*DAY;recs.forEach(r=>{if(!(u[r.zona]>=r.ts))u[r.zona]=r.ts});const Z=zonasV().filter(z=>!(u[z]>h));
+   if(Z.length)mas("zona:"+Z.join(),"zona","warn",Z.length===1?zonaL(Z[0]):`${Z.length} zonas sin recogidas`,Z.length===1?"Sin recogidas en 2 semanas":Z.map(zonaL).join(", "),"anota","Anotar")}
+  if(!cloud()&&sb&&recs.length>4&&SP.id!=="demo"&&!S.get("ep_alta",null))mas("local","nube","warn","Los datos solo están en este dispositivo","Compartid la organización y no se perderán aunque cambiéis de móvil","nube","Compartir")}catch(e){}return L}}
+{const u0=auAct;auAct=function(a){if(a.au==="cola"){flush().then(pull);return}if(a.au==="inv"){tab(2);eView("inv");return}if(a.au==="nube"){openOnb();obGo(2);return}return u0.apply(this,arguments)}}
+wAten=function(){const b=$("#w-aten");if(!b)return;const L=avList();b.closest(".w").toggleAttribute("data-sin",!L.length);
+ b.innerHTML=L.length?`<ul class="wat">${L.slice(0,3).map(x=>`<li><button type="button"><span aria-hidden="true">${x.ic}</span><span><b>${esc(x.t)}</b> <small>${esc(x.d)}</small></span></button></li>`).join("")}</ul>${L.length>3?`<button type="button" class="lnk">Ver los ${L.length} avisos</button>`:""}`:"";
+ b.querySelectorAll("button").forEach(x=>x.onclick=()=>avOpen())};
+
 /* ---------- Arranque ---------- */
 Object.entries(INI_P).forEach(([f,k])=>{const f0=window[f];if(typeof f0==="function")window[f]=function(){if(wState().h.includes(k)){INI_S.add(k);return}return f0.apply(this,arguments)}});
 {const l0=wLayout;wLayout=function(){const r=l0.apply(this,arguments);if([...INI_S].some(k=>!wState().h.includes(k))){INI_S.clear();wRender()}return r}}
+/* Al abrir, elegido el residuo que más se anota */
+if(WQK&&recs.length>9){WQK.t=iniTipos()[0];WQK.re=false;$$(".qform").forEach(qSync)}

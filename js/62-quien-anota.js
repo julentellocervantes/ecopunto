@@ -18,7 +18,7 @@ function qaInicio(){const s=wState();
  if(esEquipo()){if(!s.eq&&!s.pre&&!s.o.length){s.eq=s.h.slice();s.h=wIds().filter(k=>!QA_W.includes(k));wSave();wLayout()}}
  else if(s.eq){s.h=s.eq;delete s.eq;wSave();wLayout()}
  /* dibujar el mapa no es cosa suya, y a un local de tres zonas no le hace falta: sale cuando ya está dibujado */
- const m=$('#wg>.w[data-w="mapa"]');if(m){mapLoad();m.toggleAttribute("data-sin",!MAP.pl.length&&(esEquipo()||ZONAS.length<4))}}
+ const m=$('#wg>.w[data-w="mapa"]');if(m){mapLoad();m.toggleAttribute("data-sin",!MAP.pl.length)}}
 function qaBalance(){const p=$("#p4"),eq=esEquipo();if(eq&&p.dataset.v&&!QA_V.includes(p.dataset.v))setView("res");
  let b=$("#qapie");if(!eq||eqRole()){if(b)b.remove();return}if(b)return;
  b=document.createElement("p");b.id="qapie";b.className="qapie";

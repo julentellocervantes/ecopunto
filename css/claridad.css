@@ -15,8 +15,9 @@ html:not(.vt) .pane.on,html:not(.vt)[data-dir] .pane.on{animation:none}
 html[data-pro] #wg>.w{animation:none!important}
 
 /* ---------- 2. Asas de mover: solo al personalizar ---------- */
-.tbh{display:none!important}
-body.wedita .tbh{display:grid!important}
+#p1 .tbh{display:none!important}
+body.wedita #p1 .tbh{display:grid!important}
+@media (hover:none){:is(#p2,#p3,#p4) .tbh{display:none!important}}
 
 /* ---------- 3. Títulos y etiquetas ---------- */
 html[data-pro] :is(.box>h3,.box h3,.pane .box>h3:first-child)::before{display:none!important}
@@ -120,14 +121,41 @@ html[data-pro] #wg .wh .wlk::after{content:none!important}
 .qmas{display:block;margin:-2px 0 12px;padding:6px 0;min-height:36px}
 @media (max-width:899px){.qt:not(.todo)>[data-mv]{display:none}}
 @media (min-width:900px){.qt:not(.todo)>[data-pc]{display:none}.qmas.solomv{display:none}}
+html[data-pro] .qform .qkin{margin:0}
+html[data-pro] .qsel label{margin:0;gap:5px;align-content:start}
+html[data-pro] :is(#main,.qlm) .qsel label>span{font:700 .92rem/1.3 var(--sans)!important;color:var(--ink)!important}
+.qsel select{min-height:48px}
 html[data-pro] .qform .qps button{border-style:solid!important;border-color:var(--pline)!important}
 
 /* ¿Dónde va?: escribir, hacer una foto o escanear, en dos líneas */
 #p1 .w-find .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-html[data-pro] #p1 .w-find .quick .qa{min-height:52px;padding:8px 10px;justify-content:center;gap:8px;font-size:.92rem;line-height:1.15;text-align:left;background:var(--field)!important;color:var(--ink)!important;border:1px solid var(--pline)!important}
+html[data-pro] #p1 .w-find .quick .qa{margin:0;min-height:54px;padding:8px 10px;justify-content:center;gap:8px;font-size:.92rem;line-height:1.15;text-align:left;background:var(--field)!important;color:var(--ink)!important;border:1px solid var(--pline)!important}
+#p1 .w-find .quick .qa .ic{color:var(--ink);--ic:color-mix(in srgb,var(--b,var(--azul)) 34%,var(--paper))}
+#p1 .w-find .quick .qa .ic .ink .p{fill:var(--ic)}
 #p1 .w-find .quick .phm{grid-column:1/-1}
 #p1 .w-find .quick .phm:empty,#p1 .w-find .phm:empty{display:none}
 html[data-pro] .tryrow>span{text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:600}
+
+.hace{white-space:nowrap}
+/* El mapa sin dibujar: la muestra, una frase y el botón, uno debajo de otro */
+html[data-pro] .mpw0{display:flex!important;flex-direction:column;align-items:stretch;gap:12px;height:100%}
+html[data-pro] .mpw0 p{margin:0;font-size:1rem;line-height:1.45}
+html[data-pro] .mpw0 p b{display:inline;font:inherit;font-weight:700;text-transform:none;letter-spacing:0}
+html[data-pro] .mpw0 .mpgo{margin:auto 0 0;width:100%}
+
+/* Avisos de arriba (piloto, cuenta): el texto y los botones en una línea en el ordenador, y compactos en el móvil */
+html[data-pro] .cierre{border-width:1px;border-color:color-mix(in srgb,var(--ac) 45%,transparent);background:color-mix(in srgb,var(--ac) 7%,var(--paper));padding:14px 56px 14px 18px}
+.cierre h2{font-size:1.08rem;line-height:1.25}
+.cierre p{font-size:.98rem;line-height:1.42}
+html[data-pro] .cierre .x{border:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;opacity:.7}
+html[data-pro] .cierre .x:is(:hover,:focus-visible){opacity:1}
+@media (max-width:560px){
+ html[data-pro] .cierre{padding:14px 14px 12px;gap:10px}
+ .cierre h2{padding-right:36px}
+ .cierreb{width:100%;gap:8px}
+ html[data-pro] .cierreb .btn{flex:1 1 46%;min-height:44px;padding:6px 10px;font-size:.93rem;line-height:1.15;white-space:normal}
+ .cierre .x{top:4px;right:4px}
+}
 
 /* ---------- 7. El mes ---------- */
 .mm{display:grid;gap:20px 30px}
@@ -153,7 +181,29 @@ html[data-pro] .tryrow>span{text-transform:none;letter-spacing:0;font-size:.9rem
 .mmed i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--verde)}
 .mmed i.pr{background:color-mix(in srgb,var(--verde) 42%,var(--paper))}
 .mmed s{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink)}
-@media (min-width:900px){html[data-pro] #wg>.w[data-w="mes"] .mm{grid-template-columns:1.15fr 1fr}.mm2>div:first-child{border-top:0;padding-top:0}}
+.mmx{display:none}
+@media (min-width:900px){
+ html[data-pro] #wg>.w[data-w="mes"]:not([hidden],[data-sin]){display:flex;flex-direction:column}
+ #w-mes{flex:1;display:flex}
+ #w-mes>.mm{min-width:0}
+ .mm{flex:1;display:flex;flex-direction:column;gap:16px}
+ .mml{gap:7px 13px;font-size:.93rem}
+ /* Una barra por día, con el pie en la misma línea; hoy, más oscuro */
+ .mmx{flex:1 1 118px;min-height:118px;max-height:300px;display:flex;flex-direction:column}
+ .mmx p{margin:0 0 8px;font-size:.95rem;color:var(--dim)}
+ .mmxb,.mmxe{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
+ .mmxb{flex:1;align-items:end;border-bottom:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+ .mmxb i{position:relative;height:100%;border-radius:4px 4px 0 0}
+ .mmxb i::before{content:"";position:absolute;inset:auto 0 0;height:var(--v);border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--verde) 62%,var(--paper))}
+ .mmxb i.ho::before{background:var(--verde)}
+ .mmxb i:not(.fu):hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+ .mmxe{margin-top:4px;font-size:.82rem;color:var(--dim);font-variant-numeric:tabular-nums}
+ .mmxe span{overflow:visible;white-space:nowrap;text-align:center;direction:ltr}
+ .mm2{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 22px;padding-top:16px;border-top:1px solid var(--pline)}
+ .mm2>div{padding:0 0 0 22px;border-top:0;border-left:1px solid var(--pline);align-content:start}
+ .mm2>div:first-child{padding-left:0;border-left:0}
+ .mm1>.mmk{display:inline-block;margin-right:16px}.mm1>.mmd{display:inline-block;margin:0}
+}
 
 /* ---------- 8. La carpeta, en pequeño ---------- */
 html[data-pro] #wg>.w[data-w="cumple"]{padding:0!important;background:none!important;border:0!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:stretch}
@@ -191,15 +241,16 @@ html[data-pro] #wg>.w[data-w="dia"] .wh{margin-bottom:10px}
 label.tkn{min-height:44px;cursor:pointer}
 .tkn input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--verde)}
 /* La línea de puntos que lleva del concepto a la cifra */
-.tkp{flex:1 1 12px;min-width:8px;height:2px;margin-top:8px;background:radial-gradient(circle,color-mix(in srgb,var(--ink) 45%,transparent) 1px,transparent 1.2px) 0 50%/7px 2px repeat-x}
+.tkp{flex:1 1 12px;min-width:8px;height:2px;margin-top:1px;background:radial-gradient(circle,color-mix(in srgb,var(--ink) 45%,transparent) 1px,transparent 1.2px) 0 50%/7px 2px repeat-x}
 .tks{flex:none;display:flex;align-items:center;gap:2px}
-.tks button{width:36px;height:44px;border:0;background:none;border-radius:10px;font:700 1.35rem/1 var(--sans);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.tks button{width:36px;height:44px;padding:0 0 5px;border:0;background:none;border-radius:10px;font:700 1.35rem/1 var(--sans);color:var(--ink);cursor:pointer;touch-action:manipulation}
 .tks button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
-.tkq{display:flex;align-items:center;gap:3px;height:40px;padding:0 7px 0 4px;border:1.5px solid color-mix(in srgb,var(--ink) 34%,transparent);border-radius:9px;background:var(--paper);font-size:.9rem;font-weight:700;color:var(--dim)}
+.tkq{display:flex;align-items:baseline;gap:3px;height:40px;padding:0 7px 0 4px;border:1.5px solid color-mix(in srgb,var(--ink) 34%,transparent);border-radius:9px;background:var(--paper);font-size:.9rem;font-weight:700;color:var(--dim)}
 .tkq:focus-within{border-color:var(--ink);box-shadow:0 0 0 2px var(--ring)}
-html[data-pro] .tkq input{width:2.7rem;min-height:0;height:36px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;outline:0;text-align:right;font:700 1.05rem/1 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+html[data-pro] .tkq input{width:2.7rem;min-height:0;height:37px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;outline:0;text-align:right;font:700 1.05rem/1 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
 .tkl li[data-k]:not(.on) :is(.tkn>span,.tks){opacity:.62}
 .tkl li[data-k]:not(.on) .tkq{border-style:dashed}
+@media (min-width:900px){.tkl li[data-k] .tkp{visibility:hidden}}
 .tkt{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:8px 0 14px;padding-top:12px;border-top:2px dashed var(--hojal);font-weight:700}
 .tkt b{font:900 2.1rem/1 var(--disp);letter-spacing:.01em}
 .tk>.btn{width:100%;margin:0}
@@ -233,3 +284,4 @@ html[data-pro] .tkq input{width:2.7rem;min-height:0;height:36px;padding:0!import
 .tkw button:hover{border-color:var(--ink)}
 .tkcal+.tkb{margin-top:6px;justify-content:center;text-align:center}
 .tkcal+.tkb .lnk{text-align:center}
+html[data-th="contraste"] :is(.mchoja,.cphoja){outline:1px solid var(--ink)}

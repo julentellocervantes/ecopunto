@@ -77,7 +77,7 @@ function wDia(){const b=$("#w-dia"),w=b&&b.closest(".w");if(!b||wState().h.inclu
   x+=`<div class="tk tkf"><p class="tkh">${m==="x"||cer?`<b>${cer&&hoy?"Hoy cerráis":cer?"Ese día cerráis":hoy?"Hoy no abrís":"Ese día no abristeis"}</b>`:Y.length||m===1?`<span class="tkc1">${CD_OK}</span><b>${hoy?"Hoy está anotado":"Anotado"}</b>`:`<b>${hoy?"Hoy, sin anotar":"Sin anotar"}</b>`}</p>
   ${Y.length?`<ul class="tkl">${Y.map(([k,v])=>tq(k,v)).join("")}</ul><p class="tkt"><span>Total</span><b>${fmt(Y.reduce((s,y)=>s+y[1],0))} kg</b></p>`:""}
   <p class="tkb">${pu?'<button type="button" class="lnk" data-cu>Deshacer</button>':m==="x"?'<button type="button" class="lnk" data-cx>Sí abrimos</button>':""}<button type="button" class="lnk" data-ca>${Y.length?"Añadir otra recogida":"Anotar una recogida"}</button></p></div>`}
- x+=cdCal(G,g,h,d)+(CD.d?'<p class="tkb"><button type="button" class="lnk" data-ch>Volver a hoy</button></p>':listo&&!S.get("ep_cdav",0)?'<p class="tkb"><button type="button" class="lnk" data-cr>Que me avise el móvil a la hora de cerrar</button></p>':"");
+ x+=cdCal(G,g,h,d)+(CD.d?'<p class="tkb"><button type="button" class="lnk" data-ch>Volver a hoy</button></p>':listo&&!S.get("ep_cdav",0)?'<p class="tkb"><button type="button" class="lnk" data-cr>Avisarme a la hora de cerrar</button></p>':"");
  const f=document.activeElement,fk=b.contains(f)?cdFoco(f):"";b.innerHTML=x;if(fk){const z=b.querySelector(fk);if(z)z.focus({preventScroll:true})}}
 /* Al repintar, el foco se queda en el mismo control */
 function cdFoco(f){const l=f.closest("li[data-k]");if(l)return`li[data-k="${l.dataset.k}"] `+(f.dataset.cs?`[data-cs="${f.dataset.cs}"]`:f.type==="checkbox"?"[type=checkbox]":".tkq input");

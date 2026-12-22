@@ -65,15 +65,7 @@ function wPart(mr){const b=$("#w-part");if(!b)return;const on=new Set(mr.map(r=>
   txt=`♻️ ${nm}: este mes aún no han anotado reciclaje ${no.join(", ")}. Cuando vaciéis una papelera, apuntadlo en EcoPunto: ${u}`;
   try{if(navigator.share){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);toast("✓ Recordatorio copiado: pégalo en el chat del equipo")}catch(e){}}}
 const invUrl=()=>(defBase()||location.href.split(/[?#]/)[0])+"?org="+ORG.code;
-function wAten(s){const b=$("#w-aten");if(!b)return;const L=[],now=Date.now(),n=new Date(),dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();
- const pw=INV.filter(it=>needW(it)&&!it.bor&&!it.sal).length;if(pw)L.push(["⚠️",`${pw} ${pw===1?"equipo espera":"equipos esperan"} el borrado de datos`,"inv"]);
- if(cloud()){const q=Q().filter(x=>x.code===ORG.code).length;if(q)L.push(["⬆️",`${q} ${q===1?"registro":"registros"} sin enviar: se mandarán al volver la conexión`,""])}
- if(recs.length){const lz={};recs.forEach(r=>lz[r.zona]=Math.max(lz[r.zona]||0,r.ts));const idle=ZONAS.filter(z=>!lz[z]||now-lz[z]>14*DAY);idle.slice(0,3).forEach(z=>L.push(["🗑️",`${zonaL(z)}: sin recogidas en 2 semanas`,"anotar"]));if(idle.length>3)L.push(["🗑️",`Y ${idle.length-3} zonas más sin recogidas recientes`,"anotar"])}
- if(n.getDate()>7&&s.mes<goal*(n.getDate()/dim)*.6)L.push(["🎯",`Vais por detrás del ritmo: ${fmt(s.mes)} de ${fmt(goal)} kg`,"bal"]);
- if(s.demo&&!cloud())L.push(["📄","Hay datos de demostración mezclados","demo"]);
- if(!cloud()&&sb)L.push(["🔗","Los datos solo están en este dispositivo","share"]);
- b.innerHTML=L.length?`<ul class="wat">${L.map(([e,t,a])=>`<li><button type="button" data-at="${a}"><span aria-hidden="true">${e}</span><span>${esc(t)}</span>${a?'<i aria-hidden="true">→</i>':""}</button></li>`).join("")}</ul>`:`<p class="wsub wok">✓ Todo en orden. Nada pendiente.</p>`;
- $$("#w-aten [data-at]").forEach(x=>x.onclick=()=>{const a=x.dataset.at;if(a==="inv"){tab(2);eView("inv")}else if(a==="anotar")tab(1);else if(a==="bal")tab(3);else if(a==="demo")$("#demox").click();else if(a==="share"){openOnb();obGo(2)}})}
+function wAten(){}/* v51: en js/68, con la lista de la campana */
 function wTeam(){const b=$("#w-team");if(!b)return;
  if(cloud())b.innerHTML=`<p class="wsub">Código para unirse</p><div class="wcode">${esc(ORG.code).split("").map(c=>`<span>${c}</span>`).join("")}</div><p class="wsub">${esc(ORG.name)}${ORG.is_admin?" · eres responsable":""}</p><div class="wbtns"><button type="button" class="wmini" id="wtinv">Copiar invitación</button><button type="button" class="wmini" id="wtkio">Modo pantalla</button></div>`;
  else b.innerHTML=`<p class="wsub">Ahora los registros se guardan solo en este dispositivo. Comparte la organización para que todos sumen en la misma liga.</p><div class="wbtns"><button type="button" class="wmini" id="wtsh">Compartir con mi equipo</button><button type="button" class="wmini" id="wtkio">Modo pantalla</button></div>`;
