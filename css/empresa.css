@@ -61,7 +61,8 @@
 .albh .qa{flex:1 1 220px;margin:0}
 .albst{margin:0 0 10px;font-weight:700;color:var(--dim)}
 .albst progress{width:100%;height:10px;accent-color:var(--ac)}
-.albf input.auto{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+/* lo leído en la foto del albarán, en verde */
+#gform#gform#gform :is(input,select).auto{border-color:#2B8150!important;background-color:color-mix(in srgb,#2B8150 13%,var(--paper))!important;box-shadow:0 0 0 2px color-mix(in srgb,#2B8150 45%,transparent)!important}
 .albtx{white-space:pre-wrap;max-height:180px;overflow:auto;font-size:.8rem;background:var(--field);padding:10px;border-radius:var(--r2)}
 .albimg{max-width:100%;max-height:220px;border-radius:var(--r2);border:2px solid var(--hair);display:block;margin:0 auto 10px}
 

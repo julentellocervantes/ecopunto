@@ -100,7 +100,7 @@
   <div class="x3-txt">
    <h3>Se lo lleva el gestor</h3>
    <p>Una foto al albarán y la entrega queda guardada con sus kilos, su código LER y su documento. Si falta un papel o un contrato está a punto de caducar, EcoPunto os avisa.</p>
-   <video class="x3-media" src="video/esg.mp4" poster="video/esg.jpg" muted loop playsinline preload="none" data-auto aria-label="Vídeo: la vista ESG con los indicadores GRI 306 y los códigos LER, y el informe anual"></video>
+   <video class="x3-media mov" src="video/albaran.mp4" poster="video/albaran.jpg" muted loop playsinline preload="none" data-auto aria-label="Vídeo: en el móvil se hace una foto al albarán del gestor, la app lee el papel y rellena la fecha, los kilos, el código LER y el número de documento, y la entrega queda registrada"></video>
   </div>
  </div>
  <div class="x3-act" data-k="4">
@@ -246,6 +246,7 @@
    <figure><video src="video/esg.mp4" poster="video/esg.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: la vista ESG con los indicadores GRI 306 y los códigos LER, y el informe anual"></video><figcaption>Indicadores ESG · GRI 306</figcaption></figure>
    <figure class="tall"><video src="video/movil.mp4" poster="video/movil.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el móvil de una frutería se cierra el día con lo de siempre ya puesto, y al preguntar dónde va un brik de leche sale el contenedor amarillo"></video><figcaption>Cierre del día en el móvil</figcaption></figure>
    <figure><video src="video/pantalla.mp4" poster="video/pantalla.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: modo pantalla con la meta, la liga de departamentos y la maqueta del edificio girando planta a planta"></video><figcaption>Modo pantalla para la tele</figcaption></figure>
+   <figure class="tall"><video src="video/albaran.mp4" poster="video/albaran.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el móvil se hace una foto al albarán del gestor, la app lee el papel y rellena la fecha, los kilos, el código LER y el número de documento, y la entrega queda registrada"></video><figcaption>Foto del albarán</figcaption></figure>
    <figure class="tall"><video src="video/movil-equipos.mp4" poster="video/movil-equipos.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el móvil se elige un portátil y sus daños, EcoPunto recomienda repararlo y queda en el inventario con el borrado de datos pendiente"></video><figcaption>Equipos y RAEE</figcaption></figure>
    <figure><video src="video/plano.mp4" poster="video/plano.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: un plano dibujado a mano se convierte en salas con nombre y en el mapa 3D"></video><figcaption>Plano detectado desde un boceto</figcaption></figure>
   </div>
@@ -295,9 +296,10 @@
  <div class="plans-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
  <p class="plans-note">Precios sin IVA, por organización. ¿Comunidad de vecinos o asociación? <span id="casa"><b>Un edificio, un plan</b>: encaja en el Esencial. <a href="#contacto" data-plan="comunidad">Escribidnos</a>.</span></p>
  <div class="calc" id="calcula">
+  <div class="v3" aria-hidden="true"></div>
   <div class="calc-in"><h3>¿Qué plan os encaja?</h3><p>Poned vuestros números: el plan, lo que sale por persona y cuánto tiempo tiene que ahorraros para pagarse.</p>
-   <div class="calc-f"><label for="cp">Personas</label><input id="cp" type="number" inputmode="numeric" min="1" max="100000" value="60"></div>
-   <div class="calc-f"><label for="cs">Sedes</label><input id="cs" type="number" inputmode="numeric" min="1" max="500" value="1"></div>
+   <div class="calc-f"><label for="cp">Personas</label><span class="calc-n"><button type="button" data-n="-1" aria-label="Menos personas">−</button><input id="cp" type="number" inputmode="numeric" min="1" max="100000" value="60"><button type="button" data-n="1" aria-label="Más personas">+</button></span></div>
+   <div class="calc-f"><label for="cs">Sedes</label><span class="calc-n"><button type="button" data-n="-1" aria-label="Menos sedes">−</button><input id="cs" type="number" inputmode="numeric" min="1" max="500" value="1"><button type="button" data-n="1" aria-label="Más sedes">+</button></span></div>
    <div class="calc-f"><label for="chh">Horas al mes con los papeles de los residuos</label><input id="chh" type="number" inputmode="decimal" min="0" max="500" step="0.5" value="4"></div>
    <div class="calc-f"><label for="che">Lo que os cuesta cada hora (€)</label><input id="che" type="number" inputmode="decimal" min="1" max="500" value="20"></div></div>
   <div class="calc-out" aria-live="polite"><p class="calc-k">Plan recomendado</p><p class="calc-plan" id="cpl">Esencial</p>

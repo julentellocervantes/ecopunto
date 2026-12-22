@@ -118,4 +118,7 @@ if(typeof i18nPicker==="function"){const sel=i18nPicker(document.querySelector("
   el("cpg").textContent=hh?`Se paga si os ahorra ${nf(hh,1)} h al mes.`:"";
   if(!go.hasAttribute("data-app")){go.setAttribute("data-app","");go.href=typeof leyApp==="function"?leyApp(window.LEYQ):"../index.html?alta=1"}
   go.textContent="Empezar gratis"};
+ /* − y +: de uno en uno cuando son pocos y a saltos cuando son muchos */
+ document.querySelectorAll(".calc-n button").forEach(b=>b.onclick=()=>{const x=b.parentNode.querySelector("input"),v=Math.max(1,Math.round(+x.value||1)),d=+b.dataset.n,q=d<0?v-1:v,s=x===Sd||q<10?1:q<50?5:q<200?10:q<1000?50:500;
+  x.value=Math.min(+x.max,Math.max(1,x===Sd?v+d:d>0?Math.floor(v/s)*s+s:Math.ceil(v/s)*s-s));x.dispatchEvent(new Event("input",{bubbles:true}))});
  [P,Sd,Hh,He].forEach(x=>x.addEventListener("input",calc));calc()})();

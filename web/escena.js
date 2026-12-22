@@ -133,7 +133,7 @@ function build(L,G3){
  /* ---------- Cámara: qué mira en cada paso y cuánto tiene que caber en el hueco libre (w × h; en vertical, mw × mh) ---------- */
  const ENC=[{c:[0,1.35,0],az:39,el:23,w:15.2,h:9.2,mw:14.4,mh:0},
   {c:[fp.x+.26,2*FA+.34,fp.z+.2],az:27,el:40,w:2.6,h:2.3,mw:1.9,mh:1.66},
-  {c:[0,3.9,0],az:39,el:27,w:15.4,h:13.4,mw:14.8,mh:11.5},
+  {c:[0,3.75,0],az:39,el:27,w:15.4,h:13.6,mw:14.8,mh:12.9},
   {c:[-.5,1.7,ZC-.6],az:-26,el:18,w:9.4,h:5.9,mw:7,mh:4.7},
   {c:[0,1.5,0],az:15,el:15,w:10,h:5,mw:9.6,mh:4.4},
   {c:[1.05,2.4,0],az:9,el:7,w:8.6,h:4.9,mw:8.6,mh:4.4}];

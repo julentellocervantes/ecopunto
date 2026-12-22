@@ -149,6 +149,8 @@ const nota = trozo('<p class="ley-note">', "</p>");
 const plano = h => h.replace(/<[^>]+>/g, "");
 
 /* El vídeo de cada página: la carpeta de auditoría, y en una tienda el cierre del día en el móvil del mostrador */
+/* la maqueta 3D (web/vitrinas.js) que se pone de pie encima de la tabla de cada página */
+const VITRINA = { "hoteles.html": "hotel", "restaurantes.html": "restaurante", "comercios.html": "comercio", "oficinas.html": "oficina", "industria.html": "industria", "consultoras.html": "consultora" };
 const video = s => s.f === "comercios.html"
   ? `<video class="sh-v mov" src="video/movil.mp4" poster="video/movil.jpg" width="390" height="844" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el móvil de una frutería se cierra el día con lo de siempre ya puesto, y al preguntar dónde va un brik de leche sale el contenedor amarillo"></video>`
   : `<video class="sh-v" src="video/carpeta.mp4" poster="video/carpeta.jpg" width="1280" height="800" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: la carpeta de auditoría con lo que está listo y lo que falta; se añade la autorización del gestor y queda completa"></video>`;
@@ -204,7 +206,7 @@ ${cab.replace('href="../index.html?alta=1"', `href="${app}"`)}
 </section>
 
 <section class="szon" aria-labelledby="h-zon">
- <h2 id="h-zon">${s.ht}</h2>
+ <div class="szon-h"><h2 id="h-zon">${s.ht}</h2><div class="v3" data-neg="${VITRINA[s.f]}" aria-hidden="true"></div></div>
  <div class="stab"><table>
   <thead><tr>${cols.map(c => `<th scope="col">${c}</th>`).join("")}</tr></thead>
   <tbody>
@@ -250,6 +252,9 @@ ${pie}
 <script src="../js/00-errores.js"></script>
 <script src="web.js"></script>
 <script src="ley.js"></script>
+<script src="../js/25a-maqueta3d.js"></script>
+<script src="piezas3d.js"></script>
+<script src="vitrinas.js"></script>
 </body>
 </html>
 `;

@@ -434,7 +434,7 @@ html{touch-action:manipulation}
 .calc-out .btn{margin-top:auto;align-self:flex-start}
 .calc-out .btn.pri{margin-top:18px}
 @media (max-width:960px){.ley-hd{grid-template-columns:1fr}}
-@media (max-width:720px){.calc{grid-template-columns:1fr}.calc-f{grid-template-columns:90px minmax(0,1fr)}}
+@media (max-width:720px){.calc{grid-template-columns:minmax(0,1fr)}.calc-f{grid-template-columns:90px minmax(0,1fr)}}
 .calc-out .btn,.calc-out .btn.pri{background:var(--amarillo);color:var(--ink);border-color:var(--amarillo);box-shadow:4px 4px 0 #ffffff40}
 /* v43: contratar con tarjeta (Stripe) */
 .paylnk{display:block;margin-top:10px;text-align:center;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
@@ -639,7 +639,17 @@ html{touch-action:manipulation}
 .cmp{margin-top:clamp(28px,4vw,48px);--sx:6px;--sy:6px}
 .ptag{font-size:.92rem}
 .calc-k{font-size:.98rem}
-.calc-f{grid-template-columns:minmax(0,1fr) 128px}
+.calc-f{grid-template-columns:minmax(0,1fr) 176px}
+.calc-n{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--paper)}
+.calc-n input{border:0;border-radius:0;text-align:center;padding:12px 2px;-moz-appearance:textfield;appearance:textfield;background:transparent}
+.calc-n input::-webkit-inner-spin-button,.calc-n input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.calc-n button{font:800 1.5rem/1 Atkinson,sans-serif;border:0;background:var(--amarillo);color:var(--ink);cursor:pointer;padding:0;touch-action:manipulation}
+.calc-n button:first-child{border-right:3px solid var(--ink)}.calc-n button:last-child{border-left:3px solid var(--ink)}
+.calc-n button:hover{background:#FFD43B}.calc-n button:active{background:#D9A90F}
+.calc-n :focus-visible{outline-offset:-5px;box-shadow:none}
+/* La calle con vuestras sedes: encima de la calculadora, solo si hay tarjeta gráfica */
+.calc>.v3{display:none}
+.calc.tres>.v3{display:block;position:relative;grid-column:1/-1;height:clamp(190px,21vw,270px);background:var(--amarillo);border-bottom:3px solid var(--ink)}
 .calc-f label{line-height:1.3}
 .calc-ho{margin:14px 0 0;padding-top:14px;border-top:2px solid #ffffff40}
 .calc-pg{margin:4px 0 0;font-weight:800;color:var(--amarillo);font-size:1.12rem;line-height:1.35}
@@ -683,6 +693,12 @@ html{touch-action:manipulation}
 .szon>*{max-width:var(--max);margin-left:auto;margin-right:auto}
 .szon h2,.sdia h2{font-size:clamp(2.2rem,4.4vw,3.8rem);max-width:18ch}
 .szon h2{max-width:var(--max)}
+/* El negocio de la página, de pie encima de la tabla (solo con tarjeta gráfica) */
+.szon-h .v3{display:none}
+.szon-h.tres{display:flex;justify-content:space-between;align-items:center;gap:12px 24px}
+.szon-h.tres h2{flex:1;min-width:0}
+.szon-h.tres .v3{display:block;position:relative;flex:none;pointer-events:auto;width:clamp(150px,23vw,290px);height:clamp(150px,22vw,276px);align-self:flex-end;margin:0 clamp(0px,2vw,30px) -3px 0}
+.szon-h.tres+.stab{margin-top:0}
 .stab{margin-top:clamp(26px,3vw,42px);border:3px solid var(--ink);border-radius:14px;background:#fff;overflow:hidden}
 .stab table{width:100%;border-collapse:collapse;font-size:1.06rem}
 .stab th,.stab td{text-align:left;padding:13px clamp(12px,1.8vw,24px);vertical-align:top}

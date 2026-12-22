@@ -90,6 +90,10 @@ test("foto del albarán: rellena la entrega", async ({ page }, info) => {
   expect(await page.inputValue("#gk")).toBe("1200");
   expect(await page.inputValue("#gf")).toBe("2026-12-03");
   expect(await page.inputValue("#gler")).toBe("20 01 01");
+  // el aviso dice que lo leído queda «en verde»: tiene que verse, también en la lista de residuos
+  const borde = (q) => page.locator(q).evaluate((e) => { const x = document.createElement("canvas").getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 1, 1); x.fillStyle = getComputedStyle(e).borderTopColor; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data]; });
+  await page.evaluate(() => document.activeElement.blur());
+  for (const q of ["#gk", "#gler", "#gt"]) await expect.poll(async () => { const [r, g, b] = await borde(q); return g > r + 40 && g > b + 25; }, q).toBe(true);
   await page.click("#gadd");
   expect(await page.evaluate(() => [GES.length, GES[0].l, GES[0].g])).toEqual([1, "20 01 01", "Reciclajes del Norte S.L."]);
   await sinErrores(err);
