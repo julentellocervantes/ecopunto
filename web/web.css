@@ -236,7 +236,7 @@ video{background:#E9EDE7}
 .x3-act{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:120px var(--pad) 70px;pointer-events:none}
 .x3-hero{margin-top:-100vh;margin-top:-100svh}
 .x3-txt{pointer-events:auto;width:min(36rem,40vw);margin-left:max(0px,calc((100% - var(--max)) / 2))}
-.x3-act[data-k="2"],.x3-act[data-k="3"],.x3-act[data-k="4"]{color:#fff}
+.x3-act:not([data-k="0"]):not([data-k="1"]){color:#fff}
 .x3-hero h1{font-size:clamp(3.8rem,8.2vw,8rem);line-height:.86;max-width:7ch;letter-spacing:-.015em;animation:h1in 1.2s .15s cubic-bezier(.2,.8,.2,1) both}
 @keyframes h1in{from{opacity:0;transform:translateY(.35em)}}
 .x3-hero .lead{animation:h1in 1.2s .35s cubic-bezier(.2,.8,.2,1) both}
@@ -260,10 +260,15 @@ video{background:#E9EDE7}
 .x3-rail i::after{content:"";position:absolute;inset:0;background:currentColor;transform:scaleY(var(--f,0));transform-origin:top}
 @media (max-width:899px){
  .x3-txt{width:100%;margin:0}
+ /* cada paso mide más que la pantalla: entre un texto y el siguiente se ve la maqueta entera */
  .x3-act{align-items:flex-end;padding:92px 14px 20px}
+ .x3.con3 .x3-act:not(.x3-hero){min-height:132vh;min-height:132svh;scroll-margin-top:-30svh}
+ /* el primer paso es el que más texto tiene: sin el rótulo ni la nota (que está en las preguntas) queda sitio para el contenedor */
+ .x3.con3 .x3-act[data-k="1"] h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.x3.con3 .x3-act .note{display:none}
+ /* en el móvil no caben a la vez la pieza y su ficha: la pantalla del móvil 3D y el albarán ya dicen lo mismo */
+ .x3-chip[data-at="c1"],.x3-chip[data-at="doc"]{display:none}
  .x3-hero{align-items:flex-start}
  .x3-act:not(.x3-hero) .x3-txt{background:var(--panel);border-radius:22px;padding:22px 20px 14px}
- .x3-act[data-k="1"]{--panel:var(--amarillo)}.x3-act[data-k="2"]{--panel:var(--azul)}.x3-act[data-k="3"]{--panel:var(--verde)}.x3-act[data-k="4"]{--panel:var(--ink)}
  .x3-act h3{font-size:clamp(2.4rem,11vw,3.2rem);margin-bottom:14px}
  .x3-act h2{margin-bottom:12px;font-size:1.15rem}
  .x3-hero h1{font-size:clamp(3.2rem,16vw,5rem)}
@@ -400,7 +405,7 @@ html{touch-action:manipulation}
 
 /* Texto de los pasos sobre su propio color: es el mismo que pinta el fondo 3D en ese paso, así que
    no se nota, pero mantiene el contraste mientras el fondo cambia y lo pueden medir los lectores de contraste. */
-.x3-act[data-k="1"]{--panel:var(--amarillo)}.x3-act[data-k="2"]{--panel:var(--azul)}.x3-act[data-k="3"]{--panel:var(--verde)}.x3-act[data-k="4"]{--panel:var(--ink)}
+.x3-act[data-k="1"]{--panel:var(--amarillo)}.x3-act[data-k="2"]{--panel:var(--azul)}.x3-act[data-k="3"]{--panel:var(--marron)}.x3-act[data-k="4"]{--panel:var(--verde)}.x3-act[data-k="5"]{--panel:var(--ink)}
 @media (min-width:900px){
  .x3-act:not(.x3-hero) .x3-txt{background:var(--panel);border-radius:24px;padding:26px 30px 18px;margin-left:max(-30px,calc((100% - var(--max)) / 2 - 30px))}
 }
@@ -457,29 +462,43 @@ html{touch-action:manipulation}
 @media (min-width:900px) and (max-height:820px){.x3-hero{padding-top:104px;padding-bottom:20px}}
 @media (max-width:899px){
  .x3-hero h1{font-size:clamp(3.1rem,15.4vw,5rem)}
- .kick{font-size:.84rem;padding:6px 12px;margin-bottom:16px}
+ .kick{font-size:.8rem;padding:4px 11px;margin-bottom:13px}
  .x3-hero .btns{gap:10px;margin:18px 0 14px}
  .x3-hero .btn{min-height:50px;padding:10px 15px;font-size:1rem}
  .x3-poster{width:min(calc(100% - 28px),calc(var(--hueco,calc(100svh - 580px))*1.6));right:auto}
  .x3.sinp .x3-poster{display:none}
 }
-/* En el móvil, debajo de los botones, lo que cuesta. Las otras dos razones salen cuando no cabe la maqueta, en vez de un hueco */
-@media (max-width:560px){.x3-hero .ticks{font-size:1rem;line-height:1.4}.x3-hero .ticks li+li{display:none}.x3.hay3 .x3-hero .ticks li+li{display:flex}}
+/* En el móvil, debajo de los botones, lo que cuesta, y el edificio asomando. Las otras dos razones solo salen si no hay 3D ni sitio para la imagen */
+@media (max-width:560px){.x3-hero .ticks{font-size:1rem;line-height:1.4}.x3-hero .ticks li+li{display:none}.x3.no3d.sinp .x3-hero .ticks li+li{display:flex}}
 /* Tableta: que la cabecera quepa también en inglés */
 @media (min-width:761px) and (max-width:860px){.top nav{gap:0}.top nav a{padding-inline:9px}}
 
-/* Negocios: seis contenedores apoyados en el suelo, con la tapa que se abre al pasar */
+/* Negocios: seis contenedores apoyados en el suelo. Con 3D (.tres), cada uno se abre y sale la maqueta de ese negocio:
+   el lienzo va detrás de las tarjetas y la tarjeta es el frente del contenedor. Sin 3D se queda la tapa dibujada */
 .sects{background:var(--paper);padding:clamp(48px,6vw,88px) var(--pad) 0;border-bottom:3px solid var(--ink)}
 .sects>*{max-width:var(--max);margin-left:auto;margin-right:auto}
-.sects h2{font-size:clamp(2rem,3.6vw,3.2rem);max-width:none}
-.sects ul{list-style:none;padding:0;margin-top:clamp(34px,4vw,56px);margin-bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1.2vw,18px)}
-.sects a{display:block;height:100%;min-height:196px;padding:24px 16px 20px;background:var(--c);color:var(--t);text-decoration:none;border:3px solid var(--ink);border-bottom:0;border-radius:10px 10px 0 0;position:relative}
+.sects h2{font-size:clamp(2rem,3.6vw,3.2rem);max-width:none;position:relative;z-index:1}
+.sects-w{position:relative;margin-top:clamp(34px,4vw,56px)}
+.sects ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1.2vw,18px)}
+.sects li{display:flex}
+.sects a{display:block;flex:1;min-width:0;min-height:196px;padding:24px 16px 20px;background:var(--c);color:var(--t);text-decoration:none;border:3px solid var(--ink);border-bottom:0;border-radius:10px 10px 0 0;position:relative}
 .sects a::before{content:"";position:absolute;left:-9px;right:-9px;top:-17px;height:19px;background:color-mix(in srgb,var(--c) 72%,#000);border:3px solid var(--ink);border-radius:9px 9px 4px 4px;transform-origin:0 100%;transition:transform .3s var(--spring)}
-.sects a:hover::before,.sects a:focus-visible::before{transform:rotate(-9deg)}
+.sects:not(.tres) a:hover::before,.sects:not(.tres) a:focus-visible::before{transform:rotate(-9deg)}
 .sects b{display:block;font:900 clamp(1.45rem,1.9vw,1.85rem)/.98 Stencil,sans-serif;margin-bottom:10px;text-wrap:balance}
 .sects span{display:block;font-size:.98rem;line-height:1.38}
 @media (max-width:1080px){.sects ul{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:34px}.sects a{border-bottom:3px solid var(--ink);border-radius:10px;min-height:150px}.sects{padding-bottom:clamp(40px,6vw,70px)}}
 @media (max-width:640px){.sects ul{grid-template-columns:repeat(2,minmax(0,1fr))}.sects a{padding:18px 13px 15px;min-height:0}.sects span{font-size:.92rem}}
+/* Lienzo de una vitrina 3D (web/vitrinas.js) */
+.v3{position:absolute;pointer-events:none;opacity:0;transition:opacity .45s}
+.v3.on{opacity:1}
+.v3 canvas{display:block;width:100%!important;height:100%!important}
+.sects .v3{inset:-40px -14px 0}
+/* el hueco de la maqueta es parte del enlace: se puede tocar */
+.sects.tres .sects-w{margin-top:clamp(18px,2vw,30px)}
+.sects.tres li{padding-top:91%}
+.sects.tres a::before{height:15px;top:-14px;left:-8px;right:-8px;border-radius:5px}
+.sects.tres a::after{content:"";position:absolute;left:-3px;right:-3px;bottom:100%;aspect-ratio:100/88}
+.sects.tres ul{row-gap:22px}
 
 /* ¿Qué os pide la ley? */
 .ley{background:var(--marron);color:#fff;padding:var(--sec) var(--pad)}

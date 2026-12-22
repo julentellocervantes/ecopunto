@@ -2768,7 +2768,7 @@ window.I18N_TEXTOS=[
 ["¿Qué os pide la ley?", "What does the law ask of you?", "Què us demana la llei?", "Zer eskatzen dizue legeak?"],
 ["Empezar gratis", "Start for free", "Començar gratis", "Hasi doan"],
 ["Por sector", "By sector", "Per sector", "Sektoreka"],
-["Para hoteles, hostelería, comercios, oficinas y talleres", "For hotels, restaurants, shops, offices and workshops", "Per a hotels, hostaleria, comerços, oficines i tallers", "Hotel, ostalaritza, denda, bulego eta tailerrentzat"],
+["Para hoteles, bares, comercios, oficinas y talleres", "For hotels, bars, shops, offices and workshops", "Per a hotels, bars, comerços, oficines i tallers", "Hotel, taberna, denda, bulego eta tailerrentzat"],
 ["Ya recicláis. Ahora, demostradlo.", "You already recycle. Now prove it.", "Ja recicleu. Ara, demostreu-ho.", "Dagoeneko birziklatzen duzue. Orain, frogatu."],
 ["EcoPunto anota lo que separáis y lo que se lleva el gestor, y lo guarda en una carpeta lista para la inspección, la auditoría o el cliente que pregunta.", "EcoPunto records what you sort and what your waste handler takes away, and keeps it in a folder ready for the inspection, the audit or the client who asks.", "EcoPunto anota el que separeu i el que s'emporta el gestor, i ho guarda en una carpeta a punt per a la inspecció, l'auditoria o el client que pregunta.", "EcoPuntok bereizten duzuena eta kudeatzaileak eramaten duena erregistratzen du, eta karpeta batean gordetzen du, prest ikuskapenerako, auditoriarako edo galdetzen duen bezeroarentzat."],
 ["Un mes gratis, sin tarjeta; después, desde {0} € al mes", "One month free, no card; then from €{0} a month", "Un mes gratis, sense targeta; després, des de {0} € al mes", "Hilabete bat doan, txartelik gabe; gero, {0} €-tik aurrera hilean"],
