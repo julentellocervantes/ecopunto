@@ -70,11 +70,13 @@ test("sedes: ranking con puesto anterior, alertas por sede en la vista y en Avis
   R.push({ id: "b1", ts: now - 10 * D, clase: "IT", zona: "Almacén", tipo: "resto", kg: 30 }, { id: "b2", ts: now - 11 * D, clase: "IT", zona: "Almacén", tipo: "papel", kg: 5 });
   await abrirEmpresa(page, { extra: { ep_recs: R, ep_xs: SEDES, ep_plan: { id: "empresa", ini: "2026-01-01" } } });
   await page.evaluate(() => { tab(3); setView("sed"); });
-  await expect(page.locator(".sdrk li")).toHaveCount(2);
-  await expect(page.locator(".sdrk li").first()).toContainText("Madrid");
-  await expect(page.locator(".sdal")).toContainText("Bilbao");
-  await expect(page.locator(".sdal")).toContainText("días sin registrar");
-  await expect(page.locator(".sdal")).toContainText("por debajo del objetivo");
+  await expect(page.locator(".sdrk li.sdrow")).toHaveCount(2);
+  await expect(page.locator(".sdrk li.sdrow").first()).toContainText("Madrid");
+  // las alertas van en la fila de su sede
+  const bilbao = page.locator(".sdrk li.sdrow", { hasText: "Bilbao" });
+  await expect(bilbao.locator(".sdal")).toContainText("días sin registrar");
+  await expect(bilbao.locator(".sdal")).toContainText("por debajo del objetivo");
+  await expect(page.locator(".sdrk li.sdrow").first().locator(".sdal")).toHaveCount(0);
   expect(await page.evaluate(() => avList().filter(x => x.k === "sede").length)).toBe(2);
   await page.selectOption("#sedrks", "kgp");
   expect(await page.evaluate(() => S.get("ep_sedrk"))).toBe("kgp");

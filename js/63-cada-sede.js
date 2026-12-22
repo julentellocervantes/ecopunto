@@ -119,7 +119,7 @@ function cartel(L){const v=$("#printv"),org=cloud()?ORG.name:CFG.nombre;v.classL
 
 /* ---------- 6. Balance › Sedes: la carpeta de cada una y su enlace ---------- */
 {const s0=sedView;sedView=function(){const r=s0.apply(this,arguments),box=$("#sedb");if(!box||!sdMas())return r;const ver=!plnFalta(9)||plnPil();
- box.querySelectorAll(".sdcmp .sdrow").forEach((d,i)=>{const s=XS.sedes[i];if(!s||d.querySelector(".sdacc"))return;const c=ver?conSede(s,()=>{const C=cpData();return[C.ok,C.tot]}):null,w=document.createElement("div");w.className="sdacc";
+ box.querySelectorAll(".sdrow").forEach(d=>{const s=XS.sedes.find(x=>x.id===d.dataset.sd);if(!s||d.querySelector(".sdacc"))return;const c=ver?conSede(s,()=>{const C=cpData();return[C.ok,C.tot]}):null,w=document.createElement("div");w.className="sdacc";
   w.innerHTML=(c?`<button type="button" class="wmini" data-sdc>Carpeta de auditoría: ${c[0]} de ${c[1]}</button>`:`<button type="button" class="wmini" data-sdv>Ver sus cifras</button>`)+(cloud()&&xsCanEdit()?`<button type="button" class="wmini" data-sdq>Enlace y QR</button>`:"");d.append(w);
   const a=w.querySelector("[data-sdc]"),b=w.querySelector("[data-sdq]"),v=w.querySelector("[data-sdv]");if(a)a.onclick=()=>{SDV=s.id;cpIr()};if(v)v.onclick=()=>{SDV=s.id;setView("dir")};if(b)b.onclick=()=>sdEnlaces(s.id)});return r}}
 

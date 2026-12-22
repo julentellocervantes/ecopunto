@@ -321,3 +321,55 @@ test("inventario de equipos: traducido entero", async ({ page }) => {
   await expect(page.locator("#ilist .tag").first()).toHaveText("Wipe pending");
   await expect.poll(() => page.locator("#ilist").innerText()).not.toMatch(/[áéíóúñ]|\b(borrado|salida|equipo|datos|guardar|eliminar|fecha)\b/i);
 });
+
+/* ---------- Varias sedes ---------- */
+
+const CADENA = { v: 1, tp: "emp", nombre: "Cafés del Norte", sec: "hosteleria", neg: "cafeteria", ex: [], off: [], grupos: ["Cocina", "Sala"], zonas: ["Cocina", "Barra", "Cocina · Estación", "Barra · Estación", "Cocina · Playa", "Barra · Playa"] };
+const LOCALES = [["cen", "Centro", 9, ""], ["est", "Estación", 6, " · Estación"], ["pla", "Playa", 4, " · Playa"]];
+const SEDES3 = (retos = []) => ({ v: 1, retos, sedes: LOCALES.map(([id, n, p, z]) => ({ id, n, p, c: "Gijón", z: ["Cocina" + z, "Barra" + z] })) });
+// Centro separa el 90 %, Estación el 60 % y Playa lleva nueve días sin anotar
+const RUTINA3 = [...rutina(25, [["organico", 18, "Cocina", "Cocina"], ["resto", 2, "Sala", "Barra"]]), ...rutina(25, [["organico", 6, "Cocina", "Cocina · Estación"], ["resto", 4, "Sala", "Barra · Estación"]]).map(r => ({ ...r, id: r.id + "e" })),
+  ...rutina(25, [["organico", 3, "Cocina", "Cocina · Playa"], ["resto", 1, "Sala", "Barra · Playa"]]).filter(r => r.ts < +AHORA - 9.5 * DIA).map(r => ({ ...r, id: r.id + "p" }))].sort((a, b) => b.ts - a.ts);
+
+test("sedes: una fila por local, con su reparto, el objetivo y sus avisos, sin repetir cifras", async ({ page }) => {
+  const err = vigilar(page); await abrir(page, { cfg: CADENA, R: RUTINA3, extra: { ep_xs: SEDES3() } }); await ve(page, "sed");
+  const F = page.locator(".sdrk .sdrow"); await expect(F).toHaveCount(3);
+  await expect(F.locator(".sdh b")).toHaveText(["Centro", "Playa", "Estación"]); await expect(F.locator(".sdv b")).toHaveText(["90 %", "75 %", "60 %"]);
+  // el resto va al final de la barra: donde acaba el color está lo que separa, y la raya es el objetivo
+  expect(await F.first().locator(".sdbar").evaluate(b => { const r = b.getBoundingClientRect(), f = b.querySelector(".mmb i:last-child").getBoundingClientRect(), o = b.querySelector("s").getBoundingClientRect(); return [(f.left - r.left) / r.width, (o.left - r.left) / r.width].map(x => Math.round(x * 20) * 5) })).toEqual([90, 80]);
+  await expect(F.first().locator(".sdbar")).toHaveAttribute("aria-label", "Orgánico 90 %, Resto 10 %");
+  await expect(F.first().locator(".sdal")).toHaveCount(0); await expect(F.nth(1).locator(".sdal")).toContainText("Lleva 9 días sin registrar"); await expect(F.nth(2).locator(".sdal")).toContainText("por debajo del objetivo");
+  expect((await page.locator("#sedb").innerText()).match(/90 %/g)).toHaveLength(1);
+  await page.selectOption("#sedrks", "kgp"); await expect(F.locator(".sdh b")).toHaveText(["Centro", "Estación", "Playa"]); await expect(F.first().locator(".sdk")).toContainText("90 % separado");
+  await sinErrores(err);
+});
+
+test("reto entre locales: gana quien mejor separa, no quien más kilos hace", async ({ page }) => {
+  const err = vigilar(page); await abrir(page, { cfg: CADENA, R: RUTINA3, extra: { ep_xs: SEDES3() } }); await ve(page, "cla");
+  await page.evaluate(() => { XS.retos = []; auSave(Object.assign(auCfg(), { reto: 0 })); retView(); }); await page.click("#retnew");
+  // se propone la mejor separación, que es de todos los residuos: no pregunta de cuál
+  await expect(page.locator("#rtm")).toHaveValue("sep"); await expect(page.locator("#rttw")).toBeHidden();
+  await page.selectOption("#rtm", "kg"); await expect(page.locator("#rttw")).toBeVisible(); await page.selectOption("#rtt", "organico"); await page.selectOption("#rtm", "sep");
+  await page.fill("#rtn", "Marzo sin resto"); await page.selectOption("#rtse", "1"); await page.fill("#rt0", "2026-03-01"); await page.fill("#rt1", "2026-03-31"); await page.click("#rtok");
+  await expect(page.locator("#retb .rtl .nm")).toHaveText(["Centro", "Playa", "Estación"]); await expect(page.locator("#retb .rtl b")).toHaveText(["90 %", "75 %", "60 %"]);
+  expect(await page.evaluate(() => [XS.retos[0].m, XS.retos[0].t])).toEqual(["sep", "all"]);
+  // con cuatro kilos no se gana nada
+  await page.evaluate(() => { recs = recs.filter(r => !/Playa/.test(r.zona)); recs.unshift({ id: "uno", ts: Date.now() - 1000, tipo: "papel", kg: 4, clase: "Sala", zona: "Barra · Playa" }); retView(); });
+  await expect(page.locator("#retb .rtl li").last()).toContainText("Playa"); await expect(page.locator("#retb .rtl b").last()).toHaveText("—");
+  await sinErrores(err);
+});
+
+test("Gestores: el cuadre no se corta en el móvil y en el ordenador va a lo ancho, debajo de las entregas", async ({ page }, info) => {
+  const err = vigilar(page); await abrir(page, { cfg: CADENA, R: RUTINA3, extra: { ep_xs: SEDES3(), ep_ges: [{ id: "g1", f: "2026-03-13", t: "organico", kg: 90, g: "Gestor Ejemplo", n: "DI-1", o: "" }, { id: "g2", f: "2026-02-27", t: "vidrio", kg: 1250, g: "Gestor Ejemplo", n: "DI-2", o: "" }] } });
+  for (const w of info.project.name === "movil" ? [390, 320] : [1366]) {
+    await page.setViewportSize({ width: w, height: 850 }); await ve(page, "ges"); await expect(page.locator(".gcut tbody tr").first()).toBeVisible(); await page.waitForTimeout(400);
+    expect(await page.evaluate(() => { const t = document.querySelector(".gcut"), R = t.closest(".gimpw").getBoundingClientRect(); return [...t.querySelectorAll("tbody td")].filter(c => { if (!c.getClientRects().length) return false; const g = document.createRange(); g.selectNodeContents(c); return [...g.getClientRects()].some(r => r.right > R.right + 1) }).map(c => c.textContent.trim()) }), "a " + w + " px").toEqual([]);
+  }
+  if (info.project.name !== "movil") {
+    const [f, a, c] = await page.evaluate(() => ["#gform", "#gl", "#gcuab"].map(s => { const r = document.querySelector(s).closest(".tbw").getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, b: r.bottom } }));
+    expect(c.y).toBeGreaterThan(Math.max(f.b, a.b)); expect(Math.abs(c.w - (a.x + a.w - f.x))).toBeLessThan(3); expect(Math.abs(f.b - a.b)).toBeLessThan(3);
+    // los dos atajos, a la misma altura
+    expect(await page.evaluate(() => { const [a, b] = [...document.querySelectorAll(".albh>.qa")].slice(0, 2).map(x => x.getBoundingClientRect().top); return Math.round(a - b) })).toBe(0);
+  }
+  await sinErrores(err);
+});

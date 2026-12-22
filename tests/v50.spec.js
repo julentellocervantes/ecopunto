@@ -412,7 +412,7 @@ test.describe("Varias sedes", () => {
     // en Sedes, cómo va la carpeta de cada una; al pulsarla se abre la suya
     await page.evaluate(() => setView("sed"));
     await expect(page.locator("#sedb [data-sdc]")).toHaveCount(2);
-    await page.locator("#sedb [data-sdc]").nth(1).click();
+    await page.locator("#sedb .sdrow", { hasText: "Puerto" }).locator("[data-sdc]").click();
     await expect(page.locator("#sdvers option:checked")).toHaveText("Puerto");
     await sinErrores(err);
   });
