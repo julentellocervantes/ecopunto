@@ -20,7 +20,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Cuánto se tarda en empezar?","acceptedAnswer":{"@type":"Answer","text":"Unos minutos: decís qué sois, cuántas personas y qué separáis, y ya podéis anotar. Las etiquetas QR se imprimen en hojas A4 y se pegan en cada contenedor."}},{"@type":"Question","name":"¿Hay que instalar algo?","acceptedAnswer":{"@type":"Answer","text":"No. EcoPunto se abre en el navegador del móvil o del ordenador y se puede añadir a la pantalla de inicio. Funciona sin conexión y se sincroniza al volver la red."}},{"@type":"Question","name":"Nuestro gestor ya nos da los papeles. ¿Qué añade EcoPunto?","acceptedAnswer":{"@type":"Answer","text":"El gestor os da un documento por recogida. EcoPunto los junta, dice cuál falta y avisa de lo que caduca. Y añade lo que el gestor no ve: lo que separáis cada día, por zona y por local."}},{"@type":"Question","name":"¿Nos ayuda a cumplir la Ley 7/2022?","acceptedAnswer":{"@type":"Answer","text":"Os ayuda a demostrarlo: cada fracción separada queda anotada, cada entrega al gestor con su código LER y su documento, y la carpeta de auditoría dice lo que falta. La responsabilidad legal sigue siendo vuestra y de vuestro gestor."}},{"@type":"Question","name":"¿Sirve para la ISO 14001?","acceptedAnswer":{"@type":"Answer","text":"Para la parte de residuos, sí: registros con fecha, gestores autorizados, entregas con su documento y evolución por meses. El agua, la energía y el ruido van aparte."}},{"@type":"Question","name":"¿Y si no tenemos báscula?","acceptedAnswer":{"@type":"Answer","text":"Se calcula por bolsas o cubos según el tamaño del contenedor. El registro queda marcado como estimado, así el informe distingue lo pesado de lo calculado."}},{"@type":"Question","name":"¿Sirve para varias sedes?","acceptedAnswer":{"@type":"Answer","text":"Sí. Cada sede tiene sus zonas, su enlace para anotar y su carpeta de auditoría, y el Balance dice cuál separa mejor y cuál va atrasada. El plan Empresa incluye hasta cinco."}},{"@type":"Question","name":"¿Puede llevarlo una consultora para varias empresas?","acceptedAnswer":{"@type":"Answer","text":"Sí. Con una sola cuenta se crea la organización de cada cliente y se pasa de una a otra desde el logo, viendo cómo va la carpeta de auditoría de cada una. Cada empresa tiene sus datos, su equipo y su plan."}},{"@type":"Question","name":"¿Qué pasa cuando acaba el piloto?","acceptedAnswer":{"@type":"Answer","text":"Descargáis el informe con vuestros resultados y, si queréis seguir, elegís plan. Si no, os lleváis vuestros datos en PDF y CSV y no pagáis nada."}},{"@type":"Question","name":"¿Hay permanencia? ¿Cómo se paga?","acceptedAnswer":{"@type":"Answer","text":"No hay permanencia. Se paga cada mes o una vez al año (con dos meses gratis), con factura a nombre de la empresa. Podéis cambiar de plan cuando queráis."}},{"@type":"Question","name":"¿Dónde se guardan los datos?","acceptedAnswer":{"@type":"Answer","text":"En servidores de la Unión Europea. Para anotar una recogida no hace falta el nombre ni el correo de quien vacía el contenedor. El contrato de encargo de tratamiento (RGPD) va con todos los planes."}}]}</script>
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="../vendor/three-ep.min.js">
-<link rel="stylesheet" href="web.css?v=51.1.0">
+<link rel="stylesheet" href="web.css?v=52.0.0">
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -60,14 +60,15 @@
   <div class="x3-chips">
    <p class="x3-chip" data-a="1" data-at="c1" style="--c:#1F5FAF"><b>Recogida anotada</b><span>Papel · 4,5 kg · Despacho 1</span></p>
    <p class="x3-chip" data-a="2" data-at="c7" style="--c:#C23A2C"><b>Aviso desde el QR</b><span>Contenedor C7 lleno · Almacén</span></p>
-   <p class="x3-chip" data-a="3" data-at="bars" style="--c:#F2C21F"><b>CO2 evitado</b><span>350 kg este año</span></p>
-   <p class="x3-chip" data-a="4" data-at="ring" style="--c:#2B8150"><b>Carpeta de auditoría</b><span>6 de 7</span></p>
+   <p class="x3-chip" data-a="3" data-at="doc" style="--c:#1F5FAF"><b>Entrega con documento</b><span>Papel · 312 kg · LER 20 01 01</span></p>
+   <p class="x3-chip" data-a="4" data-at="bars" style="--c:#F2C21F"><b>CO2 evitado</b><span>350 kg este año</span></p>
+   <p class="x3-chip" data-a="5" data-at="ring" style="--c:#2B8150"><b>Carpeta de auditoría</b><span>6/7</span></p>
   </div>
-  <div class="x3-rail"><i></i><i></i><i></i><i></i></div>
+  <div class="x3-rail"><i></i><i></i><i></i><i></i><i></i></div>
  </div>
  <div class="x3-act x3-hero" data-k="0">
   <div class="x3-txt">
-   <p class="kick">Para hoteles, hostelería, comercios, oficinas y talleres</p>
+   <p class="kick">Para hoteles, bares, comercios, oficinas y talleres</p>
    <h1 id="h1">Ya recicláis. Ahora, demostradlo.</h1>
    <p class="lead">EcoPunto anota lo que separáis y lo que se lleva el gestor, y lo guarda en una carpeta lista para la inspección, la auditoría o el cliente que pregunta.</p>
    <div class="btns"><a class="btn pri" href="../index.html?alta=1" data-app>Empezar gratis</a><a class="btn alt" href="#ley">¿Qué os pide la ley?</a></div>
@@ -97,12 +98,19 @@
  </div>
  <div class="x3-act" data-k="3">
   <div class="x3-txt">
+   <h3>Se lo lleva el gestor</h3>
+   <p>Una foto al albarán y la entrega queda guardada con sus kilos, su código LER y su documento. Si falta un papel o un contrato está a punto de caducar, EcoPunto os avisa.</p>
+   <video class="x3-media mov" src="video/albaran.mp4" poster="video/albaran.jpg" muted loop playsinline preload="none" data-auto aria-label="Vídeo: en el móvil se hace una foto al albarán del gestor, la app lee el papel y rellena la fecha, los kilos, el código LER y el número de documento, y la entrega queda registrada"></video>
+  </div>
+ </div>
+ <div class="x3-act" data-k="4">
+  <div class="x3-txt">
    <h3>Se mide solo</h3>
    <p>Kilos por tipo, zona, sede y mes, lo que os cuesta y el CO2 evitado con factores de la EPA. A fin de año, el informe en PDF y Excel sale con un clic.</p>
    <video class="x3-media" src="video/balance.mp4" poster="video/balance.jpg" muted loop playsinline preload="none" data-auto aria-label="Vídeo: en el Balance se toca un mes de la gráfica y las cifras pasan a ser de ese mes; después, el resumen para dirección con doce meses de tendencia"></video>
   </div>
  </div>
- <div class="x3-act" data-k="4">
+ <div class="x3-act" data-k="5">
   <div class="x3-txt">
    <h3>Y se demuestra</h3>
    <p>La carpeta de auditoría dice qué tenéis, qué falta y qué está a punto de caducar: separación, entregas con su documento, gestores autorizados y plan de desperdicio. El día que os la piden, se descarga entera.</p>
@@ -113,7 +121,8 @@
 
 <section class="sects" aria-labelledby="h-sec">
  <h2 id="h-sec">Para negocios como el vuestro</h2>
- <ul><li style="--c:#7B4A26;--t:#fff"><a href="hoteles.html"><b>Hoteles</b><span>Cocina, pisos, lavandería y varios edificios</span></a></li><li style="--c:#F2C21F;--t:#16181A"><a href="restaurantes.html"><b>Restaurantes y bares</b><span>Comida, aceite, vidrio y envases, en un local o en diez</span></a></li><li style="--c:#1F5FAF;--t:#fff"><a href="comercios.html"><b>Comercios</b><span>Cartón, plástico y lo que os pide el ayuntamiento</span></a></li><li style="--c:#5E6366;--t:#fff"><a href="oficinas.html"><b>Oficinas</b><span>Papel, ordenadores viejos y la memoria anual</span></a></li><li style="--c:#C23A2C;--t:#fff"><a href="industria.html"><b>Talleres e industria</b><span>Aceites, disolventes, metal y madera</span></a></li><li style="--c:#2B8150;--t:#fff"><a href="consultoras.html"><b>Consultoras y gestores</b><span>Los residuos de todos vuestros clientes, desde una cuenta</span></a></li></ul>
+ <div class="sects-w"><div class="v3" aria-hidden="true"></div>
+ <ul><li style="--c:#7B4A26;--t:#fff"><a href="hoteles.html" data-neg="hotel"><b>Hoteles</b><span>Cocina, pisos, lavandería y varios edificios</span></a></li><li style="--c:#F2C21F;--t:#16181A"><a href="restaurantes.html" data-neg="restaurante"><b>Restaurantes y bares</b><span>Comida, aceite, vidrio y envases, en un local o en diez</span></a></li><li style="--c:#1F5FAF;--t:#fff"><a href="comercios.html" data-neg="comercio"><b>Comercios</b><span>Cartón, plástico y lo que os pide el ayuntamiento</span></a></li><li style="--c:#5E6366;--t:#fff"><a href="oficinas.html" data-neg="oficina"><b>Oficinas</b><span>Papel, ordenadores viejos y la memoria anual</span></a></li><li style="--c:#C23A2C;--t:#fff"><a href="industria.html" data-neg="industria"><b>Talleres e industria</b><span>Aceites, disolventes, metal y madera</span></a></li><li style="--c:#2B8150;--t:#fff"><a href="consultoras.html" data-neg="consultora"><b>Consultoras y gestores</b><span>Los residuos de todos vuestros clientes, desde una cuenta</span></a></li></ul></div>
 </section>
 
 <section class="ley" id="ley" aria-labelledby="h-ley">
@@ -143,18 +152,33 @@
 </section>
 
 <section class="ens" id="carpeta" aria-labelledby="h-ens">
+ <div class="ens-g">
  <div class="ens-txt">
   <h2 id="h-ens">Esto es lo que enseñáis</h2>
   <p>El día de la auditoría descargáis la carpeta: un ZIP con todo en su sitio, sin buscar en correos ni en cajones.</p>
+ </div>
+ <div class="ens-c">
+  <!-- La carpeta abierta en 3D (carpeta3d.js). Los datos son los del hotel inventado del PDF de ejemplo -->
+  <div class="cp3" aria-hidden="true"><div class="cp3-g">
+   <i class="cp3-f"></i>
+   <i class="cp3-t"><i class="cp3-e"><svg viewBox="0 0 48 48"><rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="#16181A"/><g fill="none" stroke-width="5" stroke-linecap="round"><path d="M27.4 10.4A14 14 0 0 1 37.5 27.9" stroke="#F2C21F"/><path d="M34.1 33.7A14 14 0 0 1 13.9 33.7" stroke="#4ADE80"/><path d="M10.5 27.9A14 14 0 0 1 20.6 10.4" stroke="#5B9BEA"/></g><circle cx="24" cy="24" r="5.5" fill="#F4F6F2"/></svg><b>Carpeta de auditoría</b></i></i>
+   <div class="hj3 pla" style="--c:#F2C21F;--n:0"><u>4</u><div><b>Plan contra el desperdicio</b><p>Prevenir</p><p>Donar</p><p>Que se lo lleven</p><p>Lo que ya no se puede comer</p></div></div>
+   <div class="hj3 inf" style="--c:#2B8150;--n:1"><u>3</u><div><b>Informe anual</b><strong>82 %</strong><em>Separación</em><p style="--v:100%;--r:#7B4A26">Orgánico<s>55 %</s></p><p style="--v:33%;--r:#5E6366">Resto<s>18 %</s></p><p style="--v:15%;--r:#2B8150">Vidrio<s>8 %</s></p><p style="--v:14%;--r:#1F5FAF">Papel y cartón<s>8 %</s></p><p style="--v:12%;--r:#F2C21F">Envases y plásticos<s>7 %</s></p></div></div>
+   <div class="hj3 reg" style="--c:#1F5FAF;--n:2"><u>2</u><div><b>Registros</b><p style="--r:#1F5FAF">Papel y cartón<s>15 01 01</s><s>139 kg</s></p><p style="--r:#E07A1F">Aceite de cocina usado<s>20 01 25</s><s>39 kg</s></p><p style="--r:#2B8150">Vidrio<s>15 01 07</s><s>152 kg</s></p><p style="--r:#1F5FAF">Papel y cartón<s>15 01 01</s><s>138 kg</s></p><p style="--r:#E07A1F">Aceite de cocina usado<s>20 01 25</s><s>41 kg</s></p><p style="--r:#2B8150">Vidrio<s>15 01 07</s><s>169 kg</s></p></div></div>
+   <div class="hj3 ind" style="--c:#7B4A26;--n:3"><u>1</u><div><b>Índice</b><p>Registro de recogidas</p><p>Entregas al gestor, con su documento</p><p>Gestor autorizado</p><p>Separación por fracciones</p><p>Residuos peligrosos en plazo</p></div></div>
+  </div></div>
+  <ol class="ens-l">
+   <li style="--c:#7B4A26"><b>Índice</b><span>Qué hay, qué falta y con qué norma tiene que ver cada punto.</span><em>PDF</em></li>
+   <li style="--c:#1F5FAF"><b>Registros</b><span>Cada recogida y cada entrega: fecha, kilos, código LER, gestor y documento.</span><em>Excel</em></li>
+   <li style="--c:#2B8150"><b>Informe anual</b><span>Kilos por tipo y destino, CO2 evitado y comparación con el año anterior.</span><em>PDF</em></li>
+   <li style="--c:#F2C21F"><b>Plan contra el desperdicio</b><span>Solo si servís o vendéis comida.</span><em>PDF</em></li>
+  </ol>
+ </div>
+ <div class="ens-pie">
   <a class="btn alt" href="ejemplo/carpeta-de-ejemplo.pdf" target="_blank" rel="noopener">Ver una carpeta de ejemplo (PDF)</a>
   <p class="ens-n">Es de un hotel inventado, con datos de prueba.</p>
  </div>
- <ol class="ens-l">
-  <li style="--c:#7B4A26"><b>Índice</b><span>Qué hay, qué falta y con qué norma tiene que ver cada punto.</span><em>PDF</em></li>
-  <li style="--c:#1F5FAF"><b>Registros</b><span>Cada recogida y cada entrega: fecha, kilos, código LER, gestor y documento.</span><em>Excel</em></li>
-  <li style="--c:#2B8150"><b>Informe anual</b><span>Kilos por tipo y destino, CO2 evitado y comparación con el año anterior.</span><em>PDF</em></li>
-  <li style="--c:#F2C21F"><b>Plan contra el desperdicio</b><span>Solo si servís o vendéis comida.</span><em>PDF</em></li>
- </ol>
+ </div>
  <p class="ens-ref">Las cifras siguen referencias que un auditor reconoce: indicadores GRI 306, códigos LER y factores de CO2 de la EPA. Los equipos salen con un certificado de borrado según NIST 800-88.</p>
 </section>
 
@@ -222,6 +246,7 @@
    <figure><video src="video/esg.mp4" poster="video/esg.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: la vista ESG con los indicadores GRI 306 y los códigos LER, y el informe anual"></video><figcaption>Indicadores ESG · GRI 306</figcaption></figure>
    <figure class="tall"><video src="video/movil.mp4" poster="video/movil.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el móvil de una frutería se cierra el día con lo de siempre ya puesto, y al preguntar dónde va un brik de leche sale el contenedor amarillo"></video><figcaption>Cierre del día en el móvil</figcaption></figure>
    <figure><video src="video/pantalla.mp4" poster="video/pantalla.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: modo pantalla con la meta, la liga de departamentos y la maqueta del edificio girando planta a planta"></video><figcaption>Modo pantalla para la tele</figcaption></figure>
+   <figure class="tall"><video src="video/albaran.mp4" poster="video/albaran.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el móvil se hace una foto al albarán del gestor, la app lee el papel y rellena la fecha, los kilos, el código LER y el número de documento, y la entrega queda registrada"></video><figcaption>Foto del albarán</figcaption></figure>
    <figure class="tall"><video src="video/movil-equipos.mp4" poster="video/movil-equipos.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el móvil se elige un portátil y sus daños, EcoPunto recomienda repararlo y queda en el inventario con el borrado de datos pendiente"></video><figcaption>Equipos y RAEE</figcaption></figure>
    <figure><video src="video/plano.mp4" poster="video/plano.jpg" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: un plano dibujado a mano se convierte en salas con nombre y en el mapa 3D"></video><figcaption>Plano detectado desde un boceto</figcaption></figure>
   </div>
@@ -271,9 +296,10 @@
  <div class="plans-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
  <p class="plans-note">Precios sin IVA, por organización. ¿Comunidad de vecinos o asociación? <span id="casa"><b>Un edificio, un plan</b>: encaja en el Esencial. <a href="#contacto" data-plan="comunidad">Escribidnos</a>.</span></p>
  <div class="calc" id="calcula">
+  <div class="v3" aria-hidden="true"></div>
   <div class="calc-in"><h3>¿Qué plan os encaja?</h3><p>Poned vuestros números: el plan, lo que sale por persona y cuánto tiempo tiene que ahorraros para pagarse.</p>
-   <div class="calc-f"><label for="cp">Personas</label><input id="cp" type="number" inputmode="numeric" min="1" max="100000" value="60"></div>
-   <div class="calc-f"><label for="cs">Sedes</label><input id="cs" type="number" inputmode="numeric" min="1" max="500" value="1"></div>
+   <div class="calc-f"><label for="cp">Personas</label><span class="calc-n"><button type="button" data-n="-1" aria-label="Menos personas">−</button><input id="cp" type="number" inputmode="numeric" min="1" max="100000" value="60"><button type="button" data-n="1" aria-label="Más personas">+</button></span></div>
+   <div class="calc-f"><label for="cs">Sedes</label><span class="calc-n"><button type="button" data-n="-1" aria-label="Menos sedes">−</button><input id="cs" type="number" inputmode="numeric" min="1" max="500" value="1"><button type="button" data-n="1" aria-label="Más sedes">+</button></span></div>
    <div class="calc-f"><label for="chh">Horas al mes con los papeles de los residuos</label><input id="chh" type="number" inputmode="decimal" min="0" max="500" step="0.5" value="4"></div>
    <div class="calc-f"><label for="che">Lo que os cuesta cada hora (€)</label><input id="che" type="number" inputmode="decimal" min="1" max="500" value="20"></div></div>
   <div class="calc-out" aria-live="polite"><p class="calc-k">Plan recomendado</p><p class="calc-plan" id="cpl">Esencial</p>
@@ -375,13 +401,16 @@
  <nav aria-label="EcoPunto"><p>EcoPunto</p><a href="../index.html">Abrir la app</a><a href="#planes">Precios</a><a href="#preguntas">Preguntas</a><a href="#contacto">Contacto</a></nav>
  <nav aria-label="Legal"><p>Legal</p><a href="../legal/privacidad.html">Privacidad</a><a href="../legal/condiciones.html">Condiciones de uso</a><a href="../legal/encargo-tratamiento.html">Encargo de tratamiento (RGPD)</a><a href="../legal/accesibilidad.html">Accesibilidad</a></nav>
 </footer>
-<script src="../js/00-errores.js?v=51.1.0"></script>
-<script src="../js/22-idiomas.js?v=51.1.0"></script>
-<script src="web.js?v=51.1.0"></script>
-<script src="ley.js?v=51.1.0"></script>
-<script src="profundidad.js?v=51.1.0"></script>
-<script src="../js/25a-maqueta3d.js?v=51.1.0"></script>
-<script src="maqueta.js?v=51.1.0"></script>
-<script src="escena.js?v=51.1.0"></script>
+<script src="../js/00-errores.js?v=52.0.0"></script>
+<script src="../js/22-idiomas.js?v=52.0.0"></script>
+<script src="web.js?v=52.0.0"></script>
+<script src="ley.js?v=52.0.0"></script>
+<script src="profundidad.js?v=52.0.0"></script>
+<script src="../js/25a-maqueta3d.js?v=52.0.0"></script>
+<script src="piezas3d.js?v=52.0.0"></script>
+<script src="maqueta.js?v=52.0.0"></script>
+<script src="escena.js?v=52.0.0"></script>
+<script src="vitrinas.js?v=52.0.0"></script>
+<script src="carpeta3d.js?v=52.0.0"></script>
 </body>
 </html>

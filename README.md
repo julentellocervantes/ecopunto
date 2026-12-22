@@ -47,6 +47,21 @@ Cada publicación lleva su número: `node scripts/version.js 52.0.0` lo escribe 
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), pictogramas del SGA de @ghs-hazard-pictograms/assets 2.1.0 (MIT, dentro de `js/etiqueta-rp.js`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v52 · La web, en 3D
+
+La web de presentación (`web/`) cuenta con maquetas lo que antes contaba con dibujos planos, también en el móvil. Todo se modela en el código con la misma librería que ya usa el mapa de la app: ninguna imagen ni modelo externo.
+
+- **El recorrido de la portada** (`web/escena.js`) tiene seis pasos: el móvil lee el QR del contenedor, el edificio se abre por plantas, **el camión del gestor vuelca el contenedor y deja su albarán** (nuevo), los kilos caen en fardos y las hojas entran en la carpeta. En el móvil antes no se veía ninguna maqueta: el texto ocupaba toda la pantalla.
+- **Para negocios como el vuestro** (`web/vitrinas.js`): seis contenedores que se abren al llegar y sacan un hotel, un bar, una tienda, unas oficinas, un taller y una consultora con sus clientes. La maqueta también es enlace.
+- **Esto es lo que enseñáis** (`web/carpeta3d.js`): la carpeta de auditoría se abre al bajar y la hoja de la fila que se lee, se señala o se toca sale al frente. Es CSS 3D con texto de verdad: se lee nítida y no necesita tarjeta gráfica. Los datos son los del hotel inventado de `web/ejemplo/`.
+- **¿Qué plan os encaja?** dibuja una calle con un edificio por sede, más alto cuantas más personas. Personas y sedes se cambian con más y menos.
+- **Las páginas por sector** llevan la maqueta de ese negocio de pie sobre su tabla (`scripts/sectores.js`).
+- **Vídeo nuevo**: la foto del albarán que rellena la entrega, en la galería y en su paso del recorrido para quien no pueda ver el 3D.
+- **Sin tarjeta gráfica** no se carga nada de esto y queda la página de siempre, con los vídeos. Con «reducir movimiento», las maquetas se ven quietas. Una escena se prepara cuando falta poco para verla, solo dibuja mientras se ve y baja la resolución ella sola si el aparato no llega.
+- **App**: al leer la foto de un albarán, los campos que rellena la app vuelven a verse en verde para revisarlos.
+
+Las piezas (contenedor, camión, carpeta, hojas, móvil) están en `web/piezas3d.js`. Las máquinas sin tarjeta gráfica apagan el 3D; para probarlo ahí, `con3d` en `tests/ayuda.js`. Pruebas en `tests/v52.spec.js`. Todo lleva la versión 52.0.0.
+
 ## v51 · Más clara y más vuestra, para empresas y comercios
 
 Cada pantalla vuelve a empezar por la pregunta de quien la abre: ¿qué toca hoy?, ¿qué me falta para una inspección?, ¿cómo va el mes?, ¿dónde tiro esto? Pensada con cuatro negocios delante (una frutería, un bar, un hotel y una asesoría), en el móvil del mostrador y en el portátil del despacho.

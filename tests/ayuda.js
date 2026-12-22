@@ -47,6 +47,13 @@ async function abrirAjustes(page) {
   await page.locator(".mvov .mvt", { hasText: /Ajustes|Settings|Ezarpenak/ }).click();
 }
 
+/** La web apaga su 3D cuando los gráficos van por software, que es lo que hay en las máquinas de pruebas.
+    Para probarlo se le esconde qué tarjeta tiene; quien no lo llame ve la web de quien no tiene tarjeta gráfica. */
+const con3d = page => page.addInitScript(() => {
+  const g = WebGL2RenderingContext.prototype.getExtension;
+  WebGL2RenderingContext.prototype.getExtension = function (n) { return n === "WEBGL_debug_renderer_info" ? null : g.call(this, n); };
+});
+
 async function sinErrores(errores) { expect(errores, "Errores de JavaScript: " + errores.join(" | ")).toEqual([]); }
 
-module.exports = { vigilar, abrirEmpresa, abrirAjustes, cambiaPlan, sinErrores };
+module.exports = { vigilar, abrirEmpresa, abrirAjustes, cambiaPlan, con3d, sinErrores };
