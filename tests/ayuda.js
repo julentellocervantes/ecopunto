@@ -11,7 +11,9 @@ function vigilar(page) {
 
 /** Abre la app ya configurada como empresa (sin bienvenida ni asistente). */
 async function abrirEmpresa(page, { demo = false, extra = {} } = {}) {
-  await page.goto("/index.html");
+  // Los datos se preparan desde un archivo sin la app: si está abierta, sus temporizadores pueden guardar algo
+  // (el plan del piloto, por ejemplo) justo después de limpiar
+  await page.goto("/icons/icon-192.png");
   await page.evaluate(({ demo, extra }) => {
     localStorage.clear();
     sessionStorage.setItem("ep_intro", "1");

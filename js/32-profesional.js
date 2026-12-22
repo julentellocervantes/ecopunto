@@ -44,7 +44,7 @@ function kpiRender(){const b=$("#kpis");if(!b)return;if(!proOn()){b.innerHTML=""
   ["CO2 evitado",fmt(k.co2)+" kg",kpiDelta(k.co2,k.co2P),"según los factores de Ajustes"],
   k.pers?["Kilos por persona",fmt(k.kg/k.pers)+" kg",kpiDelta(k.kg/k.pers,k.kgP/k.pers),`${k.pers} personas`]:["Ahorro estimado",eur(k.eur),kpiDelta(k.eur,k.eurP),"frente a tirarlo todo a resto"],
   ["Objetivo del mes",pct+" %",k.kg>0&&!k.fce?`<em class="kpd ${fpct>=100?"up":"dn"}">previsión ${fpct} %</em>`:`<em class="kpd eq">${k.kg>0?"previsión en unos días":"aún sin registros"}</em>`,`${fmt(k.kg)} de ${fmt(k.goal)} kg`],
-  ["Participación",typeof CLASES!=="undefined"&&CLASES.length?`${Math.min(k.grp,CLASES.length)} <span class="kpof">/ ${CLASES.length}</span>`:String(k.grp),"",`${(typeof GP==="string"?GP:"grupos").toLowerCase()} han anotado este mes`]];
+  ["Participación",typeof CLASES!=="undefined"&&CLASES.length?`${Math.min(k.grp,CLASES.length)} <span class="kpof">/ ${CLASES.length}</span>`:String(k.grp),"",`${(typeof GP==="string"?GP:"grupos").toLowerCase()} han anotado este mes`]].filter(t=>t[0]!=="Participación"||typeof CLASES==="undefined"||CLASES.length!==1);/* v49 · con un solo grupo no dice nada */
  b.innerHTML=`<h2 class="vh">Indicadores clave</h2><p class="kpcap">Del 1 al ${n.getDate()} de ${n.toLocaleDateString("es-ES",{month:"long"})}, comparado con los mismos días del mes anterior.</p><div class="kpg">${T.map(t=>`<button type="button" class="kpt" title="${esc(t[3])}"><small>${esc(t[0])}</small><b>${t[1]}</b>${t[2]}</button>`).join("")}</div>`;
  b.querySelectorAll(".kpt").forEach(x=>x.onclick=()=>tab(3));kpiCount(b)}
 /* v20 · Al abrir la app las cifras de los indicadores suben desde cero (menos de un segundo).

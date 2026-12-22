@@ -1,0 +1,15 @@
+/* v49 · Comercios */
+.qbg:not([hidden]){display:grid;gap:6px;margin-top:10px}
+.qbl{font:700 .82rem var(--sans);color:var(--ink)}
+.qbs{display:flex;flex-wrap:wrap;gap:8px}
+.qbs button{flex:1 1 90px;min-height:48px;padding:6px 8px;border:1px solid var(--hair);border-radius:var(--r2);background:var(--paper);color:var(--ink);font:700 .84rem/1.2 var(--sans);cursor:pointer}
+.qbs small{display:block;margin-top:2px;font-weight:400;font-size:.76rem}
+.qsel[hidden],.qsel>[hidden]{display:none!important}
+.obneg:not([hidden]){display:block;margin-top:14px}
+.unsolo [data-w="liga"],.unsolo [data-w="part"],.unsolo [data-w="reto"],.unsolo #stcl{display:none!important}
+.dirneg{margin:10px 0 0;padding-left:18px}
+.dirneg li{margin:4px 0}
+.dircu li.oc>span{color:var(--mut,inherit);background:none}
+.dircu li.oc{opacity:.8}
+.dircu{grid-template-columns:minmax(0,1fr)}
+.dircu small{white-space:normal;text-align:right}

@@ -19,6 +19,7 @@ for (const url of paginas) {
 
 test("la web pide los datos de contacto antes de enviar", async ({ page }) => {
   await page.goto("/web/#contacto");
+  await page.hover("#dsend"); // el ratón llega antes que el clic, como en una persona: si van en el mismo milisegundo se pierde
   await page.click("#dsend");
   await expect(page.locator("#derr")).not.toBeEmpty();
   await page.fill("#dn", "Ana");
@@ -26,6 +27,7 @@ test("la web pide los datos de contacto antes de enviar", async ({ page }) => {
   await page.fill("#de", "ana@example.com");
   await page.check("#dok");
   await page.route("**/rest/v1/rpc/ep_demo_request", r => r.fulfill({ status: 200, contentType: "application/json", body: "null" }));
+  await page.hover("#dsend"); // el ratón llega antes que el clic, como en una persona: si van en el mismo milisegundo se pierde
   await page.click("#dsend");
   await expect(page.locator("#dokm")).toBeVisible();
 });

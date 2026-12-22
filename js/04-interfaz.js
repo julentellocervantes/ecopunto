@@ -53,7 +53,8 @@ function go0(i,f){const ps=$$(".pane");ps[i].style.setProperty("--dx",(i>curTab?
  $$(".nv [data-t]").forEach(b=>{const o=+b.dataset.t===i;b.classList.toggle("on",o);if(o)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  const tb=$(".tabbar");if(tb){tb.style.setProperty("--i",i);tb.dataset.i=i}$("#main").scrollTop=0;if(i===0)home();if(i===1)rsum();if(i===3){panel();rep()}if(f)ps[i].querySelector("h1").focus({preventScroll:true})}
 const HID=["inicio","registrar","equipos","resultados"];
-const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+/* v49 · Sin un toque previo el navegador bloquea la vibración y lo anota como error */
+const vib=n=>{try{const a=navigator.userActivation;if(a&&!a.hasBeenActive)return;navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 function tab(i){vib(8);go(i,true);try{if(location.hash!=="#"+HID[i])history.pushState({i},"","#"+HID[i])}catch(e){}}
 $$("[data-t],[data-g]").forEach(b=>b.onclick=()=>tab(+(b.dataset.t!==undefined?b.dataset.t:b.dataset.g)));
 window.addEventListener("popstate",()=>{const i=HID.indexOf(location.hash.slice(1));go(i>=0?i:0)});

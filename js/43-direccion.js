@@ -38,7 +38,7 @@ function dirCalc(L){const kg=L.reduce((s,r)=>s+r.kg,0),resto=L.filter(r=>r.tipo=
   grp:new Set(L.map(r=>r.clase).filter(Boolean)).size,dias:new Set(L.map(r=>isoD(r.ts))).size}}
 const dirIn=(a,b)=>recs.filter(r=>r.ts>=a&&r.ts<b);
 function dirData(p){const w=dirWin(p),c=dirCalc(dirIn(w.a,w.b)),pr=dirCalc(dirIn(w.pa,w.pb)),ly=dirCalc(dirIn(w.yA,w.yB));return{p,w,c,pr,ly}}
-const DIR_PEL=["pilas","electronica","bombillas","quimicos","toner"];
+const DIR_PEL=["pilas","electronica","bombillas","quimicos","toner","sanitario"];
 const dirEur=v=>Math.round(v).toLocaleString("es-ES")+" €";
 function dirDelta(a,b,pts,inv){if(a===null||b===null||b===undefined)return"";if(pts){const d=a-b;if(Math.abs(d)<.5)return`<em class="kpd eq">= igual</em>`;
   return`<em class="kpd ${(d>0)!==!!inv?"up":"dn"}">${d>0?"▲":"▼"} ${fmt(Math.abs(d))} pts</em>`}
@@ -64,14 +64,15 @@ function dirCalidad(d){const c=d.c,w=d.w,dias=Math.max(1,Math.round((Math.min(w.
    Fracciones que la Ley 7/2022 de residuos pide recoger por separado y plazos de almacenamiento
    de los productores: peligrosos, 6 meses como máximo; no peligrosos, 2 años si van a valorización.
    Los productores de residuos peligrosos presentan la memoria resumen antes del 1 de marzo. */
-const DIR_FR=[["papel","Papel y cartón"],["envases","Envases"],["vidrio","Vidrio"],["organico","Biorresiduos (orgánico)"],["metal","Metales"],["aceite","Aceite de cocina usado"],["textil","Textiles"],["pilas","Pilas y baterías"],["electronica","Aparatos eléctricos (RAEE)"],["bombillas","Lámparas y fluorescentes"],["quimicos","Residuos peligrosos (químicos)"]];
+const DIR_FR=[["papel","Papel y cartón"],["envases","Envases"],["vidrio","Vidrio"],["organico","Biorresiduos (orgánico)"],["metal","Metales"],["aceite","Aceite de cocina usado"],["textil","Textiles"],["pilas","Pilas y baterías"],["electronica","Aparatos eléctricos (RAEE)"],["bombillas","Lámparas y fluorescentes"],["quimicos","Residuos peligrosos (químicos)"],["animal","Restos de carne y pescado"],["neumaticos","Neumáticos usados"],["sanitario","Residuos sanitarios"],["escombros","Escombros y restos de obra"]];
 function dirCumple(){const now=Date.now(),d90=now-90*DAY,act=TON;
- const F=DIR_FR.filter(([k])=>act.includes(k)).map(([k,n])=>{const L=recs.filter(r=>r.tipo===k);return{k,n,ok:L.some(r=>r.ts>=d90),ever:L.length>0}});
+ /* v49 · Lo que solo se genera de vez en cuando (pilas, lámparas, aparatos…) no resta mientras no haya aparecido */
+ const F=DIR_FR.filter(([k])=>act.includes(k)).map(([k,n])=>{const L=recs.filter(r=>r.tipo===k);return{k,n,ok:L.some(r=>r.ts>=d90),ever:L.length>0,oc:!L.length&&!["papel","envases","vidrio","organico"].includes(k)}});
  /* peligrosos recogidos y no entregados a gestor desde hace casi 6 meses */
  const pel=DIR_PEL.filter(k=>act.includes(k)).map(k=>{const last=(GES||[]).filter(x=>x.t===k).reduce((a,x)=>Math.max(a,new Date(x.f).getTime()||0),0);
   const first=recs.filter(r=>r.tipo===k&&r.ts>last).reduce((a,r)=>Math.min(a,r.ts),Infinity);const dd=first===Infinity?0:Math.floor((now-first)/DAY);return{k,dd,last}}).filter(x=>x.dd>0).sort((a,b)=>b.dd-a.dd);
  const n=new Date(),mem=n.getMonth()<2?Math.ceil((new Date(n.getFullYear(),2,1)-n)/DAY):null;
- return{F,ok:F.filter(f=>f.ok).length,pel,mem}}
+ return{F,ok:F.filter(f=>f.ok).length,tot:F.filter(f=>!f.oc).length,pel,mem}}
 
 /* ---------- Acciones recomendadas ---------- */
 function dirAcciones(d){const A=[],c=d.c,biz=dirBiz();
@@ -82,7 +83,7 @@ function dirAcciones(d){const A=[],c=d.c,biz=dirBiz();
   if(late.length)A.push([2,`${late.length===1?esc(T[late[0]].n)+" lleva":late.length+" tipos de residuo llevan"} más tiempo del previsto sin vaciarse.`,"Ver próximas recogidas",()=>{tab(0)}])}catch(e){}
  const cu=dirCumple();if(cu.pel.length&&cu.pel[0].dd>=150)A.push([3,`Hay ${esc(T[cu.pel[0].k].n.toLowerCase())} acumulados desde hace ${cu.pel[0].dd} días sin entrega a gestor: los residuos peligrosos no deben almacenarse más de 6 meses.`,"Registrar entrega",()=>setView("ges")]);
  if(d.p==="mes"){try{const f=v9Fcast();if(!f.early&&f.pc<90)A.push([2,`A este ritmo el mes acabará en el ${Math.round(f.pc)} % del objetivo.`,"Ver la meta",()=>setView("res")])}catch(e){}}
- const q=dirCalidad(d);if(c.n&&q.pes<60)A.push([1,`El ${100-q.pes} % de los kilos son estimados: pesar con báscula hace el informe más fiable.`,"",null]);
+ const q=dirCalidad(d);if(c.n&&q.pes<60){const cal=Object.keys(CFG.cal||{}).length;if(!cal)A.push([1,`El ${100-q.pes} % de los kilos son estimados. Pesad una vez una bolsa llena de cada residuo y apuntadlo en Ajustes: las estimaciones serán las vuestras.`,"Ajustar pesos",()=>openCfg()])}
  if(!BIZ.pers)A.push([1,"Indica cuántas personas sois para ver los kilos y el CO2 por persona.","Poner cifras",()=>{const i=$("#dirpers");if(i){i.scrollIntoView({block:"center"});i.focus()}}]);
  if(!c.n)A.push([3,"No hay recogidas en este periodo.","Anotar una",()=>tab(1)]);
  return A.sort((a,b)=>b[0]-a[0]).slice(0,4)}
@@ -154,9 +155,10 @@ function dirCostView(d){const b=$("#dircost");if(!b)return;const od=b.querySelec
   i.onchange=()=>{const v=i.value.trim()===""?0:num(i.value);if(!ok(v)&&!(k!=="sepm"&&v===0)){i.setAttribute("aria-invalid","true");toast("Revisa ese número");return}i.removeAttribute("aria-invalid");
    BIZ[k]=k==="pers"?Math.round(v):v;S.set("ep_biz",BIZ);try{bizRender()}catch(e){}const bp=$("#bpers");if(bp&&k==="pers")bp.value=BIZ.pers||"";dirView();try{wRender()}catch(e){}}})}
 function dirCumView(){const b=$("#dircum");if(!b)return;const C=dirCumple();
- b.innerHTML=`<p class="dirok2">${C.ok} de ${C.F.length} fracciones con recogidas en los últimos 90 días</p><ul class="dircu">${C.F.map(f=>`<li class="${f.ok?"ok":f.ever?"old":"no"}"><span aria-hidden="true">${f.ok?"✓":"!"}</span>${esc(f.n)}<small>${f.ok?"al día":f.ever?"sin recogidas en 90 días":"sin recogidas"}</small></li>`).join("")}</ul>
+ b.innerHTML=`<p class="dirok2">${C.ok} de ${C.tot} fracciones con recogidas en los últimos 90 días</p><ul class="dircu">${C.F.map(f=>`<li class="${f.ok?"ok":f.oc?"oc":f.ever?"old":"no"}"><span aria-hidden="true">${f.ok?"✓":f.oc?"–":"!"}</span>${esc(f.n)}<small>${f.ok?"al día":f.ever?"sin recogidas en 90 días":f.oc?"solo si se genera":"sin recogidas"}</small></li>`).join("")}</ul>
  ${C.pel.length?`<p class="dirwarn">${C.pel.slice(0,3).map(x=>`${esc(T[x.k].n)}: ${x.dd} días sin entrega a gestor`).join(" · ")}. Los residuos peligrosos no deben almacenarse más de 6 meses.</p>`:""}
  ${C.mem!==null?`<p class="dirwarn">Si producís residuos peligrosos, la memoria resumen del año se presenta antes del 1 de marzo (quedan ${C.mem} días).</p>`:""}
+ ${typeof negNotas==="function"?negNotas():""}
  <p class="hint">Orientativo, según la Ley 7/2022 de residuos. No sustituye el asesoramiento de vuestro gestor o de la administración.</p>`}
 function dirCalView(d){const b=$("#dircal");if(!b)return;const q=dirCalidad(d);
  b.innerHTML=`<div class="dircal"><b class="n${q.nota}">${q.nota}</b><div><p><b>${q.s}/100</b></p><p class="dirnt">cuanto mejor es la nota, más fiable es el informe.</p><ul><li>${q.pes} % de los kilos pesados con báscula</li><li>Recogidas en ${q.dias} de ~${q.lab} días laborables</li><li>${q.grp} de ${q.G} ${esc(GP.toLowerCase())} anotan</li></ul></div></div>`}
@@ -218,7 +220,7 @@ function wValor(){const b=$("#w-valor");if(!b)return;const d=dirData("mes"),c=d.
 function wTend(){const b=$("#w-tend");if(!b)return;const M=dirMeses(6),mx=Math.max(1,...M.map(x=>x.kg));
  b.innerHTML=`<div class="dirtr dirtr6" role="img" aria-label="Kilos de los últimos 6 meses: ${M.map(x=>x.lab+" "+fmt(x.kg)+" kg").join(", ")}">${M.map(x=>`<div class="dirm"><span class="dirv">${x.kg?fmt(x.kg):""}</span><i style="--h:${x.kg/mx*100}%"><s style="--r:${x.kg?x.resto/x.kg*100:0}%"></s></i><small>${esc(x.lab)}</small></div>`).join("")}</div>`}
 function wCumple(){const b=$("#w-cumple");if(!b)return;const C=dirCumple();
- b.innerHTML=`<div class="wn big">${C.ok}<small> de ${C.F.length} fracciones al día</small></div>${C.pel.length?`<p class="wsub dirwarn">${esc(T[C.pel[0].k].n)}: ${C.pel[0].dd} días sin entrega a gestor${C.pel[0].dd>=150?" (máximo 6 meses)":""}.</p>`:`<p class="wsub">Sin residuos peligrosos pendientes de entregar.</p>`}`}
+ b.innerHTML=`<div class="wn big">${C.ok}<small> de ${C.tot} fracciones al día</small></div>${C.pel.length?`<p class="wsub dirwarn">${esc(T[C.pel[0].k].n)}: ${C.pel[0].dd} días sin entrega a gestor${C.pel[0].dd>=150?" (máximo 6 meses)":""}.</p>`:`<p class="wsub">Sin residuos peligrosos pendientes de entregar.</p>`}`}
 function wCal(){const b=$("#w-cal");if(!b)return;const q=dirCalidad(dirData("mes"));
  b.innerHTML=`<div class="dircal"><b class="n${q.nota}">${q.nota}</b><div><p><b>${q.s}/100</b></p><ul><li>${q.pes} % pesado</li><li>${q.dias} días con datos</li><li>${q.grp}/${q.G} ${esc(GP.toLowerCase())}</li></ul></div></div>`}
 {const wr=wRender;wRender=function(){const r=wr.apply(this,arguments);try{wDir();wValor();wTend();wCumple();wCal()}catch(e){}return r};try{wDir();wValor();wTend();wCumple();wCal()}catch(e){}}
