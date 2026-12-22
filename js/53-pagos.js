@@ -28,10 +28,10 @@ function planServidor(acc){acc=acc||(cloud()&&ORG&&ORG.acc);if(!acc||!acc.plan_s
   if(JSON.stringify(n)!==JSON.stringify(p)){S.set("ep_plan",n);if(BIZ.cuota!==undefined&&p.id&&PLANES[p.id]&&+BIZ.cuota===PLANES[p.id].p){delete BIZ.cuota;S.set("ep_biz",BIZ)}}}
  else if(acc.plan_status==="canceled"&&p.src==="pago"){S.set("ep_plan",{id:"piloto",ini:isoD(new Date(Date.now()-(PLAN_PIL_DIAS+1)*DAY)),src:"cancelado"})}
  else return;
- try{planTodo();plnTodo()}catch(e){}}
+ try{planTodo();plnTodo();decFin()}catch(e){}}
 function pagoEstado(p){if(p.src!=="pago")return"";const f=p.hasta?new Date(p.hasta).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}):"";
  if(p.st==="past_due")return`<p class="plav pgfail">No se ha podido cobrar la última cuota. Revisad la tarjeta en «Gestionar suscripción» para no perder el plan.</p>`;
- return`<p class="pgok"><b>Pagado con tarjeta</b>${p.st==="trialing"?` · <span>prueba gratuita</span>`:""}${f?` · <span>${p.st==="trialing"?"primer cobro el":"se renueva el"} ${esc(f)}</span>`:""}</p>`}
+ return`<p class="pgok"><b>${p.hasta?"Pagado con tarjeta":"Plan activo"}</b>${p.st==="trialing"?` · <span>prueba gratuita</span>`:""}${f?` · <span>${p.st==="trialing"?"primer cobro el":"se renueva el"} ${esc(f)}</span>`:""}</p>`}
 function pagoBloque(p){if(p.src==="pago")return`${pagoEstado(p)}${pagoUrl(PAGOS_APP.portal)?`<a class="btn ghost" id="pgportal" href="${esc(PAGOS_APP.portal)}" target="_blank" rel="noopener">Gestionar suscripción y facturas</a>`:""}`;
  const L=["esencial","empresa"],viva=k=>pagoUrl(PAGOS_APP[k].mes)||pagoUrl(PAGOS_APP[k].ano),alg=L.some(viva);
  const ano=n=>Math.round(n*10),sg=planSugerido(),rec=L.includes("empresa")?"empresa":L[0];
@@ -70,6 +70,6 @@ function pagoPinta(){const d=$("#pldlg");if(!d)return;const p=planGet(),c=d.quer
  if(p.src==="pago"){const cfg=c.querySelector(".plcfg");if(cfg)cfg.remove()}}
 {const a0=planAbre;planAbre=function(){const r=a0.apply(this,arguments);try{pagoPinta()}catch(e){}return r}}
 /* La tarjeta del piloto y los avisos: si hay enlaces de pago, «Contratar» abre «Tu plan» */
-{const s0=planSet;planSet=function(id){const p=S.get("ep_plan",null);if(p&&p.src==="pago"){toast("El plan está pagado con tarjeta: se cambia desde «Gestionar suscripción»");return}return s0.apply(this,arguments)}}
+{const s0=planSet;planSet=function(id){const p=S.get("ep_plan",null);if(p&&p.src==="pago"){toast(p.hasta?"El plan está pagado con tarjeta: se cambia desde «Gestionar suscripción»":"Para cambiar de plan, escribidnos a ecopunto.work@gmail.com");return}return s0.apply(this,arguments)}}
 /* Avisos: pago fallido */
 {const l0=avList;avList=function(){const L=l0.apply(this,arguments);try{const p=planGet();if(p.src==="pago"&&p.st==="past_due")L.push({id:"pg:fail:"+(p.hasta||""),k:"plan",ic:typeof xic==="function"?xic("award"):"🏅",t:"Pago del plan",d:"No se ha podido cobrar la última cuota. Revisad la tarjeta.",a:{plan:1}})}catch(e){}return L}}

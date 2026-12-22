@@ -131,7 +131,7 @@ function gCuadre(){const box=$("#gcuab");if(!box)return;
 /* ---------- Enganche en Balance › Gestores ---------- */
 function gImpInit(){const f=$("#gform");if(!f||$("#gimpbtn"))return;const bar=$(".albh")||f.querySelector(".hint");
  const b=document.createElement("button");b.type="button";b.id="gimpbtn";b.className="qa phbtn";b.style.setProperty("--b","var(--azul, #2563eb)");
- b.innerHTML=`<span aria-hidden="true">📥</span>Importar del gestor (Excel, CSV o PDF)`;b.onclick=gImpAbrir;if(bar)bar.after(b);else f.appendChild(b);
+ b.innerHTML=`<span aria-hidden="true">${xic("autruck")}</span>Importar del gestor (Excel, CSV o PDF)`;b.onclick=gImpAbrir;if(bar)bar.after(b);else f.appendChild(b);
  const arch=$('#p4 .box[data-s="ges"] #gl');const host=arch&&arch.closest(".box");
  if(host&&!$("#gcuab")){const bx=document.createElement("div");bx.className="box wide";bx.dataset.s="ges";bx.innerHTML=`<h3>Cuadre con el gestor</h3><div id="gcuab"></div>`;host.after(bx)}}
 {const gi=gesInit;gesInit=function(){gi.apply(this,arguments);try{gImpInit()}catch(e){}}}

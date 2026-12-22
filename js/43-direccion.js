@@ -30,12 +30,16 @@ function dirWin(p,now){now=now||new Date();const y=now.getFullYear(),m=now.getMo
  else{a=M(y,m);b=t;pa=M(y,m-1);pb=Math.min(a,new Date(y,m-1,now.getDate(),now.getHours(),now.getMinutes()).getTime())}
  /* mismo periodo del año anterior */
  const ly=x=>{const d=new Date(x);d.setFullYear(d.getFullYear()-1);return d.getTime()};yA=ly(a);yB=ly(b);
- return{a,b,pa,pb,yA,yB,meses:Math.max(1,(b-a)/(30.44*DAY))}}
+ /* v50 · meses con datos dentro del periodo: la cuota y la factura del gestor se comparan con lo ahorrado en ese mismo
+    tiempo (antes, nueve días de ahorro contra un mes entero, o dos meses contra los doce del año) */
+ return{a,b,pa,pb,yA,yB,meses:Math.max(.1,(Math.min(b,t)-Math.max(a,Math.min(recDesde(),t)))/(30.44*DAY))}}
 function dirCalc(L){const kg=L.reduce((s,r)=>s+r.kg,0),resto=L.filter(r=>r.tipo==="resto").reduce((s,r)=>s+r.kg,0),
  reu=L.filter(r=>r.tipo==="electronica"&&r.reuse).reduce((s,r)=>s+r.kg,0),ele=L.filter(r=>r.tipo==="electronica").reduce((s,r)=>s+r.kg,0),
  est=L.filter(r=>r.est).reduce((s,r)=>s+r.kg,0),co=L.reduce((s,r)=>s+co2(r),0),pel=L.filter(r=>DIR_PEL.includes(r.tipo)).reduce((s,r)=>s+r.kg,0);
- return{kg,resto,rec:kg-resto,sep:kg?(kg-resto)/kg*100:null,reu,ele,est,co2:co,eur:bizCalc(L).eur,n:L.length,pel,
+ return{kg,resto,rec:kg-resto,sep:kg?(kg-resto)/kg*100:null,reu,ele,est,co2:co,eur:bizCalc(L).eur,n:L.length,pel,top:Object.entries(L.reduce((m,r)=>(m[r.tipo]=(m[r.tipo]||0)+r.kg,m),{})).sort((a,b)=>b[1]-a[1])[0]||null,
   grp:new Set(L.map(r=>r.clase).filter(Boolean)).size,dias:new Set(L.map(r=>isoD(r.ts))).size}}
+/* nombre corto de un residuo, como en los botones de anotar */
+const tipoC=k=>T[k].n.split(/ y | \(| de cocina| usad/)[0];
 const dirIn=(a,b)=>recs.filter(r=>r.ts>=a&&r.ts<b);
 function dirData(p){const w=dirWin(p),cmp=compOk(w.pa,w.pb),c=dirCalc(dirIn(w.a,w.b)),pr=dirCalc(cmp?dirIn(w.pa,w.pb):[]),ly=dirCalc(compOk(w.yA,w.yB)?dirIn(w.yA,w.yB):[]);return{p,w,c,pr,ly,cmp}}
 const DIR_PEL=["pilas","electronica","bombillas","quimicos","toner","sanitario"];
@@ -79,7 +83,7 @@ function dirCumple(){const now=Date.now(),d90=now-90*DAY,act=TON;
 function dirAcciones(d){const A=[],c=d.c,biz=dirBiz();
  const sin=(typeof CLASES!=="undefined"?CLASES:[]).filter(g=>!dirIn(d.w.a,d.w.b).some(r=>r.clase===g));
  if(sin.length&&sin.length<((CLASES||[]).length||99))A.push([3,`${sin.length===1?"«"+esc(sin[0])+"» no ha":sin.length+" "+esc(GP.toLowerCase())+" no han"} anotado nada en este periodo.`,"Ver la liga",()=>{setView("cla")}]);
- if(c.sep!==null&&c.sep<biz.sepm)A.push([3,`La tasa de separación (${Math.round(c.sep)} %) está por debajo del objetivo del ${biz.sepm} %: revisa qué acaba en resto.`,"Ver por tipo",()=>setView("res")]);
+ if(c.sep!==null&&Math.round(c.sep)<biz.sepm)A.push([3,`La tasa de separación (${Math.round(c.sep)} %) está por debajo del objetivo del ${biz.sepm} %: revisa qué acaba en resto.`,"Ver por tipo",()=>setView("res")]);
  try{const late=TON.filter(k=>FRQ[T[k].f]).filter(k=>tarde(ritTipo(k),1.5));
   if(late.length)A.push([2,`${late.length===1?esc(T[late[0]].n)+" lleva":late.length+" tipos de residuo llevan"} más tiempo del previsto sin vaciarse.`,"Ver próximas recogidas",()=>{tab(0)}])}catch(e){}
  const cu=dirCumple();if(cu.pel.length&&cu.pel[0].dd>=150)A.push([3,`Hay ${esc(T[cu.pel[0].k].n.toLowerCase())} acumulados desde hace ${cu.pel[0].dd} días sin entrega a gestor: los residuos peligrosos no deben almacenarse más de 6 meses.`,"Registrar entrega",()=>setView("ges")]);
@@ -118,7 +122,8 @@ function dirKpis(d){const c=d.c,p=d.pr,biz=dirBiz(),per=BIZ.pers>0;
   ["CO2 evitado",fmt(c.co2)+" kg",dirDelta(c.co2,p.co2),"según los factores de Ajustes"],
   ["Ahorro estimado",dirEur(c.eur),dirDelta(c.eur,p.eur),"frente a tirarlo todo a resto"],
   per?["Kilos por persona",fmt(c.kg/BIZ.pers)+" kg",dirDelta(c.kg/BIZ.pers,p.kg/BIZ.pers,false,false,true),`${BIZ.pers} personas`]:["Residuos peligrosos",fmt(c.pel)+" kg",dirDelta(c.pel,p.pel,false,false,true),"pilas, RAEE, lámparas, tóner y químicos"],
-  ["Segunda vida",fmt(c.reu)+" kg",dirDelta(c.reu,p.reu),c.ele?`${Math.round(c.reu/c.ele*100)} % de la electrónica`:"electrónica reutilizada o reparada"]];
+  c.ele||p.ele||!c.n?["Segunda vida",fmt(c.reu)+" kg",dirDelta(c.reu,p.reu),c.ele?`${Math.round(c.reu/c.ele*100)} % de la electrónica`:"electrónica reutilizada o reparada"]:
+   ["Lo que más generáis",esc(tipoC(c.top[0])),"",`${Math.round(c.top[1]/c.kg*100)} % de los kilos`]];/* v50 · sin aparatos electrónicos, «Segunda vida» era siempre 0 kg */
  return`<div class="dirk">${K.map(k=>`<div class="dirkt"><small>${esc(k[0])}</small><b>${k[1]}</b>${k[2]}<span>${esc(k[3])}</span></div>`).join("")}</div>`}
 function dirView(){const box=$("#dirsum");if(!box)return;const per=dirAuto(),d=dirData(per),c=d.c,biz=dirBiz();
  const ly=d.ly.n&&d.p!=="12m"?`<p class="dirly">Mismo periodo del año pasado: <b>${fmt(d.ly.kg)} kg</b>${d.ly.sep!==null?`, separación del ${Math.round(d.ly.sep)} %`:""} ${dirDelta(c.kg,d.ly.kg,false,false,true)}</p>`:"";
@@ -176,7 +181,7 @@ function dirPdf(d){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>d
  const tx=(t,x,yy,sz,b,col,al)=>{doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(sz);doc.setTextColor(...(col||[20,30,25]));doc.text(String(t),x,yy,al?{align:al}:undefined)};
  doc.setFillColor(18,22,20);doc.rect(0,0,W,34,"F");tx("ECOPUNTO · RESUMEN PARA DIRECCIÓN",M,13,9,true,[74,222,128]);tx(v9org(),M,24,18,true,[255,255,255]);
  tx(dirPLabel(d.p)+" · "+new Date(d.w.a).toLocaleDateString("es-ES")+" – "+new Date(Math.min(d.w.b,Date.now())).toLocaleDateString("es-ES"),M,30,9,false,[200,210,205]);y=46;
- const K=[["Residuos gestionados",fmt(c.kg)+" kg",d.pr.kg],["Tasa de separación",c.sep===null?"—":Math.round(c.sep)+" %"],["CO2e evitado",fmt(c.co2)+" kg",d.pr.co2],["Ahorro estimado",dirEur(c.eur),d.pr.eur],["Segunda vida",fmt(c.reu)+" kg"],["Peligrosos",fmt(c.pel)+" kg"]];
+ const K=[["Residuos gestionados",fmt(c.kg)+" kg",d.pr.kg],["Tasa de separación",c.sep===null?"—":Math.round(c.sep)+" %"],["CO2e evitado",fmt(c.co2)+" kg",d.pr.co2],["Ahorro estimado",dirEur(c.eur),d.pr.eur],c.ele?["Segunda vida",fmt(c.reu)+" kg"]:["Recogidas",String(c.n)],["Peligrosos",fmt(c.pel)+" kg"]];
  K.forEach((k,i)=>{const x=M+(i%3)*60,yy=y+Math.floor(i/3)*26;doc.setDrawColor(210,215,212);doc.roundedRect(x,yy,56,22,2,2);tx(k[0].toUpperCase(),x+4,yy+6,7,true,[90,95,92]);tx(k[1],x+4,yy+15,14,true)});
  y+=58;const fr=doc.splitTextToSize(dirFrase(d),W-2*M);tx("",M,y,10);doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(20,30,25);doc.text(fr,M,y);y+=fr.length*5+6;
  tx("TENDENCIA DE 12 MESES",M,y,8,true,[90,95,92]);y+=4;const MM=dirMeses(12),mx=Math.max(1,...MM.map(x=>x.kg)),bw=(W-2*M)/12;

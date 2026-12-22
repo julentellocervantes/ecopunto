@@ -255,7 +255,7 @@ body.nosel,body.nosel *{-webkit-user-select:none!important;user-select:none!impo
  #p3>h1,#p3>.sub{grid-column:1/-1}
  #p3 .cols{display:contents}
  #p3 .cols>.box{grid-column:1/3;grid-row:3/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:row dense;align-content:start;column-gap:24px;overflow:auto;min-height:0;margin:0 0 8px}
- #p3 .cols>.box>*{grid-column:1}#p3 .cols>.box>.fB{grid-column:2}#p3 .cols>.box>#rerr,#p3 .cols>.box>#radd{grid-column:1/-1}
+ #p3 .cols>.box>*{grid-column:1}#p3 .cols>.box>.fBB{grid-column:2;grid-row:span 5}#p3 .cols>.box>#rerr,#p3 .cols>.box>#radd{grid-column:1/-1}
  #p3 #rsc{grid-column:3;grid-row:3;margin:0 0 14px;width:100%}
  #p3 .cols>.rcol{grid-column:3;grid-row:4/-1;min-height:0;overflow:auto}
  /* Equipos */

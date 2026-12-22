@@ -24,7 +24,7 @@ function sedAlertas(){try{xsLoad()}catch(e){return[]}if(XS.sedes.length<2)return
  XS.sedes.forEach(s=>{const mine=recs.filter(r=>sedeOf(r.zona)===s);if(!mine.length)return;const last=Math.max(...mine.map(r=>r.ts)),dd=Math.floor((now-last)/DAY);
   const x=S30.find(y=>y.s.id===s.id),p=SP.find(y=>y.s.id===s.id);
   if(dd>=7)A.push({id:"sd:"+s.id+":idle:"+Math.floor(last/DAY),s,k:"idle",t:s.n,d:`Lleva ${dd} días sin registrar recogidas`});
-  if(x&&x.kg>=20&&x.sep<obj)A.push({id:"sd:"+s.id+":sep:"+Math.floor(now/(7*DAY)),s,k:"sep",t:s.n,d:`Separa el ${Math.round(x.sep)} %, por debajo del objetivo (${obj} %)`});
+  if(x&&x.kg>=20&&Math.round(x.sep)<obj)A.push({id:"sd:"+s.id+":sep:"+Math.floor(now/(7*DAY)),s,k:"sep",t:s.n,d:`Separa el ${Math.round(x.sep)} %, por debajo del objetivo (${obj} %)`});
   if(x&&p&&p.kg>=20&&x.kg<p.kg*0.6)A.push({id:"sd:"+s.id+":caida:"+Math.floor(now/(7*DAY)),s,k:"caida",t:s.n,d:`Ha registrado un ${Math.round((1-x.kg/p.kg)*100)} % menos de kilos que en los 30 días anteriores`})});
  return A}
 function sedCsv(){const [a,z]=perRange(SEDP),St=sedeStats(recs.filter(r=>r.ts>=a&&r.ts<z)),per=(SPER.find(p=>p[0]===SEDP)||[,""])[1];

@@ -74,7 +74,7 @@ const PRE={
  emp:{n:"Empresa u oficina",gL:"Departamento",gP:"departamentos",lu:"Una oficina más limpia, entre todos",tag:"",
   zonas:["Planta baja","Planta 1","Planta 2","Office y cocina","Salas de reuniones","Recepción","Almacén"],
   grupos:["Dirección","Administración","Comercial","Marketing","IT","Operaciones","Personas (RR. HH.)","Mantenimiento"],
-  tx:{papel:{cont:"Papelera azul",r:"Cada departamento"},envases:{cont:"Papelera amarilla",r:"Cada departamento"},vidrio:{r:"Limpieza"},organico:{cont:"Cubo marrón del office",r:"Limpieza"},pilas:{cont:"Bote de pilas en recepción",r:"Mantenimiento"},electronica:{cont:"Caja RAEE junto a IT",r:"Equipo de IT"},toner:{cont:"Caja junto a la impresora",r:"Administración"},bombillas:{r:"Mantenimiento"},quimicos:{cont:"Armario de limpieza cerrado",r:"Mantenimiento"}}},
+  tx:{papel:{r:"Limpieza"},envases:{r:"Limpieza"},vidrio:{r:"Limpieza"},organico:{r:"Limpieza"},pilas:{cont:"Bote de pilas",r:"Mantenimiento"},electronica:{cont:"Caja de aparatos (RAEE)",r:"Mantenimiento"},toner:{cont:"Caja junto a la impresora",r:"Administración"},bombillas:{r:"Mantenimiento"},quimicos:{cont:"Armario de limpieza cerrado",r:"Mantenimiento"}}},
  otr:{n:"Otro",gL:"Grupo",gP:"grupos",lu:"Menos residuos, entre todos",tag:"",zonas:["Zona 1","Zona 2","Zona 3"],grupos:["Grupo 1","Grupo 2","Grupo 3"],tx:{}},
 };
 function defCfg(k){const p=PRE[k];return{v:1,tp:k,nombre:"",tag:p.tag,gL:p.gL,gP:p.gP,lu:p.lu,zonas:p.zonas.slice(),grupos:p.grupos.slice(),off:[],tx:JSON.parse(JSON.stringify(p.tx)),cal:{},fac:{},bins:[],base:"",logo:"",logoR:1,pin:"",ex:[],sec:"",neg:"",dias:0}}

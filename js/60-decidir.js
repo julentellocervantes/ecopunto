@@ -78,6 +78,7 @@ function planPide(k,per){const p=PLANES[k],org=orgName(),cod=cloud()?ORG.code:""
  <div class="f2"><div class="field"><label for="ppe">Correo</label><input id="ppe" type="email" maxlength="120" autocomplete="email"></div><div class="field"><label for="ppt">Teléfono (opcional)</label><input id="ppt" type="tel" maxlength="30" autocomplete="tel"></div></div>
  <label class="cpck"><input type="checkbox" id="ppok"><span><span>He leído la</span> <a href="legal/privacidad.html" target="_blank" rel="noopener">política de privacidad</a> <span>y acepto que me contactéis sobre EcoPunto.</span></span></label>
  <p class="err" id="pperr" role="alert"></p><button type="button" class="btn" id="ppgo">Enviar</button>`);
+ if(sb)sb.auth.getSession().then(({data})=>{const u=data&&data.session&&data.session.user,i=$("#ppe");if(u&&u.email&&i&&!i.value)i.value=u.email}).catch(()=>{});
  let pg=per||"mes";if(p.p!==null)seg("#ppp",[["mes",`${p.p} € al mes`],["ano",`${p.p*10} € al año`]],pg,v=>{pg=v});
  $("#ppgo").onclick=async()=>{const er=$("#pperr"),n=$("#ppn").value.trim(),e=$("#ppe").value.trim(),t=$("#ppt").value.trim(),mal=!n?"#ppn":!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)?"#ppe":!$("#ppok").checked?"#ppok":"";
   if(mal){er.textContent=mal==="#ppn"?"Escribe tu nombre.":mal==="#ppe"?"Escribe un correo válido.":"Marca la casilla de privacidad para enviarlo.";$(mal).focus();return}er.textContent="";

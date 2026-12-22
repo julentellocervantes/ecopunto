@@ -50,10 +50,12 @@
 .cpf small{color:var(--dim)}
 /* Fin del piloto: su aviso ocupa el sitio de «Primeros pasos» */
 body.pilfin #arr{display:none}
-#pilfin{position:relative;padding-right:56px}
-#pilfin>div:first-child{flex:1 1 20rem}
-#pilfin .cierreb .btn{width:auto;flex:1 1 auto;padding-left:18px;padding-right:18px}
-#pilfin .x{position:absolute;top:8px;right:8px}
+/* Avisos de Inicio (final del piloto, correo sin confirmar, cierre de mes): el texto a un lado, los botones al otro y la × arriba */
+.cierre{position:relative;padding-right:56px}
+.cierre>div:first-child{flex:1 1 20rem}
+.cierreb .btn{width:auto;flex:1 1 auto;padding-left:18px;padding-right:18px}
+.cierre .x{position:absolute;top:8px;right:8px}
+body.pilfin #cierre{display:none}
 /* «Tu plan» */
 .plsg small{display:block;margin-top:2px;color:var(--dim);font-size:.88rem}
 .plupb{display:flex;flex-wrap:wrap;gap:8px}
@@ -84,12 +86,17 @@ body.pilfin #arr{display:none}
 .cuqr{flex:none;width:132px;padding:8px;background:#fff;border:1px solid var(--hair,var(--line));border-radius:var(--r2,10px)}
 .cuqr svg{display:block;width:100%;height:auto}
 .cucod{display:block;margin:2px 0 6px;font:400 2.7rem/1 var(--disp);letter-spacing:.08em}
-#cuav{position:relative;padding-right:56px}
-#cuav>div:first-child{flex:1 1 20rem}
-#cuav .cierreb .btn{width:auto;flex:1 1 auto;padding-left:18px;padding-right:18px}
-#cuav .x{position:absolute;top:8px;right:8px}
 .obnav[hidden]{display:none}
 #obl.btn{margin-top:14px}
-/* El equipo no ve el plan; las cifras de la empresa, solo con cuenta */
-.equipo #plside,.equipo #plaj,#p4 .dash>.sincta{display:none!important}
 .eqnota #eqentra{margin-left:6px}
+/* Quien anota ve lo suyo (js/62-quien-anota.js) */
+.equipo :is(#plside,#plaj,#sbsub),.equipo #p4 .subtabs button:not([data-v="res"],[data-v="cla"]),#wg>.w[data-sin]{display:none!important}
+.qapie{margin:18px 0 0;color:var(--dim);font-size:.92rem;line-height:1.5}
+.sinrae :is(.tabbar,.sidenav) button[data-t="2"]{display:none}
+.sinrae .tabbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sinrae .tabbar .ind{width:calc((100% - 22px)/4);left:calc(8px + var(--i,0)*((100% - 22px)/4 + 2px))}
+.sinrae .tabbar[data-i="3"] .ind{left:calc(8px + 2*((100% - 22px)/4 + 2px))}
+/* Gestores y Sedes */
+#gform #gimpbtn{width:100%;background:#1F5FAF;color:#fff}
+#gcucsv,#sedb .empty+.btn{margin-top:12px}
+#gform #itmnota{margin-bottom:12px}

@@ -167,7 +167,8 @@ WDEF.sedes=["Sedes","",xic("sede"),"Comparar"];WDEF.reto=["Reto",'',xic("trophy"
  [["reto","var(--amar)"],["sedes","var(--azul)"]].forEach(([k,c])=>{const a=document.createElement("article");a.className="w org-only";a.dataset.w=k;a.style.setProperty("--wc",c);a.innerHTML=`<div class="wb" id="w-${k}"></div>`;
   const after=$('#wg>[data-w="liga"]');after?after.after(a):g.appendChild(a)})})();
 $("#wg").addEventListener("click",e=>{const b=e.target.closest(".wlk");if(!b)return;const k=b.dataset.wl;if(k==="sedes"){e.stopImmediatePropagation();tab(3);setView("sed")}else if(k==="reto"){e.stopImmediatePropagation();tab(3);setView("cla")}},true);
-function wSedes(){const b=$("#w-sedes");if(!b)return;xsLoad();const w=b.closest(".w");
+function wSedes(){const b=$("#w-sedes");if(!b)return;xsLoad();const w=b.closest(".w"),sin=!XS.sedes.length&&!(+BIZ.nsed>1);
+ if(w.hasAttribute("data-sin")!==sin){w.toggleAttribute("data-sin",sin);try{tbSoon(60)}catch(e){}}/* v50 · con un solo local no hay nada que comparar */
  if(!XS.sedes.length){b.innerHTML=`<p class="wsub">¿Tenéis varias oficinas o centros? Crea una sede para cada una y compáralas.</p>${xsCanEdit()?`<button type="button" class="wmini" id="wsdn">Crear sedes</button>`:""}`;const x=$("#wsdn");if(x)x.onclick=sedesEdit;return}
  const [a]=perRange("mes"),St=sedeStats(recs.filter(r=>r.ts>=a)).filter(x=>x.s.id),mx=Math.max(1,...St.map(x=>x.kg));
  b.innerHTML=`<p class="wsub">Este mes, kilos por sede</p><ol class="wlg">${St.sort((p,q)=>q.kg-p.kg).slice(0,5).map(x=>`<li style="--w:${x.kg/mx*100}%"><span class="nm">${esc(x.s.n)}</span><b>${fmt(x.kg)} kg${x.kgp!==null?` <small>· ${fmt(x.kgp)}/pers.</small>`:""}</b></li>`).join("")}</ol>`}

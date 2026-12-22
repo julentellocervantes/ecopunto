@@ -56,14 +56,14 @@ async function cuReenvia(m,b){b.disabled=true;const {error}=await sb.auth.resend
 
 /* ---------- 2. Entrar ---------- */
 function cuEntrar(o){o=o||{};if(!sb){toast("Esta copia de la app no tiene servidor para compartir datos");return}
- const d=xDlg("Entrar en vuestra organización",`${o.aviso?`<p class="cpdw" role="status">${esc(o.aviso)}</p>`:""}
- <form id="cuf1" class="cuf" novalidate><h4>Con el código del equipo</h4><p class="wsub">Os lo da quien lleva EcoPunto en la empresa. Para anotar no hace falta cuenta.</p>
- <div class="spj cuj"><input id="cuc" type="text" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Ejemplo: K7P3QX" aria-label="Código de la organización"><button class="btn" id="cucb">Entrar</button></div><p class="err" id="cuce" role="alert"></p></form>
- <form id="cuf2" class="cuf" novalidate><h4>Como responsable</h4>
+ const cta=!!(o.correo||o.cta),d=xDlg(cta?"Entrar con tu cuenta":"Entrar en vuestra organización",`${o.aviso?`<p class="cpdw" role="status">${esc(o.aviso)}</p>`:""}
+ ${cta?"":`<form id="cuf1" class="cuf" novalidate><h4>Con el código del equipo</h4><p class="wsub">Os lo da quien lleva EcoPunto en la empresa. Para anotar no hace falta cuenta.</p>
+ <div class="spj cuj"><input id="cuc" type="text" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Ejemplo: K7P3QX" aria-label="Código de la organización"><button class="btn" id="cucb">Entrar</button></div><p class="err" id="cuce" role="alert"></p></form>`}
+ <form id="cuf2" class="cuf" novalidate>${cta?"":"<h4>Con tu cuenta</h4>"}
  <div class="field"><label for="cue">Correo</label><input id="cue" type="email" maxlength="120" autocomplete="username" value="${esc(o.correo||"")}"></div>
  <div class="field"><label for="cup">Contraseña</label><input id="cup" type="password" autocomplete="current-password"></div>
- <p class="err" id="cuer" role="alert"></p><button class="btn" id="cub">Entrar</button><button type="button" class="lnk" id="cuo">He olvidado la contraseña</button></form>`,{focus:o.correo?"#cup":o.aviso?"#cue":"#cuc"});
- $("#cuf1").onsubmit=async e=>{e.preventDefault();const c=$("#cuc").value.trim().toUpperCase(),er=$("#cuce");er.textContent="";if(!c){er.textContent="Escribe el código.";$("#cuc").focus();return}
+ <p class="err" id="cuer" role="alert"></p><button class="btn" id="cub">Entrar</button><button type="button" class="lnk" id="cuo">He olvidado la contraseña</button></form>`,{focus:o.correo?"#cup":cta||o.aviso?"#cue":"#cuc"});
+ if(!cta)$("#cuf1").onsubmit=async e=>{e.preventDefault();const c=$("#cuc").value.trim().toUpperCase(),er=$("#cuce");er.textContent="";if(!c){er.textContent="Escribe el código.";$("#cuc").focus();return}
   const b=$("#cucb");b.disabled=true;try{cuPon(await cuOrg(c),"join")}catch(x){er.textContent=errMsg(x);b.disabled=false;$("#cuc").select()}};
  $("#cuf2").onsubmit=async e=>{e.preventDefault();const m=$("#cue").value.trim(),p=$("#cup").value,er=$("#cuer");er.textContent="";
   if(!/^\S+@\S+\.\S+$/.test(m)||!p){er.textContent=!p&&/@/.test(m)?"Escribe la contraseña.":"Escribe un correo válido.";(!p&&/@/.test(m)?$("#cup"):$("#cue")).focus();return}
@@ -116,18 +116,6 @@ function orgBaja(){if(!cloud())return;xsLoad();const n=XS.neg,p=planGet();let c=
  if(c)try{planTodo();plnTodo();refreshViews()}catch(e){}}
 {const x0=xsSync;xsSync=async function(){const r=await x0.apply(this,arguments);try{orgSube();orgBaja()}catch(e){}return r}}
 try{orgBaja()}catch(e){}
-/* Lo del plan es de quien lleva la organización y de dirección, no de quien anota */
-function equipoUI(){document.body.classList.toggle("equipo",esEquipo())}
-{const o0=orgUI;orgUI=async function(){equipoUI();const r=await o0.apply(this,arguments);equipoUI();return r}}
-{const a0=eqAccess;eqAccess=async function(){const antes=esEquipo(),r=await a0.apply(this,arguments);equipoUI();if(cloud()&&antes!==esEquipo())try{refreshViews()}catch(e){}return r}}
-{const d0=decFin;decFin=function(){if(esEquipo()){const b=$("#pilfin");if(b)b.remove();return}return d0.apply(this,arguments)}}
-/* La carpeta y las cifras se guardan con la cuenta: con solo el código saldrían vacías y dirían que falta lo que no falta */
-{const c0=dirCumView;dirCumView=function(){const b=$("#dircum");if(!b||!cloud()||eqRole())return c0.apply(this,arguments);
- b.innerHTML=`<p class="cpint">Lo que os pueden pedir el ayuntamiento, un inspector o el auditor de la ISO 14001, reunido con vuestros datos.</p><p><b>La carpeta la lleva quien tiene cuenta en la organización.</b> <span>Con el código del equipo se anota y se ve el balance.</span></p><button type="button" class="btn ghost" id="cpentra">Entrar con mi cuenta</button>`;
- $("#cpentra").onclick=()=>cuEntrar({aviso:"Entra con tu correo para ver la carpeta."})}}
-{const v0=dirCostView;dirCostView=function(){const r=v0.apply(this,arguments),b=$("#dircost"),x=b&&b.closest("#p4 .dash>*");if(x)x.classList.toggle("sincta",!!cloud()&&!eqRole());return r}}
-equipoUI();
-
 /* Si la organización pide cuenta para anotar, el aviso de Anotar lleva a entrar o a crearla */
 {const n0=eqNotaAnotar;eqNotaAnotar=function(){const r=n0.apply(this,arguments);try{const n=$("#eqnota");
  if(n&&cloud()&&ORG.perms&&ORG.perms.anotar==="cuenta"&&!(ORG.acc&&ORG.acc.account)){n.textContent="En esta organización, cada recogida va a nombre de alguien: para anotar hace falta una cuenta.";
