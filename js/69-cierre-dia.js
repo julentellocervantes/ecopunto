@@ -53,6 +53,11 @@ function cdGrupo(G,h){if(CLASES.length<2)return"";const C=CLASES.filter(c=>cdDia
  if(CD.g&&CLASES.includes(CD.g))return CD.g;
  const falta=c=>!cdMarca(h,c)&&cdLineas(G[c],h).some(x=>x.on);
  const u=CD.ult&&CD.ult.c.slice(0,10)===isoD(h)?CD.ult.c.slice(11):"";return C.includes(R.c)&&falta(R.c)?R.c:C.find(falta)||(C.includes(u)?u:C.includes(R.c)?R.c:C[0]||R.c)}
+/* El titular de Inicio nombra a quien falta de los que anotan a diario. «Han anotado 2 de 4» daba siempre por pendiente al que
+   solo anota de vez en cuando */
+{const i0=iniHoy;iniHoy=function(t){const r=i0.apply(this,arguments);if(!t.n||CLASES.length<2)return r;const h=cd0(Date.now()),G=cdDatos(),C=CLASES.filter(c=>cdDias(G[c],h)>=CD_MIN);if(!C.length)return r;
+ const F=C.filter(c=>!G[c].D.has(h)&&!cdMarca(h,c)&&cdLineas(G[c],h).some(x=>x.on));
+ return[!F.length?"No falta nadie por anotar.":F.length>2?`Faltan ${F.length} ${esc(GP.toLowerCase())} por anotar.`:`${F.length>1?"Faltan":"Falta"} por anotar: ${F.map(esc).join(", ")}.`]}}
 const CD_OK='<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8.6 6.6 12 13 4.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function wDia(){const b=$("#w-dia"),w=b&&b.closest(".w");if(!b||wState().h.includes("dia"))return;
  w.toggleAttribute("data-sin",!recs.length);if(!recs.length)return;

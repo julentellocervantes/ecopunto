@@ -694,3 +694,14 @@ html[data-pro] #p2 .cols.tb>.tbw[hidden]{display:none!important}
  .sdbar{grid-column:3;grid-row:1;margin-top:6px}.sdk{grid-column:3;grid-row:2}.sdal{grid-column:3/5;grid-row:3}
  .sdrow .sdacc{grid-column:2;grid-row:3;gap:0 16px}html[data-pro] .sdrow .sdacc .wmini{min-height:28px;padding:0;border:0;background:none;box-shadow:none;color:var(--ink);font:600 .92rem/1.3 var(--sans);text-decoration:underline;text-underline-offset:3px}
 }
+
+/* ---------- Modo pantalla: el primer día, qué va en cada contenedor ---------- */
+.kgrid>.kdv{grid-area:2/1/-1/-1}.kio.kmap .kgrid>.kdv{grid-area:2/3/-1/-1}
+.kdv ul{flex:1;min-height:0;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(12px,1.4vw,26px) clamp(8px,1vw,18px);align-content:space-evenly}
+.kdv li{display:grid;justify-items:center;align-content:start;text-align:center}
+.kdv .alb{width:clamp(52px,5.2vw,104px);margin-bottom:clamp(6px,.7vw,12px);border-bottom-color:#59615C}.kdv .alb .bin{width:clamp(48px,4.8vw,96px)}
+.kdv .alb .lid,.kdv .alb .tr{fill:#A3ABA5}.kdv .alb>span{bottom:14%}.kdv .alb .ic{width:clamp(22px,2.2vw,44px);height:clamp(22px,2.2vw,44px)}
+.kdv li b{font:900 clamp(1.1rem,1.5vw,1.8rem)/1.05 var(--disp)}.kdv li>span:last-child{margin-top:3px;color:#C9CEC9;font:500 clamp(.86rem,1vw,1.1rem)/1.3 var(--sans)}
+/* en un portátil no hay alto para dos filas de cubos grandes: el cubo, al lado de su nombre */
+@media (min-width:821px) and (max-height:900px){.kdv li{grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:14px;justify-items:start;text-align:left}.kdv .alb{grid-row:1/-1;align-self:center;width:56px;margin:0}.kdv .alb .bin{width:50px}.kdv .alb .ic{width:23px;height:23px}.kdv li b{grid-row:2}.kdv li>span:last-child{grid-row:3}}
+@media (max-width:820px),(max-height:520px){.kgrid>.kdv{grid-column:1/-1!important}.kdv ul{grid-template-columns:1fr 1fr;gap:22px 10px;margin:6px 0 10px}}

@@ -51,7 +51,7 @@ Cada pantalla vuelve a empezar por la pregunta de quien la abre: ¿qué toca hoy
 
 **Pantallas**
 
-- **Inicio** (`js/68-inicio.js`): el titular dice cómo va el día y el mes cabe en una tarjeta con sus días. Una sola lista de avisos, en la campana. En una tienda medía más de seis pantallas de móvil. «Personalizar» conserva todo lo demás, y quien lo tenía a su gusto puede recuperarlo.
+- **Inicio** (`js/68-inicio.js`): el titular dice cómo va el día y a quién le falta anotar, y el mes cabe en una tarjeta con sus días. Una sola lista de avisos, en la campana. En una tienda medía más de seis pantallas de móvil. «Personalizar» conserva todo lo demás, y quien lo tenía a su gusto puede recuperarlo.
 - **Cierre del día** (`js/69-cierre-dia.js`): a los pocos días, la app sabe qué soléis tirar y lo propone como un tique: se corrige, se cierra y listo. Se deshace, se marca «Hoy no abrimos» y un día olvidado se recupera desde el calendario con su fecha. En un hotel, cada departamento cierra el suyo.
 - **Carpeta de auditoría** con su sección en el menú (`js/67-carpeta-menu.js`) y aspecto de carpeta: lo que falta primero, con su botón; lo listo, detrás. Dentro están también Gestores, Informe y ESG. En el móvil, «Equipos» pasa a «Más».
 - **Balance**: se toca un mes de la gráfica y todo lo de debajo pasa a ser de ese mes. La liga cuenta lo que se separa, sin el resto: antes subía quien más basura hacía.
@@ -62,7 +62,7 @@ Cada pantalla vuelve a empezar por la pregunta de quien la abre: ¿qué toca hoy
 - **Retos** por «mejor separación», que es lo que se propone: gana quien menos tira al resto, no quien más kilos hace. Cuenta a partir de 10 kg.
 - **Inventario de equipos** (`js/06-equipos.js`): la lista va primero, cada aparato es una ficha con su estado y su siguiente paso, eliminar se deshace y el certificado de borrado lleva la cabecera de los demás informes.
 - **Anotar** cabe entero en un portátil; **Gestores** se lee en el móvil (el cuadre se cortaba por la derecha) y tiene «Deshacer»; **Ajustes** empieza por la organización.
-- **Modo pantalla** (`js/71-pantallas.js`): cabe en un móvil, un monitor y una tele, y a un comercio sin departamentos le enseña sus residuos en vez de una liga de uno. Las filas que no caben enteras no se pintan, y la maqueta gira sin salirse.
+- **Modo pantalla** (`js/71-pantallas.js`): cabe en un móvil, un monitor y una tele, y a un comercio sin departamentos le enseña sus residuos en vez de una liga de uno. Las filas que no caben enteras no se pintan, y la maqueta gira sin salirse. El primer día, sin recogidas todavía, enseña qué va en cada contenedor.
 - **Kilos por zona** dice también cuánto separa cada una, y **ESG** lleva sus cifras en una sola tabla de fichas.
 - **«Tu plan»**: los 30 días del piloto a la vista, el plan que encaja en su propia tarjeta y nada de ofrecer el que ya se tiene.
 - **La página ya no salta sola hacia arriba** al recolocarse las tarjetas. En el iPhone pasaba siempre: Safari no guarda el sitio de quien está leyendo más abajo, y ahora lo guarda `tbLayout` (`js/24-tablero.js`).
@@ -75,6 +75,7 @@ Cada pantalla vuelve a empezar por la pregunta de quien la abre: ¿qué toca hoy
 - El orden de los botones de sector en el alta no es el de `SECT`: se buscan por su clave con `obPonSec("hosteleria")`.
 - Una cifra que no cambia no se anima (`count()` en `js/04-interfaz.js`): al tocar un mes en Balance bailaban todas.
 - Un residuo que se busca pero no se anota (medicamentos, cristal de ventana, varios) está en `CAT`, no en `T`.
+- Con el teclado, el foco no se sale de la ventana abierta (`ventana()` en `js/71-pantallas.js`): Ajustes, el alta, el QR, el mapa y el modo pantalla lo dejaban seguir por la página de detrás.
 - Revisado en los cuatro idiomas, de 320 a 1440 px, en los tres temas (0 fallos WCAG A y AA con axe) y como quien lleva la organización y como quien solo anota.
 
 ## v50 · Que una empresa llegue, pruebe, contrate y siga

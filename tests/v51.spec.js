@@ -69,9 +69,22 @@ test("con departamentos, cada uno cierra lo suyo", async ({ page }) => {
   await expect(chip("Cocina")).toHaveAttribute("aria-pressed", "true"); await expect(w.locator("#tktot")).toHaveText("30 kg");
   await w.locator("#tkok").click();
   await expect(chip("Cocina")).toHaveClass("ok"); // y pasa al que falta
+  await expect(page.locator("#h0s")).toHaveText("Falta por anotar: Pisos.");
   await expect(chip("Pisos")).toHaveAttribute("aria-pressed", "true"); await expect(w.locator("#tktot")).toHaveText("14 kg");
-  await w.locator("#tkok").click(); await expect(w).toContainText("Hoy está anotado");
+  await w.locator("#tkok").click(); await expect(w).toContainText("Hoy está anotado"); await expect(page.locator("#h0s")).toHaveText("No falta nadie por anotar.");
   expect(await page.evaluate(() => recs.slice(0, 2).map(r => r.clase + " " + r.kg).sort())).toEqual(["Cocina 30", "Pisos 14"]);
+});
+
+test("el titular no da por pendiente a quien solo anota de vez en cuando", async ({ page }) => {
+  // Mantenimiento anotó dos veces en un mes: no se le espera a diario
+  const R = rutina(25, [["organico", 30, "Cocina", "Cocina"], ["resto", 14, "Pisos", "Plantas"], ["vidrio", 9, "Sala", "Cocina"], ["envases", 4, "Bar", "Cocina"]])
+    .concat([5, 19].map(d => ({ id: "m" + d, ts: +AHORA - d * DIA, tipo: "metal", kg: 8, clase: "Mantenimiento", zona: "Plantas", reuse: false, est: false })));
+  await abrir(page, { cfg: { ...HOTEL, grupos: ["Cocina", "Pisos", "Sala", "Bar", "Mantenimiento"] }, R }); const s = page.locator("#h0s"), w = cierre(page);
+  await expect(s).toHaveText("Última recogida: ayer.");
+  await w.locator("#tkok").click(); await expect(s).toHaveText("Faltan 3 departamentos por anotar.");
+  await w.locator("#tkok").click(); await expect(s).toHaveText("Faltan por anotar: Sala, Bar.");
+  await w.locator("#tkok").click(); await expect(s).toHaveText("Falta por anotar: Bar.");
+  await w.locator("#tkok").click(); await expect(s).toHaveText("No falta nadie por anotar.");
 });
 
 /* ---------- Bienvenida, ejemplos y alta ---------- */
@@ -185,6 +198,32 @@ test("el modo pantalla cabe en un móvil, en un monitor y en una tele", async ({
       expect(await cortado(), `${width}×${height}${mapa ? " con mapa" : ""}`).toEqual([]);
       expect(await page.locator(".kio .klg .kr").count(), `${width}×${height}: la liga, entera`).toBe(4);
     }
+  }
+});
+
+test("el modo pantalla se abre también sin ninguna recogida", async ({ page }) => {
+  const err = vigilar(page); await abrir(page, { R: [] });
+  await page.evaluate(() => { document.documentElement.requestFullscreen = async () => {}; kioOpen(); kioRender(); });
+  await expect(page.locator(".kio")).toBeVisible(); await expect(page.locator(".kio")).toContainText("Frutería Carmen");
+  // en vez de tres cajas vacías, qué va en cada contenedor; y cabe entero
+  const c = page.locator(".kio .kdv"); await expect(c).toContainText("Papel y cartón"); await expect(c).toContainText("Contenedor azul"); expect(await c.locator("li").count()).toBeGreaterThan(5);
+  await expect(page.locator(".kio .klg, .kio .klast, .kio .kch")).toHaveCount(0);
+  expect(await c.evaluate(x => { const u = x.querySelector("ul"); return u.scrollHeight - u.clientHeight; })).toBeLessThanOrEqual(2);
+  await page.evaluate(() => { recs.unshift({ id: "x1", ts: Date.now(), clase: "Equipo", zona: "Local", tipo: "papel", kg: 3, reuse: false }); kioRender(); });
+  await expect(page.locator(".kio .klast")).toContainText("3 kg"); await expect(c).toHaveCount(0);
+  await page.keyboard.press("Escape"); await expect(page.locator(".kio")).toHaveCount(0); await sinErrores(err);
+});
+
+test("con el teclado, el foco no se sale de la ventana abierta", async ({ page }) => {
+  test.setTimeout(60000); await abrir(page, { cfg: HOTEL, R: rutina(10, [["organico", 30, "Cocina", "Cocina"]]) });
+  await page.evaluate(() => { document.documentElement.requestFullscreen = async () => {}; });
+  for (const [abre, d] of [["openSheet()", "#sheet"], ["openOnb()", "#onb"], ["mapOpen()", "#mpov"], ["kioOpen()", ".kio"], ["openCfg()", "#cfg"]]) {
+    await page.evaluate(x => { new Function(x)(); }, abre); await expect(page.locator(d)).toBeVisible();
+    for (const t of ["Tab", "Shift+Tab"]) for (let i = 0; i < (t === "Tab" ? 34 : 6); i++) {
+      await page.keyboard.press(t);
+      expect(await page.evaluate(d => { const a = document.activeElement; return a === document.body || document.querySelector(d).contains(a) ? "" : a.id || a.className || a.tagName; }, d), `${d}, ${t} ${i + 1}`).toBe("");
+    }
+    await page.keyboard.press("Escape"); await expect(page.locator(d)).toBeHidden();
   }
 });
 

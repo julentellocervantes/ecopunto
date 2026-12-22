@@ -140,8 +140,11 @@ wAten=function(){const b=$("#w-aten");if(!b)return;const L=avList();b.closest(".
  b.innerHTML=L.length?`<ul class="wat">${L.slice(0,3).map(x=>`<li><button type="button"><span aria-hidden="true">${x.ic}</span><span><b>${esc(x.t)}</b> <small>${esc(x.d)}</small></span></button></li>`).join("")}</ul>${L.length>3?`<button type="button" class="lnk">Ver los ${L.length} avisos</button>`:""}`:"";
  b.querySelectorAll("button").forEach(x=>x.onclick=()=>avOpen())};
 
-/* En el móvil, «Buscar» en el teclado lo cierra: debajo está la respuesta */
-q.addEventListener("keydown",e=>{if(e.key==="Enter"&&matchMedia("(pointer:coarse)").matches)q.blur()});
+/* En el móvil, «Buscar» en el teclado lo cierra: debajo está la respuesta. Y se comprueba que se ve: quien pega la palabra y
+   busca al momento no da tiempo a que el campo se centre en la pantalla */
+q.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(matchMedia("(pointer:coarse)").matches)q.blur();
+ setTimeout(()=>{const r=$("#out .res"),m=$("#main").getBoundingClientRect(),b=r&&r.getBoundingClientRect();
+  if(b&&(b.top<m.top||b.bottom>m.bottom-90))r.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"})},340)});
 
 /* ---------- Arranque ---------- */
 Object.entries(INI_P).forEach(([f,k])=>{const f0=window[f];if(typeof f0==="function")window[f]=function(){if(wState().h.includes(k)){INI_S.add(k);return}return f0.apply(this,arguments)}});
