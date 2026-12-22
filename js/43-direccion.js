@@ -35,14 +35,15 @@ function dirWin(p,now){now=now||new Date();const y=now.getFullYear(),m=now.getMo
  return{a,b,pa,pb,yA,yB,meses:Math.max(.1,(Math.min(b,t)-Math.max(a,Math.min(recDesde(),t)))/(30.44*DAY))}}
 function dirCalc(L){const kg=L.reduce((s,r)=>s+r.kg,0),resto=L.filter(r=>r.tipo==="resto").reduce((s,r)=>s+r.kg,0),
  reu=L.filter(r=>r.tipo==="electronica"&&r.reuse).reduce((s,r)=>s+r.kg,0),ele=L.filter(r=>r.tipo==="electronica").reduce((s,r)=>s+r.kg,0),
- est=L.filter(r=>r.est).reduce((s,r)=>s+r.kg,0),co=L.reduce((s,r)=>s+co2(r),0),pel=L.filter(r=>DIR_PEL.includes(r.tipo)).reduce((s,r)=>s+r.kg,0);
- return{kg,resto,rec:kg-resto,sep:kg?(kg-resto)/kg*100:null,reu,ele,est,co2:co,eur:bizCalc(L).eur,n:L.length,pel,top:Object.entries(L.reduce((m,r)=>(m[r.tipo]=(m[r.tipo]||0)+r.kg,m),{})).sort((a,b)=>b[1]-a[1])[0]||null,
+ est=L.filter(r=>r.est).reduce((s,r)=>s+r.kg,0),co=L.reduce((s,r)=>s+co2(r),0),peM={};L.forEach(r=>{if(DIR_PEL.includes(r.tipo))peM[r.tipo]=(peM[r.tipo]||0)+r.kg});
+ const pelK=Object.keys(peM).sort((a,b)=>peM[b]-peM[a]),pel=pelK.reduce((s,k)=>s+peM[k],0);
+ return{kg,resto,rec:kg-resto,sep:kg?(kg-resto)/kg*100:null,reu,ele,est,co2:co,eur:bizCalc(L).eur,n:L.length,pel,pelT:pelK[0]||"",top:Object.entries(L.reduce((m,r)=>(m[r.tipo]=(m[r.tipo]||0)+r.kg,m),{})).sort((a,b)=>b[1]-a[1])[0]||null,
   grp:new Set(L.map(r=>r.clase).filter(Boolean)).size,dias:new Set(L.map(r=>isoD(r.ts))).size}}
 /* nombre corto de un residuo, como en los botones de anotar */
 const tipoC=k=>T[k].n.split(/ y | \(| de cocina| usad/)[0];
 const dirIn=(a,b)=>recs.filter(r=>r.ts>=a&&r.ts<b);
 function dirData(p){const w=dirWin(p),cmp=compOk(w.pa,w.pb),c=dirCalc(dirIn(w.a,w.b)),pr=dirCalc(cmp?dirIn(w.pa,w.pb):[]),ly=dirCalc(compOk(w.yA,w.yB)?dirIn(w.yA,w.yB):[]);return{p,w,c,pr,ly,cmp}}
-const DIR_PEL=["pilas","electronica","bombillas","quimicos","toner","sanitario"];
+const DIR_PEL=["pilas","electronica","bombillas","quimicos","toner","sanitario"];lerEach((k,d)=>{if(d.p)DIR_PEL.push(k)});
 const dirEur=v=>Math.round(v).toLocaleString("es-ES")+" €";
 /* neu: la cifra ni es mejor ni peor por subir o bajar (los kilos dependen de la actividad), así que no lleva color */
 function dirDelta(a,b,pts,inv,neu){if(a===null||b===null||b===undefined)return"";if(pts){const d=a-b;if(Math.abs(d)<.5)return`<em class="kpd eq">= igual</em>`;
@@ -70,12 +71,16 @@ function dirCalidad(d){const c=d.c,w=d.w,dias=Math.max(1,Math.round((Math.min(w.
    de los productores: peligrosos, 6 meses como máximo; no peligrosos, 2 años si van a valorización.
    Los productores de residuos peligrosos presentan la memoria resumen antes del 1 de marzo. */
 const DIR_FR=[["papel","Papel y cartón"],["envases","Envases"],["vidrio","Vidrio"],["organico","Biorresiduos (orgánico)"],["metal","Metales"],["aceite","Aceite de cocina usado"],["textil","Textiles"],["pilas","Pilas y baterías"],["electronica","Aparatos eléctricos (RAEE)"],["bombillas","Lámparas y fluorescentes"],["quimicos","Residuos peligrosos (químicos)"],["animal","Restos de carne y pescado"],["neumaticos","Neumáticos usados"],["sanitario","Residuos sanitarios"],["escombros","Escombros y restos de obra"]];
+lerEach(k=>DIR_FR.push([k,T[k].n]));
+/* Lo que queda por entregar de un residuo: desde cuándo se guarda (ini), cuántos kilos y el día de la última entrega (ult).
+   Lo anotado el mismo día que pasa el gestor se va con él: muchos apuntan al vaciar, no al llenar */
+function enCasa(k){const ult=(GES||[]).reduce((a,x)=>x.t===k&&x.f>a?x.f:a,""),L=recs.filter(r=>r.tipo===k&&(!ult||isoD(r.ts)>ult));
+ return{ult,ini:L.length?L.reduce((a,r)=>Math.min(a,r.ts),Infinity):0,kg:L.reduce((s,r)=>s+r.kg,0)}}
 function dirCumple(){const now=Date.now(),d90=now-90*DAY,act=TON;
  /* v49 · Lo que solo se genera de vez en cuando (pilas, lámparas, aparatos…) no resta mientras no haya aparecido */
  const F=DIR_FR.filter(([k])=>act.includes(k)).map(([k,n])=>{const L=recs.filter(r=>r.tipo===k);return{k,n,ok:L.some(r=>r.ts>=d90),ever:L.length>0,oc:!L.length&&!["papel","envases","vidrio","organico"].includes(k)}});
  /* peligrosos recogidos y no entregados a gestor desde hace casi 6 meses */
- const pel=DIR_PEL.filter(k=>act.includes(k)).map(k=>{const last=(GES||[]).filter(x=>x.t===k).reduce((a,x)=>Math.max(a,new Date(x.f).getTime()||0),0);
-  const first=recs.filter(r=>r.tipo===k&&r.ts>last).reduce((a,r)=>Math.min(a,r.ts),Infinity);const dd=first===Infinity?0:Math.floor((now-first)/DAY);return{k,dd,last}}).filter(x=>x.dd>0).sort((a,b)=>b.dd-a.dd);
+ const pel=DIR_PEL.filter(k=>act.includes(k)).map(k=>{const c=enCasa(k),dd=c.ini?Math.floor((now-c.ini)/DAY):0;return{k,dd,last:c.ult,ini:c.ini}}).filter(x=>x.dd>0).sort((a,b)=>b.dd-a.dd);
  const n=new Date(),mem=n.getMonth()<2?Math.ceil((new Date(n.getFullYear(),2,1)-n)/DAY):null;
  return{F,ok:F.filter(f=>f.ok).length,tot:F.filter(f=>!f.oc).length,pel,mem}}
 
@@ -121,7 +126,7 @@ function dirKpis(d){const c=d.c,p=d.pr,biz=dirBiz(),per=BIZ.pers>0;
   ["Tasa de separación",c.sep===null?"—":Math.round(c.sep)+" %",dirDelta(c.sep,p.sep,true),`objetivo ${biz.sepm} %`],
   ["CO2 evitado",fmt(c.co2)+" kg",dirDelta(c.co2,p.co2),"según los factores de Ajustes"],
   ["Ahorro estimado",dirEur(c.eur),dirDelta(c.eur,p.eur),"frente a tirarlo todo a resto"],
-  per?["Kilos por persona",fmt(c.kg/BIZ.pers)+" kg",dirDelta(c.kg/BIZ.pers,p.kg/BIZ.pers,false,false,true),`${BIZ.pers} personas`]:["Residuos peligrosos",fmt(c.pel)+" kg",dirDelta(c.pel,p.pel,false,false,true),"pilas, RAEE, lámparas, tóner y químicos"],
+  per?["Kilos por persona",fmt(c.kg/BIZ.pers)+" kg",dirDelta(c.kg/BIZ.pers,p.kg/BIZ.pers,false,false,true),`${BIZ.pers} personas`]:["Residuos peligrosos",fmt(c.pel)+" kg",dirDelta(c.pel,p.pel,false,false,true),c.pelT?`Sobre todo: ${tipoC(c.pelT)}`:"Los que llevan * en la lista europea"],
   c.ele||p.ele||!c.n?["Segunda vida",fmt(c.reu)+" kg",dirDelta(c.reu,p.reu),c.ele?`${Math.round(c.reu/c.ele*100)} % de la electrónica`:"electrónica reutilizada o reparada"]:
    ["Lo que más generáis",esc(tipoC(c.top[0])),"",`${Math.round(c.top[1]/c.kg*100)} % de los kilos`]];/* v50 · sin aparatos electrónicos, «Segunda vida» era siempre 0 kg */
  return`<div class="dirk">${K.map(k=>`<div class="dirkt"><small>${esc(k[0])}</small><b>${k[1]}</b>${k[2]}<span>${esc(k[3])}</span></div>`).join("")}</div>`}

@@ -29,14 +29,14 @@ const NEG={
  hogar:{s:"tienda",n:"Muebles o decoración",ex:["madera","voluminosos"],off:["quimicos"],kg:30,g:SECT.tienda.g,z:SECT.tienda.z},
  lavanderia:{s:"tienda",n:"Lavandería o tintorería",ex:["textil"],off:["toner"],kg:12,g:["Mostrador","Lavado"],z:["Mostrador","Lavado","Almacén"]},
  gimnasio:{s:"tienda",n:"Gimnasio",ex:["textil"],off:["quimicos"],kg:12,g:["Sala","Recepción","Mantenimiento"],z:["Sala","Vestuarios","Recepción"]},
- industria:{s:"taller",n:"Industria o fabricación",ex:["metal","madera"],kg:15,g:SECT.taller.g,z:SECT.taller.z},
+ industria:{s:"taller",n:"Industria o fabricación",ex:["metal","madera","ler130208","ler120109","ler150202","ler150110"],off:["toner"],kg:15,g:SECT.taller.g,z:SECT.taller.z},
  reformas:{s:"taller",n:"Reformas, obra o instalaciones",ex:["metal","madera","escombros"],kg:80,g:["Obra","Oficina"],z:["Obra","Almacén","Oficina"]},
- imprenta:{s:"taller",n:"Imprenta o artes gráficas",ex:["madera","metal"],kg:60,g:["Taller","Oficina"],z:["Taller","Almacén","Oficina"]},
+ imprenta:{s:"taller",n:"Imprenta o artes gráficas",ex:["madera","metal","ler080312","ler140603","ler150202","ler150110"],off:["quimicos","vidrio"],kg:60,g:["Taller","Oficina"],z:["Taller","Almacén","Oficina"]},
  almacen:{s:"taller",n:"Almacén o transporte",ex:["madera","neumaticos"],kg:40,g:["Almacén","Reparto","Oficina"],z:["Almacén","Muelle","Oficina"]},
  academia:{s:"otro",n:"Academia, autoescuela o guardería",ex:[],off:["quimicos"],kg:5,g:["Aulas","Recepción"],z:["Aulas","Recepción","Almacén"]},
  residencia:{s:"otro",n:"Residencia o centro de día",ex:["aceite","textil","sanitario"],kg:40,g:["Cocina","Cuidados","Limpieza","Recepción"],z:["Cocina","Habitaciones","Comedor","Lavandería"]},
  asociacion:{s:"otro",n:"Asociación o entidad social",ex:["textil"],off:["quimicos"],kg:5,g:["Oficina","Actividades"],z:["Oficina","Sala","Almacén"]},
- coches:{s:"taller",n:"Taller de coches o motos",ex:["metal","neumaticos"],kg:60,g:["Taller","Recepción"],z:["Taller","Almacén","Oficina"]}};
+ coches:{s:"taller",n:"Taller de coches o motos",ex:["metal","neumaticos","ler130208","ler160107","ler160601","ler160113","ler160114","ler150202","ler150110","ler140603","ler160504"],off:["vidrio","organico","pilas","toner","quimicos"],kg:60,g:["Taller","Recepción"],z:["Taller","Almacén","Oficina"]}};
 const MINI={max:5,g:"Equipo",z:"Local"};
 /* Oficinas y otras actividades de 6 a 15 personas: ocho departamentos serían más que mesas */
 const POCO={max:15,g:["Oficina","Atención al público"],z:["Oficina","Office y cocina","Almacén"]};

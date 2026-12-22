@@ -4,11 +4,14 @@
    ===================================================================== */
 /* Recipientes habituales. SUPOSICIÓN: tamaños típicos; se pueden cambiar aquí. */
 const LITROS=[["p30","Papelera (bolsa ~30 L)",30],["c20","Cubo (~20 L)",20],["b100","Bolsa grande (~100 L)",100]];
-const litName=l=>{const x=LITROS.find(y=>y[2]==l);return x?x[1]:l+" L"};
+/* v50 · Los contenedores con ruedas de un hotel y los bidones de un taller, solo al preparar sus QR */
+const LITBIN=LITROS.concat([["b60","Bidón (~60 L)",60],["b200","Bidón (~200 L)",200],["r240","Contenedor con ruedas (~240 L)",240],["r360","Contenedor con ruedas (~360 L)",360],["r1000","Contenedor grande (~1.000 L)",1000]]);
+const litName=l=>{const x=LITBIN.find(y=>y[2]==l);return x?x[1]:l+" L"};
 /* kg por litro de residuo suelto, sin compactar. SUPOSICIÓN: valores orientativos
    a partir de tablas de conversión volumen-peso (EPA 2016 y similares).
    Cada organización puede calibrarlos pesando una papelera llena. */
 const DENS={papel:.09,envases:.03,vidrio:.35,organico:.55,pilas:1.2,electronica:.25,toner:.15,bombillas:.1,quimicos:.8,metal:.3,madera:.2,aceite:.9,textil:.15,voluminosos:.1,animal:.6,neumaticos:.1,sanitario:.12,escombros:1.2,resto:.12};
+lerEach((k,d)=>{DENS[k]=d.dn});
 const kgL=t=>(CFG.cal&&CFG.cal[t]>0?CFG.cal[t]:DENS[t]||.1);
 const r1=n=>Math.max(.1,Math.round(n*10)/10);
 const FR=[[.25,"¼"],[.5,"½"],[.75,"¾"],[1,"Lleno"]];

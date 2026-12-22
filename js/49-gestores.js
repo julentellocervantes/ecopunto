@@ -53,9 +53,13 @@ function gImpDate(v){v=String(v==null?"":v).trim();if(!v)return"";
 function gImpNum(v){const s=String(v==null?"":v).replace(/[^\d.,\-]/g,"");if(!s)return NaN;return typeof numES==="function"?numES(s):parseFloat(s.replace(",","."))}
 function gImpTipo(ler,desc){const c=String(ler||"").replace(/\D/g,"");if(c.length===6&&typeof LER!=="undefined"&&LER[c]&&GTON().includes(LER[c]))return LER[c];
  const d=norm(desc||"");if(!d)return"";
+ const q=lerDe(d);if(q)return q;
  const K=[["escombros",/escombro|construccion|demolicion/],["neumaticos",/neumatico/],["animal",/sandach|subproductos? animal|restos carnic|visceras/],["sanitario",/sanitari|punzante/],["quimicos",/taladrina|contaminad|absorbente|aceites? (de )?(motor|mecaniz|hidraulic|industrial|lubric)/],["madera",/madera|palet/],["metal",/metal|chatarra|viruta|acero|hierro|cobre/],["textil",/textil|ropa/],["voluminosos",/voluminos|mueble/],["papel",/papel|carton/],["envases",/envase|plastic|lata|brik/],["vidrio",/vidrio/],["organico",/organic|biorresiduo|poda|aliment/],["electronica",/raee|electr|informat|ordenador/],["pilas",/pila|bateri|acumulador/],["toner",/toner|cartucho|tinta/],["bombillas",/lampara|bombilla|fluorescente|led/],["quimicos",/quimic|disolvente|pintura|peligros/],["aceite",/aceite/],["resto",/resto|mezcla|asimilable|urbano/]];
  const k=(K.find(([,re])=>re.test(d))||[])[0];if(k&&GTON().includes(k))return k;
  return Object.keys(T).find(k=>GTON().includes(k)&&d.includes(norm(T[k].n)))||""}
+/* v50 · Los residuos de un desplegable: primero los que se anotan; después, el resto */
+function gtOpts(sel){const o=k=>`<option value="${k}"${k===sel?" selected":""}>${esc(T[k].n)}</option>`,otros=GTON().filter(k=>!TON.includes(k));
+ return `<optgroup label="Los que anotáis">${TON.map(o).join("")}</optgroup>`+(otros.length?`<optgroup label="Otros residuos">${otros.map(o).join("")}</optgroup>`:"")}
 function gImpRows(R,origen){if(!R.length)return[];
  /* La cabecera es la primera fila (de las 8 primeras) con fecha y kilos */
  let hi=R.slice(0,8).findIndex(r=>{const h=r.map(x=>norm(x));return h.some(x=>GIMP_COL.f.test(x))&&h.some(x=>GIMP_COL.kg.test(x)||GIMP_COL.tn.test(x))});
@@ -95,7 +99,7 @@ function gImpPinta(){const b=$("#gimpb");if(!b)return;
  <div class="gimpw" tabindex="0" role="region" aria-label="Tabla"><table class="v9tb gimpt"><caption class="vh">Entregas leídas del archivo</caption><thead><tr><th scope="col"><span class="vh">Añadir</span></th><th scope="col">Fecha</th><th scope="col">Residuo</th><th scope="col">LER</th><th scope="col">kg</th><th scope="col">Gestor</th><th scope="col">Documento</th><th scope="col">Estado</th></tr></thead><tbody>
  ${GIMP.map((x,i)=>`<tr class="gi-${x.st}" data-i="${i}"><td><input type="checkbox" aria-label="Añadir la fila ${x.fila}"${x.sel?" checked":""}${x.st==="falta"?" disabled":""}></td>
   <td><input type="date" data-k="f" value="${esc(x.f)}" aria-label="Fecha"></td>
-  <td><select data-k="t" aria-label="Residuo"><option value="">Elige…</option>${GTON().map(k=>`<option value="${k}"${k===x.t?" selected":""}>${esc(T[k].n)}</option>`).join("")}</select>${x.desc?`<small>${esc(x.desc.slice(0,50))}</small>`:""}</td>
+  <td><select data-k="t" aria-label="Residuo"><option value="">Elige…</option>${gtOpts(x.t)}</select>${x.desc?`<small>${esc(x.desc.slice(0,50))}</small>`:""}</td>
   <td>${esc(x.l||"")}</td><td><input data-k="kg" inputmode="decimal" value="${x.kg?String(x.kg).replace(".",","):""}" aria-label="Kilos" size="6"></td>
   <td><input data-k="g" value="${esc(x.g)}" aria-label="Gestor" maxlength="80"></td><td>${esc(x.n||"")}</td><td>${ESTX[x.st]}</td></tr>`).join("")}</tbody></table></div>
  <p class="hint">Revisa los datos antes de añadirlos. Las filas que ya estaban en el archivo de entregas no se marcan para no duplicarlas.</p>
@@ -111,21 +115,22 @@ function gImpAnadir(){const L=GIMP.filter(x=>x.sel&&gImpEstado(x)!=="falta");if(
 
 /* ---------- Cuadre con el gestor ---------- */
 let GCY=String(new Date().getFullYear());
-function gCuadreData(y){const a=new Date(+y,0,1).getTime(),b=new Date(+y+1,0,1).getTime(),M={};
- recs.filter(r=>r.ts>=a&&r.ts<b&&r.tipo!=="resto").forEach(r=>{(M[r.tipo]=M[r.tipo]||{t:r.tipo,app:0,ges:0}).app+=r.kg});
- GES.filter(e=>String(e.f).slice(0,4)===String(y)).forEach(e=>{(M[e.t]=M[e.t]||{t:e.t,app:0,ges:0}).ges+=e.kg});
- return Object.values(M).map(x=>Object.assign(x,{dif:x.ges-x.app,pc:x.app>0?(x.ges-x.app)/x.app*100:null})).sort((p,q)=>(q.app+q.ges)-(p.app+p.ges))}
+/* v50 · Lo anotado después de la última entrega sigue en casa: no falta, está por entregar (el bidón de aceite de un taller) */
+function gCuadreData(y){const a=new Date(+y,0,1).getTime(),b=new Date(+y+1,0,1).getTime(),M={},U={},N=t=>M[t]=M[t]||{t,app:0,ges:0,cas:0};
+ GES.filter(e=>String(e.f).slice(0,4)===String(y)).forEach(e=>{N(e.t).ges+=e.kg;if(!(U[e.t]>=e.f))U[e.t]=e.f});
+ recs.filter(r=>r.ts>=a&&r.ts<b&&r.tipo!=="resto").forEach(r=>{const x=N(r.tipo);x.app+=r.kg;if(U[r.tipo]&&isoD(r.ts)>U[r.tipo])x.cas+=r.kg});
+ return Object.values(M).map(x=>{const s=x.app-x.cas;return Object.assign(x,{dif:x.ges-s,pc:s>0?(x.ges-s)/s*100:null})}).sort((p,q)=>(q.app+q.ges)-(p.app+p.ges))}
 function gCuadre(){const box=$("#gcuab");if(!box)return;
  const ys=[...new Set(recs.map(r=>new Date(r.ts).getFullYear()).concat(GES.map(e=>+String(e.f).slice(0,4))).filter(y=>y>2000))].sort((a,b)=>b-a);if(!ys.length)ys.push(new Date().getFullYear());
  if(!ys.map(String).includes(GCY))GCY=String(ys[0]);
  const D=gCuadreData(GCY),est=x=>!x.ges?["sin","Sin entrega al gestor"]:!x.app?["sin","Sin anotar en la app"]:Math.abs(x.pc)<=15?["ok","Cuadra"]:["dif",x.pc>0?"El gestor certifica más":"El gestor certifica menos"];
  box.innerHTML=`<div class="sdtop"><label for="gcuy">Año</label><select id="gcuy">${ys.map(y=>`<option${String(y)===GCY?" selected":""}>${y}</option>`).join("")}</select></div>
  ${D.length?`<div class="gimpw" tabindex="0" role="region" aria-label="Tabla"><table class="v9tb gcut"><caption class="vh">Kilos anotados frente a kilos del gestor</caption><thead><tr><th scope="col">Residuo</th><th scope="col">En la app (kg)</th><th scope="col">Del gestor (kg)</th><th scope="col">Diferencia</th><th scope="col">Estado</th></tr></thead><tbody>
- ${D.map(x=>{const[e,t]=est(x);return`<tr class="gc-${e}"><td>${esc(T[x.t]?T[x.t].n:x.t)}</td><td>${fmt(x.app)}</td><td>${fmt(x.ges)}</td><td>${x.pc===null||!x.ges?"—":(x.pc>0?"+":"")+Math.round(x.pc)+" %"}</td><td>${t}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">Aún no hay recogidas ni entregas este año.</p>`}
+ ${D.map(x=>{const[e,t]=est(x);return`<tr class="gc-${e}"><td>${esc(T[x.t]?T[x.t].n:x.t)}</td><td>${fmt(x.app)}</td><td>${fmt(x.ges)}</td><td>${x.pc===null||!x.ges?"—":(x.pc>0?"+":"")+Math.round(x.pc)+" %"}</td><td>${t}${x.cas>.05?`<small>Por entregar: ${fmt(x.cas)} kg</small>`:""}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">Aún no hay recogidas ni entregas este año.</p>`}
  <p class="foot">Una diferencia de hasta el 15 % es normal (humedad, taras, recogidas a caballo entre dos meses). Si es mayor, revisa los kilos estimados y que cada retirada esté registrada.</p>
  ${D.length?`<button type="button" class="btn ghost" id="gcucsv">Descargar el cuadre (CSV)</button>`:""}`;
  $("#gcuy").onchange=e=>{GCY=e.target.value;gCuadre()};
- const c=$("#gcucsv");if(c)c.onclick=()=>{const rows=[["Residuo","Anotado en la app (kg)","Según el gestor (kg)","Diferencia (kg)","Diferencia (%)"]].concat(D.map(x=>[T[x.t]?T[x.t].n:x.t,x.app.toFixed(1).replace(".",","),x.ges.toFixed(1).replace(".",","),x.dif.toFixed(1).replace(".",","),x.pc===null?"":Math.round(x.pc)]));
+ const c=$("#gcucsv");if(c)c.onclick=()=>{const rows=[["Residuo","Anotado en la app (kg)","Por entregar (kg)","Según el gestor (kg)","Diferencia (kg)","Diferencia (%)"]].concat(D.map(x=>[T[x.t]?T[x.t].n:x.t,x.app.toFixed(1).replace(".",","),x.cas.toFixed(1).replace(".",","),x.ges.toFixed(1).replace(".",","),x.dif.toFixed(1).replace(".",","),x.pc===null?"":Math.round(x.pc)]));
   saveFile(`Cuadre_gestor_${fslug()}_${GCY}.csv`,"\ufeff"+rows.map(r=>r.map(csvQ).join(";")).join("\n"))}}
 
 /* ---------- Enganche en Balance › Gestores ---------- */

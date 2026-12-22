@@ -45,7 +45,7 @@ const csrdParc=D=>`En ${D.y-1} se empezó a anotar el ${new Date(D.parc).toLocal
 function csrdMetodo(D){return[...(D.parc?[csrdParc(D)]:[]),"Datos: recogidas anotadas en EcoPunto por la organización, con báscula o estimadas por recipiente (bolsas o cubos), y entregas a gestor autorizado registradas en Balance › Gestores.",
  "Clasificación: cada residuo se asigna a su código LER orientativo (Lista Europea de Residuos, Decisión 2014/955/UE) y a un destino: preparación para la reutilización (electrónica reutilizada o reparada), reciclaje, otras valorizaciones (compostaje, biocombustible) u otras operaciones de eliminación (resto y químicos).",
  "Eliminación: EcoPunto no distingue entre incineración y vertedero; todo se informa como «otras operaciones de eliminación». Confirmad el destino final con los documentos de identificación del gestor.",
- "Residuos peligrosos: los marcados con asterisco en la Lista Europea de Residuos (pilas, RAEE, lámparas y químicos). Residuos radiactivos: no aplica a la actividad de oficina.",
+ "Residuos peligrosos: los marcados con asterisco en la Lista Europea de Residuos . Residuos radiactivos: EcoPunto no los registra.",
  "Unidades: kilogramos. Los porcentajes se calculan sobre el total generado en el año.",
  "Estas cifras están preparadas para el requisito de divulgación E5-5 de la norma ESRS E5 (Reglamento Delegado (UE) 2023/2772). La organización debe revisarlas y el verificador contrastarlas con los certificados del gestor."]}
 function csrdPDF(y){if(typeof pilNo==="function"&&pilNo(4))return;const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>csrdPDF(y));return}

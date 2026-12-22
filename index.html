@@ -264,6 +264,8 @@
 <div class="box"><h3>2. Zonas</h3><label for="cfz">Una por línea</label><textarea id="cfz"></textarea></div>
 <div class="box"><h3 id="cfgh">3. Grupos</h3><label for="cfg2" id="cfg2l">Uno por línea</label><textarea id="cfg2"></textarea></div>
 <div class="box"><h3>4. Tipos de residuo</h3><p class="hint" style="margin:0 0 10px">Marca los que recogéis. Abre cada uno para cambiar dónde va, quién lo vacía y cuánto pesa lleno.</p><div class="tl" id="cfty"></div>
+<h4 class="cflh">Con su código LER</h4><p class="hint" style="margin:0 0 10px">Para talleres, imprentas, industria y quien tenga que enseñar cada residuo por separado. De los peligrosos, la app cuenta los seis meses.</p><div class="tl" id="cftl"></div>
+<div class="cfmas" id="cfmas"></div>
 <div class="field" style="margin:14px 0 0"><label for="cfdias">Días que abrís</label><select id="cfdias"><option value="0">Automático (según los registros)</option><option value="5">De lunes a viernes</option><option value="6">De lunes a sábado</option><option value="7">Todos los días</option></select><p class="hint" style="margin:6px 0 0">Los días cerrados no cuentan para los avisos de recogida atrasada.</p></div></div>
 <div class="box"><h3>5. Impacto climático (CO2)</h3><p class="hint" style="margin:0 0 10px">Kilos de CO2 evitados por cada kilo recogido. Vienen de EPA WARM v16 o son estimaciones prudentes. Cámbialos solo si vuestro gestor de residuos os da cifras propias. Un campo vacío vuelve al valor por defecto.</p><div class="facs" id="cffac"></div></div>
 <div class="box bins"><h3>6. Contenedores con QR</h3>
@@ -395,6 +397,8 @@
 <script src="js/61-cuenta.js"></script>
 <script src="js/62-quien-anota.js"></script>
 <script src="js/63-cada-sede.js"></script>
+<script src="js/64-residuos-ler.js"></script>
+<script src="js/65-etiquetas-rp.js"></script>
 <script src="js/22-idiomas.js"></script>
 </body>
 </html>

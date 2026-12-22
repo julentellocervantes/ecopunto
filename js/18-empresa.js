@@ -34,6 +34,7 @@ function xDlgClose(silent){if(!XD)return;const x=XD;XD=null;x.d.remove();if(!$("
 /* ---------- Ajustes compartidos (XS) ---------- */
 const xid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function xsFix(x){const o={v:1,sedes:[],retos:[]};if(!x||typeof x!=="object")return o;
+ const mis=misFix(x.mis);if(mis.length){o.mis=mis;mis.forEach(m=>lerReg(m.c,m))}
  if(Array.isArray(x.ex))o.ex=x.ex.filter(k=>EXTRA.includes(k));
  if(x.neg&&/^[a-z]{1,12}$/.test(x.neg.s||""))o.neg={s:x.neg.s,n:/^[a-z]{1,16}$/.test(x.neg.n||"")?x.neg.n:"",off:(Array.isArray(x.neg.off)?x.neg.off:[]).filter(k=>T[k]&&!EXTRA.includes(k)).slice(0,6)};
  if(/^\d{4}-\d\d-\d\d$/.test(x.pil||""))o.pil=x.pil;

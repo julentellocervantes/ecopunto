@@ -15,7 +15,7 @@
 
 /* ---------- 1. Tipos opcionales ---------- */
 /* Pone los tipos en pantalla sin recargar */
-function tonAdd(ks){const N=ks.filter(k=>EXTRA.includes(k)&&!TON.includes(k));if(!N.length)return[];
+function tonAdd(ks){const N=ks.filter(k=>T[k]&&!TON.includes(k));if(!N.length)return[];
  const ord=Object.keys(T);TON.push(...N);buildKW();TON.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));tonPinta(N);return N}
 /* Y los quita, si nadie los ha anotado nunca */
 function tonQuita(ks){const Q=ks.filter(k=>TON.includes(k)&&!recs.some(r=>r.tipo===k));if(!Q.length)return;Q.forEach(k=>TON.splice(TON.indexOf(k),1));if(Q.includes(R.t))R.t=TON[0];if(Q.includes(WQK.t))WQK.t=TON[0];
@@ -24,14 +24,20 @@ function tonPinta(N){
  seg("#rt",TON.map(k=>[k,T[k].e+" "+T[k].n]),R.t,v=>{R.t=v;$("#rre").style.display=v==="electronica"?"block":"none";if(estOn)eCalc()});
  const tile=k=>`<button type="button" role="radio" data-k="${k}" style="--c:${T[k].c}" aria-label="${esc(T[k].n)}"><span class="qti" aria-hidden="true">${T[k].e}</span><small>${esc(T[k].n.split(/ y | \(| de cocina| usad/)[0])}</small></button>`;
  $$(".qform").forEach(b=>{const q=b.querySelector(".qt");if(q){q.innerHTML=TON.map(tile).join("");qSync(b)}});
+ const gt=$("#gt");if(gt)gt.innerHTML=gtOpts(gt.value);
  const cs=$("#cats");if(cs){N.forEach(id=>{const b=document.createElement("button");b.type="button";b.className="bt";b.style.setProperty("--c",T[id].c);
   b.innerHTML=`<span class="bti" aria-hidden="true">${T[id].e}</span><span><b>${esc(T[id].n)}</b><small>${esc(T[id].cont)}</small></span>`;b.onclick=()=>{q.value=T[id].n;pick(id)};cs.appendChild(b)})}}
 /* Activa tipos que la organización ha empezado a usar (listado del gestor, entregas) */
 function extAdd(ks){const N=tonAdd([...new Set(ks)]);if(!N.length)return N;
- S.set("ep_ext",[...new Set((S.get("ep_ext",[])||[]).concat(N))]);extSube();return N}
+ /* v50 · También los habituales que el tipo de negocio había escondido (las pilas en un taller) */
+ const B=N.filter(k=>!EXTRA.includes(k));if(B.length){CFG.off=CFG.off.filter(k=>!B.includes(k));S.set("ep_cfg",CFG);if(cloud()&&ORG.is_admin&&XS.neg&&XS.neg.off){XS.neg.off=XS.neg.off.filter(k=>!B.includes(k));xsSave()}}
+ S.set("ep_ext",[...new Set((S.get("ep_ext",[])||[]).concat(N.filter(k=>EXTRA.includes(k))))]);misGuarda(N);extSube();return N}
+/* v50 · Los que no son de la lista de la app (importados por su código LER) hay que recordarlos con su nombre */
+function misGuarda(ks){const N=ks.filter(k=>LERD[k]&&LERD[k].m&&!CFG.mis.some(m=>"ler"+m.c===k));if(!N.length)return;
+ CFG.mis=misFix(CFG.mis.concat(N.map(k=>({c:k.slice(3),n:T[k].n,p:LERD[k].p,o:""}))));S.set("ep_cfg",CFG)}
 /* La organización compartida manda; si aún no tiene lista y quien mira es responsable, la crea */
 function extSube(){if(!cloud()||!ORG.is_admin)return;const on=TON.filter(k=>EXTRA.includes(k));if(!on.length||on.every(k=>(XS.ex||[]).includes(k)))return;
- XS.ex=[...new Set((XS.ex||[]).concat(on))];xsSave()}
+ XS.ex=[...new Set((XS.ex||[]).concat(on))];XS.mis=misFix((XS.mis||[]).concat(CFG.mis));xsSave()}
 {const x0=xsSync;xsSync=async function(){const r=await x0.apply(this,arguments);try{if(xsCloud()){
   if(XS.ex)tonAdd(XS.ex);else extSube()}}catch(e){}return r}}
 {const g0=gImpAnadir;gImpAnadir=function(){const ks=GIMP.filter(x=>x.sel&&gImpEstado(x)!=="falta").map(x=>x.t);const r=g0.apply(this,arguments);avisaExt(extAdd(ks));return r}}
@@ -43,7 +49,7 @@ function avisaExt(N){if(N.length)setTimeout(()=>toast((N.length===1?"Tipo activa
 const SECT={
  oficina:{n:"Oficina",ex:[],kg:3,g:null,z:null},
  hosteleria:{n:"Hotel o restaurante",ex:["aceite","textil"],kg:50,g:["Cocina","Sala y bar","Pisos","Recepción","Mantenimiento"],z:["Cocina","Comedor y bar","Plantas","Lavandería","Almacén"]},
- taller:{n:"Taller o industria",ex:["metal","madera"],kg:15,g:["Producción","Mantenimiento","Almacén","Oficina"],z:["Nave","Taller","Almacén","Oficinas"]},
+ taller:{n:"Taller o industria",ex:["metal","madera","ler130208","ler150202","ler150110"],kg:15,g:["Producción","Mantenimiento","Almacén","Oficina"],z:["Nave","Taller","Almacén","Oficinas"]},
  tienda:{n:"Tienda o comercio",ex:["textil"],kg:15,g:["Ventas","Almacén","Administración"],z:["Tienda","Almacén","Trastienda"]},
  otro:{n:"Otra actividad",ex:[],kg:10,g:null,z:null}};
 /* Números redondos: 60, 90, 250, 1.200… */

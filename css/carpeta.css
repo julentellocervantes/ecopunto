@@ -168,3 +168,36 @@ body.pilfin #cierre{display:none}
  .cart footer{margin-top:auto;font:400 12pt/1.4 "EP Texto",system-ui,sans-serif}
  .cart footer b{font-weight:700;letter-spacing:.08em}
 }
+
+/* v50 · Residuos por su código LER */
+.cflh{margin:18px 0 4px;font:800 1rem/1.2 var(--sans)}
+.cfle{margin-left:auto;font:600 .8rem var(--sans);color:var(--dim);white-space:nowrap}
+.tl summary>span{min-width:0}
+.cfmas{margin-top:14px}
+.cfmr ul{list-style:none;margin:8px 0 0;padding:0;border:2px solid var(--hair);border-radius:var(--r2);background:var(--field);overflow:hidden}
+.cfmr li+li{border-top:1px solid var(--hair)}
+.cfmr li button{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;width:100%;min-height:44px;padding:9px 12px;border:0;background:none;color:var(--ink);font:400 .92rem/1.35 var(--sans);text-align:left;cursor:pointer}
+.cfmr li button:hover,.cfmr li button:focus-visible{background:var(--paper)}
+.cfmr em{font:700 .76rem var(--sans);color:var(--rojo,#C23A2C)}
+.cfme{margin-top:10px;padding:12px;border:2px solid var(--hair);border-radius:var(--r2);background:var(--field)}
+.cfme>p{margin:0 0 8px}
+.cfmb{display:flex;flex-wrap:wrap;gap:8px}
+.cfmb .btn{margin:0;flex:1 1 180px}
+.glerh.ojo{color:var(--ink);font-weight:600}
+.etq-cab small{display:block;margin-top:1.2mm;font:700 9.5pt/1.1 "EP Texto",system-ui,sans-serif;letter-spacing:.01em;text-transform:none}
+.gcut td small{display:block;margin-top:2px;font-weight:600;color:var(--dim)}
+.cff0{grid-column:1/-1}.cff0>summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+/* En el móvil, los residuos de dos en dos: con quince, una columna empujaba los kilos fuera de la pantalla */
+@media (max-width:560px){#rt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#rt button{min-width:0}.cfme .f2{grid-template-columns:minmax(0,1fr)}.cfmr li button{grid-template-columns:minmax(0,1fr) auto}.cfmr li button span{grid-column:1/-1}}
+
+/* ---------- Etiquetas de residuos peligrosos (js/65-etiquetas-rp.js; la etiqueta en sí lleva su estilo en js/etiqueta-rp.js) ---------- */
+.rpl{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--hair);border-radius:var(--r2)}
+.rpl>li{padding:4px 12px 6px}.rpl>li+li{border-top:1px solid var(--hair)}
+.rpc{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;cursor:pointer}.rpc small{margin-left:auto;color:var(--dim);font-weight:600;white-space:nowrap}
+.rpl label{margin:0}.rpl input[type=checkbox]{flex:none;width:22px;height:22px;min-height:0;padding:0;margin:0;accent-color:var(--verde,#2B8150)}
+.rpl summary{margin-left:32px;padding:2px 0 6px;font-size:.9rem;color:var(--dim);cursor:pointer}.rpl summary b{color:var(--ink)}
+.rph{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:0 14px;margin:4px 0 8px 32px}
+.rph label{display:flex;align-items:center;gap:9px;min-height:44px;font-weight:400;font-size:.92rem;line-height:1.25;cursor:pointer}.rph label b{flex:none;min-width:3em;font-weight:700}
+.rpl .field{margin:6px 0 4px 32px;max-width:320px}
+.rpv{margin:16px 0 0}.rpv:empty{display:none}
+@media (max-width:560px){.rph,.rpl .field{margin-left:0}.rph{grid-template-columns:minmax(0,1fr)}}

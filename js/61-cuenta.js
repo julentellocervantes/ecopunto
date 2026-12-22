@@ -107,6 +107,7 @@ let CU_LISTA=false;
    lo pone el responsable y vale en todos los dispositivos (antes, cada móvil tenía su sector vacío y su propio mes) */
 function orgSube(){if(!xsCloud()||!ORG.is_admin)return;const p=planGet();let c=0;
  if(!XS.neg&&CFG.sec){XS.neg={s:CFG.sec,n:CFG.neg||"",off:CFG.off.filter(k=>!EXTRA.includes(k)).slice(0,6)};c=1}
+ if(CFG.mis.some(m=>!(XS.mis||[]).some(x=>x.c===m.c))){XS.mis=misFix((XS.mis||[]).concat(CFG.mis));c=1}
  if(!XS.pil&&p.id==="piloto"&&!p.src){XS.pil=p.ini;c=1}
  if(c)xsSave()}
 function orgBaja(){if(!cloud())return;xsLoad();const n=XS.neg,p=planGet();let c=0;

@@ -63,7 +63,7 @@ function anXLSX(y){const D=anData(y),H=r=>r,ty=Object.keys(D.bt).sort((a,b)=>D.b
  dlBlob(xlsx(sh),`ecopunto-informe-anual-${y}.xlsx`);toast("✓ Excel descargado")}
 
 /* v50 · código LER de una entrega: el que pone el documento o, si no lo pone, el habitual de ese residuo */
-const anLer=g=>g.l||(typeof cpLer==="function"?cpLer(g.t):"");
+const anLer=g=>lerCod(g.l)||g.l||cpLer(g.t,new Date(g.f).getTime());
 function anPDF(y){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>anPDF(y));return}
  const D=anData(y),d=new J({unit:"mm",format:"a4"}),W=210,M=16,CW=178,ON=orgName();let yy=0;
  const tx=(t,x,y,sz,b,c,al)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz);d.setTextColor(...(c||[20,30,24]));d.text(String(t),x,y,al?{align:al}:undefined)};

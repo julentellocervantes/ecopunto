@@ -63,9 +63,47 @@ neumaticos:{n:"Neumáticos usados",e:"🛞",c:"#3F474C",cont:"Zona de neumático
 sanitario:{n:"Residuos sanitarios",e:"💉",c:"#C7A008",cont:"Contenedor rígido de residuos sanitarios",f:"Mensual",r:"Responsable de la consulta",d:"Gestor autorizado de residuos sanitarios",t:"Agujas y cuchillas, siempre en el contenedor rígido y sin volver a ponerles el capuchón. Los plazos de recogida dependen de cada comunidad autónoma.",k:["aguja","jeringuilla","jeringa","bisturi","lanceta","gasa","gasas","gasa con sangre","algodon con sangre","vendaje","venda","amalgama","amalgama dental","vacuna","vial","cateter","sonda","aguja de tatuaje","aguja de acupuntura","residuo sanitario","material punzante"]},
 escombros:{n:"Escombros y restos de obra",e:"🧱",c:"#9A6B4F",cont:"Punto limpio",f:"Según necesidad",r:"Mantenimiento",d:"Punto limpio (pequeñas cantidades) o gestor de residuos de construcción",t:"Nunca al contenedor gris ni al de envases. Si son muchos, la empresa de obras debe gestionarlos.",k:["escombro","escombros","ladrillo","azulejo","baldosa","yeso","cemento","restos de obra","placa de pladur","pladur","teja","marmol"]},
 resto:{n:"Resto",e:"🗑️",c:"#5E6366",cont:"Contenedor gris",f:"Diaria",r:"Limpieza",d:"Contenedor gris",t:"Es el último recurso: antes de tirar, comprueba si es reciclable.",k:["servilleta","chicle","panuelo","panuelo usado","colilla","polvo","panal","servilleta usada","bolsa de aspiradora","boligrafo","boli","rotulador","lapiz","goma de borrar","grapa","clip","cinta adhesiva","celo","papel sucio","servilleta de papel"]}};
+/* v50 · Residuos con su propio código LER (Lista Europea de Residuos)
+   Un taller, una imprenta o una fábrica no pueden meter el aceite de motor, los filtros y los trapos en «Productos
+   químicos»: cada uno va en su bidón, con su plazo de seis meses y su documento. La clave es «ler» y las seis cifras, así
+   que el servidor acepta cualquiera sin conocer la lista. Los doce de aquí los activan el alta (NEG, en 58) o Ajustes;
+   los demás los añade cada organización por su código (64-residuos-ler.js) y viajan en CFG.mis.
+   o: destino habitual (ESGD, en 23) · dn: kg por litro · u: medidas sin báscula. SUPOSICIÓN: una batería de turismo pesa
+   15 kg y un filtro, medio kilo · kx: palabras que solo valen si el tipo general (el primero) no está activo: en un
+   taller, «aceite» a secas es el del motor, no el de freír */
+const LERT={
+"130208":{n:"Aceite de motor usado",e:"🛢️",c:"#8A6A12",cont:"Bidón de aceite usado",t:"Al bidón, sin mezclar con disolvente, anticongelante ni agua. Bajo techo y sobre una bandeja que recoja los derrames.",o:"rec",dn:.9,u:[["Garrafa 5 L",4.5],["Bidón 200 L",180]],k:["aceite de motor","aceite de motor usado","aceite lubricante","aceite industrial","aceite hidraulico","aceite de maquina","aceite de caja de cambios","aceite de transmision","valvulina","bidon de aceite"],kx:["aceite",["aceite","aceite usado"]]},
+"160107":{n:"Filtros de aceite",e:"🌀",c:"#6C7A3A",cont:"Bidón de filtros",t:"Déjalos escurrir sobre el bidón de aceite y guárdalos en el suyo, con tapa.",o:"rec",dn:.5,u:[["Filtro",.5],["Bidón 60 L",30]],k:["filtro de aceite","filtro de aceite de motor","filtro usado"]},
+"160601":{n:"Baterías de plomo",e:"🪫",c:"#7D2E2E",cont:"Cubeta de baterías",t:"De pie, bajo techo y en una cubeta que aguante el ácido. Quien os vende la nueva suele llevarse la vieja.",o:"rec",dn:1.5,u:[["Batería de coche",15]],k:["bateria de coche","bateria de moto","bateria de camion","bateria de plomo","bateria de carretilla","bateria de arranque"],kx:["pilas",["bateria","bateria usada"]]},
+"160113":{n:"Líquido de frenos",e:"🧴",c:"#B5541F",cont:"Garrafa de líquido de frenos",t:"En su propia garrafa: si cae en el bidón de aceite, lo estropea entero.",o:"eli",dn:1,u:[["Garrafa 5 L",5],["Bidón 25 L",25]],k:["liquido de frenos","liquido de embrague"]},
+"160114":{n:"Anticongelante",e:"🧊",c:"#1D8A99",cont:"Garrafa de anticongelante",t:"En su garrafa y nunca por el desagüe: es tóxico.",o:"eli",dn:1,u:[["Garrafa 5 L",5],["Bidón 25 L",25]],k:["anticongelante","liquido refrigerante","refrigerante","refrigerante de motor"]},
+"150202":{n:"Trapos y absorbentes sucios",e:"🧻",c:"#9C5A7B",cont:"Bidón de trapos, con tapa",t:"Trapos, papel y sepiolita manchados de aceite o disolvente. Aparte de la basura y con tapa: pueden arder.",o:"eli",dn:.2,u:[["Bolsa 30 L",6],["Bidón 60 L",12]],k:["trapo con aceite","trapos con aceite","trapo sucio de grasa","trapos sucios de grasa","trapo con grasa","trapos con grasa","trapo con disolvente","trapos sucios","absorbente","absorbente contaminado","sepiolita","papel con aceite"],kx:["textil",["trapo","trapos"]]},
+"150110":{n:"Envases contaminados",e:"🪣",c:"#C7502E",cont:"Zona de envases contaminados",t:"Latas de pintura, garrafas de aceite y botes de producto, aunque parezcan vacíos. Con su tapón y sin aplastar.",o:"eli",dn:.05,u:[["Bolsa 30 L",1.5],["Saco 100 L",5]],k:["envase contaminado","lata de pintura","bote de pintura","botes de pintura","bidon","bidon vacio","bidon de disolvente","garrafa de aceite","bote de disolvente","bidon de aceite vacio"]},
+"140603":{n:"Disolventes",e:"⚗️",c:"#7A4FB5",cont:"Bidón de disolvente",t:"En su bidón, cerrado y lejos de chispas y calor. Muchos gestores lo destilan y se vuelve a usar.",o:"rec",dn:.85,u:[["Garrafa 5 L",4.3],["Bidón 25 L",21]],k:["disolvente","aguarras","acetona","desengrasante","alcohol isopropilico"]},
+"080111":{n:"Restos de pintura y barniz",e:"🎨",c:"#3E7CB1",cont:"Bidón de restos de pintura",t:"Solo lo líquido o pastoso. La lata vacía va con los envases contaminados.",o:"eli",dn:1.2,u:[["Bidón 25 L",30]],k:["pintura","barniz","resto de pintura","restos de pintura","esmalte","imprimacion","decapante"]},
+"120109":{n:"Taladrina",e:"💧",c:"#2F8F7B",cont:"Bidón de taladrina",t:"Nunca por el desagüe. Si se le quita a menudo el aceite que flota, dura más y sale menos residuo.",o:"eli",dn:1,u:[["Bidón 25 L",25],["Bidón 200 L",200]],k:["taladrina","aceite de corte","fluido de corte","liquido de corte"]},
+"160504":{n:"Aerosoles",e:"💨",c:"#A3324A",cont:"Bidón de aerosoles",t:"Sin agujerear y lejos del calor, aunque parezcan vacíos.",o:"eli",dn:.15,u:[["Bote",.1],["Bidón 60 L",9]],k:["aerosol","spray","bote de spray","spray de pintura","limpiafrenos"]},
+"080312":{n:"Restos de tinta",e:"🖌️",c:"#35507A",cont:"Bidón de tinta",t:"Sin mezclar con agua ni con el disolvente de limpiar las máquinas.",o:"eli",dn:1,u:[["Garrafa 5 L",5],["Bidón 25 L",25]],k:["tinta de imprenta","tinta de offset","restos de tinta","tinta"]}};
+/* LERD: los que conoce este dispositivo, {c:"16 01 07*",p:peligroso,…}. Cada tabla de la app (plazos, destinos, densidades…)
+   dice con lerEach cómo aprende un residuo nuevo, venga de aquí o lo añada la organización con la app abierta */
+const LERD={},LERF=[],lerEach=f=>{LERF.push(f);Object.keys(LERD).forEach(k=>f(k,LERD[k]))};
+const LERC=["#B23A48","#5B6B8C","#7A6A3A","#4E7D6B","#8C4F7A","#A0622D"];
+/* Apunta un residuo por su código, sin activarlo. x: nombre y si es peligroso, cuando no es de los doce de arriba */
+function lerReg(c,x){c=String(c||"").replace(/\D/g,"");const k="ler"+c,b=LERT[c],d=b||x;if(c.length!==6||!d||!d.n)return"";if(T[k])return k;
+ const p=b||d.p?1:0,n=String(d.n).trim().slice(0,60),r=T.resto;delete T.resto;
+ T[k]=b?{n,e:b.e,c:b.c,cont:b.cont,f:"Según necesidad",r:"Taller",d:"Gestor autorizado de residuos peligrosos",t:b.t,k:b.k}:
+  {n,e:p?"⚠️":"📦",c:LERC[+c%LERC.length],cont:p?"Zona de residuos peligrosos":"Contenedor propio",f:"Según necesidad",r:"Mantenimiento",d:p?"Gestor autorizado de residuos peligrosos":"Gestor autorizado",
+   t:p?"Cerrado, con su etiqueta y bajo techo. Como máximo, seis meses desde que se empieza a guardar.":"Guardadlo como pida vuestro gestor y apuntad cada entrega con su documento.",k:[norm(n)]};
+ T.resto=r;LERD[k]={c:c.slice(0,2)+" "+c.slice(2,4)+" "+c.slice(4)+(p?"*":""),p,o:b?b.o:["rec","val"].includes(d.o)?d.o:"eli",dn:b?b.dn:.3,u:b?b.u:[],kx:b&&b.kx||null,m:b?0:1};
+ LERF.forEach(f=>f(k,LERD[k]));return k}
+/* En este orden salen al anotar: primero, lo de cada día en un taller */
+["130208","160107","150202","150110","160601","160113","160114","140603","080111","120109","160504","080312"].forEach(c=>lerReg(c));
 const DEV=[["portatil","💻 Portátil",2],["sobremesa","🖥️ Sobremesa",2],["movil","📱 Móvil",2],["tablet","📲 Tablet",2],["disco","💾 Disco/SSD",2],["servidor","🗄️ Servidor/NAS",2],["consola","🎮 Consola",2],["smartwatch","⌚ Reloj smart",2],["camara","📷 Cámara/SD",2],["tv","📺 Smart TV",2],["router","📡 Router",1,"Restablece la configuración de fábrica para borrar claves wifi y credenciales."],["switch","🔀 Switch",1,"Restablece la configuración y borra las contraseñas de gestión."],["impresora","🖨️ Impresora",1,"Comprueba que no conserve documentos en su memoria interna."],["proyector","📽️ Proyector",1,"Comprueba que no guarde redes wifi ni cuentas."],["monitor","🔲 Monitor",0],["teclado","⌨️ Teclado/ratón",0],["sai","🔌 SAI/cargador",0],["placa","🧩 Placa/GPU/RAM",0],["cables","🔗 Cables/hub",0]];
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 const T0=JSON.parse(JSON.stringify(T));
+lerEach(k=>{if(T0[k])return;const r=T0.resto;delete T0.resto;T0[k]=JSON.parse(JSON.stringify(T[k]));T0.resto=r});
+/* Tipos opcionales: apagados salvo que la organización los active (alta, Ajustes o importando del gestor) */
+const EXTRA=["metal","madera","aceite","textil","voluminosos","animal","neumaticos","sanitario","escombros"];lerEach(k=>{if(!EXTRA.includes(k))EXTRA.push(k)});
 /* ---------- Organización configurable (centro educativo, empresa u oficina…) ---------- */
 const PRE={
  edu:{n:"Centro educativo",gL:"Clase",gP:"clases",lu:"Un centro más limpio, entre todos",tag:"",
@@ -77,13 +115,16 @@ const PRE={
   tx:{papel:{r:"Limpieza"},envases:{r:"Limpieza"},vidrio:{r:"Limpieza"},organico:{r:"Limpieza"},pilas:{cont:"Bote de pilas",r:"Mantenimiento"},electronica:{cont:"Caja de aparatos (RAEE)",r:"Mantenimiento"},toner:{cont:"Caja junto a la impresora",r:"Administración"},bombillas:{r:"Mantenimiento"},quimicos:{cont:"Armario de limpieza cerrado",r:"Mantenimiento"}}},
  otr:{n:"Otro",gL:"Grupo",gP:"grupos",lu:"Menos residuos, entre todos",tag:"",zonas:["Zona 1","Zona 2","Zona 3"],grupos:["Grupo 1","Grupo 2","Grupo 3"],tx:{}},
 };
-function defCfg(k){const p=PRE[k];return{v:1,tp:k,nombre:"",tag:p.tag,gL:p.gL,gP:p.gP,lu:p.lu,zonas:p.zonas.slice(),grupos:p.grupos.slice(),off:[],tx:JSON.parse(JSON.stringify(p.tx)),cal:{},fac:{},bins:[],base:"",logo:"",logoR:1,pin:"",ex:[],sec:"",neg:"",dias:0}}
+function defCfg(k){const p=PRE[k];return{v:1,tp:k,nombre:"",tag:p.tag,gL:p.gL,gP:p.gP,lu:p.lu,zonas:p.zonas.slice(),grupos:p.grupos.slice(),off:[],tx:JSON.parse(JSON.stringify(p.tx)),cal:{},fac:{},bins:[],base:"",logo:"",logoR:1,pin:"",ex:[],sec:"",neg:"",dias:0,mis:[]}}
+/* Residuos que la organización ha añadido por su código LER: {c:"120118",n:"Lodos de rectificado",p:1,o:"eli"} */
+const misFix=a=>(Array.isArray(a)?a:[]).map(m=>m&&/^\d{6}$/.test(m.c||"")&&!LERT[m.c]&&String(m.n||"").trim()?{c:m.c,n:String(m.n).trim().slice(0,60),p:m.p?1:0,o:["rec","val","eli"].includes(m.o)?m.o:""}:null).filter((m,i,L)=>m&&L.findIndex(x=>x&&x.c===m.c)===i).slice(0,30);
 function fixCfg(c){const d=defCfg("emp");if(!c||typeof c!=="object")return d;
  const o=d,str=(v,n,df)=>typeof v==="string"?v.trim().slice(0,n):df;
  o.nombre=str(c.nombre,80,"");o.tag=str(c.tag,12,d.tag);o.gL=str(c.gL,20,"")||d.gL;o.gP=str(c.gP,24,"")||d.gP;o.lu=str(c.lu,60,"")||d.lu;o.base=str(c.base,300,"");
  ["zonas","grupos"].forEach(k=>{const a=(Array.isArray(c[k])?c[k]:[]).map(s=>String(s).trim().slice(0,80)).filter(Boolean).slice(0,60);if(a.length)o[k]=[...new Set(a)]});
- o.off=(Array.isArray(c.off)?c.off:[]).filter(k=>T[k]);if(o.off.length>=Object.keys(T).length-5)o.off=[];
- o.ex=(Array.isArray(c.ex)?c.ex:[]).filter(k=>["metal","madera","aceite","textil","voluminosos","animal","neumaticos","sanitario","escombros"].includes(k));o.sec=typeof c.sec==="string"&&/^[a-z]{1,12}$/.test(c.sec)?c.sec:"";o.neg=typeof c.neg==="string"&&/^[a-z]{1,16}$/.test(c.neg)?c.neg:"";o.dias=[5,6,7].includes(+c.dias)?+c.dias:0;
+ o.mis=misFix(c.mis);o.mis.forEach(m=>lerReg(m.c,m));
+ o.off=(Array.isArray(c.off)?c.off:[]).filter(k=>T[k]);o.ex=(Array.isArray(c.ex)?c.ex:[]).filter(k=>EXTRA.includes(k));
+ if(!o.ex.length&&Object.keys(T).every(k=>EXTRA.includes(k)||o.off.includes(k)))o.off=[];o.sec=typeof c.sec==="string"&&/^[a-z]{1,12}$/.test(c.sec)?c.sec:"";o.neg=typeof c.neg==="string"&&/^[a-z]{1,16}$/.test(c.neg)?c.neg:"";o.dias=[5,6,7].includes(+c.dias)?+c.dias:0;
  if(c.tx&&typeof c.tx==="object"){o.tx={};Object.keys(c.tx).forEach(k=>{if(!T[k]||!c.tx[k])return;const x={};["cont","r"].forEach(f=>{if(typeof c.tx[k][f]==="string"&&c.tx[k][f].trim())x[f]=c.tx[k][f].trim().slice(0,60)});if(Object.keys(x).length)o.tx[k]=x})}
  if(c.cal&&typeof c.cal==="object")Object.keys(c.cal).forEach(k=>{const n=+c.cal[k];if(T[k]&&n>0&&n<20)o.cal[k]=n});
  o.bins=(Array.isArray(c.bins)?c.bins:[]).filter(b=>b&&T[b.t]).slice(0,60).map(b=>({n:String(b.n||T[b.t].n).slice(0,40),z:String(b.z||"").slice(0,60),t:b.t,l:Math.min(1000,Math.max(1,+b.l||30)),k:Math.min(1000,Math.max(0,+b.k||0))}));
@@ -97,8 +138,6 @@ const ADM=[["Taller de hardware","Departamento de IT"],["Taller de informática"
 const AD=s=>EMP?ADM.reduce((a,[f,t])=>a.split(f).join(t),s):s;
 Object.values(T).forEach(t=>["cont","r","d","t"].forEach(f=>t[f]=AD(t[f])));
 Object.keys(CFG.tx).forEach(k=>{const x=CFG.tx[k];if(x.cont){T[k].cont=x.cont;T[k].d=x.cont}if(x.r)T[k].r=x.r});
-/* v48 · Tipos opcionales: apagados salvo que la organización los active (alta, Ajustes o importando del gestor) */
-const EXTRA=["metal","madera","aceite","textil","voluminosos","animal","neumaticos","sanitario","escombros"];
 const extOn=c=>[...new Set((Array.isArray(c.ex)?c.ex:[]).concat(c===CFG?S.get("ep_ext",[])||[]:[]))].filter(k=>EXTRA.includes(k));
 const tipoOn=(c,k)=>EXTRA.includes(k)?extOn(c).includes(k):!c.off.includes(k);
 let ZONAS=CFG.zonas.slice(),CLASES=CFG.grupos.slice();
@@ -110,14 +149,15 @@ let orgNom=()=>typeof ORG!=="undefined"&&ORG?ORG.name:CFG.nombre;
 /* ---------- Impacto climático: kg de CO2 equivalente evitados por cada kg ----------
    Factores de reciclaje de EPA WARM v16 (dic. 2023), pasados de t CO2e/tonelada corta a kg/kg (÷0,907).
    Los marcados como estimación no tienen factor directo. Se pueden cambiar en Ajustes. */
-const FAC0={papel:3.9,envases:1.9,vidrio:0.3,organico:0.2,pilas:0,electronica:1,toner:1,bombillas:0.3,quimicos:0,metal:2,madera:0,aceite:0,textil:0,voluminosos:0,animal:0,neumaticos:0,sanitario:0,escombros:0,resto:0,reuso:20};
-const FAC=Object.assign({},FAC0);Object.keys(CFG.fac).forEach(k=>{const v=Number(CFG.fac[k]);if(k in FAC0&&v>=0&&v<1000)FAC[k]=v});
+const FAC0={papel:3.9,envases:1.9,vidrio:0.3,organico:0.2,pilas:0,electronica:1,toner:1,bombillas:0.3,quimicos:0,metal:2,madera:0,aceite:0,textil:0,voluminosos:0,animal:0,neumaticos:0,sanitario:0,escombros:0,resto:0,reuso:20};lerEach(k=>{if(!(k in FAC0))FAC0[k]=0});
+const FAC=Object.assign({},FAC0);Object.keys(CFG.fac).forEach(k=>{const v=Number(CFG.fac[k]);if(k in FAC0&&v>=0&&v<1000)FAC[k]=v});lerEach(k=>{if(!(k in FAC))FAC[k]=+CFG.fac[k]||0});
 const FNOTE={papel:"EPA WARM, papel mezclado",envases:"estimación: 90 % plásticos (1,0) y 10 % latas de aluminio (10,1)",vidrio:"EPA WARM, vidrio",organico:"EPA WARM, compostaje de restos de comida",pilas:"sin factor de CO2: su beneficio es evitar metales tóxicos",electronica:"EPA WARM, electrónica mezclada reciclada",toner:"estimación: como plásticos mezclados",bombillas:"estimación: como vidrio",quimicos:"sin factor de CO2: su beneficio es evitar contaminación",metal:"EPA WARM, latas de acero (prudente: el aluminio y el cobre evitan más)",madera:"sin factor de CO2 en la app",aceite:"sin factor de CO2 en la app",textil:"sin factor de CO2 en la app",voluminosos:"sin factor de CO2 en la app",animal:"sin factor de CO2 en la app",escombros:"sin factor de CO2 en la app",neumaticos:"sin factor de CO2 en la app",sanitario:"sin factor de CO2: su beneficio es evitar contagios",resto:"no se recicla, no evita CO2",reuso:"estimación prudente: fabricar un portátil nuevo emite unos 200-300 kg de CO2e, más de 100 kg por kilo; se cuenta solo una quinta parte porque no todo equipo reutilizado evita comprar otro"};
+lerEach((k,d)=>{FNOTE[k]=d.p?"sin factor de CO2: su beneficio es evitar contaminación":"sin factor de CO2 en la app"});
 const FNAME=k=>k==="reuso"?"Electrónica reutilizada o reparada":T[k].n;
 const co2=r=>r.kg*(r.tipo==="electronica"&&r.reuse?FAC.reuso:(FAC[r.tipo]||0));
 const EQV=[["🚗","km en coche",0.15,"un coche medio emite unos 150 g de CO2 por km"],["🌳","árboles absorbiendo CO2 durante un año",22,"un árbol adulto absorbe unos 22 kg de CO2 al año"]];const TON=Object.keys(T).filter(k=>tipoOn(CFG,k));
 /* Para las entregas al gestor se puede elegir cualquier tipo; al usarlo, se activa (57-arreglos.js) */
-const GTON=()=>TON.concat(EXTRA.filter(k=>!TON.includes(k)));
+const GTON=()=>TON.concat(Object.keys(T).filter(k=>!TON.includes(k)));
 const EJ=["lata de refresco","cápsula de café","pila","portátil viejo","bombilla","pañuelo usado"];
 
 /* ---------- Clasificador v2: catálogo ampliable + búsqueda tolerante ---------- */
@@ -163,7 +203,7 @@ varios:{n:"Objetos de punto limpio",e:"♻️",c:"#2E7D6B",cont:"Punto limpio",f
  ["papel",["guia telefonica","propaganda","flyer"]],["organico",["arroz","pasta cocida","alpiste","restos de poda y plantas"]],
  ["vidrio",["botella de sidra","botella de zumo de cristal","botella de champan"]],["resto",["tirita","papel fotografico","foto"]],
  ["voluminosos",["banera","libreria","puerta"]],["electronica",["calentador","televisor","termo electrico"]]]).forEach(([k,a])=>{const L=X[k]?X[k].k:T[k].k;a.forEach(w=>{if(!L.includes(w))L.push(w)})});
-const CAT=Object.assign({},T,X);
+const CAT=Object.assign({},T,X);lerEach(k=>{CAT[k]=T[k]});
 /* Palabras ambiguas: preguntamos en vez de adivinar */
 const AMB={
 cristal:{p:"¿Qué tipo de cristal es?",o:[["vidrio","🍾 Botella, tarro o frasco"],["cristal_plano","🪞 Vaso, ventana, espejo o plato"]]},
@@ -174,7 +214,9 @@ bote:{p:"¿De qué es el bote?",o:[["envases","🥫 Plástico o lata"],["vidrio"
 AMB["capsula de cafe"]=AMB["monodosis de cafe"]=AMB.capsula;
 let CUS=S.get("ep_kw_custom",[]);if(!Array.isArray(CUS))CUS=[];CUS=CUS.filter(x=>Array.isArray(x)&&CAT[x[1]]&&typeof x[0]==="string");
 let KWX=[];function buildKW(){KWX=[["capsula","envases"],["capsula de cafe","envases"],["monodosis de cafe","envases"]];/* v49 · En una carnicería, un hueso no es orgánico: si ese tipo está activo, manda; si no, no se usa */
- const an=TON.includes("animal"),ks=Object.keys(CAT).filter(id=>id!=="animal");if(an)ks.unshift("animal");ks.forEach(id=>CAT[id].k.forEach(k=>KWX.push([k,id])));CUS.forEach(([k,id])=>KWX.push([norm(k),id]))}buildKW();
+ /* v50 · Los residuos con código LER solo cuentan si la organización los usa; entonces mandan sobre «Productos químicos» */
+ const an=TON.includes("animal"),le=Object.keys(LERD).filter(id=>TON.includes(id)),ks=le.concat(Object.keys(CAT).filter(id=>id!=="animal"&&!LERD[id]));if(an)ks.unshift("animal");ks.forEach(id=>CAT[id].k.forEach(k=>KWX.push([k,id])));
+ le.forEach(id=>{const x=LERD[id].kx;if(x&&!TON.includes(x[0]))x[1].forEach(w=>KWX.unshift([w,id]))});CUS.forEach(([k,id])=>KWX.push([norm(k),id]))}buildKW();
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 
 /* v22 · El generador de PDF (356 KB) ya no se carga al abrir la app: se pide la primera vez que hace falta

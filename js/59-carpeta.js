@@ -28,7 +28,9 @@ const cpQuien=()=>cpA().q||((GES||[]).length?"gestor":"");
    y el textil de un hotel o una lavandería son tejidos (20 01 11), no ropa. */
 Object.defineProperty(ESG.papel,0,{configurable:true,enumerable:true,get:()=>["tienda","hosteleria","taller"].includes(CFG.sec)?"15 01 01":"20 01 01"});
 Object.defineProperty(ESG.textil,0,{configurable:true,enumerable:true,get:()=>["hotel","lavanderia","residencia"].includes(CFG.neg)?"20 01 11":"20 01 10"});
-const cpLer=k=>((GES||[]).find(g=>g.t===k&&g.l)||{}).l||(ESG[k]||[""])[0];
+/* ts: fecha de lo que se clasifica. Los códigos de pilas cambiaron el 9 de diciembre de 2026: antes de ese día vale el antiguo
+   y después no se arrastra el de una entrega vieja (LER_FUERA, en 64) */
+const cpLer=(k,ts)=>{const v=ts&&ts<PILAS26,g=(GES||[]).find(g=>g.t===k&&g.l&&(v||!LER_FUERA[g.l.replace(/\D/g,"")]));return g?lerCod(g.l)||g.l:esgLer(k,v?ts:Infinity)};
 /* Gestores: los de las entregas y los apuntados a mano, con su autorización y el fin del contrato */
 function cpGestores(){const m=new Map(),gs=cpA().gs||{},add=(n,g)=>{n=String(n||"").trim();if(!n)return;const k=norm(n);if(!m.has(k))m.set(k,{k,n,kg:0,e:0,a:"",v:""});if(g){const x=m.get(k);x.kg+=g.kg;x.e++}};
  (GES||[]).forEach(g=>add(g.g,g));Object.values(gs).forEach(x=>add(x.n));
@@ -174,8 +176,8 @@ function cpDesPdf(D){const o=cpDoc("ECOPUNTO · LEY 1/2025",orgName(),`Plan de p
 /* ---------- 2. Descargar la carpeta ---------- */
 function cpXlsx(){const R=recs.slice().sort((a,b)=>b.ts-a.ts),y=new Date().getFullYear(),tn=k=>T[k]?T[k].n:k,sh=[];
  const sd=XS.sedes.length>1,S1=sd?["Sede"]:[],sz=r=>sd?[(sedeOf(r.zona)||{}).n||""]:[],sg=g=>sd?[sdNom(g.s)]:[];
- sh.push({n:"Recogidas",h:[0],w:[12,...(sd?[20]:[]),26,12,10,24,24,12],rows:[["Fecha",...S1,"Residuo","Código LER","Kg",GL,"Zona","Medición"],...R.map(r=>[isoD(r.ts),...sz(r),tn(r.tipo),cpLer(r.tipo),r.kg,r.clase||"",zonaC(r.zona||""),r.est?"Estimado":"Báscula"])]});
- sh.push({n:"Entregas al gestor",h:[0],w:[12,...(sd?[20]:[]),26,12,10,30,20,18,30],rows:[["Fecha",...S1,"Residuo","Código LER","Kg","Gestor","N.º de documento","Autorización","Observaciones"],...(GES||[]).map(g=>[g.f,...sg(g),tn(g.t),g.l||cpLer(g.t),g.kg,g.g,g.n||"Falta",(cpGestores().find(x=>x.k===norm(g.g))||{}).a||"",g.o||""])]});
+ sh.push({n:"Recogidas",h:[0],w:[12,...(sd?[20]:[]),26,12,10,24,24,12],rows:[["Fecha",...S1,"Residuo","Código LER","Kg",GL,"Zona","Medición"],...R.map(r=>[isoD(r.ts),...sz(r),tn(r.tipo),cpLer(r.tipo,r.ts),r.kg,r.clase||"",zonaC(r.zona||""),r.est?"Estimado":"Báscula"])]});
+ sh.push({n:"Entregas al gestor",h:[0],w:[12,...(sd?[20]:[]),26,12,10,30,20,18,30],rows:[["Fecha",...S1,"Residuo","Código LER","Kg","Gestor","N.º de documento","Autorización","Observaciones"],...(GES||[]).map(g=>[g.f,...sg(g),tn(g.t),lerCod(g.l)||g.l||cpLer(g.t,new Date(g.f).getTime()),g.kg,g.g,g.n||"Falta",(cpGestores().find(x=>x.k===norm(g.g))||{}).a||"",g.o||""])]});
  sh.push({n:"Gestores",h:[0],w:[34,28,16,14,12],rows:[["Gestor","N.º de autorización o NIMA","Contrato hasta","Kg entregados","Entregas"],...cpGestores().map(g=>[g.n,g.a||"Falta",g.v||"",g.kg,g.e])]});
  sh.push({n:"Cuadre "+y,h:[0],w:[28,18,18,16,14],rows:[["Residuo","Anotado (kg)","Según el gestor (kg)","Diferencia (kg)","Diferencia"],...gCuadreData(y).map(x=>[tn(x.t),x.app,x.ges,x.ges-x.app,x.pc===null?"":{v:x.pc/100,s:3}])]});
  const I=typeof INV!=="undefined"?INV:[];if(I.length)sh.push({n:"Equipos",h:[0],w:[22,26,18,16,14,26],rows:[["Equipo","Modelo","N.º de serie","Borrado de datos","Salida","Destino"],...I.map(it=>[devOf(it.tipo)[1].replace(/^\S+\s/,""),it.mod||"",it.ser||"",it.bor?"Sí":needW(it)?"Pendiente":"No hace falta",it.sal?it.sal.fecha||"":"",it.sal?lab(SALS,it.sal.dest):""])]});
