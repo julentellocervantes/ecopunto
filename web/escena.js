@@ -44,7 +44,8 @@ readScroll();P=p;kick();
 /* La maqueta va debajo del texto en el móvil y a su derecha en el escritorio: el sitio que le queda cambia con el idioma,
    la letra y la pantalla, así que se mide. Si en el móvil no cabe algo que se entienda, la portada va sin ella antes que tapar el texto. */
 const txt=sec.querySelector(".x3-hero .x3-txt");let BT=0,DT=0;
-const mide=()=>{BT=txt.offsetTop+txt.offsetHeight;DT=txt.offsetLeft+txt.offsetWidth;const h=stick.clientHeight-BT-44;stick.style.setProperty("--hueco",Math.max(0,h)+"px");sec.classList.toggle("sinp",innerWidth<900&&h<130);kick()};
+const mide=()=>{const pie=()=>txt.offsetTop+txt.offsetHeight;sec.classList.remove("hay3");BT=pie();DT=txt.offsetLeft+txt.offsetWidth;const h=stick.clientHeight-BT-44,sin=innerWidth<900&&h<130;stick.style.setProperty("--hueco",Math.max(0,h)+"px");
+ sec.classList.toggle("sinp",sin);if(sin&&h>40){sec.classList.add("hay3");BT=pie()}kick()};
 mide();if("ResizeObserver" in window){const o=new ResizeObserver(mide);o.observe(txt);o.observe(stick)}
 
 /* ¿Hay tarjeta gráfica de verdad? */

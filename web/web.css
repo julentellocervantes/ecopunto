@@ -275,7 +275,7 @@ video{background:#E9EDE7}
  .x3-chip b{font-size:.9rem}.x3-chip span{font-size:.82rem}
  .x3-chip[data-at="ring"] span{font-size:1.6rem}
 }
-@media (max-width:560px){.x3-hero .ticks{display:none}.x3-hero .lead{font-size:1rem}}
+@media (max-width:560px){.x3-hero .lead{font-size:1rem}}
 
 /* ---------- Profundidad común de las tarjetas (web/profundidad.js) ----------
    --in: 1 = todavía al fondo e inclinada, 0 = en su sitio. --rx/--ry: inclinación hacia el ratón.
@@ -463,6 +463,10 @@ html{touch-action:manipulation}
  .x3-poster{width:min(calc(100% - 28px),calc(var(--hueco,calc(100svh - 580px))*1.6));right:auto}
  .x3.sinp .x3-poster{display:none}
 }
+/* En el móvil, debajo de los botones, lo que cuesta. Las otras dos razones salen cuando no cabe la maqueta, en vez de un hueco */
+@media (max-width:560px){.x3-hero .ticks{font-size:1rem;line-height:1.4}.x3-hero .ticks li+li{display:none}.x3.hay3 .x3-hero .ticks li+li{display:flex}}
+/* Tableta: que la cabecera quepa también en inglés */
+@media (min-width:761px) and (max-width:860px){.top nav{gap:0}.top nav a{padding-inline:9px}}
 
 /* Negocios: seis contenedores apoyados en el suelo, con la tapa que se abre al pasar */
 .sects{background:var(--paper);padding:clamp(48px,6vw,88px) var(--pad) 0;border-bottom:3px solid var(--ink)}

@@ -263,6 +263,20 @@ test.describe("Web", () => {
     await sinErrores(err);
   });
 
+  test("en el móvil la portada dice el precio sin bajar, y donde no cabe la maqueta no deja un hueco", async ({ page }, info) => {
+    test.skip(info.project.name !== "movil", "Solo móvil");
+    const razones = page.locator(".x3-hero .ticks li");
+    await page.setViewportSize({ width: 360, height: 740 }); await page.goto("/web/");
+    await expect(razones.first()).toContainText("29 €");
+    await expect(razones.first()).toBeInViewport();
+    await expect(page.locator(".x3-poster")).toBeHidden();
+    await expect(razones.last()).toBeInViewport();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator(".x3-poster")).toBeVisible();
+    await expect(razones.first()).toBeInViewport();
+    await expect(razones.last()).toBeHidden();
+  });
+
   test("los textos legales se leen: el título a la vista, su índice y la misma cabecera que la web", async ({ page }) => {
     const err = vigilar(page);
     for (const s of ["privacidad", "condiciones", "encargo-tratamiento", "accesibilidad"]) {
