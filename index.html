@@ -196,7 +196,7 @@
 <div class="field"><label for="sbk">Clave pública (publishable / anon)</label><input id="sbk" type="text" autocomplete="off" spellcheck="false" placeholder="sb_publishable_..."></div>
 <button class="btn ghost" id="sbs" type="button">Guardar conexión</button><p class="note">Solo hace falta una vez por dispositivo, o nunca si ya viene puesta en el archivo.</p></details>
 <details id="adm"><summary>Responsables</summary>
-<div id="admout" style="margin-top:10px"><div class="field"><label for="ae">Email</label><input id="ae" type="email" autocomplete="username"></div><div class="field"><label for="ap">Contraseña</label><input id="ap" type="password" autocomplete="current-password" minlength="8"></div><div class="row2"><button class="btn" id="ali" type="button">Entrar</button><button class="btn ghost" id="asu" type="button">Crear cuenta</button></div></div>
+<div id="admout" style="margin-top:10px"><div class="field"><label for="ae">Email</label><input id="ae" type="email" autocomplete="username"></div><div class="field"><label for="ap">Contraseña</label><input id="ap" type="password" autocomplete="current-password" minlength="8"></div><div class="row2"><button class="btn" id="ali" type="button">Entrar</button><button class="btn ghost" id="asu" type="button">Crear cuenta</button></div><button class="lnk" id="aol" type="button">He olvidado la contraseña</button></div>
 <div id="admin" hidden style="margin-top:10px"><p class="note" id="admwho"></p><a class="btn" id="admpanel" href="admin.html" style="margin:8px 0 12px">Abrir el panel de administración</a>
 <div id="admjoin" hidden class="field" style="margin-top:10px"><label for="aac">Código de responsable</label><div class="row2"><input id="aac" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"><button class="btn" id="aaj" type="button" style="margin:0;max-width:150px">Unirme</button></div><p class="note">Te lo da otro responsable de esta organización.</p></div>
 <div id="admcfg"><p class="lb" id="admh" style="margin:12px 0 8px;font-weight:800"></p>
@@ -322,8 +322,9 @@
 <div class="wc">
 <div class="wdots" aria-hidden="true"><i style="--b:var(--azul)"></i><i style="--b:var(--amar)"></i><i style="--b:var(--verde)"></i><i style="--b:var(--marron)"></i><i style="--b:var(--gris)"></i></div>
 <h1 class="wt" id="wt"><span class="e">Eco</span><span>Punto</span><span class="w2"></span></h1>
-<p class="wtag">Reciclaje medido para tu empresa u oficina: dónde va cada cosa, cuántos kilos se recogen, qué pasa con cada equipo y cuánto CO2 os ahorráis entre todos.</p>
+<p class="wtag">EcoPunto anota lo que separáis y lo que se lleva el gestor, y lo guarda en una carpeta lista para la inspección, la auditoría o el cliente que pregunta.</p>
 <button class="btn" id="enter2" type="button">Empezar con mi organización</button>
+<button class="btn ghost" id="wcu" type="button">Ya tenemos cuenta</button>
 <button class="btn ghost" id="wdemo" type="button">Ver una demo con datos de ejemplo</button>
 <button class="lnk" id="enter" type="button">Solo quiero saber dónde va cada cosa</button>
 </div>
@@ -390,6 +391,7 @@
 <script src="js/58-comercios.js"></script>
 <script src="js/59-carpeta.js"></script>
 <script src="js/60-decidir.js"></script>
+<script src="js/61-cuenta.js"></script>
 <script src="js/22-idiomas.js"></script>
 </body>
 </html>

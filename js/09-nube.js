@@ -1,5 +1,7 @@
 /* ---------- Datos compartidos (Supabase) ---------- */
 let sb=null,ORG=null,syncOff=false,pulling=null;
+/* Lo que trae el enlace de un correo de la cuenta (confirmar, contraseña nueva o caducado): supabase-js lo borra al leerlo */
+const CU_HASH=location.hash;
 const cloud=()=>!!(sb&&ORG);
 const sbCfg=()=>{const c=S.get("ep_sb",null);return c&&c.url&&c.key?c:{url:SB_URL,key:SB_KEY}};
 const Q=()=>S.get("ep_q",[]),setQ=q=>S.set("ep_q",q);

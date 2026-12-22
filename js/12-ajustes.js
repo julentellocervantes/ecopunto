@@ -94,6 +94,8 @@ function obCfg(){const tp=OB.tp,c=fixCfg(JSON.parse(JSON.stringify(tp===CFG.tp?C
  c.logo=OB.logo||"";c.logoR=OB.logoR||1;if(tp!==CFG.tp)c.lu=PRE[tp].lu;return c}
 function obSave(){const c=obCfg(),g=parseFloat($("#obg").value),pe=Math.round(parseFloat($("#obpe").value));if(pe>0&&pe<1e5){BIZ.pers=pe;S.set("ep_biz",BIZ)}S.set("ep_cfg",c);if(g>0&&g<100000)S.set("ep_goal",g);S.set("ep_seen",1);
  const r=S.get("ep_recs",[]);if(Array.isArray(r))S.set("ep_recs",r.filter(x=>String(x.id)[0]!=="s"));S.set("ep_meta",{centro:c.nombre,autores:""});return c}
+/* Lo que pide el servidor para crear la organización */
+function obOrg(){const c=obCfg();return{p_name:c.nombre,p_kind:{edu:"centro",emp:"empresa",otr:"otro"}[c.tp]||"otro",p_group_label:c.gL,p_group_plural:cap(c.gP),p_groups:lines($("#obgr").value),p_zones:lines($("#obz").value),p_goal:parseFloat($("#obg").value)||60,p_authors:""}}
 function obDone(msg){try{sessionStorage.setItem("ep_skip",msg||"1")}catch(e){}location.reload()}
 $("#obf").onclick=()=>{if(OB.st===0&&!$("#obn").value.trim()){toast("Escribe el nombre de tu organización");$("#obn").focus();return}
  if(OB.st===1&&(!lines($("#obgr").value).length||!lines($("#obz").value).length)){toast("Pon al menos un grupo y una zona");return}
@@ -101,14 +103,15 @@ $("#obf").onclick=()=>{if(OB.st===0&&!$("#obn").value.trim()){toast("Escribe el 
 $("#obb").onclick=()=>{if(OB.st>0)obGo(OB.st-1)};$("#obx").onclick=()=>{$("#onb").hidden=true};
 $("#obcr").onclick=async()=>{const email=$("#obe").value.trim(),password=$("#obp").value,m=$("#obm");if(!/^\S+@\S+\.\S+$/.test(email)||password.length<8){m.textContent="Escribe un email válido y una contraseña de 8 caracteres o más.";return}
  const b=$("#obcr");b.disabled=true;m.textContent="Creando…";
- try{let {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:defBase()||undefined}});
-  if(error&&/already|registered|exists/i.test(error.message||"")){({data,error}=await sb.auth.signInWithPassword({email,password}))}
+ try{let {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:defBase()||undefined,data:{alta:obOrg()}}});
+  /* Con una cuenta que ya existe no llega ningún correo: el servidor devuelve un usuario sin identidades */
+  if((error&&/already|registered|exists/i.test(error.message||""))||(!error&&!data.session&&data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)){({data,error}=await sb.auth.signInWithPassword({email,password}));
+   if(error&&/invalid login/i.test(error.message||"")){m.innerHTML='<span>Ya hay una cuenta con ese correo, y esa no es su contraseña.</span> <button type="button" class="lnk" id="obol">He olvidado la contraseña</button>';$("#obol").onclick=()=>{$("#onb").hidden=true;cuOlvido(email)};return}}
   if(error){m.textContent=errMsg(error);if(typeof obFallo==="function")obFallo(error,email);return}
-  if(!data.session){const c=obSave();m.textContent="Te he enviado un correo para confirmar la cuenta. Confírmalo, vuelve aquí y entra en Ajustes › Organización › Responsables para crear «"+c.nombre+"».";$("#obl").hidden=false;$("#obl").textContent="Entendido, seguir en este dispositivo";return}
-  const c=obCfg(),grp=lines($("#obgr").value),zn=lines($("#obz").value),kind={edu:"centro",emp:"empresa",otr:"otro"}[c.tp]||"otro";
-  const r=await sb.rpc("ep_create_org",{p_name:c.nombre,p_kind:kind,p_group_label:c.gL,p_group_plural:cap(c.gP),p_groups:grp,p_zones:zn,p_goal:parseFloat($("#obg").value)||60,p_authors:""});
+  if(!data.session){obSave();S.set("ep_alta",{e:email,f:isoD()});m.textContent="Te hemos enviado un correo. Al abrir su enlace, la organización se crea sola y podrás invitar al equipo. Mientras tanto, puedes anotar en este dispositivo: esos registros se podrán subir después.";$("#obl").hidden=false;$("#obl").textContent="Entendido, seguir en este dispositivo";return}
+  const r=await sb.rpc("ep_create_org",obOrg());
   if(r.error){m.textContent=errMsg(r.error);return}
-  obSave();S.set("ep_org",r.data.code);S.set("ep_orgc_"+r.data.code,Object.assign({},r.data,{admin_code:null}));obDone("org:"+r.data.code)}
+  obSave();S.set("ep_org",r.data.code);S.set("ep_orgc_"+r.data.code,Object.assign({},r.data,{admin_code:null}));try{sessionStorage.setItem("ep_lista",r.data.code)}catch(e){}obDone("org:"+r.data.code)}
  catch(e){m.textContent="No he podido conectar con el servidor. Prueba de nuevo o sigue solo en este dispositivo.";$("#obl").hidden=false}finally{b.disabled=false}};
 $("#objb").onclick=async()=>{const code=$("#obj").value.trim().toUpperCase();if(!code)return;const {data,error}=await sb.rpc("ep_org",{p_code:code});if(error){$("#obm").textContent=errMsg(error);return}
  S.set("ep_seen",1);S.set("ep_org",data.code);S.set("ep_orgc_"+data.code,Object.assign({},data,{admin_code:null}));const r=S.get("ep_recs",[]);if(Array.isArray(r))S.set("ep_recs",r.filter(x=>String(x.id)[0]!=="s"));if(!S.get("ep_cfg",null)||/\(demo\)$/.test(CFG.nombre)){const c=defCfg({centro:"edu",empresa:"emp",oficina:"emp"}[data.kind]||"otr");c.nombre=data.name;S.set("ep_cfg",c)}obDone("join:"+data.code)};

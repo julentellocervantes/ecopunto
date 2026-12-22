@@ -1,0 +1,60 @@
+// Servidor de mentira para probar las cuentas y la organización compartida sin tocar Supabase.
+// Guarda lo que la app pide (cuentas, organizaciones y llamadas) y responde como el de verdad.
+const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url");
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+
+async function nubeFalsa(context, { cuentas = [], orgs = [], correo = true, falla = {} } = {}) {
+  const N = { cuentas: {}, orgs: orgs.map((o, i) => ({ kind: "empresa", group_label: "Departamento", group_plural: "Departamentos", groups: ["Cocina", "Sala"], zones: ["Planta baja"], goal: 60, authors: "", duenos: [], ...o })), llamadas: [], correos: [] };
+  const alta = (email, password, meta = {}, confirmada = true) => (N.cuentas[email] = { password, confirmada, user: { id: "u-" + email, aud: "authenticated", role: "authenticated", email, user_metadata: { ...meta }, app_metadata: {}, identities: [{ id: "i-" + email, provider: "email" }], created_at: new Date().toISOString() } });
+  cuentas.forEach(c => alta(c.email, c.password, c.meta));
+  const sesion = u => { const exp = Math.floor(Date.now() / 1000) + 3600; return { access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: u.id, email: u.email, exp, aud: "authenticated", role: "authenticated" })}.firma`, token_type: "bearer", expires_in: 3600, expires_at: exp, refresh_token: "r-" + u.email, user: u }; };
+  const quien = req => { try { const t = (req.headers().authorization || "").split(" ")[1].split(".")[1]; return N.cuentas[JSON.parse(Buffer.from(t, "base64url")).email] || null; } catch (e) { return null; } };
+  /** El enlace que llegaría por correo */
+  N.enlace = (email, type = "signup") => { const c = N.cuentas[email]; c.confirmada = true; const s = sesion(c.user); return `/index.html#access_token=${s.access_token}&expires_at=${s.expires_at}&expires_in=3600&refresh_token=${s.refresh_token}&token_type=bearer&type=${type}`; };
+  N.pedidas = fn => N.llamadas.filter(x => x.fn === fn).map(x => x.datos);
+
+  const auth = (ruta, datos, req) => {
+    if (ruta === "signup") {
+      if (falla.signup) return [falla.signup.status || 400, falla.signup];
+      if (N.cuentas[datos.email]) return [200, { ...N.cuentas[datos.email].user, identities: [], user_metadata: {} }];
+      const c = alta(datos.email, datos.password, datos.data, !correo); if (correo) { N.correos.push({ a: datos.email, tipo: "signup" }); return [200, c.user]; } return [200, sesion(c.user)];
+    }
+    if (ruta === "token") {
+      const c = datos.refresh_token ? N.cuentas[datos.refresh_token.slice(2)] : N.cuentas[datos.email];
+      if (!c || (!datos.refresh_token && c.password !== datos.password)) return [400, { code: 400, error_code: "invalid_credentials", msg: "Invalid login credentials" }];
+      if (!c.confirmada) return [400, { code: 400, error_code: "email_not_confirmed", msg: "Email not confirmed" }];
+      return [200, sesion(c.user)];
+    }
+    if (ruta === "user") {
+      const c = quien(req); if (!c) return [401, { msg: "invalid JWT" }];
+      if (req.method() === "PUT") { if (datos.password) c.password = datos.password; if (datos.data) for (const [k, v] of Object.entries(datos.data)) if (v === null) delete c.user.user_metadata[k]; else c.user.user_metadata[k] = v; }
+      return [200, c.user];
+    }
+    if (ruta === "recover" || ruta === "resend") { N.correos.push({ a: datos.email, tipo: ruta === "recover" ? "recovery" : datos.type }); return [200, {}]; }
+    return [200, {}];
+  };
+  const rpc = (fn, d, req) => {
+    const c = quien(req);
+    if (falla[fn]) return [falla[fn].status || 400, falla[fn]];
+    if (fn === "ep_my_orgs") return [200, N.orgs.filter(o => c && o.duenos.includes(c.user.email)).map(o => ({ code: o.code, name: o.name }))];
+    if (fn === "ep_create_org") {
+      if (!c) return [401, { code: "42501", message: "Hace falta iniciar sesión" }];
+      const o = { code: "K7P" + (3 + N.orgs.length) + "QX", name: d.p_name, kind: d.p_kind, group_label: d.p_group_label, group_plural: d.p_group_plural, groups: d.p_groups, zones: d.p_zones, goal: d.p_goal, authors: "", duenos: [c.user.email] };
+      N.orgs.push(o); return [200, { ...o, duenos: undefined, is_admin: true, admin_code: "ADMIN234" }];
+    }
+    if (fn === "ep_org") { const o = N.orgs.find(x => x.code === String(d.p_code || "").toUpperCase()); if (!o) return [400, { code: "P0001", message: "No existe ninguna organización con ese código" }]; return [200, { ...o, duenos: undefined, is_admin: !!c && o.duenos.includes(c.user.email) }]; }
+    if (fn === "ep_role") return [200, { role: c && N.orgs.some(o => o.code === d.p_code && o.duenos.includes(c.user.email)) ? "responsable" : "equipo" }];
+    if (fn === "ep_import") return [200, { nuevos: d.p_items.length, repetidos: 0, descartados: 0 }];
+    if (fn === "ep_demo_request") return [200, null];
+    return [200, []];
+  };
+  await context.route("https://*.supabase.co/**", async r => {
+    const req = r.request(), u = new URL(req.url()); let datos = {}; try { datos = JSON.parse(req.postData() || "{}"); } catch (e) {}
+    const m = u.pathname.match(/^\/(auth|rest)\/v1\/(?:rpc\/)?([\w-]+)/); if (!m) return r.fulfill({ status: 404, headers: CORS, body: "" });
+    N.llamadas.push({ fn: m[2], datos, metodo: req.method() });
+    const [status, json] = m[1] === "auth" ? auth(m[2], datos, req) : rpc(m[2], datos, req);
+    await r.fulfill({ status, headers: CORS, contentType: "application/json", body: JSON.stringify(json === undefined ? null : json) });
+  });
+  return N;
+}
+module.exports = { nubeFalsa };

@@ -127,11 +127,13 @@ function spGo(id,el,skip){const x=SP.list.find(y=>y.id===id);if(!x)return;SP.go(
  spWipe(spCol(x),spInfo(x).n,el,()=>{location.hash="";location.reload()})}
 function spNew(el){const ex=SP.list.find(x=>x.k==="org"&&!SP.peek(x.id,"ep_cfg")&&!SP.peek(x.id,"ep_org")&&x.id!=="demo"),id=ex?ex.id:SP.newId();if(!ex)SP.add({id,k:"org",n:"Nueva organización"});spGo(id,el,"onb")}
 async function spJoin(){const code=$("#spjc").value.trim().toUpperCase();if(!code)return;if(!sb){toast("Esta copia de la app no tiene servidor para compartir datos");return}
- const {data,error}=await sb.rpc("ep_org",{p_code:code});if(error){toast(errMsg(error));return}
+ const {data,error}=await sb.rpc("ep_org",{p_code:code});if(error){toast(errMsg(error));return}spEntra(data,$("#spjb"))}
+/* Pone una organización compartida en su propio espacio y entra en ella */
+function spEntra(data,el,modo){
  let x=SP.list.find(y=>y.k==="org"&&String(SP.peek(y.id,"ep_org")||"").toUpperCase()===data.code);
  if(!x){const ex=SP.list.find(y=>y.k==="org"&&!SP.peek(y.id,"ep_cfg")&&!SP.peek(y.id,"ep_org")&&y.id!=="demo");x=ex||SP.add({id:SP.newId(),k:"org",n:data.name});
   const c=defCfg({centro:"edu",empresa:"emp",oficina:"emp"}[data.kind]||"otr");c.nombre=data.name;SP.put(x.id,"ep_cfg",c);SP.put(x.id,"ep_org",data.code);SP.put(x.id,"ep_meta",{centro:data.name,autores:""})}
- S.set("ep_orgc_"+data.code,Object.assign({},data,{admin_code:null}));SP.name(x.id,data.name);spGo(x.id,$("#spjb"),"join:"+data.code)}
+ S.set("ep_orgc_"+data.code,Object.assign({},data,{admin_code:null}));SP.name(x.id,data.name);spGo(x.id,el,(modo||"join")+":"+data.code)}
 
 $$(".brand").forEach(b=>b.onclick=()=>openSpm(b));
 $("#spdel").onclick=async e=>{const b=e.currentTarget;if(!b.dataset.sure){if(!(await askPin("Escribe el PIN para quitar este espacio.")))return;b.dataset.sure=1;b.textContent="Pulsa otra vez: se borran sus datos de este dispositivo";return}
