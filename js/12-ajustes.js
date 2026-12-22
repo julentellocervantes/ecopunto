@@ -88,7 +88,7 @@ $("#oblg").onchange=e=>{loadLogo(e.target.files[0]).then(([u,r])=>{OB.logo=u;OB.
 function obGo(i){OB.st=i;$$("[data-ob]").forEach(b=>b.hidden=+b.dataset.ob!==i);$$(".obst li").forEach((l,k)=>{l.classList.toggle("on",k===i);l.classList.toggle("ok",k<i)});
  $("#obt").textContent=["Tu organización","Grupos y zonas","Compartir con tu equipo"][i];$("#obb").style.visibility=i?"visible":"hidden";
  const last=i===2,hasSb=!!sb;$("#obf").textContent=last?(hasSb?"Terminar sin compartir":"Terminar"):"Siguiente";$("#obf").className=last&&hasSb?"btn ghost":"btn";$("#obl").hidden=true;
- $("#obsb").hidden=!hasSb;$("#obnosb").hidden=hasSb;$("#onb").scrollTop=0}
+ $("#obsb").hidden=!hasSb;$("#obnosb").hidden=hasSb;$("#obesp").hidden=true;$("#obesp").previousElementSibling.hidden=false;$("#onb .obnav").hidden=false;$("#obl").className="lnk";$("#onb").scrollTop=0}
 function obCfg(){const tp=OB.tp,c=fixCfg(JSON.parse(JSON.stringify(tp===CFG.tp?CFG:defCfg(tp))));c.tp=tp;c.nombre=$("#obn").value.trim().slice(0,80);
  c.gL=$("#obgl").value.trim().slice(0,20)||PRE[tp].gL;c.gP=$("#obgp").value.trim().slice(0,24)||PRE[tp].gP;const g=lines($("#obgr").value),z=lines($("#obz").value);if(g.length)c.grupos=g.slice(0,40);if(z.length)c.zonas=z.slice(0,40);
  c.logo=OB.logo||"";c.logoR=OB.logoR||1;if(tp!==CFG.tp)c.lu=PRE[tp].lu;return c}
@@ -96,6 +96,8 @@ function obSave(){const c=obCfg(),g=parseFloat($("#obg").value),pe=Math.round(pa
  const r=S.get("ep_recs",[]);if(Array.isArray(r))S.set("ep_recs",r.filter(x=>String(x.id)[0]!=="s"));S.set("ep_meta",{centro:c.nombre,autores:""});return c}
 /* Lo que pide el servidor para crear la organización */
 function obOrg(){const c=obCfg();return{p_name:c.nombre,p_kind:{edu:"centro",emp:"empresa",otr:"otro"}[c.tp]||"otro",p_group_label:c.gL,p_group_plural:cap(c.gP),p_groups:lines($("#obgr").value),p_zones:lines($("#obz").value),p_goal:parseFloat($("#obg").value)||60,p_authors:""}}
+/* Cuenta pedida: solo queda abrir el enlace del correo */
+function obEspera(email){const p=$("#obesp");$("#obespe").textContent=email;p.hidden=false;$("#obsb").hidden=true;p.previousElementSibling.hidden=true;$("#onb .obnav").hidden=true;$("#obl").hidden=false;$("#obl").className="btn";$("#obl").textContent="Seguir en este dispositivo";$("#onb").scrollTop=0;$("#obl").focus({preventScroll:true})}
 function obDone(msg){try{sessionStorage.setItem("ep_skip",msg||"1")}catch(e){}location.reload()}
 $("#obf").onclick=()=>{if(OB.st===0&&!$("#obn").value.trim()){toast("Escribe el nombre de tu organización");$("#obn").focus();return}
  if(OB.st===1&&(!lines($("#obgr").value).length||!lines($("#obz").value).length)){toast("Pon al menos un grupo y una zona");return}
@@ -108,7 +110,7 @@ $("#obcr").onclick=async()=>{const email=$("#obe").value.trim(),password=$("#obp
   if((error&&/already|registered|exists/i.test(error.message||""))||(!error&&!data.session&&data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)){({data,error}=await sb.auth.signInWithPassword({email,password}));
    if(error&&/invalid login/i.test(error.message||"")){m.innerHTML='<span>Ya hay una cuenta con ese correo, y esa no es su contraseña.</span> <button type="button" class="lnk" id="obol">He olvidado la contraseña</button>';$("#obol").onclick=()=>{$("#onb").hidden=true;cuOlvido(email)};return}}
   if(error){m.textContent=errMsg(error);if(typeof obFallo==="function")obFallo(error,email);return}
-  if(!data.session){obSave();S.set("ep_alta",{e:email,f:isoD()});m.textContent="Te hemos enviado un correo. Al abrir su enlace, la organización se crea sola y podrás invitar al equipo. Mientras tanto, puedes anotar en este dispositivo: esos registros se podrán subir después.";$("#obl").hidden=false;$("#obl").textContent="Entendido, seguir en este dispositivo";return}
+  if(!data.session){obSave();S.set("ep_alta",{e:email,f:isoD()});obEspera(email);return}
   const r=await sb.rpc("ep_create_org",obOrg());
   if(r.error){m.textContent=errMsg(r.error);return}
   obSave();S.set("ep_org",r.data.code);S.set("ep_orgc_"+r.data.code,Object.assign({},r.data,{admin_code:null}));try{sessionStorage.setItem("ep_lista",r.data.code)}catch(e){}obDone("org:"+r.data.code)}
@@ -121,6 +123,6 @@ $("#dmore").onclick=()=>{const a=$("#dtipo").classList.toggle("all");$("#dmore")
 function askPin(msg){if(!CFG.pin||cloud())return Promise.resolve(true);return new Promise(res=>{const o=$("#pinov"),i=$("#pinin");$("#pinm").textContent=msg||"";$("#pinerr").textContent="";i.value="";o.hidden=false;setTimeout(()=>i.focus(),40);
  const end=v=>{o.hidden=true;$("#pinok").onclick=$("#pinno").onclick=i.onkeydown=null;res(v)},ok=()=>{if(hsh(i.value.trim())===CFG.pin)end(true);else{$("#pinerr").textContent="PIN incorrecto";i.select()}};
  $("#pinok").onclick=ok;$("#pinno").onclick=()=>end(false);i.onkeydown=e=>{if(e.key==="Enter")ok();if(e.key==="Escape")end(false)}})}
-try{const sk=sessionStorage.getItem("ep_skip");if(sk){sessionStorage.removeItem("ep_skip");setTimeout(()=>{enter();if(sk==="onb"||sk==="share"){setTimeout(()=>{openOnb();if(sk==="share")obGo(2)},calm?0:300);return}if(/^sp:/.test(sk)){if(!calm){const w=document.createElement("div");w.className="spw out";w.style.setProperty("--c",spCol(SP.cur));w.innerHTML="<b>"+esc(sk.slice(3))+"</b>";document.body.appendChild(w);setTimeout(()=>w.remove(),1000)}toast("Ahora estás en «"+sk.slice(3)+"»");return}toast(/^org:/.test(sk)?"✓ Organización creada. Código para tu equipo: "+sk.slice(4):/^join:/.test(sk)?"✓ Conectado a tu organización":"✓ Listo")},0)}else if(S.get("ep_seen",0)&&!/[?&](t|cfg|scan|org)=/.test(location.search)){app.inert=false;wl.remove()}}catch(e){}
+try{const sk=sessionStorage.getItem("ep_skip"),lista=sessionStorage.getItem("ep_lista");if(sk){sessionStorage.removeItem("ep_skip");setTimeout(()=>{enter();if(sk==="onb"||sk==="share"){setTimeout(()=>{openOnb();if(sk==="share")obGo(2)},calm?0:300);return}if(/^sp:/.test(sk)){if(!calm){const w=document.createElement("div");w.className="spw out";w.style.setProperty("--c",spCol(SP.cur));w.innerHTML="<b>"+esc(sk.slice(3))+"</b>";document.body.appendChild(w);setTimeout(()=>w.remove(),1000)}toast("Ahora estás en «"+sk.slice(3)+"»");return}/* con «Invita a tu equipo» a punto de abrirse, el código ya se ve ahí */if(!lista)toast(/^org:/.test(sk)?"✓ Organización creada. Código para tu equipo: "+sk.slice(4):/^join:/.test(sk)?"✓ Conectado a tu organización":"✓ Listo")},0)}else if(S.get("ep_seen",0)&&!/[?&](t|cfg|scan|org)=/.test(location.search)){app.inert=false;wl.remove()}}catch(e){}
 if(wl.isConnected){document.addEventListener("keydown",esc2);$("#enter2").focus({preventScroll:true})}
 

@@ -44,6 +44,26 @@ Cada cambio entra en `main` con un pull request y GitHub Pages lo publica en uno
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v50 · Que una empresa llegue, pruebe, contrate y siga
+
+Pensada para quien tiene que **demostrar** qué hace con sus residuos: hoteles, hostelería con varios locales y empresas con ISO 14001. El objetivo es que lleguen por la ley, vean su carpeta llena en un mes y renueven porque dentro está su archivo.
+
+**App**
+
+- **Carpeta de auditoría** (Balance › Para dirección, `js/59-carpeta.js`): hasta ocho comprobaciones con su norma, cada una con lo que falta y un botón para resolverlo. Se rellena con lo que ya se anota. Guarda gestores con su n.º de autorización, el recibo de la tasa y el plan contra el desperdicio de comida (Ley 1/2025). Con plan de pago se descarga en un ZIP: índice en PDF, registros en Excel, informe anual y plan. También saca las fechas al calendario.
+- **Informe del piloto** (`js/60-decidir.js`): dos páginas para quien decide, con lo recogido, lo que falta en la carpeta y el plan que encaja. Aparece en Inicio los últimos cinco días. Con plan contratado, el mismo informe sirve para renovar.
+- **Contratar sin tarjeta:** el plan se pide desde la app en un minuto y llega por el camino de «Hablemos», con el código de la organización puesto. Los botones de tarjeta solo salen con enlaces reales de Stripe (ver `docs/pagos-stripe.md`).
+- **La cuenta, de principio a fin** (`js/61-cuenta.js`): al abrir el enlace del correo, la organización se crea sola, también en otro dispositivo, y lo siguiente es invitar al equipo. «Ya tenemos cuenta» en la bienvenida, con el código o como responsable, y contraseña olvidada. Los correos necesitan el paso de `docs/correo-cuentas.md`.
+- **Con un año de datos:** gráficos a escala con sus kilos, Balance sin huecos, entregas al gestor archivadas por meses y Evolución que compara lo mismo con lo mismo.
+
+**Web**
+
+- **«¿Qué os pide la ley?»** (`web/ley.js`): cuatro respuestas y sale la lista de lo que hay que poder enseñar, con su artículo. Desde ahí se empieza el alta con esos datos puestos (`?alta=1&neg=hotel&pers=45`).
+- **Página por sector** (hoteles, restaurantes, comercios, oficinas, industria y consultoras). Se generan con `node scripts/sectores.js` a partir de la portada; `--comprobar` avisa si se han quedado atrás. No se editan a mano.
+- **Carpeta de ejemplo** en PDF con datos inventados, y vídeos nuevos de la carpeta y del balance.
+
+Si se cambia una norma o un plazo, está en tres sitios: `web/ley.js`, `CP_LEY` en `js/59-carpeta.js` y `scripts/sectores.js`.
+
 ## v49 · Comercios
 
 Preparada para negocios pequeños de muchos tipos. Probada simulando un mes en 40 empresas distintas.

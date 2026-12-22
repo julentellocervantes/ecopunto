@@ -39,7 +39,7 @@ async function cuSigue(u){const a=u&&u.user_metadata&&u.user_metadata.alta;if(CU
 /* El enlace del correo puede llegar caducado o ya usado: se dice y se ofrece otro */
 const cuMal=/[#&]error(_code)?=/.test(CU_HASH),cuRec=/[#&]type=recovery/.test(CU_HASH);
 if(sb)sb.auth.onAuthStateChange((ev,s)=>{if(s&&s.user&&!cuRec)setTimeout(()=>cuSigue(s.user),0)});
-if(cuMal)setTimeout(()=>{enter();cuEntrar({aviso:"Ese enlace ha caducado o ya se usó. Si la cuenta está confirmada, entra con tu contraseña; si no, te enviamos otro."})},calm?0:400);
+if(cuMal)setTimeout(()=>{try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}enter();cuEntrar({aviso:"Ese enlace ha caducado o ya se usó. Entra con tu contraseña y, si falta confirmar la cuenta, te enviamos otro."})},calm?0:400);
 
 /* En Inicio, mientras falte confirmar el correo */
 function cuAviso(){let b=$("#cuav");const p=S.get("ep_alta",null),ok=p&&p.e&&!cloud()&&(Date.now()-new Date(p.f))/DAY<15;
@@ -48,7 +48,8 @@ function cuAviso(){let b=$("#cuav");const p=S.get("ep_alta",null),ok=p&&p.e&&!cl
  b.innerHTML=`<div><h2 id="cuavh">Falta confirmar el correo</h2><p><span>Abre el enlace que enviamos a</span> <b data-noi18n>${esc(p.e)}</b><span>. Al pulsarlo, la organización se crea sola y podrás invitar al equipo.</span></p></div>
  <div class="cierreb"><button type="button" class="btn" id="cuavya">Ya lo he confirmado</button><button type="button" class="btn ghost" id="cuavot">Enviar otra vez</button><button type="button" class="x" id="cuavx" aria-label="Cerrar este aviso">×</button></div>`;
  h.before(b);$("#cuavya").onclick=()=>cuEntrar({correo:p.e});$("#cuavx").onclick=()=>{S.set("ep_alta",null);b.remove()};
- $("#cuavot").onclick=async()=>{const x=$("#cuavot");x.disabled=true;const {error}=await sb.auth.resend({type:"signup",email:p.e,options:{emailRedirectTo:defBase()||undefined}});x.disabled=false;toast(error?errMsg(error):"✓ Correo enviado otra vez")}}
+ $("#cuavot").onclick=()=>cuReenvia(p.e,$("#cuavot"))}
+async function cuReenvia(m,b){b.disabled=true;const {error}=await sb.auth.resend({type:"signup",email:m,options:{emailRedirectTo:defBase()||undefined}});b.disabled=false;toast(error?errMsg(error):"✓ Correo enviado otra vez")}
 {const w0=wRender;wRender=function(){const r=w0.apply(this,arguments);try{cuAviso()}catch(e){}return r}}
 
 /* ---------- 2. Entrar ---------- */
@@ -65,7 +66,8 @@ function cuEntrar(o){o=o||{};if(!sb){toast("Esta copia de la app no tiene servid
  $("#cuf2").onsubmit=async e=>{e.preventDefault();const m=$("#cue").value.trim(),p=$("#cup").value,er=$("#cuer");er.textContent="";
   if(!/^\S+@\S+\.\S+$/.test(m)||!p){er.textContent=!p&&/@/.test(m)?"Escribe la contraseña.":"Escribe un correo válido.";(!p&&/@/.test(m)?$("#cup"):$("#cue")).focus();return}
   const b=$("#cub");b.disabled=true;const {data,error}=await sb.auth.signInWithPassword({email:m,password:p});
-  if(error){b.disabled=false;er.textContent=errMsg(error);$("#cup").select();return}await cuLlega(data.user);b.disabled=false};
+  if(error){b.disabled=false;er.textContent=errMsg(error);$("#cup").select();
+   if(/not.confirmed/i.test((error.code||"")+(error.message||""))){const x=document.createElement("button");x.type="button";x.className="lnk";x.textContent="Enviar otra vez";x.onclick=()=>cuReenvia(m,x);er.append(" ",x)}return}await cuLlega(data.user);b.disabled=false};
  $("#cuo").onclick=()=>cuOlvido($("#cue").value.trim());return d}
 /* Con la sesión abierta: a su organización; si lleva varias, a elegir; si no tiene ninguna, a crearla */
 async function cuLlega(u){if(u&&u.user_metadata&&u.user_metadata.alta&&u.user_metadata.alta.p_name){if(!CU_YA)await cuSigue(u);return}

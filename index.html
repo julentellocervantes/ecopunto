@@ -54,7 +54,7 @@
 <noscript><p class="nojs"><b>EcoPunto necesita JavaScript.</b> Actívalo en los ajustes del navegador para clasificar residuos, anotar recogidas y ver el balance.</p></noscript>
 <script>(function(){try{var c=JSON.parse(localStorage.getItem("ep_space")||"null"),k=(!c||c==="main")?"ep_th":c+":ep_th",t=JSON.parse(localStorage.getItem(k)||"null");if(t==="medianoche")t="noche";if(!t||!/^(clarita|noche|bosque|oceano|atardecer|lavanda|lima|contraste)$/.test(t))t="clarita";var h=document.documentElement;h.setAttribute("data-th",t);if(!/^(noche|lima)$/.test(t))h.setAttribute("data-theme","light")}catch(e){}})();</script>
 <div class="intro" id="intro" role="button" tabindex="0"><div class="intro-c"><svg class="bm lgm" viewBox="0 0 48 48" aria-hidden="true"><rect class="lb" x="1.5" y="1.5" width="45" height="45" rx="13"/><g class="lr"><path class="la la0" d="M27.4 10.4A14 14 0 0 1 37.5 27.9"/><path class="lh la0" d="M33.8 26.8L36.3 31.9L41.1 28.9z"/><path class="la la1" d="M34.1 33.7A14 14 0 0 1 13.9 33.7"/><path class="lh la1" d="M16.7 31.1L11.0 30.7L11.2 36.4z"/><path class="la la2" d="M10.5 27.9A14 14 0 0 1 20.6 10.4"/><path class="lh la2" d="M21.5 14.1L24.7 9.4L19.7 6.7z"/></g><circle class="ld" cx="24" cy="24" r="5"/></svg><p class="intro-w"><span>Eco</span>Punto</p><p class="intro-o" id="introo"></p><p class="intro-t">Toca para entrar</p></div><p class="intro-f">Rostyslav Dariichuk y Julen Tello</p></div>
-<script>(function(){try{if(sessionStorage.getItem("ep_intro")||/[?&](t|o|org|cfg|scan|demo|alta)=/.test(location.search))document.getElementById("intro").remove();else{var c=JSON.parse(localStorage.getItem("ep_space")||"null"),n="",k=(!c||c==="main")?"ep_cfg":c+":ep_cfg",f=JSON.parse(localStorage.getItem(k)||"null");if(f&&f.tp!=="per")n=f.nombre||"";document.getElementById("introo").textContent=n;document.documentElement.classList.add("introon")}}catch(e){}})();</script>
+<script>(function(){try{if(sessionStorage.getItem("ep_intro")||sessionStorage.getItem("ep_skip")||/[?&](t|o|org|cfg|scan|demo|alta|entrar)=/.test(location.search)||/[#&](access_token|error)=/.test(location.hash))document.getElementById("intro").remove();else{var c=JSON.parse(localStorage.getItem("ep_space")||"null"),n="",k=(!c||c==="main")?"ep_cfg":c+":ep_cfg",f=JSON.parse(localStorage.getItem(k)||"null");if(f&&f.tp!=="per")n=f.nombre||"";document.getElementById("introo").textContent=n;document.documentElement.classList.add("introon")}}catch(e){}})();</script>
 
 <canvas id="rain" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="lqs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".25" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient><clipPath id="gclip"><path d="M12 30H100L93 126a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4Z"/></clipPath></defs></svg>
@@ -306,6 +306,7 @@
 </div>
 <div class="box" data-ob="2" hidden>
 <p style="margin:0 0 10px">Para que todos los móviles sumen en la misma liga y el mismo informe, crea la organización compartida. Tú quedas como responsable: solo tú (y quien invites) puede borrar registros o cambiar la configuración.</p>
+<div id="obesp" class="obesp" hidden><h3>Revisa tu correo</h3><p><span>Te hemos enviado un enlace a</span> <b id="obespe" data-noi18n></b><span>. Al abrirlo, la organización se crea sola y podrás invitar al equipo.</span></p><p>Mientras tanto, anota en este dispositivo: esos registros se podrán subir después.</p></div>
 <div id="obsb"><div class="field"><label for="obe">Tu email</label><input id="obe" type="email" autocomplete="username"></div>
 <div class="field"><label for="obp">Contraseña (8 caracteres o más)</label><input id="obp" type="password" autocomplete="new-password" minlength="8"></div>
 <button class="btn" id="obcr" type="button">Crear la organización compartida</button>
@@ -321,7 +322,7 @@
 <div class="wl" id="wl" role="dialog" aria-modal="true" aria-labelledby="wt">
 <div class="wc">
 <div class="wdots" aria-hidden="true"><i style="--b:var(--azul)"></i><i style="--b:var(--amar)"></i><i style="--b:var(--verde)"></i><i style="--b:var(--marron)"></i><i style="--b:var(--gris)"></i></div>
-<h1 class="wt" id="wt"><span class="e">Eco</span><span>Punto</span><span class="w2"></span></h1>
+<h1 class="wt" id="wt" data-noi18n><span class="e">Eco</span><span>Punto</span><span class="w2"></span></h1>
 <p class="wtag">EcoPunto anota lo que separáis y lo que se lleva el gestor, y lo guarda en una carpeta lista para la inspección, la auditoría o el cliente que pregunta.</p>
 <button class="btn" id="enter2" type="button">Empezar con mi organización</button>
 <button class="btn ghost" id="wcu" type="button">Ya tenemos cuenta</button>

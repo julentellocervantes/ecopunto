@@ -102,7 +102,7 @@ function cpDocDlg(){const L=(GES||[]).filter(g=>!g.n&&new Date(g.f).getTime()>=D
  xDlg("Documentos que faltan",`<p class="wsub">Escribid el n.º del documento de identificación o del albarán de cada retirada. Si no lo tenéis, pedídselo a vuestro gestor.</p>
  <div class="cpdocs">${L.map((g,i)=>`<div class="field"><label for="cpd${i}"><span>${esc(T[g.t]?T[g.t].n:g.t)}</span> · <span>${fmt(g.kg)} kg</span> · <span>${cpFecha(g.f)}</span></label><input id="cpd${i}" data-g="${i}" type="text" maxlength="40" autocomplete="off" placeholder="DI o albarán"></div>`).join("")}</div>
  <button type="button" class="btn" id="cpdok">Guardar</button>`);
- $("#cpdok").onclick=()=>{const v={};document.querySelectorAll("[data-g]").forEach(i=>{const t=i.value.trim();if(t)v[L[+i.dataset.g].id]=t.slice(0,40)});const n=Object.keys(v).length;
+ $("#cpdok").onclick=()=>{const v={};document.querySelectorAll(".cpdocs [data-g]").forEach(i=>{const t=i.value.trim();if(t)v[L[+i.dataset.g].id]=t.slice(0,40)});const n=Object.keys(v).length;
   if(n){GES=GES.map(g=>v[g.id]?Object.assign({},g,{n:v[g.id]}):g);S.set("ep_ges",GES);gesRender()}xDlgClose();cpTodo();if(n)toast("✓ Documentos guardados")}}
 function cpGesDlg(){const L=cpGestores(),b=(g,i)=>`<fieldset class="cpg"><legend>${g?esc(g.n):"Añadir otro gestor"}</legend>${g?"":`<div class="field"><label for="cpgn">Nombre de la empresa gestora</label><input id="cpgn" type="text" maxlength="80" autocomplete="off"></div>`}
   <div class="f2"><div class="field"><label for="cpga${i}">N.º de autorización o NIMA</label><input id="cpga${i}" type="text" maxlength="60" autocomplete="off" value="${esc(g?g.a||"":"")}"></div>
@@ -152,7 +152,7 @@ const cpHoy=()=>new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long
 const cpCol=r=>r[1]==="Listo"?[21,128,61]:[180,83,9];
 function cpIndicePdf(n){const C=cpData(),d1=Date.now()-365*DAY,R=recs.filter(r=>r.ts>=d1),G=(GES||[]).filter(g=>new Date(g.f).getTime()>=d1),o=cpDoc("ECOPUNTO · CARPETA DE AUDITORÍA",orgName(),`Preparada el ${cpHoy()} · datos de los últimos 12 meses`);
  o.y+=6;o.P(cpTr(cpFrase(C))+(C.q?" "+cpTr({gestor:"Los residuos los recoge un gestor privado.",ayto:"Los residuos los recoge el servicio del ayuntamiento.",mixto:"Los residuos los recogen un gestor privado y el servicio del ayuntamiento."}[C.q]):""));
- o.H("Estado de la carpeta");o.T([["Punto",48],["Estado",20,0,cpCol],["Detalle",70],["Norma",40]],C.L.map(x=>[x.n,CP_E[x.e][1],cpTxt(x),CP_LEY[x.id]||""]));
+ o.H("Estado de la carpeta");o.T([["Comprobación",48],["Estado",20,0,cpCol],["Detalle",70],["Norma",40]],C.L.map(x=>[x.n,CP_E[x.e][1],cpTxt(x),CP_LEY[x.id]||""]));
  const by={};R.forEach(r=>{(by[r.tipo]=by[r.tipo]||{a:0,g:0,n:0}).a+=r.kg});G.forEach(g=>{const b=by[g.t]=by[g.t]||{a:0,g:0,n:0};b.g+=g.kg;b.n++});
  o.H("Residuos de los últimos 12 meses");o.T([["Residuo",60],["Código LER",30],["Anotado (kg)",30,1],["Entregado (kg)",32,1],["Entregas",26,1]],Object.entries(by).sort((a,b)=>b[1].a-a[1].a).map(([k,b])=>[T[k]?T[k].n:k,cpLer(k),fmt(b.a),b.g?fmt(b.g):"—",b.n||"—"]));
  const gs=cpGestores();if(gs.length){o.H("Gestores");o.T([["Gestor",66],["N.º de autorización o NIMA",50],["Contrato hasta",32],["Entregado (kg)",30,1]],gs.map(g=>[g.n,g.a||"Falta",g.v?new Date(g.v+"T00:00:00").toLocaleDateString("es-ES"):"—",g.kg?fmt(g.kg):"—"]))}
