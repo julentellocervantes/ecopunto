@@ -591,3 +591,4 @@ html:is([data-th="noche"],[data-th="lima"])[data-pro] #p4 .cpbox>h3 small{opacit
 html[data-pro] #p1 .w-find .quick .qa{white-space:normal}
 /* Quien solo anota: sin el botón del informe, que no puede abrir, ni una caja de retos vacía que no puede llenar */
 .equipo #tor,.equipo #p4 .dash>.box:has(>#retb>.empty){display:none!important}
+.cpq .wmini{margin:0}
