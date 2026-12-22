@@ -55,7 +55,9 @@ function cpData(){const A=cpA(),now=Date.now(),y=new Date().getFullYear(),d1=now
  if(cpComida()){const d=A.des,o=d&&!d.no&&cpDias(d.f)<-365;
   add("des","Plan contra el desperdicio de comida",d&&d.no?"na":!d?"falta":o?"ojo":"ok",d&&d.no?"No os toca, según lo que indicasteis.":!d?"Obligatorio para muchos negocios desde abril de 2026. Se hace en dos minutos.":o?`Toca revisarlo: es del ${cpFecha(d.f)}.`:`Revisado el ${cpFecha(d.f)}.`,[!d?"Preparar":d.no?"Cambiar":"Abrir",cpDesDlg])}
  const V=L.filter(x=>x.e!=="na");return{L,q,ok:V.filter(x=>x.e==="ok").length,tot:V.length,falta:V.filter(x=>x.e!=="ok"),C}}
-const cpTxt=x=>(Array.isArray(x.d)?x.d[0]+" "+x.d.slice(1).join(", ")+".":x.d);
+/* En los PDF, las frases que se juntan se traducen antes por separado */
+const cpTr=s=>typeof i18nStr==="function"?i18nStr(s):s;
+const cpTxt=x=>Array.isArray(x.d)?cpTr(x.d[0])+" "+x.d.slice(1).map(cpTr).join(", ")+".":x.d;
 const cpHtml=x=>Array.isArray(x.d)?`<span>${esc(x.d[0])}</span> ${x.d.slice(1).map(n=>`<span>${esc(n)}</span>`).join(", ")}.`:esc(x.d);
 const CP_E={ok:[`<svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 8.6 6.6 12 13 4.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,"Listo"],ojo:["!","A medias"],falta:["!","Falta"],na:["–","No os toca"]};
 const cpFrase=C=>!C.falta.length?"Lista para enseñar.":C.falta.length===1?"Si mañana os la pidieran, faltaría 1 cosa.":`Si mañana os la pidieran, faltarían ${C.falta.length} cosas.`;
@@ -149,13 +151,13 @@ const CP_LEY={reg:"Ley 7/2022, art. 64",ent:"Ley 7/2022, art. 20",gst:"Ley 7/202
 const cpHoy=()=>new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
 const cpCol=r=>r[1]==="Listo"?[21,128,61]:[180,83,9];
 function cpIndicePdf(n){const C=cpData(),d1=Date.now()-365*DAY,R=recs.filter(r=>r.ts>=d1),G=(GES||[]).filter(g=>new Date(g.f).getTime()>=d1),o=cpDoc("ECOPUNTO · CARPETA DE AUDITORÍA",orgName(),`Preparada el ${cpHoy()} · datos de los últimos 12 meses`);
- o.y+=6;o.P(cpFrase(C)+(C.q?" "+{gestor:"Los residuos los recoge un gestor privado.",ayto:"Los residuos los recoge el servicio del ayuntamiento.",mixto:"Los residuos los recogen un gestor privado y el servicio del ayuntamiento."}[C.q]:""));
+ o.y+=6;o.P(cpTr(cpFrase(C))+(C.q?" "+cpTr({gestor:"Los residuos los recoge un gestor privado.",ayto:"Los residuos los recoge el servicio del ayuntamiento.",mixto:"Los residuos los recogen un gestor privado y el servicio del ayuntamiento."}[C.q]):""));
  o.H("Estado de la carpeta");o.T([["Punto",48],["Estado",20,0,cpCol],["Detalle",70],["Norma",40]],C.L.map(x=>[x.n,CP_E[x.e][1],cpTxt(x),CP_LEY[x.id]||""]));
  const by={};R.forEach(r=>{(by[r.tipo]=by[r.tipo]||{a:0,g:0,n:0}).a+=r.kg});G.forEach(g=>{const b=by[g.t]=by[g.t]||{a:0,g:0,n:0};b.g+=g.kg;b.n++});
  o.H("Residuos de los últimos 12 meses");o.T([["Residuo",60],["Código LER",30],["Anotado (kg)",30,1],["Entregado (kg)",32,1],["Entregas",26,1]],Object.entries(by).sort((a,b)=>b[1].a-a[1].a).map(([k,b])=>[T[k]?T[k].n:k,cpLer(k),fmt(b.a),b.g?fmt(b.g):"—",b.n||"—"]));
  const gs=cpGestores();if(gs.length){o.H("Gestores");o.T([["Gestor",66],["N.º de autorización o NIMA",50],["Contrato hasta",32],["Entregado (kg)",30,1]],gs.map(g=>[g.n,g.a||"Falta",g.v?new Date(g.v+"T00:00:00").toLocaleDateString("es-ES"):"—",g.kg?fmt(g.kg):"—"]))}
- const tr=s=>typeof i18nStr==="function"?i18nStr(s):s,F=cpFechas().filter(x=>!/^(cierre|piloto|renovar)$/.test(x.id)).slice(0,6);
- if(F.length){o.H("Fechas clave");o.T([["Fecha",46],["Qué",132]],F.map(x=>[x.d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}),cpTit(x,tr)]))}
+ const F=cpFechas().filter(x=>!/^(cierre|piloto|renovar)$/.test(x.id)).slice(0,6);
+ if(F.length){o.H("Fechas clave");o.T([["Fecha",46],["Qué",132]],F.map(x=>[x.d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}),cpTit(x,cpTr)]))}
  o.H("Qué hay en esta carpeta");n.forEach(x=>o.li(x));
  o.H("Revisión");o.T([["Revisado por",78],["Fecha",40],["Firma",60]],[["","",""],["","",""]]);
  o.y+=3;o.P("El código LER que vale es el que figura en el documento de cada entrega. Este índice se genera con los datos anotados por la organización y es orientativo: no sustituye a los contratos, los documentos de identificación ni el asesoramiento profesional.",[100,116,106]);
@@ -163,9 +165,9 @@ function cpIndicePdf(n){const C=cpData(),d1=Date.now()-365*DAY,R=recs.filter(r=>
 function cpDesPdf(D){const o=cpDoc("ECOPUNTO · LEY 1/2025",orgName(),`Plan de prevención de las pérdidas y el desperdicio alimentario · ${cpHoy()}`);o.y+=4;
  o.H("Punto de partida");o.P(D.kg?`Orgánico anotado en EcoPunto: ${fmt(D.kg)} kg a la semana de media en los últimos 90 días.`:"Aún no hay orgánico anotado. La primera medida del plan es anotarlo.");
  o.H("Objetivo");o.P(`Reducir el orgánico un ${D.o} % en 12 meses`+(D.kg?`, hasta unos ${fmt(D.kg*(1-D.o/100))} kg a la semana.`:"."));
- o.H("Medidas, por orden de prioridad");CP_DES.forEach(([h,M])=>{const m=M.filter(x=>(D.m||[]).includes(x[0]));if(!m.length)return;o.chk(14);o.tx(h,o.M,o.y,10.5,1);o.y+=5.6;m.forEach(x=>o.li(x[1]+(x[0]==="dona"&&D.e?" ("+D.e+")":"")+"."));o.y+=2});
+ o.H("Medidas, por orden de prioridad");CP_DES.forEach(([h,M])=>{const m=M.filter(x=>(D.m||[]).includes(x[0]));if(!m.length)return;o.chk(14);o.tx(h,o.M,o.y,10.5,1);o.y+=5.6;m.forEach(x=>o.li(x[0]==="dona"&&D.e?cpTr(x[1])+" ("+D.e+").":x[1]+"."));o.y+=2});
  if(!(D.m||[]).includes("dona"))o.P("Donación: la ley pide llegar a acuerdos para donar lo que sobra, salvo que se justifique que no es posible. Este plan aún no incluye ninguno.");
- o.H("Seguimiento");o.T([["Qué",60],["Quién",59],["Cuándo",59]],[["Anotar el orgánico","Equipo",  "Cada retirada"],["Comparar los kilos con el objetivo",D.r||"Por decidir","Cada mes, en EcoPunto"],["Revisar el plan",D.r||"Por decidir","Dentro de 12 meses"]]);
+ o.H("Seguimiento");o.T([["Qué",60],["Quién",59],["Cuándo",59]],[["Anotar el orgánico","Toda la plantilla","Cada retirada"],["Comparar los kilos con el objetivo",D.r||"Por decidir","Cada mes, en EcoPunto"],["Revisar el plan",D.r||"Por decidir","Dentro de 12 meses"]]);
  o.y+=2;o.P("Documento de trabajo hecho con los datos de la organización. Revisadlo con quien lleve la seguridad alimentaria: cada comunidad autónoma puede pedir más.",[100,116,106]);
  return o.fin(("EcoPunto · Plan contra el desperdicio · "+orgName()).slice(0,95))}
 
@@ -202,9 +204,9 @@ function cpFechas(){const A=cpA(),L=[],h=new Date();h.setHours(0,0,0,0);const y=
  return L.sort((a,b)=>a.d-b.d)}
 const cpTit=(e,f)=>Array.isArray(e.t)?f(e.t[0])+" "+f(e.t[1]):f(e.t);
 /* Archivo de calendario (RFC 5545): fechas de día completo y aviso a las 9:00 */
-function cpIcs(L){const p=n=>String(n).padStart(2,"0"),D=d=>d.getFullYear()+p(d.getMonth()+1)+p(d.getDate()),st=new Date().toISOString().replace(/[-:]|\.\d+/g,""),tr=s=>typeof i18nStr==="function"?i18nStr(s):s,ex=s=>s.replace(/([\\;,])/g,"\\$1");
+function cpIcs(L){const p=n=>String(n).padStart(2,"0"),D=d=>d.getFullYear()+p(d.getMonth()+1)+p(d.getDate()),st=new Date().toISOString().replace(/[-:]|\.\d+/g,""),ex=s=>s.replace(/([\\;,])/g,"\\$1");
  const plega=s=>{const o=[];while(s.length>60){o.push(s.slice(0,60));s=" "+s.slice(60)}o.push(s);return o.join("\r\n")},url=location.origin+location.pathname+"#resultados/dir",sl=fslug().toLowerCase();
- return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//EcoPunto//Fechas clave//ES","CALSCALE:GREGORIAN","METHOD:PUBLISH",...L.flatMap(e=>{const fin=new Date(e.d);fin.setDate(fin.getDate()+1);const t=ex(cpTit(e,tr));
+ return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//EcoPunto//Fechas clave//ES","CALSCALE:GREGORIAN","METHOD:PUBLISH",...L.flatMap(e=>{const fin=new Date(e.d);fin.setDate(fin.getDate()+1);const t=ex(cpTit(e,cpTr));
   return["BEGIN:VEVENT","UID:"+e.id+"-"+sl+"@ecopunto","DTSTAMP:"+st,"DTSTART;VALUE=DATE:"+D(e.d),"DTEND;VALUE=DATE:"+D(fin),"SUMMARY:"+t,"DESCRIPTION:"+ex("EcoPunto: "+url),"TRANSP:TRANSPARENT",...(e.rr?["RRULE:"+e.rr]:[]),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+t,"TRIGGER:"+(e.al?`-P${e.al-1}DT15H`:"PT9H"),"END:VALARM","END:VEVENT"]}),"END:VCALENDAR"].map(plega).join("\r\n")+"\r\n"}
 function cpFecDlg(){const A=cpA(),pinta=()=>{const L=cpFechas();return`<ul class="cpf">${L.map(e=>`<li><time datetime="${isoD(e.d)}"><b>${e.d.getDate()}</b><span>${e.d.toLocaleDateString("es-ES",{month:"short"}).replace(".","")}</span></time><span>${Array.isArray(e.t)?`<span>${esc(e.t[0])}</span> <span>${esc(e.t[1])}</span>`:`<span>${esc(e.t)}</span>`}${e.rr?` <small>cada mes</small>`:""}</span></li>`).join("")}</ul>`};
  xDlg("Fechas clave",`<div class="field"><label for="cpau">¿Cuándo es la próxima auditoría o inspección?</label><input id="cpau" type="date" value="${esc(A.f||"")}" min="${isoD()}"><p class="hint">Si aún no tiene fecha, dejadlo vacío.</p></div>

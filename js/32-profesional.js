@@ -21,7 +21,7 @@ function proSeg(){}
 {const al0=applyLabels;applyLabels=function(){al0.apply(this,arguments);const h0=$("#h0");
  if(h0&&proOn()&&(!CFG.lu||PRO_LU.includes(CFG.lu)))h0.textContent="Panel de residuos"}}
 {const ho0=home;home=function(){const r=ho0.apply(this,arguments);if(proOn()){const hg=$("#hg");
- if(hg){const loc={en:"en-GB",ca:"ca-ES",eu:"eu-ES"}[typeof LANG==="string"?LANG:"es"]||"es-ES",d=new Date().toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long"});hg.textContent=(CFG.nombre?CFG.nombre+" · ":"")+d.charAt(0).toUpperCase()+d.slice(1)}}return r}}
+ if(hg){const loc={en:"en-GB",ca:"ca-ES"}[typeof LANG==="string"?LANG:"es"]||"es-ES",d=new Date().toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long"});hg.textContent=(CFG.nombre?CFG.nombre+" · ":"")+d.charAt(0).toUpperCase()+d.slice(1)}}return r}}
 
 /* ---------- Franja «Indicadores clave» bajo el titular (solo en estilo profesional) ---------- */
 function kpiCalc(){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),M0=new Date(y,m,1).getTime(),P0=new Date(y,m-1,1).getTime(),

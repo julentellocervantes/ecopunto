@@ -41,6 +41,11 @@ document.addEventListener("visibilitychange",kick);
 if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis)kick()}).observe(sec);
 if(!RM&&matchMedia("(hover:hover) and (pointer:fine)").matches)addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;if(vis)kick()},{passive:true});
 readScroll();P=p;kick();
+/* La maqueta va debajo del texto en el móvil y a su derecha en el escritorio: el sitio que le queda cambia con el idioma,
+   la letra y la pantalla, así que se mide. Si en el móvil no cabe algo que se entienda, la portada va sin ella antes que tapar el texto. */
+const txt=sec.querySelector(".x3-hero .x3-txt");let BT=0,DT=0;
+const mide=()=>{BT=txt.offsetTop+txt.offsetHeight;DT=txt.offsetLeft+txt.offsetWidth;const h=stick.clientHeight-BT-44;stick.style.setProperty("--hueco",Math.max(0,h)+"px");sec.classList.toggle("sinp",innerWidth<900&&h<130);kick()};
+mide();if("ResizeObserver" in window){const o=new ResizeObserver(mide);o.observe(txt);o.observe(stick)}
 
 /* ¿Hay tarjeta gráfica de verdad? */
 const gl=(()=>{try{const c=document.createElement("canvas"),g=c.getContext("webgl2")||c.getContext("webgl");if(!g)return false;
@@ -163,9 +168,9 @@ function build(L){
   a0.fromArray(KF[k][0]);a1.fromArray(KF[k+1][0]);b0.fromArray(KF[k][1]);b1.fromArray(KF[k+1][1]);
   cp.lerpVectors(a0,a1,tt);ct.lerpVectors(b0,b1,tt);
   const sway=RM?0:Math.sin(t*.13)*.24*(1-ss(0,.6,P))+Math.sin(t*.09)*.06;
-  cp.sub(ct);if(W/H<.8)cp.multiplyScalar(mix(mix(2.2,1.3,ss(.5,1,P)),1.8,ss(2.3,3,P)));cp.applyAxisAngle(new L.Vector3(0,1,0),sway+MX*.22);cp.y+=MY*1.2;cp.add(ct);
+  cp.sub(ct);if(W/H<.8)cp.multiplyScalar(mix(mix(2.2*cl(.38*H/Math.max(1,H-BT),.95,1.9),1.3,ss(.5,1,P)),1.8,ss(2.3,3,P)));else if(!mobile())cp.multiplyScalar(mix(cl(1.12*H/Math.max(1,W-DT-16),1,1.7),1,ss(.5,1,P)));cp.applyAxisAngle(new L.Vector3(0,1,0),sway+MX*.22);cp.y+=MY*1.2;cp.add(ct);
   cam.position.copy(cp);cam.lookAt(ct);
-  if(!mobile())cam.setViewOffset(W,H,-W*.2,0,W,H);else cam.setViewOffset(W,H,0,H*mix(-.31,.16,ss(.3,.9,P)),W,H);
+  if(!mobile())cam.setViewOffset(W,H,-mix(DT/2,W*.2,ss(.5,1,P)),0,W,H);else cam.setViewOffset(W,H,0,H*mix(-cl(BT/H/2,.2,.42),.16,ss(.3,.9,P)),W,H);
   cam.updateMatrixWorld();R.render(S,cam);
   /* Fichas HTML pegadas a la maqueta */
   focus.G.getWorldPosition(anchor.c1).y+=.75;alert.G.getWorldPosition(anchor.c7).y+=.75;

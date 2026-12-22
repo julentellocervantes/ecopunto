@@ -13,7 +13,7 @@ SPK.add("ep_plan");
 const PLAN_PIL_DIAS=30;
 const PLANES={
  piloto:{n:"Piloto gratuito",p:0,tag:"Para empezar",win:"Probadlo con vuestro edificio y vuestro equipo antes de pagar nada.",sedes:1,pers:100},
- esencial:{n:"Esencial",p:29,tag:"Una oficina o un centro",win:"Dejáis la hoja de cálculo: cada recogida queda anotada y el informe sale en PDF.",sedes:1,pers:100},
+ esencial:{n:"Esencial",p:29,tag:"Una oficina o un local",win:"Dejáis la hoja de cálculo: cada recogida queda anotada y el informe sale en PDF.",sedes:1,pers:100},
  empresa:{n:"Empresa",p:79,tag:"Hasta 5 sedes",win:"El informe ESG del año sale solo, con todas las sedes y departamentos comparados.",sedes:5,pers:0},
  corporativo:{n:"Corporativo",p:null,tag:"Grupos y redes de centros",win:"Toda la red de centros con una herramienta, un contrato y formación en cada sede.",sedes:0,pers:0}};
 /* Qué incluye cada plan (la misma tabla que la web) */

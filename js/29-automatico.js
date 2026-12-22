@@ -34,7 +34,7 @@ function auSum(L){const kg=v9kg(L),rs=v9kg(L.filter(r=>r.tipo==="resto"));return
 /* Textos que no pasan por la pantalla (correo, resumen): se traducen con la plantilla del diccionario */
 function auF(t){const a=[...arguments].slice(1);let r=t;try{if(typeof LANG!=="undefined"&&LANG!=="es"&&I18N.D.has(t))r=I18N.D.get(t)}catch(e){}return r.replace(/\{(\d)\}/g,(_,i)=>a[+i]!==undefined?a[+i]:"")}
 function auTx(t){try{if(typeof LANG!=="undefined"&&LANG!=="es"){const r=i18nLook(t);if(r)return r}}catch(e){}return t}
-const auMnL=ts=>new Date(ts).toLocaleDateString(({en:"en-GB",ca:"ca-ES",eu:"eu-ES"})[typeof LANG!=="undefined"?LANG:"es"]||"es-ES",{month:"long"});
+const auMnL=ts=>typeof LANG!=="undefined"&&LANG==="eu"?I18N_EU.ml[new Date(ts).getMonth()]:new Date(ts).toLocaleDateString(({en:"en-GB",ca:"ca-ES"})[typeof LANG!=="undefined"?LANG:"es"]||"es-ES",{month:"long"});
 function auOrg(){return (cloud()?ORG.name:CFG.nombre)||"EcoPunto"}
 function auRules(){const g=GP.toLowerCase();return[
  ["rep","doc","Informe del mes","El día 1 deja listo el informe del mes anterior, en PDF y con un resumen para compartir"],
