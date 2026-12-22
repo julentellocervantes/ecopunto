@@ -104,6 +104,7 @@ test("el objetivo se propone en el alta y se corrige con los datos reales", asyn
   await page.clock.setFixedTime(new Date(2026, 10, 24, 9));
   await abrirEmpresa(page);
   await page.evaluate(() => openOnb());
+  await expect(page.locator("#obn")).toBeFocused(); // el foco llega 60 ms después y se llevaría lo que se escriba
   await page.fill("#obpe", "60");
   await page.locator("#obsec button", { hasText: "Hotel" }).click();
   await expect(page.locator("#obg")).toHaveValue("3000");

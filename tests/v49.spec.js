@@ -8,6 +8,7 @@ const alta = async (page, sector, negocio, personas) => {
   await page.reload();
   await page.waitForFunction(() => typeof negNotas !== "undefined");
   await page.evaluate(() => openOnb());
+  await expect(page.locator("#obn")).toBeFocused(); // el foco llega 60 ms después y se llevaría lo que se escriba
   await page.fill("#obn", "Prueba");
   await page.locator("#obsec button", { hasText: sector }).click();
   await page.selectOption("#obneg", negocio);
