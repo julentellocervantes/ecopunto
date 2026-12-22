@@ -134,6 +134,8 @@ function gCuAj(k){const L=recs.filter(r=>r.tipo===k);if(!L.length)return 0;const
 function gCuAjusta(A){const h=isoD();A.forEach(([t,q])=>{const v=Math.round(kgL(t)*q*1000)/1000;if(v>0&&v<20){CFG.cal[t]=v;CFG.cald[t]=h}});S.set("ep_cfg",CFG);if(cloud())cfSube(CFG,null,["cal","cald"]);
  gCuadre();try{refreshViews()}catch(e){}toast("✓ Desde ahora, sin báscula se calcula con los kilos de vuestro gestor")}
 function gCuadre(){const box=$("#gcuab");if(!box)return;
+ /* v51 · sin ninguna entrega no hay con qué comparar: a quien le recoge el ayuntamiento le salía una tabla de rayas */
+ box.closest(".box").hidden=!GES.length;if(!GES.length){box.innerHTML="";return}
  const ys=[...new Set(recs.map(r=>new Date(r.ts).getFullYear()).concat(GES.map(e=>+String(e.f).slice(0,4))).filter(y=>y>2000))].sort((a,b)=>b-a);if(!ys.length)ys.push(new Date().getFullYear());
  if(!ys.map(String).includes(GCY))GCY=String(ys[0]);
  const D=gCuadreData(GCY),AJ=xsCanEdit()&&!(typeof sdVista==="function"&&sdVista())?D.map(x=>[x.t,gCuAj(x.t)]).filter(x=>x[1]):[];

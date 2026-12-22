@@ -123,7 +123,7 @@ try{arrRender()}catch(e){}
 function balVacio(){const p=$("#p4"),d=p&&p.querySelector(".dash");if(!d)return;let n=$("#balvac");
  if(recs.length){if(n)n.remove();return}
  if(!n){n=document.createElement("div");n.id="balvac";n.className="balvac";n.setAttribute("role","note");
-  n.innerHTML='<div><b>Aún no hay recogidas</b><span>Cuando anotes la primera, aquí verás los kilos por tipo y zona, el CO2 evitado, la liga y el informe para dirección.</span></div><button type="button" class="btn">Anotar la primera</button>';
+  n.innerHTML='<div><b>Aún no hay recogidas</b><span>Cuando anotéis la primera, aquí saldrán los kilos de cada residuo, cuánto separáis y cómo va el mes.</span></div><button type="button" class="btn">Anotar la primera</button>';
   n.querySelector("button").onclick=()=>tab(1);d.before(n)}}
 {const pv=panel;panel=function(){const r=pv.apply(this,arguments);try{balVacio()}catch(e){}return r}}
 try{balVacio()}catch(e){}

@@ -87,6 +87,18 @@ test("el titular no da por pendiente a quien solo anota de vez en cuando", async
   await w.locator("#tkok").click(); await expect(s).toHaveText("No falta nadie por anotar.");
 });
 
+/* ---------- El primer día ---------- */
+
+test("sin nada anotado, cada pantalla dice lo suyo una vez y no enseña cajas vacías", async ({ page }) => {
+  const err = vigilar(page); await abrir(page, { R: [] }); const n = page.locator("#balvac");
+  await ve(page, "res"); await expect(n).toBeVisible(); await expect(n).not.toContainText("liga"); await expect(page.locator("#tor")).toBeHidden(); // un informe vacío no se ofrece
+  for (const v of ["carp", "ges", "inf"]) { await ve(page, v); await expect(n).toBeHidden(); }
+  // el cuadre con el gestor espera a la primera entrega
+  await ve(page, "ges"); const c = page.locator("#p4 .dash>.box", { has: page.locator("#gcuab") }); await expect(c).toBeHidden();
+  await page.fill("#gk", "120"); await page.fill("#gg", "Gestor Ejemplo"); await page.locator("#gadd").click();
+  await expect(c).toBeVisible(); await expect(c).toContainText("120"); await sinErrores(err);
+});
+
 /* ---------- Bienvenida, ejemplos y alta ---------- */
 
 test("la bienvenida abre la app con un negocio como el vuestro", async ({ page }) => {
@@ -195,7 +207,7 @@ test("el modo pantalla cabe en un móvil, en un monitor y en una tele", async ({
     if (mapa) await page.evaluate(() => { MAP.pl = [{ id: "pb", n: "Planta baja", W: 40, H: 24, bg: "", bo: .35, rs: [{ id: "a", n: "Cocina", x: 0, y: 0, w: 20, h: 24, z: "", g: "", za: false }, { id: "b", n: "Sala", x: 20, y: 0, w: 20, h: 24, z: "", g: "", za: false }], it: [{ id: "c", n: "C1", t: "papel", x: 5, y: 5, z: "", l: 120, k: 0, e: 0 }] }]; S.set("ep_map", MAP); kioRender(); });
     for (const [width, height] of [[360, 740], [844, 390], [1024, 768], [1366, 768], [1920, 1080]]) {
       await page.setViewportSize({ width, height }); await page.waitForTimeout(400);
-      expect(await cortado(), `${width}×${height}${mapa ? " con mapa" : ""}`).toEqual([]);
+      await expect.poll(cortado, { message: `${width}×${height}${mapa ? " con mapa" : ""}` }).toEqual([]); // se recoloca al dejar de cambiar el tamaño
       expect(await page.locator(".kio .klg .kr").count(), `${width}×${height}: la liga, entera`).toBe(4);
     }
   }

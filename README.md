@@ -62,7 +62,8 @@ Cada pantalla vuelve a empezar por la pregunta de quien la abre: ¿qué toca hoy
 - **Retos** por «mejor separación», que es lo que se propone: gana quien menos tira al resto, no quien más kilos hace. Cuenta a partir de 10 kg.
 - **Inventario de equipos** (`js/06-equipos.js`): la lista va primero, cada aparato es una ficha con su estado y su siguiente paso, eliminar se deshace y el certificado de borrado lleva la cabecera de los demás informes.
 - **Anotar** cabe entero en un portátil; **Gestores** se lee en el móvil (el cuadre se cortaba por la derecha) y tiene «Deshacer»; **Ajustes** empieza por la organización.
-- **Modo pantalla** (`js/71-pantallas.js`): cabe en un móvil, un monitor y una tele, y a un comercio sin departamentos le enseña sus residuos en vez de una liga de uno. Las filas que no caben enteras no se pintan, y la maqueta gira sin salirse. El primer día, sin recogidas todavía, enseña qué va en cada contenedor.
+- **Modo pantalla** (`js/71-pantallas.js`): cabe en un móvil, un monitor y una tele, y a un comercio sin departamentos le enseña sus residuos en vez de una liga de uno. Las filas que no caben enteras no se pintan, y la maqueta gira sin salirse.
+- **El primer día**, sin nada anotado, cada pantalla dice lo suyo una vez y no enseña cajas vacías: el modo pantalla se vuelve un cartel de qué va en cada contenedor, y el cuadre con el gestor espera a la primera entrega.
 - **Kilos por zona** dice también cuánto separa cada una, y **ESG** lleva sus cifras en una sola tabla de fichas.
 - **«Tu plan»**: los 30 días del piloto a la vista, el plan que encaja en su propia tarjeta y nada de ofrecer el que ya se tiene.
 - **La página ya no salta sola hacia arriba** al recolocarse las tarjetas. En el iPhone pasaba siempre: Safari no guarda el sitio de quien está leyendo más abajo, y ahora lo guarda `tbLayout` (`js/24-tablero.js`).
