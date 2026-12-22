@@ -67,39 +67,55 @@ const CP_E={ok:[`<svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 8.6
 const cpFrase=C=>!C.falta.length?"Lista para enseñar.":C.falta.length===1?"Si mañana os la pidieran, faltaría 1 cosa.":`Si mañana os la pidieran, faltarían ${C.falta.length} cosas.`;
 
 /* ---------- 1. La caja, en el sitio de «Cumplimiento» ---------- */
-{const h=$("#dircum"),b=h&&h.closest("#p4 .dash>*");if(b){b.querySelector("h3").textContent="Carpeta de auditoría";b.classList.add("wide","cpbox")}}
+{const h=$("#dircum"),b=h&&h.closest("#p4 .dash>*");if(b){b.classList.add("wide","cpbox");b.dataset.s="carp"}}
 const cpPil=()=>{try{return plnPil()&&plnFalta(9)}catch(e){return false}};
-dirCumView=function(){const b=$("#dircum");if(!b)return;const C=cpData(),pil=cpPil(),D=C.C,od=b.querySelector(".cpdet"),ab=od&&od.open,A=cpA(),da=A.f?cpDias(A.f):null;
- b.innerHTML=`<p class="cpint">Lo que os pueden pedir el ayuntamiento, un inspector o el auditor de la ISO 14001, reunido con vuestros datos.</p>
+/* v51 · Dos cajas: la carpeta (qué falta y qué está listo, cada punto con su separador de color) y, al lado, lo que se hace
+   con ella: descargarla, sus fechas y quién se lleva los residuos */
+const CP_COL={reg:"var(--azul)",ent:"var(--verde)",gst:"var(--marron)",tas:"var(--gris)",fra:"var(--amar)",pel:"var(--rojo)",rae:"var(--naran)",des:"var(--marron)"};
+{const b=$("#dircum"),x=b&&b.closest("#p4 .dash>*");if(x&&!$("#cpside")){const d=document.createElement("div");d.className="box org-only cpcos";d.dataset.s="carp";d.innerHTML=`<h3>Para enseñarla</h3><div id="cpside"></div>`;x.after(d)}}
+function cpLi(C,x){const i=C.L.indexOf(x);return`<li class="cp-${x.e}" data-cp="${x.id}" style="--c:${CP_COL[x.id]||"var(--gris)"}"><span class="cpi" aria-hidden="true">${CP_E[x.e][0]}</span><span class="cpt"><b>${x.n}</b><span class="vh">${CP_E[x.e][1]}:</span> <small>${cpHtml(x)}${x.h?` <span>${esc(x.h)}</span>`:""}</small></span>${x.a?`<button type="button" class="${x.e==="ok"||x.e==="na"?"lnk":"wmini"}" data-cpa="${i}" aria-label="${esc(x.a[0]+": "+x.n)}">${esc(x.a[0])}</button>`:""}</li>`}
+/* El progreso, un tramo por punto: lleno si está, a medias o vacío si falta */
+const cpTramos=C=>`<span class="cpseg" aria-hidden="true">${C.L.filter(x=>x.e!=="na").map(x=>`<i class="cp-${x.e}" style="--c:${CP_COL[x.id]||"var(--gris)"}"></i>`).join("")}</span>`;
+/* En la solapa, el nombre de la organización y el año, como en una carpeta de verdad */
+function cpSolapa(){const h=$(".cpbox>h3"),n=(cloud()?ORG.name:CFG.nombre)||"";if(h)h.innerHTML=`<span class="vh">Estado de la carpeta</span><span data-noi18n aria-hidden="true">${esc(n||"EcoPunto")}</span><small aria-hidden="true">${new Date().getFullYear()}</small>`}
+dirCumView=function(){const b=$("#dircum");if(!b)return;cpSolapa();const C=cpData(),pil=cpPil(),D=C.C,od=$("#p4 .cpdet"),ab=od&&od.open,A=cpA(),da=A.f?cpDias(A.f):null,
+  F=C.L.filter(x=>x.e==="falta"||x.e==="ojo"),K=C.L.filter(x=>x.e==="ok"),N=C.L.filter(x=>x.e==="na");
+ b.innerHTML=`<div class="cphoja"><p class="cpint">Lo que os pueden pedir el ayuntamiento, un inspector o el auditor de la ISO 14001, reunido con vuestros datos.</p>
+ <div class="cptop"><p class="cpn"><b>${C.ok}</b> <span>de ${C.tot}</span></p><div><p class="cpfr">${cpFrase(C)}</p>${cpTramos(C)}${da!==null&&da>=0?`<p class="cpau">${da===0?"La auditoría es hoy.":da===1?"La auditoría es mañana.":`Faltan ${da} días para la auditoría.`}</p>`:""}</div></div>
  ${C.q?"":`<div class="cpq" role="group" aria-labelledby="cpqh"><p id="cpqh">¿Quién se lleva vuestros residuos?</p><div>${CP_Q.map(([k,l])=>`<button type="button" class="wmini" data-cpq="${k}">${l}</button>`).join("")}</div></div>`}
- <div class="cptop"><p class="cpn"><b>${C.ok}</b> <span>de ${C.tot}</span></p><div><p class="cpfr">${cpFrase(C)}</p><span class="sbar"><i style="--p:${C.tot?C.ok/C.tot:0}"></i></span>${da!==null&&da>=0?`<p class="cpau">${da===0?"La auditoría es hoy.":da===1?"La auditoría es mañana.":`Faltan ${da} días para la auditoría.`}</p>`:""}</div></div>
- <ul class="cpl">${C.L.map((x,i)=>`<li class="cp-${x.e}" data-cp="${x.id}"><span class="cpi" aria-hidden="true">${CP_E[x.e][0]}</span><span class="cpt"><b>${x.n}</b><span class="vh">${CP_E[x.e][1]}:</span> <small>${cpHtml(x)}${x.h?` <span>${esc(x.h)}</span>`:""}</small></span>${x.a?`<button type="button" class="${x.e==="ok"||x.e==="na"?"lnk":"wmini"}" data-cpa="${i}" aria-label="${esc(x.a[0]+": "+x.n)}">${esc(x.a[0])}</button>`:""}</li>`).join("")}</ul>
- <div class="cpbt"><button type="button" class="btn" id="cpzip">${pil?xic("lock"):""}<span>Descargar la carpeta</span></button><button type="button" class="btn ghost" id="cpfec">Fechas clave</button></div>
+ ${F.length?`<h4 class="cph">Lo que falta</h4><ul class="cpl">${F.map(x=>cpLi(C,x)).join("")}</ul>`:""}
+ ${K.length?`<h4 class="cph">Lo que ya está</h4><ul class="cpl">${K.map(x=>cpLi(C,x)).join("")}</ul>`:""}
+ ${N.length?`<ul class="cpl cpl-na">${N.map(x=>cpLi(C,x)).join("")}</ul>`:""}</div>`;
+ const z=$("#cpside"),L=cpFechas().slice(0,3);
+ if(z)z.innerHTML=`<button type="button" class="btn" id="cpzip">${pil?xic("lock"):""}<span>Descargar la carpeta</span></button>
  ${pil?`<p class="cpno"><span>Os la podéis descargar entera con el plan</span> <b>Empresa</b>. <button type="button" class="lnk" id="cppl">Ver tu plan</button></p>`:`<p class="hint">Un ZIP con el índice en PDF, los registros en Excel y el informe anual.</p>`}
+ <h4 class="cph">Fechas clave</h4>${cpLista(L)}<button type="button" class="btn ghost" id="cpfec">Ver todas y pasarlas al calendario</button>
+ ${C.q?`<div class="cpqs"><label for="cpqs">Quién se lleva los residuos</label><select id="cpqs">${CP_Q.map(([k,l])=>`<option value="${k}"${k===C.q?" selected":""}>${l}</option>`).join("")}</select></div>`:""}
  ${pil?"":`<details class="cpdet"${ab?" open":""}><summary>Todas las fracciones y sus plazos</summary><p class="dirok2">${D.ok} de ${D.tot} fracciones con recogidas en los últimos 90 días</p>
   <ul class="dircu">${D.F.map(f=>`<li class="${f.ok?"ok":f.oc?"oc":f.ever?"old":"no"}"><span aria-hidden="true">${f.ok?"✓":f.oc?"–":"!"}</span>${esc(f.n)}<small>${f.ok?"al día":f.ever?"sin recogidas en 90 días":f.oc?"solo si se genera":"sin recogidas"}</small></li>`).join("")}</ul>
   ${typeof negNotas==="function"?negNotas():""}</details>`}
- ${C.q?`<div class="cpqs"><label for="cpqs">Quién se lleva los residuos</label><select id="cpqs">${CP_Q.map(([k,l])=>`<option value="${k}"${k===C.q?" selected":""}>${l}</option>`).join("")}</select></div>`:""}
  <p class="hint">Orientativo, según las leyes 7/2022 y 1/2025. No sustituye el asesoramiento de vuestro gestor o de la administración.</p>`;
  b.querySelectorAll("[data-cpa]").forEach(x=>x.onclick=()=>C.L[+x.dataset.cpa].a[1]());
- b.querySelectorAll("[data-cpq]").forEach(x=>x.onclick=()=>{cpSet({q:x.dataset.cpq});const z=$("#cpqs");if(z)z.focus({preventScroll:true})});
- const s=$("#cpqs");if(s)s.onchange=()=>{cpSet({q:s.value});const z=$("#cpqs");if(z)z.focus({preventScroll:true})};
- $("#cpzip").onclick=cpZip;$("#cpfec").onclick=cpFecDlg;const pl=$("#cppl");if(pl)pl.onclick=()=>planAbre();
- if(!S.get("ep_carp",0)&&curTab===3&&$("#p4").dataset.v==="dir"&&!$("#app").inert)S.set("ep_carp",1);
+ b.querySelectorAll("[data-cpq]").forEach(x=>x.onclick=()=>{cpSet({q:x.dataset.cpq});const y=$("#cpqs");if(y)y.focus({preventScroll:true})});
+ const s=$("#cpqs");if(s)s.onchange=()=>{cpSet({q:s.value});const y=$("#cpqs");if(y)y.focus({preventScroll:true})};
+ if(z){$("#cpzip").onclick=cpZip;$("#cpfec").onclick=cpFecDlg;const pl=$("#cppl");if(pl)pl.onclick=()=>planAbre()}
+ if(!S.get("ep_carp",0)&&curTab===3&&$("#p4").dataset.v==="carp"&&!$("#app").inert)S.set("ep_carp",1);
  try{tbSoon(40)}catch(e){}};
+/* Una lista de fechas: el día en grande, como en un calendario de mesa */
+function cpLista(L){return`<ul class="cpf">${L.map(e=>`<li><time datetime="${isoD(e.d)}"><b>${e.d.getDate()}</b><span>${e.d.toLocaleDateString("es-ES",{month:"short"}).replace(".","")}</span></time><span>${Array.isArray(e.t)?`<span>${esc(e.t[0])}</span> <span>${esc(e.t[1])}</span>`:`<span>${esc(e.t)}</span>`}${e.rr?` <small>cada mes</small>`:""}</span></li>`).join("")}</ul>`}
 SPK.add("ep_carp");
-function cpIr(){tab(3);setView("dir");setTimeout(()=>{const t=$("#dircum");if(t)t.scrollIntoView({block:"start",behavior:calm?"auto":"smooth"})},350)}
+function cpIr(){cpAbre("carp")}
 /* En el piloto la carpeta se ve (lo que no entra es descargarla): sobra la línea de arriba y no se esconde la caja */
 {const b0=pilBloquea;pilBloquea=function(){const r=b0.apply(this,arguments),c=$("#dircum"),b=c&&c.closest("#p4 .dash>*");if(b)b.removeAttribute("data-plbloq");return r}}
-{const b0=plnBalance;plnBalance=function(){if(plnPil()&&$("#p4").dataset.v==="dir"){const n=$("#plnb");if(n)n.remove();return}return b0.apply(this,arguments)}}
+{const b0=plnBalance;plnBalance=function(){if(plnPil()&&["dir","carp"].includes($("#p4").dataset.v)){const n=$("#plnb");if(n)n.remove();return}return b0.apply(this,arguments)}}
 /* Inicio: el widget dice lo mismo que la carpeta */
 wCumple=function(){const b=$("#w-cumple");if(!b)return;const C=cpData(),f=C.falta[0];
  b.innerHTML=`<div class="wn big">${C.ok}<small> de ${C.tot} listo</small></div><p class="wsub">${f?`<b>${f.n}.</b> <span>${cpHtml(f)}</span>`:"Lista para enseñar."}</p>`};
 /* «Qué hacer ahora» (y el PDF para dirección): cuánto le falta a la carpeta, si no hay nada más urgente */
 {const a0=dirAcciones;dirAcciones=function(){const A=a0.apply(this,arguments);try{if(A.length<4&&recs.length){const n=cpData().falta.length;if(n)A.push([1,n===1?"A la carpeta de auditoría le falta 1 cosa.":`A la carpeta de auditoría le faltan ${n} cosas.`,"Ver la carpeta",cpIr,1])}}catch(e){}return A}}
 /* Orden de «Para dirección»: primero las cifras y la carpeta; el resto se coloca detrás sin huecos */
-{const D=$("#p4 .dash"),caja=id=>{const x=$("#"+id);return x&&x.closest("#p4 .dash>*")},L=["dirsum","dircum","diracc","dircost","dirtr","dirgr","dircal"].map(caja).filter(Boolean);L.slice().reverse().forEach(x=>D.prepend(x));
- L.slice(0,2).forEach(x=>x.dataset.fijo="1");const q=caja("dircal");if(q)q.classList.add("wide")}
+{const D=$("#p4 .dash"),caja=id=>{const x=$("#"+id);return x&&x.closest("#p4 .dash>*")},L=["dirsum","diracc","dircost","dirtr","dirgr","dircal"].map(caja).filter(Boolean);L.slice().reverse().forEach(x=>D.prepend(x));
+ L.slice(0,1).forEach(x=>x.dataset.fijo="1");const q=caja("dircal");if(q)q.classList.add("wide")}
 
 /* ---------- Completar lo que falta ---------- */
 function cpDocDlg(){const L=(GES||[]).filter(g=>!g.n&&new Date(g.f).getTime()>=Date.now()-365*DAY).slice(0,40);
@@ -216,10 +232,10 @@ function cpFechas(){const A=cpA(),L=[],h=new Date();h.setHours(0,0,0,0);const y=
 const cpTit=(e,f)=>Array.isArray(e.t)?f(e.t[0])+" "+f(e.t[1]):f(e.t);
 /* Archivo de calendario (RFC 5545): fechas de día completo y aviso a las 9:00 */
 function cpIcs(L){const p=n=>String(n).padStart(2,"0"),D=d=>d.getFullYear()+p(d.getMonth()+1)+p(d.getDate()),st=new Date().toISOString().replace(/[-:]|\.\d+/g,""),ex=s=>s.replace(/([\\;,])/g,"\\$1");
- const plega=s=>{const o=[];while(s.length>60){o.push(s.slice(0,60));s=" "+s.slice(60)}o.push(s);return o.join("\r\n")},url=location.origin+location.pathname+"#resultados/dir",sl=fslug().toLowerCase();
+ const plega=s=>{const o=[];while(s.length>60){o.push(s.slice(0,60));s=" "+s.slice(60)}o.push(s);return o.join("\r\n")},url=location.origin+location.pathname+"#resultados/carp",sl=fslug().toLowerCase();
  return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//EcoPunto//Fechas clave//ES","CALSCALE:GREGORIAN","METHOD:PUBLISH",...L.flatMap(e=>{const fin=new Date(e.d);fin.setDate(fin.getDate()+1);const t=ex(cpTit(e,cpTr));
   return["BEGIN:VEVENT","UID:"+e.id+"-"+sl+"@ecopunto","DTSTAMP:"+st,"DTSTART;VALUE=DATE:"+D(e.d),"DTEND;VALUE=DATE:"+D(fin),"SUMMARY:"+t,"DESCRIPTION:"+ex("EcoPunto: "+url),"TRANSP:TRANSPARENT",...(e.rr?["RRULE:"+e.rr]:[]),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+t,"TRIGGER:"+(e.al?`-P${e.al-1}DT15H`:"PT9H"),"END:VALARM","END:VEVENT"]}),"END:VCALENDAR"].map(plega).join("\r\n")+"\r\n"}
-function cpFecDlg(){const A=cpA(),pinta=()=>{const L=cpFechas();return`<ul class="cpf">${L.map(e=>`<li><time datetime="${isoD(e.d)}"><b>${e.d.getDate()}</b><span>${e.d.toLocaleDateString("es-ES",{month:"short"}).replace(".","")}</span></time><span>${Array.isArray(e.t)?`<span>${esc(e.t[0])}</span> <span>${esc(e.t[1])}</span>`:`<span>${esc(e.t)}</span>`}${e.rr?` <small>cada mes</small>`:""}</span></li>`).join("")}</ul>`};
+function cpFecDlg(){const A=cpA(),pinta=()=>cpLista(cpFechas());
  xDlg("Fechas clave",`<div class="field"><label for="cpau">¿Cuándo es la próxima auditoría o inspección?</label><input id="cpau" type="date" value="${esc(A.f||"")}" min="${isoD()}"><p class="hint">Si aún no tiene fecha, dejadlo vacío.</p></div>
  <div id="cpfl">${pinta()}</div><button type="button" class="btn" id="cpics">Añadir a mi calendario</button><p class="hint">Descarga un archivo que abren Google Calendar, Outlook y el calendario del móvil. Os avisará aunque no abráis EcoPunto.</p>`);
  $("#cpau").onchange=e=>{const v=e.target.value;cpSet({f:/^\d{4}-\d\d-\d\d$/.test(v)?v:""});$("#cpfl").innerHTML=pinta()};

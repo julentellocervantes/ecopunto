@@ -1,0 +1,100 @@
+/* =====================================================================
+   v51 · Claridad
+   Un objeto con carácter en cada pantalla (la hoja del cierre en Inicio, la carpeta de cartón en Carpeta) y el resto,
+   callado: títulos en letra normal, sin puntos ni asas, y nada que se mueva si nadie lo ha tocado.
+   Va la última: manda sobre las capas anteriores. JS: 67 a 71.
+   ===================================================================== */
+:root{--carton:#DDB67E;--carton2:#C2935A;--hoja:#FFFEFB;--hojal:#DDD7C8;--canto:#1F1A14;--tinta2:#4A463D}
+html[data-th="noche"],html[data-th="lima"]{--carton:#6E5637;--carton2:#4B3A24;--hoja:#1D221F;--hojal:#3A423D;--canto:#0C0E0D;--tinta2:#C9CEC9}
+html[data-th="contraste"]{--carton:#fff;--carton2:#000;--hoja:#fff;--hojal:#000;--canto:#000;--tinta2:#000}
+
+/* ---------- 1. Aparece al momento ---------- */
+html:not(.vt) .pane.on,html:not(.vt)[data-dir] .pane.on{animation:none}
+.pane.on :is(.acts,.cols,.dash,.stats,.badges)>*,.pane>h1,.pane.on>h1::after{animation:none!important}
+.sst .sbar i,.sbar i{animation:none!important}
+html[data-pro] #wg>.w{animation:none!important}
+/* Las tarjetas no son botones: no se levantan al pasar por encima */
+html:not([data-calm])[data-pro] :is(#wg>.w,#wg:not(.edit)>.w:not(.lift),.tb>.tbw>.box,.tb>.tbw:not(.tblift)>.box,.stat):hover,
+html[data-pro] :is(#wg>.w,.dash>.box,.cols>.box):hover{transform:none;box-shadow:var(--lift)!important}
+html:not([data-calm])[data-pro] :is(#wg>.w,.tbw):hover .wh .wi{transform:none}
+
+/* ---------- 2. Asas de mover: solo al personalizar ---------- */
+.tbh{display:none!important}
+body.wedita .tbh{display:grid!important}
+
+/* ---------- 3. Títulos y etiquetas ---------- */
+html[data-pro] :is(.box>h3,.box h3,.pane .box>h3:first-child)::before{display:none!important}
+html[data-pro] :is(.pane .box>h3:first-child,.pane .box>h4:first-child){border-bottom:0!important;padding-bottom:0;margin:0 0 12px;gap:8px}
+html[data-pro] :is(.field>.lb,.field>label,.pane .field>.lb,.pane .field>label,.qgl,label>span.qgl,.qsel label>span,.slb,.dirkt small,.plchip small,.pluso small,.pgdh,.qrh,.mvh3,.stats>.ordcap,.lb.pl,.v9h,.dirtb thead th,.v9tb th){text-transform:none!important;letter-spacing:0!important}
+html[data-pro] :is(.field>.lb,.field>label,.pane .field>.lb,.pane .field>label){font-size:.95rem!important;font-weight:700;color:var(--ink)!important}
+
+/* ---------- 4. Menú y pestañas ---------- */
+#p4 .subtabs button[hidden],.sidenav button[hidden]{display:none!important}
+#p4 .subtabs:not(:has(button:not([hidden])~button:not([hidden]))){display:none!important}
+.nv [data-cp] .gl{stroke:var(--canto);opacity:.85}
+.nv [data-cp]{--b:var(--amar)}
+.tabbar [data-t="2"]{display:none}
+.equipo .nv [data-cp]{display:none!important}
+.tabbar[data-i="0"]{--ib:var(--verde)}.tabbar[data-i="1"]{--ib:var(--azul)}.tabbar[data-i="c"]{--ib:var(--amar)}.tabbar[data-i="3"]{--ib:var(--marron)}.tabbar[data-i="2"]{--ib:var(--gris)}
+.sinrae .tabbar .ind,.sinrae .tabbar[data-i] .ind{left:calc(8px + var(--i,0)*((100% - 22px)/4 + 2px))}
+.equipo .tabbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+.equipo .tabbar .ind,.equipo .tabbar[data-i] .ind{width:calc((100% - 22px)/4);left:calc(8px + var(--i,0)*((100% - 22px)/4 + 2px))}
+.tabbar .ind{transition:left .28s cubic-bezier(.2,.8,.2,1),background .2s}
+/* Dos a cuatro pestañas por sección: una fila, también en el móvil */
+@media (max-width:599px){#p4>.subtabs{flex-wrap:nowrap}#p4>.subtabs button{flex:1 1 0;min-width:0;white-space:normal;font-size:.88rem;min-height:44px}}
+
+/* ---------- 5. La carpeta ---------- */
+#p4[data-v="carp"] [data-s]:not([data-s~="carp"]){display:none}
+/* Rejilla propia: la carpeta manda y lo que se hace con ella va al lado */
+html[data-pro] #p4[data-v="carp"] .dash.tb{display:grid!important;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr)!important;grid-template-rows:none!important;grid-auto-rows:auto!important;gap:18px!important;align-items:start}
+html[data-pro] #p4[data-v="carp"] .dash.tb>.tbw{grid-column:auto!important;grid-row:auto!important}
+@media (max-width:899px){html[data-pro] #p4[data-v="carp"] .dash.tb{grid-template-columns:minmax(0,1fr)!important}}
+/* La solapa es el título de la caja; debajo, el cartón y la hoja */
+html[data-pro] #p4 .dash>.cpbox{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+html[data-pro] #p4 .dash>.cpbox>h3:first-child{display:inline-flex!important;align-items:center;margin:0!important;padding:11px 22px 9px!important;background:var(--carton);border:2px solid var(--canto)!important;border-bottom:0!important;border-radius:14px 14px 0 0;position:relative;top:2px;z-index:1;color:var(--ink);font:900 1.3rem/1 var(--disp)!important;letter-spacing:.01em!important}
+#dircum{background:var(--carton);border:2px solid var(--canto);border-radius:0 16px 16px 16px;padding:14px 26px 16px 14px;box-shadow:0 14px 30px -18px rgba(31,26,20,.6)}
+html[data-th="noche"] #p4 .dash>.cpbox>h3:first-child,html[data-th="lima"] #p4 .dash>.cpbox>h3:first-child{color:#F6F1E6!important}
+.cphoja{position:relative;background:var(--hoja);border-radius:3px;padding:20px 18px 8px 54px;box-shadow:0 1px 0 rgba(31,26,20,.2),3px 4px 0 rgba(31,26,20,.1)}
+.cphoja::before,.cphoja::after{content:"";position:absolute;left:18px;width:16px;height:16px;border-radius:50%;background:var(--carton2);box-shadow:inset 0 2px 0 rgba(0,0,0,.28)}
+.cphoja::before{top:74px}.cphoja::after{top:210px}
+.cph{margin:22px 0 0;padding:0 0 8px;font:900 1.35rem/1 var(--disp);letter-spacing:.01em;color:var(--ink);border-bottom:2px solid var(--ink)}
+.cptop+.cph{margin-top:18px}
+.cphoja .cpint{max-width:60ch}
+.cphoja .cptop{margin:0}
+.cphoja .cpq{margin:18px 0 0}
+.cphoja .cpn b{font-size:3.2rem}
+.cphoja .cpfr{font-size:1.1rem;line-height:1.3}
+.cphoja .cpl{margin:0 0 6px}
+.cphoja .cpl li{position:relative;padding:13px 0;border-top:0;border-bottom:1px solid var(--hojal)}
+.cphoja .cpl li:last-child{border-bottom:0}
+.cphoja .cpl-na{margin-top:14px;opacity:.8}
+/* El separador que asoma por el borde de la hoja: lleno cuando el punto está, hueco cuando falta */
+.cphoja .cpl li::after{content:"";position:absolute;right:-34px;top:12px;width:16px;height:34px;box-sizing:border-box;border:2px solid var(--canto);border-left:0;border-radius:0 8px 8px 0;background:var(--hoja)}
+.cphoja .cpl li.cp-ok::after{background:var(--c)}
+.cphoja .cpl li.cp-ojo::after{background:linear-gradient(0deg,var(--c) 50%,var(--hoja) 50%)}
+.cphoja .cpl li.cp-na::after{border-style:dashed;opacity:.5}
+.cpt b{font-size:1.02rem}
+.cpt small{font-size:.92rem}
+/* Un tramo por punto */
+.cpseg{display:flex;gap:4px;height:12px}
+.cpseg i{flex:1;border-radius:3px;box-sizing:border-box;border:1.5px solid color-mix(in srgb,var(--ink) 55%,transparent);background:transparent}
+.cpseg i.cp-ok{background:var(--c);border-color:var(--c)}
+.cpseg i.cp-ojo{background:linear-gradient(90deg,var(--c) 50%,transparent 50%);border-color:var(--c)}
+/* Lo que se hace con ella */
+.cpcos .btn{margin:0;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.cpcos .cph{margin-top:22px;border-bottom-color:var(--pline)}
+.cpcos .cpf{margin:0 0 12px}
+.cpcos .cpf li:first-child{border-top:0}
+.cpcos .cpqs{display:grid;gap:6px;margin-top:20px}
+.cpcos .cpqs select{width:100%;min-height:46px}
+.cpcos .hint{margin:10px 0 0}
+.cpcos .cpdet{margin-top:16px}
+@media(max-width:560px){
+ #dircum{padding:10px 20px 12px 10px}
+ .cphoja{padding:16px 14px 6px 14px}.cphoja::before,.cphoja::after{display:none}
+ .cphoja .cpl li::after{right:-26px;width:14px}
+ .cphoja .cpn b{font-size:2.7rem}
+ .cphoja .cptop{gap:12px}
+}
+html[data-pro] #p4 .cpbox>h3 small{font:700 .95rem/1 var(--sans);opacity:.75;margin-left:4px}
+html[data-pro] #p4 .cpbox>h3>span[data-noi18n]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(52vw,420px)}

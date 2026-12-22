@@ -21,8 +21,8 @@ const TBD=[
  {id:"eqd",tab:2,el:()=>$('#p2 [data-ev="dia"]>.cols'),w:(e,C)=>e.querySelector("#dtipo")?2:C>=4?2:1},
  {id:"eqi",tab:2,el:()=>$('#p2 [data-ev="inv"]>.cols'),w:(e,C)=>e.querySelector("#ilist")&&C>=4?2:e.querySelector("#iadd")?2:1},
  {id:"bal",tab:3,el:()=>$("#p4 .dash"),view:()=>$("#p4").dataset.v||"res",/* v50 · con tres columnas (tableta en horizontal), en «Para dirección» lo ancho ocupa las tres y lo pequeño acompaña al resumen */
-  ord:C=>{const v=$("#p4").dataset.v;return v==="inf"?["dpdf","mper","pv","rl"]:v==="dir"&&C===3?["dirsum","diracc","dircost","dircal","dircum","dirtr","dirgr"]:[]},
-  w:(e,C,n)=>n===1?C:C===3&&e.querySelector("#dircum,#dirtr,#dirgr")?3:e.id==="pv"||e.id==="gform"||(C>=4&&e.querySelector("#retb"))?2:e.classList.contains("wide")?2:e.classList.contains("stats")&&C>=4?2:1}
+  ord:C=>{const v=$("#p4").dataset.v;return v==="inf"?["dpdf","mper","pv","rl"]:v==="dir"&&C===3?["dirsum","diracc","dircost","dircal","dirtr","dirgr"]:[]},
+  w:(e,C,n)=>n===1?C:C===3&&e.querySelector("#dirtr,#dirgr")?3:e.id==="pv"||e.id==="gform"||(C>=4&&e.querySelector("#retb"))?2:e.classList.contains("wide")?2:e.classList.contains("stats")&&C>=4?2:1}
 ];
 const tbDef=id=>TBD.find(d=>d.id===id);
 function tbKey(e,i){if(e.dataset.tk)return e.dataset.tk;const k=e.dataset.w||e.id||((e.querySelector("[id]")||{}).id)||("n"+i);e.dataset.tk=k;return k}
