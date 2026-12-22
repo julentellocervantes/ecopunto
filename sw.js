@@ -3,7 +3,7 @@
    Sin conexión, se usa la copia guardada. El código de css/ y js/ también se pide primero a la red.
    Cada versión se carga entera: la página nunca mezcla archivos de dos (index.html los pide con «?v=» y su versión).
    Para cambiar de versión: node scripts/version.js 52.0.0, que la escribe aquí y en todas las páginas. */
-const VERSION = "ecopunto-v51.0.0";
+const VERSION = "ecopunto-v51.1.0";
 const V = VERSION.slice("ecopunto-v".length);
 const CORE = [
   "./", "index.html", "admin.html", "manifest.webmanifest",

@@ -17,6 +17,8 @@
 //   STRIPE_WEBHOOK_SECRET  «Signing secret» del endpoint en Stripe → Developers → Webhooks (whsec_…)
 //   STRIPE_SECRET_KEY      opcional pero recomendado: clave secreta restringida con lectura de
 //                          Subscriptions y Prices (rk_live_… o sk_live_…)
+//   STRIPE_PRUEBAS         opcional: códigos de las organizaciones que aceptan pagos de prueba, separados por comas.
+//                          Sin él, un pago de prueba no activa ningún plan: se hace con una tarjeta inventada.
 //   RESEND_API_KEY         opcional: si está, manda un correo a AVISO_EMAIL (por defecto
 //                          ecopunto.work@gmail.com) por cada pago cobrado o fallido (la misma
 //                          clave que usa aviso-peticion). AVISO_FROM opcional para el remitente.
@@ -29,6 +31,7 @@ const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const WH_SECRET = Deno.env.get("STRIPE_WEBHOOK_SECRET") || "";
 const STRIPE_KEY = Deno.env.get("STRIPE_SECRET_KEY") || "";
+const PRUEBAS = (Deno.env.get("STRIPE_PRUEBAS") || "").toUpperCase().split(/[\s,;]+/).filter(Boolean);
 
 const RESEND = Deno.env.get("RESEND_API_KEY") || "";
 const limpio = (Deno.env.get("AVISO_EMAIL") || "").trim().replace(/^["'<]+|["'>]+$/g, "").trim();
@@ -95,12 +98,14 @@ async function guardar(code: string | null, sub: string | null, customer: string
 }
 
 // deno-lint-ignore no-explicit-any
-async function suscripcion(s: any, code: string | null) {
+async function suscripcion(s: any, code: string | null, real: boolean) {
   // Se vuelve a pedir a Stripe para no fiarse del evento (si hay clave)
   const fresca = (await stripe(`subscriptions/${s.id}?expand[]=items.data.price.product`)) || s;
   const precio: Precio | undefined = fresca.items?.data?.[0]?.price;
   const hasta = fresca.current_period_end || fresca.items?.data?.[0]?.current_period_end || fresca.trial_end || null;
-  await guardar(code || fresca.metadata?.org || null, fresca.id, typeof fresca.customer === "string" ? fresca.customer : fresca.customer?.id || null,
+  const org = (code || fresca.metadata?.org || "").toString().toUpperCase() || null;
+  if (org && !real && !PRUEBAS.includes(org)) return;
+  await guardar(org, fresca.id, typeof fresca.customer === "string" ? fresca.customer : fresca.customer?.id || null,
     planDe(precio, fresca.metadata), estadoDe(fresca.status), hasta);
 }
 
@@ -161,13 +166,14 @@ Deno.serve(async (req) => {
   // deno-lint-ignore no-explicit-any
   let ev: any;
   try { ev = JSON.parse(cuerpo); } catch { return new Response("JSON no válido", { status: 400 }); }
-  const o = ev?.data?.object || {};
+  const o = ev?.data?.object || {}, real = ev?.livemode !== false;
   try {
     if (ev.type === "checkout.session.completed") {
       const code = (o.client_reference_id || o.metadata?.org || "").toString().toUpperCase() || null;
+      if (!real && !(code && PRUEBAS.includes(code))) { console.warn("Pago de prueba, sin activar nada:", ev.id, code); return new Response("ok (prueba)", { status: 200 }); }
       if (o.subscription) {
         const s = typeof o.subscription === "string" ? (await stripe(`subscriptions/${o.subscription}?expand[]=items.data.price.product`)) : o.subscription;
-        if (s) await suscripcion(s, code);
+        if (s) await suscripcion(s, code, real);
         else await guardar(code, String(o.subscription), o.customer || null, planDe(null, o.metadata) || planDe({ unit_amount: o.amount_subtotal }), "active", null);
       } else if (code) {
         // Pago único (por ejemplo, un año pagado de una vez sin suscripción)
@@ -176,7 +182,7 @@ Deno.serve(async (req) => {
         await guardar(code, null, o.customer || null, plan, "active", unAno);
       }
     } else if (ev.type?.startsWith("customer.subscription.")) {
-      await suscripcion(o, null);
+      await suscripcion(o, null, real);
     } else if (ev.type === "invoice.paid" || ev.type === "invoice.payment_failed") {
       await avisoPago(o, ev.type === "invoice.paid");
     }

@@ -1,6 +1,6 @@
 // v39: tu plan de EcoPunto (los mismos planes que la web)
 const { test, expect } = require("@playwright/test");
-const { vigilar, abrirEmpresa, abrirAjustes, sinErrores } = require("./ayuda");
+const { vigilar, abrirEmpresa, abrirAjustes, cambiaPlan, sinErrores } = require("./ayuda");
 
 test("una organización nueva empieza en el piloto gratuito y ve los días que le quedan", async ({ page }) => {
   const err = vigilar(page);
@@ -28,19 +28,18 @@ test("el piloto terminado avisa y recomienda un plan según el uso", async ({ pa
   await expect(page.locator("#pldlg .pgplan", { hasText: "El que os encaja" }).locator(".pgnom")).toHaveText("Esencial");
 });
 
-test("cambiar a Esencial muestra precio, límites y lo que no incluye; la cuota de Coste y retorno lo sigue", async ({ page }) => {
+test("con Esencial se ve su precio, límites y lo que no incluye; la cuota de Coste y retorno lo sigue", async ({ page }) => {
   const err = vigilar(page);
   await abrirEmpresa(page, { demo: true });
-  await page.evaluate(() => { BIZ.pers = 150; delete BIZ.cuota; S.set("ep_biz", BIZ); planAbre(); });
-  await page.locator("#pldlg .plcfg summary").click();
-  await page.selectOption("#plsel", "esencial");
+  await page.evaluate(() => { BIZ.pers = 150; delete BIZ.cuota; S.set("ep_biz", BIZ); });
+  await cambiaPlan(page, "esencial"); await page.evaluate(() => planAbre());
   await expect(page.locator("#pldlg .plnom")).toHaveText("Esencial");
   await expect(page.locator("#pldlg .plpre")).toHaveText("29 €/mes");
   await expect(page.locator("#pldlg .pluso")).toContainText("150 de 100");
   await expect(page.locator("#pldlg .plav")).toContainText("Sois 150 personas");
   await expect(page.locator("#pldlg .plno")).toContainText("Indicadores ESG");
   expect(await page.evaluate(() => dirBiz().cuota)).toBe(29);
-  await page.evaluate(() => planSet("empresa"));
+  await cambiaPlan(page, "empresa");
   expect(await page.evaluate(() => dirBiz().cuota)).toBe(79);
   await sinErrores(err);
 });

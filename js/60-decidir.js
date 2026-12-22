@@ -59,7 +59,7 @@ function decFin(){let b=$("#pilfin");const t=dirPil(),d=t&&(t.quedan<=5||t.acaba
 SPK.add("ep_pilfin");SPK.add("ep_pide");
 {const w0=wRender;wRender=function(){const r=w0.apply(this,arguments);try{decFin()}catch(e){}return r}}
 /* …y en «Tu plan» (el botón lo pone planGancho, en 45-plan.js) */
-{const s0=planSel;planSel=function(){const r=s0.apply(this,arguments),b=$("#plinf");if(b)b.onclick=decPdf;
+{const s0=planBotones;planBotones=function(){const r=s0.apply(this,arguments),b=$("#plinf");if(b)b.onclick=decPdf;
  /* con un plan contratado, el mismo informe sirve para aprobar la renovación */
  const t=$("#pldlg .plbtns");if(t&&planGet().id!=="piloto"&&!t.querySelector("#plren")&&decTienes()){const n=document.createElement("button");n.type="button";n.id="plren";n.className="btn ghost";n.textContent="Informe para renovar (PDF)";n.onclick=decPdf;t.prepend(n)}return r}}
 
@@ -81,9 +81,9 @@ function planPide(k,per){const p=PLANES[k],org=orgName(),cod=cloud()?ORG.code:""
  let pg=per||"mes";if(p.p!==null)seg("#ppp",[["mes",`${p.p} € al mes`],["ano",`${p.p*10} € al año`]],pg,v=>{pg=v});
  $("#ppgo").onclick=async()=>{const er=$("#pperr"),n=$("#ppn").value.trim(),e=$("#ppe").value.trim(),t=$("#ppt").value.trim(),mal=!n?"#ppn":!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)?"#ppe":!$("#ppok").checked?"#ppok":"";
   if(mal){er.textContent=mal==="#ppn"?"Escribe tu nombre.":mal==="#ppe"?"Escribe un correo válido.":"Marca la casilla de privacidad para enviarlo.";$(mal).focus();return}er.textContent="";
-  const msg=`[Contratar desde la app] Plan ${p.n}${p.p===null?"":pg==="ano"?`, ${p.p*10} € al año`:`, ${p.p} € al mes`}.${cod?" Código: "+cod+".":""}${t?" Teléfono: "+t+".":""}`,b=$("#ppgo");b.disabled=true;b.textContent="Enviando…";
+  const msg=`[Contratar desde la app] Plan ${p.n}${p.p===null?"":pg==="ano"?`, ${p.p*10} € al año`:`, ${p.p} € al mes`}.${cod?" Código: "+cod+".":" Aún sin cuenta en la app."}${t?" Teléfono: "+t+".":""}`,b=$("#ppgo");b.disabled=true;b.textContent="Enviando…";
   try{await decEnvia({name:n,org,email:e,msg});
-   S.set("ep_pide",{k,f:isoD(),e});d.querySelector(".mpdi").innerHTML=`<button type="button" class="mpx mpdx" aria-label="Cerrar">×</button><h3 tabindex="-1" id="ppfin">Recibido</h3><p class="wsub">Os escribiremos en menos de 2 días laborables a este correo:</p><p><b data-noi18n>${esc(e)}</b></p><button type="button" class="btn" id="ppx">Seguir con EcoPunto</button>`;
+   S.set("ep_pide",{k,f:isoD(),e});d.querySelector(".mpdi").innerHTML=`<button type="button" class="mpx mpdx" aria-label="Cerrar">×</button><h3 tabindex="-1" id="ppfin">Recibido</h3><p class="wsub">Os escribiremos en menos de 2 días laborables a este correo:</p><p><b data-noi18n>${esc(e)}</b></p>${cod?"":`<p class="hint">El plan se activa en la cuenta de vuestra organización. Podéis crearla ya: lo anotado aquí se conserva.</p><button type="button" class="btn" data-plcta="${esc(e)}">Crear la cuenta</button>`}<button type="button" class="btn${cod?"":" ghost"}" id="ppx">Seguir con EcoPunto</button>`;
    d.querySelectorAll(".mpdx,#ppx").forEach(x=>x.onclick=()=>xDlgClose());$("#ppfin").focus()}
   catch(x){b.disabled=false;b.textContent="Enviar";er.innerHTML=`<span>No se ha podido enviar. Escribidnos y lo hacemos a mano:</span> ${decMail("Plan "+p.n+" · "+org,msg)}`}}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pide]");if(!b)return;e.preventDefault();const[k,per]=b.dataset.pide.split(":");planPide(k,per)});

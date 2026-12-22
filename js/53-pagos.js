@@ -5,9 +5,9 @@
      El enlace lleva el código de la organización (client_reference_id),
      así el pago se asocia solo a la organización.
    - Al conectarse, el plan pagado llega del servidor (ep_access, que
-     escribe supabase/functions/stripe-webhook) y manda sobre el que se
-     elige a mano: se ve «Pagado con tarjeta», la próxima renovación y el
-     enlace para gestionar la suscripción y descargar facturas.
+     escribe supabase/functions/stripe-webhook, o a mano ep_billing_set) y
+     es el único que cuenta: se ve «Pagado con tarjeta», la próxima
+     renovación y el enlace para gestionar la suscripción y descargar facturas.
    - Si un pago falla, la app lo avisa; si se cancela, vuelve al piloto
      terminado. Pasos para configurarlo en docs/pagos-stripe.md.
    ===================================================================== */
@@ -21,25 +21,26 @@ const pagoUrl=u=>/^https:\/\//.test(u||"")&&(pagoPrueba()||!/\/test_/.test(u));
 function pagoLink(plan,per){const u=(PAGOS_APP[plan]||{})[per];if(!pagoUrl(u))return"";const q=new URLSearchParams();
  if(typeof cloud==="function"&&cloud())q.set("client_reference_id",ORG.code);
  return u+(u.includes("?")?"&":"?")+q.toString()}
-/* El plan del servidor manda si está pagado */
+/* El plan es el que diga el servidor. Si allí ya no está pagado, aquí tampoco (antes, solo si constaba como cancelado) */
 function planServidor(acc){acc=acc||(cloud()&&ORG&&ORG.acc);if(!acc||!acc.plan_status)return;const p=S.get("ep_plan",null)||{};
  if(["trialing","active","past_due"].includes(acc.plan_status)&&PLANES[acc.plan]&&acc.plan!=="piloto"){
-  const n={id:acc.plan,ini:String(acc.plan_since||new Date().toISOString()).slice(0,10),src:"pago",st:acc.plan_status,hasta:acc.plan_until||null,prev:p.src==="pago"?p.prev:p.id};
-  if(JSON.stringify(n)!==JSON.stringify(p)){S.set("ep_plan",n);if(BIZ.cuota!==undefined&&p.id&&PLANES[p.id]&&+BIZ.cuota===PLANES[p.id].p){delete BIZ.cuota;S.set("ep_biz",BIZ)}}}
- else if(acc.plan_status==="canceled"&&p.src==="pago"){S.set("ep_plan",{id:"piloto",ini:isoD(new Date(Date.now()-(PLAN_PIL_DIAS+1)*DAY)),src:"cancelado"})}
+  const n={id:acc.plan,ini:String(acc.plan_since||new Date().toISOString()).slice(0,10),src:"pago",st:acc.plan_status,hasta:acc.plan_until||null};
+  if(JSON.stringify(n)===JSON.stringify(p))return;S.set("ep_plan",n);if(BIZ.cuota!==undefined&&p.id&&PLANES[p.id]&&+BIZ.cuota===PLANES[p.id].p){delete BIZ.cuota;S.set("ep_biz",BIZ)}}
+ else if(acc.plan_status==="canceled"&&p.src!=="cancelado")S.set("ep_plan",{id:"piloto",ini:isoD(new Date(Date.now()-(PLAN_PIL_DIAS+1)*DAY)),src:"cancelado"});
+ else if(acc.plan_status!=="canceled"&&p.src)S.set("ep_plan",null);
  else return;
  try{planTodo();plnTodo();decFin()}catch(e){}}
 function pagoEstado(p){if(p.src!=="pago")return"";const f=p.hasta?new Date(p.hasta).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}):"";
  if(p.st==="past_due")return`<p class="plav pgfail">No se ha podido cobrar la última cuota. Revisad la tarjeta en «Gestionar suscripción» para no perder el plan.</p>`;
  return`<p class="pgok"><b>${p.hasta?"Pagado con tarjeta":"Plan activo"}</b>${p.st==="trialing"?` · <span>prueba gratuita</span>`:""}${f?` · <span>${p.st==="trialing"?"primer cobro el":"se renueva el"} ${esc(f)}</span>`:""}</p>`}
 function pagoBloque(p){if(p.src==="pago")return`${pagoEstado(p)}${pagoUrl(PAGOS_APP.portal)?`<a class="btn ghost" id="pgportal" href="${esc(PAGOS_APP.portal)}" target="_blank" rel="noopener">Gestionar suscripción y facturas</a>`:""}`;
- /* Con un plan ya elegido no se vuelve a vender ese ni uno más pequeño: solo el siguiente */
+ /* Con un plan (en los ejemplos se enseña Empresa) no se vuelve a vender ese ni uno más pequeño: solo el siguiente */
  if(p.id==="empresa"||p.id==="corporativo")return PLANES[p.id].p===null?"":`<p class="pgfalta"><span>¿Aún no lo habéis contratado?</span> <button type="button" class="lnk" data-pide="${p.id}:mes">Contratar ${PLANES[p.id].p} €/mes</button></p>`;
  const L=p.id==="esencial"?["empresa"]:["esencial","empresa"],viva=k=>pagoUrl(PAGOS_APP[k].mes)||pagoUrl(PAGOS_APP[k].ano),alg=L.some(viva);
  const ano=n=>Math.round(n*10),[sg,mot]=typeof planMotivo==="function"?planMotivo():[planSugerido(),""],rec=L.includes("esencial")&&sg==="esencial"&&sinGrupos()?"esencial":"empresa";/* a un comercio pequeño se le destaca el que le basta */
  const ins={esencial:["Anotar, mapa 3D, balance e informe en PDF","Sin fecha de fin: seguís con todo lo del piloto","1 sede y hasta 100 personas"],
   empresa:["Todo lo de Esencial","La carpeta de auditoría y el informe ESG, para descargar","Hasta 5 sedes, equipos y RAEE"]};
- return`<h4 class="v9h">${p.id==="esencial"?"El siguiente plan":"Elegid plan y seguid hoy mismo"}</h4>${cloud()||!alg?"":`<p class="hint">Para que el pago se asocie solo a vuestra organización, conectadla antes (Ajustes → Compartir datos). Si no, escribidnos el correo con el que pagasteis.</p>`}
+ return`<h4 class="v9h">${p.id==="esencial"?"El siguiente plan":"Elegid plan y seguid hoy mismo"}</h4>${cloud()||!alg?"":`<p class="hint"><span>El plan se activa en la cuenta de vuestra organización: creadla antes de pagar y se activa solo.</span> <button type="button" class="lnk" data-plcta>Crear la cuenta</button></p>`}
  <div class="pgplans">${L.map(k=>`<div class="pgplan${k===rec?" pgrec":""}" data-k="${k}">${k===sg?`<p class="pgbadge${k===rec?"":" pgfit"}">El que os encaja</p>`:k==="empresa"?`<p class="pgbadge${k===rec?"":" pgfit"}">El más completo</p>`:""}<b class="pgnom">${esc(PLANES[k].n)}</b><span>${esc(k===sg&&mot||PLANES[k].tag)}</span>
  <p class="pgpre"><b>${PLANES[k].p} €</b><small>/mes</small></p><p class="pgwin">${esc(PLANES[k].win)}</p>
  <ul class="pgben">${(ins[k]||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
@@ -67,11 +68,10 @@ function pagoVer(k){const d=$("#pgdet");if(!d)return;const abierto=!d.hidden&&d.
 function pagoPinta(){const d=$("#pldlg");if(!d)return;const p=planGet(),c=d.querySelector(".plcuerpo");if(!c)return;let w=$("#pgw");
  const h=pagoBloque(p);if(!h){if(w)w.remove();return}
  if(!w){w=document.createElement("div");w.id="pgw";w.className="pgw";const sl=c.querySelector("#pgslot"),btns=c.querySelector(".plbtns");if(sl)sl.replaceWith(w);else if(btns)btns.before(w);else c.appendChild(w)}w.innerHTML=h;d.classList.remove("pgancho");
- w.querySelectorAll(".pgplan").forEach(c=>c.addEventListener("click",e=>{if(e.target.closest("a,[data-pide]"))return;pagoVer(c.dataset.k)}));
- /* Con el plan pagado, no se elige a mano */
- if(p.src==="pago"){const cfg=c.querySelector(".plcfg");if(cfg)cfg.remove()}}
-{const a0=planAbre;planAbre=function(){const r=a0.apply(this,arguments);try{pagoPinta()}catch(e){}return r}}
-/* La tarjeta del piloto y los avisos: si hay enlaces de pago, «Contratar» abre «Tu plan» */
-{const s0=planSet;planSet=function(id){const p=S.get("ep_plan",null);if(p&&p.src==="pago"){toast(p.hasta?"El plan está pagado con tarjeta: se cambia desde «Gestionar suscripción»":"Para cambiar de plan, escribidnos a ecopunto.work@gmail.com");return}return s0.apply(this,arguments)}}
+ w.querySelectorAll(".pgplan").forEach(c=>c.addEventListener("click",e=>{if(e.target.closest("a,[data-pide]"))return;pagoVer(c.dataset.k)}))}
+/* Lo pagado llega solo: se pregunta al abrir «Tu plan» y al volver a la app desde la página de pago */
+async function planMira(){if(!cloud())return;const a=planGet().src;planServidor(await eqAccess());const p=planGet();if(a!=="pago"&&p.src==="pago")toast(`✓ Plan ${PLANES[p.id].n} activado`)}
+{const a0=planAbre;planAbre=function(re){const r=a0.apply(this,arguments);try{pagoPinta();if(re!==true)planMira()}catch(e){}return r}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("#pldlg"))planMira()});
 /* Avisos: pago fallido */
 {const l0=avList;avList=function(){const L=l0.apply(this,arguments);try{const p=planGet();if(p.src==="pago"&&p.st==="past_due")L.push({id:"pg:fail:"+(p.hasta||""),k:"plan",ic:typeof xic==="function"?xic("award"):"🏅",t:"Pago del plan",d:"No se ha podido cobrar la última cuota. Revisad la tarjeta.",a:{plan:1}})}catch(e){}return L}}
