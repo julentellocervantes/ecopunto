@@ -1982,7 +1982,7 @@ window.I18N_TEXTOS=[
 ["Copiar resumen", "Copy summary", "Copia el resum", "Kopiatu laburpena"],
 ["CSV de 12 meses", "12-month CSV", "CSV de 12 mesos", "12 hilabeteko CSVa"],
 ["Separado", "Separated", "Separat", "Bereizita"],
-["Resto · debajo, la tasa de separación de cada mes", "General waste · below, each month's separation rate", "Rebuig · a sota, la taxa de separació de cada mes", "Errefusa · azpian, hilabete bakoitzeko bereizketa-tasa"],
+["Debajo, la tasa de separación de cada mes", "Below, each month's separation rate", "A sota, la taxa de separació de cada mes", "Azpian, hilabete bakoitzeko bereizketa-tasa"],
 ["Todo en orden: nada urgente en este periodo.", "All in order: nothing urgent in this period.", "Tot en ordre: res urgent en aquest període.", "Dena ondo: ezer larririk ez aldi honetan."],
 ["Coste por kg gestionado", "Cost per kg managed", "Cost per kg gestionat", "Kudeatutako kiloko kostua"],
 ["Retorno de EcoPunto", "EcoPunto return", "Retorn d'EcoPunto", "EcoPunturen itzulera"],

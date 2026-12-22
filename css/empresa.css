@@ -57,6 +57,7 @@
 .rtl{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px}
 .rtl li{position:relative;display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:var(--r2);overflow:hidden;z-index:0}
 .rtl li::before{content:"";position:absolute;inset:0;width:var(--w);background:var(--tint);z-index:-1;border-radius:var(--r2);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+#p4 .rtl li{grid-template-columns:18px minmax(0,1fr) auto;gap:6px;padding:6px 4px}
 .rtl .rk{font:900 1rem var(--disp);text-align:center}
 .rtl .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rtb{display:flex;gap:8px}.rtb .wmini{margin:0}

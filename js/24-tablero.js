@@ -20,8 +20,9 @@ const TBD=[
  {id:"ano",tab:1,nw:1,el:()=>$("#p3 .cols"),w:(e,C)=>e.querySelector("#rt")?(C>=4?3:2):1},
  {id:"eqd",tab:2,el:()=>$('#p2 [data-ev="dia"]>.cols'),w:(e,C)=>e.querySelector("#dtipo")?2:C>=4?2:1},
  {id:"eqi",tab:2,el:()=>$('#p2 [data-ev="inv"]>.cols'),w:(e,C)=>e.querySelector("#ilist")&&C>=4?2:e.querySelector("#iadd")?2:1},
- {id:"bal",tab:3,el:()=>$("#p4 .dash"),view:()=>$("#p4").dataset.v||"res",ord:()=>$("#p4").dataset.v==="inf"?["dpdf","mper","pv","rl"]:[],
-  w:(e,C,n)=>n===1?C:e.id==="pv"||e.id==="gform"?2:e.classList.contains("wide")?2:e.classList.contains("stats")&&C>=4?2:1}
+ {id:"bal",tab:3,el:()=>$("#p4 .dash"),view:()=>$("#p4").dataset.v||"res",/* v50 · con tres columnas (tableta en horizontal), en «Para dirección» lo ancho ocupa las tres y lo pequeño acompaña al resumen */
+  ord:C=>{const v=$("#p4").dataset.v;return v==="inf"?["dpdf","mper","pv","rl"]:v==="dir"&&C===3?["dirsum","diracc","dircost","dircal","dircum","dirtr","dirgr"]:[]},
+  w:(e,C,n)=>n===1?C:C===3&&e.querySelector("#dircum,#dirtr,#dirgr")?3:e.id==="pv"||e.id==="gform"?2:e.classList.contains("wide")?2:e.classList.contains("stats")&&C>=4?2:1}
 ];
 const tbDef=id=>TBD.find(d=>d.id===id);
 function tbKey(e,i){if(e.dataset.tk)return e.dataset.tk;const k=e.dataset.w||e.id||((e.querySelector("[id]")||{}).id)||("n"+i);e.dataset.tk=k;return k}
@@ -69,7 +70,7 @@ function tbLayout(id,flow){const d=tbDef(id),g=d&&d.el();if(!g||!g.getClientRect
  const back=L.filter(it=>RW&&it.h>RW&&it.w!==it.w0);if(back.length){back.forEach(it=>{it.w=it.w0;it.e.style.setProperty("--tw",it.w)});meas()}
  g.classList.remove("tbm");L.forEach(it=>{it.tall=RW&&it.h>RW;if(it.tall)it.h=RW});
  /* orden por defecto */
- const sk=bk+"@"+C,P=TBP[sk]||{};let ord=d.ord?d.ord():[];
+ const sk=bk+"@"+C,P=TBP[sk]||{};let ord=d.ord?d.ord(C):[];
  if(!TBP[sk]){const alt=Object.keys(TBP).find(x=>x.indexOf(bk+"@")===0);if(alt){const A=TBP[alt];ord=L.map(i=>i.k).sort((a,b)=>{const x=A[a],y=A[b];if(!x||!y)return x?-1:y?1:0;return x[0]-y[0]||x[2]-y[2]||x[1]-y[1]})}}
  if(ord.length)L.sort((a,b)=>{const i=ord.indexOf(a.k),j=ord.indexOf(b.k);return(i<0?999:i)-(j<0?999:j)});
  const r=tbPlace(L,C,RW,P,M.pri);M.pri=null;M.n=r.n;if(M.p>=M.n)M.p=M.n-1;M.C=C;M.RW=RW;M.L=L;M.res=r.res;M.bk=bk;M.sk=sk;M.paged=paged;

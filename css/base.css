@@ -227,7 +227,7 @@ label.ck{display:flex;gap:10px;align-items:center;font:600 .92rem var(--sans);ma
 .ringtxt{font:900 2.4rem/1 var(--disp)}
 .ringwrap.goal .gauge svg{animation:shake .8s ease-in-out 2}
 @keyframes shake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
-.bar{margin:12px 0}.bar>div:first-child{display:flex;justify-content:space-between;gap:8px;font:700 .86rem var(--sans);margin-bottom:6px}
+.bar{margin:12px 0}.bar>div:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font:700 .86rem var(--sans);margin-bottom:6px}
 .bar .t{height:16px;border:2px solid var(--ink);background:var(--field);border-radius:var(--r1);overflow:hidden}
 .bar .t>.f{height:100%;width:0;background:var(--c,var(--pc));border-right:2px solid var(--ink);transition:width .9s cubic-bezier(.2,.8,.2,1)}
 .badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}

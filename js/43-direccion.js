@@ -40,10 +40,11 @@ const dirIn=(a,b)=>recs.filter(r=>r.ts>=a&&r.ts<b);
 function dirData(p){const w=dirWin(p),c=dirCalc(dirIn(w.a,w.b)),pr=dirCalc(dirIn(w.pa,w.pb)),ly=dirCalc(dirIn(w.yA,w.yB));return{p,w,c,pr,ly}}
 const DIR_PEL=["pilas","electronica","bombillas","quimicos","toner","sanitario"];
 const dirEur=v=>Math.round(v).toLocaleString("es-ES")+" €";
-function dirDelta(a,b,pts,inv){if(a===null||b===null||b===undefined)return"";if(pts){const d=a-b;if(Math.abs(d)<.5)return`<em class="kpd eq">= igual</em>`;
+/* neu: la cifra ni es mejor ni peor por subir o bajar (los kilos dependen de la actividad), así que no lleva color */
+function dirDelta(a,b,pts,inv,neu){if(a===null||b===null||b===undefined)return"";if(pts){const d=a-b;if(Math.abs(d)<.5)return`<em class="kpd eq">= igual</em>`;
   return`<em class="kpd ${(d>0)!==!!inv?"up":"dn"}">${d>0?"▲":"▼"} ${fmt(Math.abs(d))} pts</em>`}
  if(!b)return"";const d=(a-b)/b*100;if(Math.abs(d)<1)return`<em class="kpd eq">= igual</em>`;
- return`<em class="kpd ${(d>0)!==!!inv?"up":"dn"}">${d>0?"▲":"▼"} ${Math.abs(d)>300?"×"+fmt(a/b):Math.round(Math.abs(d))+" %"}</em>`}
+ return`<em class="kpd ${neu?"nt":(d>0)!==!!inv?"up":"dn"}">${d>0?"▲":"▼"} ${Math.abs(d)>300?"×"+fmt(a/b):Math.round(Math.abs(d))+" %"}</em>`}
 function dirPLabel(p){return p==="pil"?"Todo el piloto":(DIRP.find(x=>x[0]===p)||DIRP[0])[1]}
 function dirCmpLabel(p){return p==="mes"?"los mismos días del mes anterior":p==="pmes"?"el mes anterior a ese":p==="pil"?"los mismos días antes del piloto":p==="tri"?"los mismos días del trimestre anterior":p==="ytd"?"el mismo periodo del año pasado":"los 12 meses anteriores"}
 /* Meses de los últimos n (el actual incluido) */
@@ -112,15 +113,15 @@ const dirMes=()=>new Date().getDate()<=7&&!dirIn(dirWin("mes").a,Date.now()).len
  [mk("box wide dirtop","Resumen para dirección","dirsum"),mk("box wide","Tendencia de 12 meses","dirtr"),mk("box","Qué hacer ahora","diracc"),
   mk("box wide",GP||"Departamentos","dirgr"),mk("box","Coste y retorno","dircost"),mk("box","Cumplimiento","dircum"),mk("box","Calidad de los datos","dircal")].reverse().forEach(x=>dash.prepend(x))})();
 function dirKpis(d){const c=d.c,p=d.pr,biz=dirBiz(),per=BIZ.pers>0;
- const K=[["Residuos gestionados",fmt(c.kg)+" kg",dirDelta(c.kg,p.kg),`${c.n} recogidas`],
+ const K=[["Residuos gestionados",fmt(c.kg)+" kg",dirDelta(c.kg,p.kg,false,false,true),`${c.n} recogidas`],
   ["Tasa de separación",c.sep===null?"—":Math.round(c.sep)+" %",dirDelta(c.sep,p.sep,true),`objetivo ${biz.sepm} %`],
   ["CO2 evitado",fmt(c.co2)+" kg",dirDelta(c.co2,p.co2),"según los factores de Ajustes"],
   ["Ahorro estimado",dirEur(c.eur),dirDelta(c.eur,p.eur),"frente a tirarlo todo a resto"],
-  per?["Kilos por persona",fmt(c.kg/BIZ.pers)+" kg",dirDelta(c.kg/BIZ.pers,p.kg/BIZ.pers),`${BIZ.pers} personas`]:["Residuos peligrosos",fmt(c.pel)+" kg",dirDelta(c.pel,p.pel),"pilas, RAEE, lámparas, tóner y químicos"],
+  per?["Kilos por persona",fmt(c.kg/BIZ.pers)+" kg",dirDelta(c.kg/BIZ.pers,p.kg/BIZ.pers,false,false,true),`${BIZ.pers} personas`]:["Residuos peligrosos",fmt(c.pel)+" kg",dirDelta(c.pel,p.pel,false,false,true),"pilas, RAEE, lámparas, tóner y químicos"],
   ["Segunda vida",fmt(c.reu)+" kg",dirDelta(c.reu,p.reu),c.ele?`${Math.round(c.reu/c.ele*100)} % de la electrónica`:"electrónica reutilizada o reparada"]];
  return`<div class="dirk">${K.map(k=>`<div class="dirkt"><small>${esc(k[0])}</small><b>${k[1]}</b>${k[2]}<span>${esc(k[3])}</span></div>`).join("")}</div>`}
 function dirView(){const box=$("#dirsum");if(!box)return;const per=dirAuto(),d=dirData(per),c=d.c,biz=dirBiz();
- const ly=d.ly.n&&d.p!=="12m"?`<p class="dirly">Mismo periodo del año pasado: <b>${fmt(d.ly.kg)} kg</b>${d.ly.sep!==null?`, separación del ${Math.round(d.ly.sep)} %`:""} ${dirDelta(c.kg,d.ly.kg)}</p>`:"";
+ const ly=d.ly.n&&d.p!=="12m"?`<p class="dirly">Mismo periodo del año pasado: <b>${fmt(d.ly.kg)} kg</b>${d.ly.sep!==null?`, separación del ${Math.round(d.ly.sep)} %`:""} ${dirDelta(c.kg,d.ly.kg,false,false,true)}</p>`:"";
  let proj="";if(d.p==="ytd"||d.p==="mes"){const now=new Date(),y0=new Date(now.getFullYear(),0,1).getTime(),y1=new Date(now.getFullYear()+1,0,1).getTime(),done=(Date.now()-y0)/(y1-y0),yk=dirCalc(dirIn(y0,Date.now()));
   if(done>.08&&yk.kg)proj=`<p class="dirly">A este ritmo, el año cerrará con unos <b>${fmt(yk.kg/done)} kg</b> y <b>${fmt(yk.co2/done)} kg de CO2e</b> evitados.</p>`}
  box.innerHTML=`<div class="dirbar"><label for="dirper">Periodo</label><select id="dirper">${dirOpc().map(([k,l])=>`<option value="${k}"${k===per?" selected":""}>${l}</option>`).join("")}</select>
@@ -133,13 +134,13 @@ function dirView(){const box=$("#dirsum");if(!box)return;const per=dirAuto(),d=d
  $("#dirpdf").onclick=()=>dirPdf(d);$("#dircsv").onclick=dirCsv12;$("#dircsvg").onclick=dirCsvGrupos;
  dirTrend();dirAccView(d);dirGrView(d);dirCostView(d);dirCumView();dirCalView(d)}
 function dirTrend(){const b=$("#dirtr");if(!b)return;const M=dirMeses(12),mx=Math.max(1,...M.map(x=>x.kg));
- b.innerHTML=M.some(x=>x.n)?`<div class="dirtr" role="img" aria-label="Kilos de los últimos 12 meses: ${M.map(x=>x.lab+" "+fmt(x.kg)+" kg").join(", ")}">${M.map(x=>`<div class="dirm"><span class="dirv">${x.kg?fmt(x.kg):""}</span><i style="--h:${x.kg/mx*100}%"><s style="--r:${x.kg?x.resto/x.kg*100:0}%"></s></i><small>${esc(x.lab)}</small>${x.sep!==null?`<em>${Math.round(x.sep)} %</em>`:"<em></em>"}</div>`).join("")}</div>
- <p class="dirleg"><span class="dl1"></span>Separado <span class="dl2"></span>Resto · debajo, la tasa de separación de cada mes</p>`:'<p class="empty">Aún no hay meses con recogidas.</p>'}
+ b.innerHTML=M.some(x=>x.n)?`<div class="dirtr" role="img" aria-label="Kilos de los últimos 12 meses: ${M.map(x=>x.lab+" "+fmt(x.kg)+" kg").join(", ")}">${M.map(x=>`<div class="dirm"><span class="dirv">${kgCorto(x.kg,mx)}</span><i style="--k:${(x.kg/mx).toFixed(3)}"><s style="--r:${x.kg?x.resto/x.kg*100:0}%"></s></i><small>${esc(x.lab)}</small>${x.sep!==null?`<em>${Math.round(x.sep)} %</em>`:"<em></em>"}</div>`).join("")}</div>
+ <p class="dirleg"><b><span class="dl1"></span>Separado</b><b><span class="dl2"></span>Resto</b><i>Debajo, la tasa de separación de cada mes</i></p>`:'<p class="empty">Aún no hay meses con recogidas.</p>'}
 function dirAccView(d){const b=$("#diracc");if(!b)return;const A=dirAcciones(d);
  b.innerHTML=A.length?`<ul class="dirac">${A.map((a,i)=>`<li class="p${a[0]}"><span>${a[1]}</span>${a[2]?`<button type="button" class="wmini" data-da="${i}">${esc(a[2])} →</button>`:""}</li>`).join("")}</ul>`:'<p class="dirok">Todo en orden: nada urgente en este periodo.</p>';
  b.querySelectorAll("[data-da]").forEach(x=>x.onclick=()=>{const f=A[+x.dataset.da][3];if(f)f()})}
 function dirGrView(d){const b=$("#dirgr");if(!b)return;const G=dirGrupos(d).filter(g=>g.c.n||g.p.n),mx=Math.max(1,...G.map(g=>g.c.kg));
- b.innerHTML=G.length?`<table class="dirtb"><thead><tr><th scope="col">${esc(GL)}</th><th scope="col">kg</th><th scope="col">Separación</th><th scope="col">Antes</th></tr></thead><tbody>${G.map(g=>`<tr><th scope="row"><span class="dirbn" style="--w:${g.c.kg/mx*100}%">${esc(g.k)}</span></th><td>${fmt(g.c.kg)}</td><td>${g.c.sep===null?"—":Math.round(g.c.sep)+" %"}</td><td>${dirDelta(g.c.kg,g.p.kg)||"—"}</td></tr>`).join("")}</tbody></table>`:'<p class="empty">Sin datos en este periodo.</p>'}
+ b.innerHTML=G.length?`<table class="dirtb"><thead><tr><th scope="col">${esc(GL)}</th><th scope="col">kg</th><th scope="col">Separación</th><th scope="col">Antes</th></tr></thead><tbody>${G.map(g=>`<tr><th scope="row"><span class="dirbn" style="--w:${g.c.kg/mx*100}%">${esc(g.k)}</span></th><td>${fmt(g.c.kg)}</td><td>${g.c.sep===null?"—":Math.round(g.c.sep)+" %"}</td><td>${dirDelta(g.c.kg,g.p.kg,false,false,true)||"—"}</td></tr>`).join("")}</tbody></table>`:'<p class="empty">Sin datos en este periodo.</p>'}
 function dirCostView(d){const b=$("#dircost");if(!b)return;const od=b.querySelector(".dircfg"),abierto=od?od.open:!BIZ.pers;const biz=dirBiz(),c=d.c,m=d.w.meses,gest=biz.gest*m,cuo=biz.cuota*m,roi=cuo>0?c.eur/cuo:0;
  b.innerHTML=`<div class="dirk dirk2">${cuo>0||(gest>0&&c.kg)?"":`<div class="dirkt"><small>Ahorro estimado</small><b>${dirEur(c.eur)}</b><span>${esc(dirPLabel(d.p).toLowerCase())}</span></div>`}
   ${gest>0&&c.kg?`<div class="dirkt"><small>Coste por kg gestionado</small><b>${(gest/c.kg).toLocaleString("es-ES",{maximumFractionDigits:2})} €</b><span>${dirEur(gest)} de gestores</span></div>`:""}
@@ -214,11 +215,11 @@ const WDESC={find:"Busca dónde va cualquier residuo o hazle una foto.",meta:"El
  g.addEventListener("click",e=>{const b=e.target.closest("[data-wn]");if(!b)return;const k=b.dataset.wn;tab(3);setView(k==="cumple"||k==="cal"||k==="dir"||k==="tend"?"dir":"res");
   if(k!=="dir")setTimeout(()=>{const t=$({cumple:"#dircum",cal:"#dircal",tend:"#dirtr"}[k]);if(t)t.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"})},350)})})();
 function wDir(){const b=$("#w-dir");if(!b)return;const d=dirData(dirMes()),c=d.c,p=d.pr;
- b.innerHTML=`<div class="wdk">${[["kg",fmt(c.kg),dirDelta(c.kg,p.kg)],["separación",c.sep===null?"—":Math.round(c.sep)+" %",dirDelta(c.sep,p.sep,true)],["kg CO2e",fmt(c.co2),dirDelta(c.co2,p.co2)],["ahorro",dirEur(c.eur),dirDelta(c.eur,p.eur)]].map(x=>`<div><b>${x[1]}</b><small>${x[0]}</small>${x[2]}</div>`).join("")}</div><p class="wsub">${d.p==="pmes"?"Datos del mes anterior: este mes aún no hay recogidas.":"Frente a los mismos días del mes anterior."}</p>`}
+ b.innerHTML=`<div class="wdk">${[["kg",fmt(c.kg),dirDelta(c.kg,p.kg,false,false,true)],["separación",c.sep===null?"—":Math.round(c.sep)+" %",dirDelta(c.sep,p.sep,true)],["kg CO2e",fmt(c.co2),dirDelta(c.co2,p.co2)],["ahorro",dirEur(c.eur),dirDelta(c.eur,p.eur)]].map(x=>`<div><b>${x[1]}</b><small>${x[0]}</small>${x[2]}</div>`).join("")}</div><p class="wsub">${d.p==="pmes"?"Datos del mes anterior: este mes aún no hay recogidas.":"Frente a los mismos días del mes anterior."}</p>`}
 function wValor(){const b=$("#w-valor");if(!b)return;const d=dirData("mes"),c=d.c,mins=Math.round(c.n*2+(c.n?45:0));/* ~2 min por recogida en hoja de cálculo + ~45 min de informe mensual */
  b.innerHTML=`<ul class="wval"><li><b>${c.n}</b><span>recogidas registradas con fecha, ${esc(GL.toLowerCase())} y zona</span></li><li><b>${fmt(c.co2)} kg</b><span>de CO2e evitado, listos para la memoria ESG</span></li><li><b>${dirEur(c.eur)}</b><span>de ahorro estimado</span></li><li><b>${mins>=60?fmt(mins/60)+" h":mins+" min"}</b><span>de hojas de cálculo e informes que no habéis tenido que hacer</span></li></ul>`}
 function wTend(){const b=$("#w-tend");if(!b)return;const M=dirMeses(6),mx=Math.max(1,...M.map(x=>x.kg));
- b.innerHTML=`<div class="dirtr dirtr6" role="img" aria-label="Kilos de los últimos 6 meses: ${M.map(x=>x.lab+" "+fmt(x.kg)+" kg").join(", ")}">${M.map(x=>`<div class="dirm"><span class="dirv">${x.kg?fmt(x.kg):""}</span><i style="--h:${x.kg/mx*100}%"><s style="--r:${x.kg?x.resto/x.kg*100:0}%"></s></i><small>${esc(x.lab)}</small></div>`).join("")}</div>`}
+ b.innerHTML=`<div class="dirtr dirtr6" role="img" aria-label="Kilos de los últimos 6 meses: ${M.map(x=>x.lab+" "+fmt(x.kg)+" kg").join(", ")}">${M.map(x=>`<div class="dirm"><span class="dirv">${kgCorto(x.kg,mx)}</span><i style="--k:${(x.kg/mx).toFixed(3)}"><s style="--r:${x.kg?x.resto/x.kg*100:0}%"></s></i><small>${esc(x.lab)}</small></div>`).join("")}</div>`}
 function wCumple(){const b=$("#w-cumple");if(!b)return;const C=dirCumple();
  b.innerHTML=`<div class="wn big">${C.ok}<small> de ${C.tot} fracciones al día</small></div>${C.pel.length?`<p class="wsub dirwarn">${esc(T[C.pel[0].k].n)}: ${C.pel[0].dd} días sin entrega a gestor${C.pel[0].dd>=150?" (máximo 6 meses)":""}.</p>`:`<p class="wsub">Sin residuos peligrosos pendientes de entregar.</p>`}`}
 function wCal(){const b=$("#w-cal");if(!b)return;const q=dirCalidad(dirData("mes"));

@@ -156,7 +156,7 @@ function retEdit(r){if(!xsCanEdit()){toast("Solo un responsable puede crear reto
   if(g.length<2){e.textContent="Tienen que participar al menos dos.";return}if(R.m==="kgp"&&g.some(x=>!(R.np[x]>0))){e.textContent="Para kilos por persona, pon cuántas personas hay en cada uno.";return}
   if(!(await askPin("Escribe el PIN para guardar el reto.")))return;XS.retos=XS.retos.filter(x=>x.id!==R.id).concat([R]);await xsSave();xDlgClose();toast(r?"✓ Reto guardado":"✓ Reto creado: ¡a por ello!")}}
 FITL.push("#retb","#sedb .sdcmp");
-(function(){const lg=$("#lg");if(!lg||$("#retb"))return;const box=document.createElement("div");box.className="box wide org-only";box.dataset.s="cla";box.innerHTML=`<h3>Retos</h3><div id="retb" class="retb"></div>`;
+(function(){const lg=$("#lg");if(!lg||$("#retb"))return;const box=document.createElement("div");box.className="box org-only";box.dataset.s="cla";box.innerHTML=`<h3>Retos</h3><div id="retb" class="retb"></div>`;
  const first=$('#p4 .dash [data-s="cla"]');first.before(box)})();
 
 /* ---------- Widgets de Inicio: sedes y reto ---------- */

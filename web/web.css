@@ -444,6 +444,9 @@ html{touch-action:manipulation}
 :root{--kraft:#DDB67E;--kraft2:#C2935A;--hoja:#FFFEFB}
 .top nav a.ent{border:2px solid #ffffff40;padding:7px 12px;margin-left:4px}
 .top nav a.cta{margin-left:4px}
+@media (max-width:400px){.top{gap:8px;padding:8px 8px 8px 11px}.logo{gap:7px}.logo svg{width:32px;height:32px}.logo span{font-size:1.18rem}.top nav{gap:2px}.top nav a.cta{padding:9px 9px;font-size:.92rem;margin-left:0}.lngsel{padding:7px 3px;font-size:.88rem;margin-left:4px}}
+@media (max-width:340px){.logo span{display:none}}
+@media (min-width:761px) and (max-width:920px){.top nav{flex-wrap:nowrap}.top nav a{padding:9px 9px;font-size:.95rem;white-space:nowrap}.top nav a.ent{padding:7px 10px}.logo{font-size:1.6rem;gap:8px}.logo svg{width:36px;height:36px}.lngsel{font-size:.88rem;padding:7px 4px;margin-left:4px}}
 @media (max-width:1060px) and (min-width:761px){.top nav a[href$="#paso1"],.top nav a[href$="#preguntas"]{display:none}}
 
 /* Portada */
@@ -455,8 +458,13 @@ html{touch-action:manipulation}
  .kick{font-size:.84rem;padding:6px 12px;margin-bottom:16px}
  .x3-hero .btns{gap:10px;margin:18px 0 14px}
  .x3-hero .btn{min-height:50px;padding:10px 15px;font-size:1rem}
- .x3-poster{width:calc(100% - 28px);right:auto}
+ .x3-poster{width:min(calc(100% - 28px),calc((100svh - 580px)*1.6));right:auto}
 }
+
+/* Sin sitio debajo del texto, la portada va sin cartel: antes que tapar el texto, no sale */
+@media (min-width:561px) and (max-width:899px){.x3-poster{width:min(calc(100% - 28px),calc((100svh - 600px)*1.6))}}
+@media (max-width:899px) and (max-height:700px){.x3-poster{display:none}}
+@media (min-width:561px) and (max-width:899px) and (max-height:820px){.x3-poster{display:none}}
 
 /* Negocios: seis contenedores apoyados en el suelo, con la tapa que se abre al pasar */
 .sects{background:var(--paper);padding:clamp(48px,6vw,88px) var(--pad) 0;border-bottom:3px solid var(--ink)}

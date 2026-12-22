@@ -1,6 +1,6 @@
 # EcoPunto
 
-App de reciclaje para **empresas, oficinas y centros educativos**: mide los residuos, la trazabilidad de los equipos y el CO2 evitado, y lo deja listo para un informe o una auditoría. Creada por Rostyslav Dariichuk y Julen Tello. Todas las mejoras viven en esta misma app.
+App de residuos para **empresas** (hoteles, hostelería, comercios, oficinas, talleres): mide los residuos, la trazabilidad de los equipos y el CO2 evitado, y lo deja listo para un informe o una auditoría. Creada por Rostyslav Dariichuk y Julen Tello. Todas las mejoras viven en esta misma app.
 
 ## Qué hace
 

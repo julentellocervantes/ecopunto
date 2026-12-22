@@ -70,6 +70,6 @@
 .priv summary{cursor:pointer;font-weight:800}
 .mbars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:170px}
 .mb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font:700 .74rem var(--sans)}
-.mb i{display:block;width:100%;max-width:46px;height:var(--h);min-height:3px;background:linear-gradient(180deg,color-mix(in srgb,var(--verde) 65%,#fff),var(--verde));border:2px solid var(--ink);border-radius:var(--r1) var(--r1) 0 0}
-.mb small{color:var(--dim);font-weight:700}
+.mb i{flex:none;display:block;width:100%;max-width:46px;height:calc((100% - 46px)*var(--k,0));min-height:3px;background:linear-gradient(180deg,color-mix(in srgb,var(--verde) 65%,#fff),var(--verde));border:2px solid var(--ink);border-radius:var(--r1) var(--r1) 0 0}
+.mb b{white-space:nowrap}.mb small{color:var(--dim);font-weight:700}
 .demob[hidden],.wdm[hidden],.pinov[hidden]{display:none}

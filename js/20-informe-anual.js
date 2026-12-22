@@ -56,12 +56,14 @@ function anXLSX(y){const D=anData(y),H=r=>r,ty=Object.keys(D.bt).sort((a,b)=>D.b
  if(D.bs.length)sh.push({n:"Por sede",w:[24,18,12,14,14,16,12,14],h:[0],rows:[["Sede","Ciudad","Personas","Kg","Kg por persona","CO2e evitado (kg)","Separado","Recogidas"],...D.bs.map(x=>[x.s.n,x.s.c||"",x.s.p||"",x.kg,x.kgp===null?"":x.kgp,x.co2,{v:x.sep/100,s:3},x.n])]});
  sh.push({n:"Por "+GL.toLowerCase(),w:[28,12,16,12],h:[0],rows:[[GL,"Kg","CO2e evitado (kg)","Recogidas"],...Object.entries(D.bc).sort((a,b)=>b[1].kg-a[1].kg).map(([k,v])=>[k,v.kg,v.co2,v.n])]});
  sh.push({n:"Por zona",w:[28,20,12,12],h:[0],rows:[["Zona","Sede","Kg","Recogidas"],...Object.entries(D.bz).sort((a,b)=>b[1].kg-a[1].kg).map(([k,v])=>[k,(sedeOf(k)||{}).n||"",v.kg,v.n])]});
- sh.push({n:"Entregas a gestor",w:[12,24,14,10,30,18,36],h:[0],rows:[["Fecha","Residuo","Código LER","Kg","Gestor","Documento","Observaciones"],...D.ges.map(g=>[g.f,T[g.t]?T[g.t].n:g.t,g.l||"",g.kg,g.g,g.n||"",g.o||""])]});
+ sh.push({n:"Entregas a gestor",w:[12,24,14,10,30,18,36],h:[0],rows:[["Fecha","Residuo","Código LER","Kg","Gestor","Documento","Observaciones"],...D.ges.map(g=>[g.f,T[g.t]?T[g.t].n:g.t,anLer(g),g.kg,g.g,g.n||"",g.o||""])]});
  sh.push({n:"Equipos",w:[22,26,18,14,24,14],h:[0],rows:[["Equipo","Modelo","N.º de serie","Salida","Destino","Kg"],...D.inv.map(it=>[devOf(it.tipo)[1].replace(/^\S+\s/,""),it.mod||"",it.ser||"",it.sal.fecha||"",lab(SALS,it.sal.dest)+(it.sal.ent?" · "+it.sal.ent:""),+it.kg||""])]});
  sh.push({n:"Registros",w:[18,24,22,22,22,10,10,10],h:[0],rows:[["Fecha y hora","Residuo",GL,"Zona","Sede","Kg","Estimado","Reutilizado"],...D.L.slice().sort((a,b)=>a.ts-b.ts).map(r=>[new Date(r.ts).toLocaleString("es-ES"),T[r.tipo].n,r.clase||"",r.zona||"",(sedeOf(r.zona)||{}).n||"",r.kg,r.est?"Sí":"",r.reuse?"Sí":""])]});
  sh.push({n:"Factores CO2",w:[36,14,80],h:[0],rows:[["Residuo","kg CO2e por kg","Fuente"],...Object.keys(FAC0).map(k=>[FNAME(k),FAC[k],FNOTE[k]||""])]});
  dlBlob(xlsx(sh),`ecopunto-informe-anual-${y}.xlsx`);toast("✓ Excel descargado")}
 
+/* v50 · código LER de una entrega: el que pone el documento o, si no lo pone, el habitual de ese residuo */
+const anLer=g=>g.l||(typeof cpLer==="function"?cpLer(g.t):"");
 function anPDF(y){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>anPDF(y));return}
  const D=anData(y),d=new J({unit:"mm",format:"a4"}),W=210,M=16,CW=178,ON=orgName();let yy=0;
  const tx=(t,x,y,sz,b,c,al)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz);d.setTextColor(...(c||[20,30,24]));d.text(String(t),x,y,al?{align:al}:undefined)};
@@ -70,7 +72,7 @@ function anPDF(y){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>an
  const H=(t,sig=24)=>{chk(16+sig);yy+=6;tx(t,M,yy,14,1,[17,20,18]);fl([22,163,74]);d.rect(M,yy+2.2,16,1.3,"F");fl([226,230,226]);d.rect(M+16,yy+2.6,CW-16,.5,"F");yy+=10};
  const P=t=>{d.setFont("helvetica","normal");d.setFontSize(10);const l=d.splitTextToSize(t,CW);chk(l.length*5+2);d.setTextColor(50,62,56);d.text(l,M,yy);yy+=l.length*4.8+2};
  const tbl=(cols,rows)=>{chk(rows.length<=10?16+rows.length*6.4:16+3*6.4);
-  const head=()=>{fl([17,20,18]);d.roundedRect(M,yy-4.6,CW,7.4,1.5,1.5,"F");let x=M+2;cols.forEach(c=>{tx(c[0],c[2]?x+c[1]-4:x,yy,8.5,1,[255,255,255],c[2]?"right":0);x+=c[1]});yy+=6};head();
+  const head=()=>{fl([17,20,18]);d.roundedRect(M,yy-4.6,CW,7.4,1.5,1.5,"F");let x=M+2;cols.forEach(c=>{tx(c[0],c[2]?x+c[1]-4:x,yy,8.5,1,[255,255,255],c[2]?"right":0);x+=c[1]});yy+=7.2};head();
   /* v23: el texto largo de una celda pasa a la línea siguiente (hasta 3) en vez de cortarse */
   rows.forEach((r,i)=>{d.setFont("helvetica","normal");d.setFontSize(8.5);const L=r.map((v,j)=>d.splitTextToSize(String(v),cols[j][1]-4).slice(0,3)),n=Math.max(1,...L.map(l=>l.length)),rh=6.4+(n-1)*3.8;
    if(chk(rh+.6))head();if(i%2){fl([244,246,243]);d.rect(M,yy-4.4,CW,rh,"F")}let x=M+2;L.forEach((l,j)=>{const c=cols[j];l.forEach((s,k)=>tx(s,c[2]?x+c[1]-4:x,yy+k*3.8,8.5,0,[30,40,34],c[2]?"right":0));x+=c[1]});yy+=rh});yy+=3};
@@ -95,8 +97,8 @@ function anPDF(y){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>an
   const sp=m.kg?m.sep/m.kg:0;tx(MES[i],x+(bw-4)/2,base+5,7.5,0,[80,94,86],"center");if(m.kg)tx(fmt(m.kg),x+(bw-4)/2,base-bh-1.5,6.5,1,[30,40,34],"center")});yy=base+12}
  if(D.bs.length){H("Comparación de sedes");tbl([["Sede",46],["Personas",22,1],["kg",24,1],["kg/persona",26,1],["Separado",26,1],["CO2e (kg)",34,1]],D.bs.map(x=>[x.s.n,x.s.p||"—",fmt(x.kg),x.kgp===null?"—":fmt(x.kgp),x.kg?Math.round(x.sep)+" %":"—",fmt(x.co2)]))}
  H(GP);tbl([[GL,90],["kg",40,1],["CO2e evitado (kg)",48,1]],Object.entries(D.bc).sort((a,b)=>b[1].kg-a[1].kg).slice(0,20).map(([k,v])=>[k,fmt(v.kg),fmt(v.co2)]));
- xsLoad();const RY=XS.retos.filter(r=>+r.d1.slice(0,4)===y);if(RY.length){H("Retos entre "+GP.toLowerCase());tbl([["Reto",70],["Fechas",46],["Ganador",62]],RY.map(r=>{const w=retScore(r)[0];return[r.n,new Date(dms(r.d0)).toLocaleDateString("es-ES")+" - "+new Date(dms(r.d1)).toLocaleDateString("es-ES"),w&&w.v>0?w.g+" ("+rUnit(r,w.v)+")":"—"]}))}
- H("Entregas a gestor autorizado");if(D.ges.length)tbl([["Fecha",22],["Residuo",36],["LER",22],["kg",18,1],["Gestor",46],["Documento",34]],D.ges.map(g=>[new Date(g.f).toLocaleDateString("es-ES"),T[g.t]?T[g.t].n:g.t,g.l||"",fmt(g.kg),g.g,g.n||""]));else P("No hay entregas a gestor registradas este año.");
+ xsLoad();const RY=XS.retos.filter(r=>{const w=+r.d1.slice(0,4)===y&&retScore(r)[0];return w&&w.v>0});if(RY.length){H("Retos entre "+GP.toLowerCase());tbl([["Reto",70],["Fechas",46],["Ganador",62]],RY.map(r=>{const w=retScore(r)[0];return[r.n,new Date(dms(r.d0)).toLocaleDateString("es-ES")+" - "+new Date(dms(r.d1)).toLocaleDateString("es-ES"),w&&w.v>0?w.g+" ("+rUnit(r,w.v)+")":"—"]}))}
+ H("Entregas a gestor autorizado");if(D.ges.length)tbl([["Fecha",22],["Residuo",36],["LER",22],["kg",18,1],["Gestor",46],["Documento",34]],D.ges.slice().sort((a,b)=>String(a.f).localeCompare(String(b.f))).map(g=>[new Date(g.f).toLocaleDateString("es-ES"),T[g.t]?T[g.t].n:g.t,anLer(g),fmt(g.kg),g.g,g.n||""]));else P("No hay entregas a gestor registradas este año.");
  if(D.inv.length){H("Equipos dados de salida");tbl([["Equipo",44],["Modelo",50],["Destino",56],["Fecha",28]],D.inv.map(it=>[devOf(it.tipo)[1].replace(/^\S+\s/,""),it.mod||"",lab(SALS,it.sal.dest),new Date(it.sal.fecha).toLocaleDateString("es-ES")]))}
  H("Metodología");
  P("Los kilos proceden de las recogidas anotadas en EcoPunto (con báscula o estimadas por recipiente). El CO2 equivalente evitado se calcula multiplicando los kilos de cada residuo por su factor de reciclaje del modelo WARM v16 de la Agencia de Protección Ambiental de EE. UU. (EPA, diciembre de 2023), pasado a kg de CO2e por kg. La electrónica reutilizada usa una estimación prudente propia. Los factores de esta organización:");

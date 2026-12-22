@@ -38,18 +38,18 @@ const cpComida=()=>CFG.sec==="hosteleria"||["alimentacion","fruteria","carniceri
 const CP_BASE=["papel","envases","vidrio","organico"];
 /* Puntos de la carpeta. e: ok · ojo (a medias) · falta · na (no os toca) */
 function cpData(){const A=cpA(),now=Date.now(),y=new Date().getFullYear(),d1=now-365*DAY,q=cpQuien(),L=[],N=n=>n.toLocaleString("es-ES"),
-  R=recs.filter(r=>r.ts>=d1),G=(GES||[]).filter(g=>new Date(g.f).getTime()>=d1),add=(id,n,e,d,a)=>L.push({id,n,e,d,a}),ir=v=>()=>{tab(3);setView(v)};
+  R=recs.filter(r=>r.ts>=d1),G=(GES||[]).filter(g=>new Date(g.f).getTime()>=d1),add=(id,n,e,d,a,h)=>L.push({id,n,e,d,a,h}),ir=v=>()=>{tab(3);setView(v)};
  const ult=R.reduce((m,r)=>Math.max(m,r.ts),0),dd=Math.floor((now-ult)/DAY);
  add("reg","Registro de recogidas",!R.length?"falta":dd>31?"ojo":"ok",!R.length?"Aún no hay recogidas de los últimos 12 meses.":dd>31?`La última recogida es de hace ${dd} días.`:`Recogidas de los últimos 12 meses: ${N(R.length)}, con fecha, kilos y código LER.`,!R.length||dd>31?["Anotar",()=>tab(1)]:null);
  if(q==="gestor"||q==="mixto"){const s=G.filter(g=>!g.n).length;
   add("ent","Entregas al gestor, con su documento",!G.length?"falta":s?"ojo":"ok",!G.length?"Pedid los albaranes a vuestro gestor o importad su Excel.":s?`Entregas sin n.º de documento: ${s} de ${G.length}.`:`Entregas de los últimos 12 meses: ${G.length}, todas con su documento.`,!G.length?["Añadir",ir("ges")]:s?["Completar",cpDocDlg]:null);
   const T0=cpGestores(),sa=T0.filter(g=>!g.a).length,fin=T0.find(g=>g.v&&cpDias(g.v)<0);
   add("gst","Gestor autorizado",!T0.length||sa===T0.length?"falta":sa||fin?"ojo":"ok",!T0.length?"Poned quién es y su n.º de autorización.":sa?(T0.length===1?"Falta su n.º de autorización: viene en el contrato o en el documento.":`Gestores sin n.º de autorización: ${sa} de ${T0.length}.`):fin?`Un contrato terminó el ${cpFecha(fin.v)}.`:`Gestores con su n.º de autorización: ${T0.length}.`,[!T0.length||sa||fin?"Completar":"Ver",cpGesDlg])}
- if(q==="ayto"||q==="mixto")add("tas","Recibo de la tasa de residuos",A.tasa===y?"ok":"falta",A.tasa===y?`Guardado el de ${y}. Preguntad si vuestro ayuntamiento la rebaja por separar bien: lo hace uno de cada cuatro.`:`Guardad el de ${y}: demuestra que usáis el servicio del ayuntamiento.`,A.tasa===y?["Quitar",()=>cpSet({tasa:0})]:["Lo tenemos",()=>cpSet({tasa:y})]);
+ if(q==="ayto"||q==="mixto")add("tas","Recibo de la tasa de residuos",A.tasa===y?"ok":"falta",A.tasa===y?`Guardado el de ${y}.`:`Guardad el de ${y}: demuestra que usáis el servicio del ayuntamiento.`,A.tasa===y?["Quitar",()=>cpSet({tasa:0})]:["Lo tenemos",()=>cpSet({tasa:y})],"Preguntad si vuestro ayuntamiento la rebaja por separar bien: lo hace uno de cada cuatro.");
  const C=dirCumple(),B=C.F.filter(f=>CP_BASE.includes(f.k)),no=B.filter(f=>!f.ok);
  if(B.length)add("fra","Separación por fracciones",no.length===B.length?"falta":no.length?"ojo":"ok",no.length?["Sin recogidas en 90 días:",...no.map(f=>T[f.k].n)]:`Las ${B.length} fracciones básicas, con recogidas en los últimos 90 días.`,no.length?["Anotar",()=>tab(1)]:null);
  if(R.some(r=>DIR_PEL.includes(r.tipo))||G.some(g=>DIR_PEL.includes(g.t))){const p=C.pel[0];
-  add("pel","Residuos peligrosos en plazo",!p||p.dd<150?"ok":p.dd>=180?"falta":"ojo",!p?"Todo lo anotado está entregado al gestor.":`Lo más antiguo: ${T[p.k].n}, ${p.dd} días guardado. El máximo son 6 meses.`,p?["Registrar entrega",ir("ges")]:null)}
+  add("pel","Residuos peligrosos en plazo",!p||p.dd<150?"ok":p.dd>=180?"falta":"ojo",!p?"Todo lo anotado está entregado al gestor.":`Lo más antiguo: ${T[p.k].n}, ${p.dd} días guardado. El máximo son 6 meses.`,p&&p.dd>=150?["Registrar entrega",ir("ges")]:null)}
  const I=typeof INV!=="undefined"?INV:[];
  if(I.length){const pb=I.filter(it=>needW(it)&&!it.bor&&!it.sal).length,sl=I.filter(it=>it.sal).length;add("rae","Equipos retirados",pb?"ojo":"ok",pb?`Equipos pendientes del borrado de datos: ${pb}.`:`Equipos con su destino registrado: ${sl} de ${I.length}.`,["Ver",()=>tab(2)])}
  if(cpComida()){const d=A.des,o=d&&!d.no&&cpDias(d.f)<-365;
@@ -57,7 +57,7 @@ function cpData(){const A=cpA(),now=Date.now(),y=new Date().getFullYear(),d1=now
  const V=L.filter(x=>x.e!=="na");return{L,q,ok:V.filter(x=>x.e==="ok").length,tot:V.length,falta:V.filter(x=>x.e!=="ok"),C}}
 const cpTxt=x=>(Array.isArray(x.d)?x.d[0]+" "+x.d.slice(1).join(", ")+".":x.d);
 const cpHtml=x=>Array.isArray(x.d)?`<span>${esc(x.d[0])}</span> ${x.d.slice(1).map(n=>`<span>${esc(n)}</span>`).join(", ")}.`:esc(x.d);
-const CP_E={ok:["✓","Listo"],ojo:["!","A medias"],falta:["!","Falta"],na:["–","No os toca"]};
+const CP_E={ok:[`<svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 8.6 6.6 12 13 4.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,"Listo"],ojo:["!","A medias"],falta:["!","Falta"],na:["–","No os toca"]};
 const cpFrase=C=>!C.falta.length?"Lista para enseñar.":C.falta.length===1?"Si mañana os la pidieran, faltaría 1 cosa.":`Si mañana os la pidieran, faltarían ${C.falta.length} cosas.`;
 
 /* ---------- 1. La caja, en el sitio de «Cumplimiento» ---------- */
@@ -67,7 +67,7 @@ dirCumView=function(){const b=$("#dircum");if(!b)return;const C=cpData(),pil=cpP
  b.innerHTML=`<p class="cpint">Lo que os pueden pedir el ayuntamiento, un inspector o el auditor de la ISO 14001, reunido con vuestros datos.</p>
  ${C.q?"":`<div class="cpq" role="group" aria-labelledby="cpqh"><p id="cpqh">¿Quién se lleva vuestros residuos?</p><div>${CP_Q.map(([k,l])=>`<button type="button" class="wmini" data-cpq="${k}">${l}</button>`).join("")}</div></div>`}
  <div class="cptop"><p class="cpn"><b>${C.ok}</b> <span>de ${C.tot}</span></p><div><p class="cpfr">${cpFrase(C)}</p><span class="sbar"><i style="--p:${C.tot?C.ok/C.tot:0}"></i></span>${da!==null&&da>=0?`<p class="cpau">${da===0?"La auditoría es hoy.":da===1?"La auditoría es mañana.":`Faltan ${da} días para la auditoría.`}</p>`:""}</div></div>
- <ul class="cpl">${C.L.map((x,i)=>`<li class="cp-${x.e}" data-cp="${x.id}"><span class="cpi" aria-hidden="true">${CP_E[x.e][0]}</span><span class="cpt"><b>${x.n}</b><span class="vh">${CP_E[x.e][1]}:</span> <small>${cpHtml(x)}</small></span>${x.a?`<button type="button" class="${x.e==="ok"||x.e==="na"?"lnk":"wmini"}" data-cpa="${i}" aria-label="${esc(x.a[0]+": "+x.n)}">${esc(x.a[0])}</button>`:""}</li>`).join("")}</ul>
+ <ul class="cpl">${C.L.map((x,i)=>`<li class="cp-${x.e}" data-cp="${x.id}"><span class="cpi" aria-hidden="true">${CP_E[x.e][0]}</span><span class="cpt"><b>${x.n}</b><span class="vh">${CP_E[x.e][1]}:</span> <small>${cpHtml(x)}${x.h?` <span>${esc(x.h)}</span>`:""}</small></span>${x.a?`<button type="button" class="${x.e==="ok"||x.e==="na"?"lnk":"wmini"}" data-cpa="${i}" aria-label="${esc(x.a[0]+": "+x.n)}">${esc(x.a[0])}</button>`:""}</li>`).join("")}</ul>
  <div class="cpbt"><button type="button" class="btn" id="cpzip">${pil?xic("lock"):""}<span>Descargar la carpeta</span></button><button type="button" class="btn ghost" id="cpfec">Fechas clave</button></div>
  ${pil?`<p class="cpno"><span>Os la podéis descargar entera con el plan</span> <b>Empresa</b>. <button type="button" class="lnk" id="cppl">Ver tu plan</button></p>`:`<p class="hint">Un ZIP con el índice en PDF, los registros en Excel y el informe anual.</p>`}
  ${pil?"":`<details class="cpdet"${ab?" open":""}><summary>Todas las fracciones y sus plazos</summary><p class="dirok2">${D.ok} de ${D.tot} fracciones con recogidas en los últimos 90 días</p>
@@ -144,15 +144,20 @@ function cpDoc(cab,tit,sub){const d=new window.jspdf.jsPDF({unit:"mm",format:"a4
  o.fin=pie=>{const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);fl([22,163,74]);d.rect(M,287,CW,.5,"F");tx(pie,M,292,8,0,[100,116,106]);tx(i+" / "+N,W-M,292,8,0,[100,116,106],"right")}
   if(recs.some(r=>String(r.id)[0]==="s")){d.setPage(1);tx("Incluye datos de ejemplo",W-M,10,8.5,1,[253,224,71],"right")}return d.output("blob")};
  return o}
+/* De dónde sale cada punto. Los enlaces a cada artículo están en la web (web/ley.js) */
+const CP_LEY={reg:"Ley 7/2022, art. 64",ent:"Ley 7/2022, art. 20",gst:"Ley 7/2022, art. 20",tas:"Ordenanza municipal",fra:"Ley 7/2022, art. 25",pel:"Ley 7/2022, art. 21",rae:"RD 110/2015",des:"Ley 1/2025, art. 6"};
 const cpHoy=()=>new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
 const cpCol=r=>r[1]==="Listo"?[21,128,61]:[180,83,9];
 function cpIndicePdf(n){const C=cpData(),d1=Date.now()-365*DAY,R=recs.filter(r=>r.ts>=d1),G=(GES||[]).filter(g=>new Date(g.f).getTime()>=d1),o=cpDoc("ECOPUNTO · CARPETA DE AUDITORÍA",orgName(),`Preparada el ${cpHoy()} · datos de los últimos 12 meses`);
  o.y+=6;o.P(cpFrase(C)+(C.q?" "+{gestor:"Los residuos los recoge un gestor privado.",ayto:"Los residuos los recoge el servicio del ayuntamiento.",mixto:"Los residuos los recogen un gestor privado y el servicio del ayuntamiento."}[C.q]:""));
- o.H("Estado de la carpeta");o.T([["Punto",62],["Estado",22,0,cpCol],["Detalle",94]],C.L.map(x=>[x.n,CP_E[x.e][1],cpTxt(x)]));
+ o.H("Estado de la carpeta");o.T([["Punto",48],["Estado",20,0,cpCol],["Detalle",70],["Norma",40]],C.L.map(x=>[x.n,CP_E[x.e][1],cpTxt(x),CP_LEY[x.id]||""]));
  const by={};R.forEach(r=>{(by[r.tipo]=by[r.tipo]||{a:0,g:0,n:0}).a+=r.kg});G.forEach(g=>{const b=by[g.t]=by[g.t]||{a:0,g:0,n:0};b.g+=g.kg;b.n++});
  o.H("Residuos de los últimos 12 meses");o.T([["Residuo",60],["Código LER",30],["Anotado (kg)",30,1],["Entregado (kg)",32,1],["Entregas",26,1]],Object.entries(by).sort((a,b)=>b[1].a-a[1].a).map(([k,b])=>[T[k]?T[k].n:k,cpLer(k),fmt(b.a),b.g?fmt(b.g):"—",b.n||"—"]));
  const gs=cpGestores();if(gs.length){o.H("Gestores");o.T([["Gestor",66],["N.º de autorización o NIMA",50],["Contrato hasta",32],["Entregado (kg)",30,1]],gs.map(g=>[g.n,g.a||"Falta",g.v?new Date(g.v+"T00:00:00").toLocaleDateString("es-ES"):"—",g.kg?fmt(g.kg):"—"]))}
+ const tr=s=>typeof i18nStr==="function"?i18nStr(s):s,F=cpFechas().filter(x=>!/^(cierre|piloto|renovar)$/.test(x.id)).slice(0,6);
+ if(F.length){o.H("Fechas clave");o.T([["Fecha",46],["Qué",132]],F.map(x=>[x.d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}),cpTit(x,tr)]))}
  o.H("Qué hay en esta carpeta");n.forEach(x=>o.li(x));
+ o.H("Revisión");o.T([["Revisado por",78],["Fecha",40],["Firma",60]],[["","",""],["","",""]]);
  o.y+=3;o.P("El código LER que vale es el que figura en el documento de cada entrega. Este índice se genera con los datos anotados por la organización y es orientativo: no sustituye a los contratos, los documentos de identificación ni el asesoramiento profesional.",[100,116,106]);
  return o.fin(("EcoPunto · Carpeta de auditoría · "+orgName()).slice(0,95))}
 function cpDesPdf(D){const o=cpDoc("ECOPUNTO · LEY 1/2025",orgName(),`Plan de prevención de las pérdidas y el desperdicio alimentario · ${cpHoy()}`);o.y+=4;
