@@ -129,7 +129,8 @@ function qBuild(b){if(!b)return;if(!WQK||!TON.includes(WQK.t))WQK={t:TON.include
    SUPOSICIÓN: un palé europeo pesa unos 25 kg y un neumático de coche, unos 8 kg y un saco de obra, unos 25 kg. */
 const QUN={madera:[["Palé",25]],neumaticos:[["Neumático",8]],escombros:[["Saco de obra",25]],aceite:[["Garrafa 5 L",4.5],["Bidón 25 L",22.5]],pilas:[],metal:[],electronica:[],toner:[],bombillas:[],quimicos:[],voluminosos:[],sanitario:[]};
 lerEach((k,d)=>{QUN[k]=d.u});
-function qBolsas(t){return QUN[t]||[["Bolsa 30 L",30],["Saco 100 L",100],["Cubo 240 L",240]].map(([n,l])=>[n,r1(l*kgL(t))])}
+/* v50 · Las unidades (un neumático, un filtro) también siguen lo que se ajuste en Ajustes o con los kilos del gestor */
+function qBolsas(t){const m=kgL(t)/(DENS[t]||.1);return QUN[t]?QUN[t].map(([n,k])=>[n,m===1?k:r1(k*m)]):[["Bolsa 30 L",30],["Saco 100 L",100],["Cubo 240 L",240]].map(([n,l])=>[n,r1(l*kgL(t))])}
 function qSync(b){const bg=b.querySelector(".qbg");if(bg){const B=typeof r1==="function"?qBolsas(WQK.t):[];bg.hidden=!B.length;bg.querySelector(".qbl").textContent=QUN[WQK.t]?"Sin báscula:":"Sin báscula, por bolsas:";
   bg.querySelector(".qbs").innerHTML=B.map(([n,k])=>`<button type="button" data-qb="${k}">+ ${n}<small>≈ ${fmt(k)} kg</small></button>`).join("")}
  const Z=zonasV();if(!Z.includes(R.z)&&Z.length)R.z=Z[0];const qs=b.querySelector(".qsel");if(qs){const g1=CLASES.length<2,z1=Z.length<2;qs.hidden=g1&&z1;qs.children[0].hidden=g1;qs.children[1].hidden=z1}

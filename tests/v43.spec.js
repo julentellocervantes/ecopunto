@@ -17,7 +17,7 @@ test("importar un CSV del gestor: detecta columnas, toneladas y LER, y no duplic
   await expect(page.locator("#gimpok")).toHaveText("Añadir 2 entregas");
   await page.click("#gimpok");
   const ges = await page.evaluate(() => GES.map(g => [g.f, g.t, g.kg, g.n, g.g, g.l]));
-  expect(ges).toEqual([["2026-02-10", "electronica", 50, "DI-002", "RAEE Sur", "16 02 13"], ["2026-02-03", "papel", 120, "DI-001", "Recicla Norte", "20 01 01"]]);
+  expect(ges).toEqual([["2026-02-10", "electronica", 50, "DI-002", "RAEE Sur", "16 02 13*"], ["2026-02-03", "papel", 120, "DI-001", "Recicla Norte", "20 01 01"]]);
   // La misma importación otra vez: todo «ya estaba»
   await page.click("#gimpbtn");
   await page.setInputFiles("#gimpf", { name: "gestor.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });

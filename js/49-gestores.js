@@ -124,15 +124,26 @@ const gCuEst=x=>!x.ges?["sin","Sin entrega al gestor"]:!x.app?["sin","Sin anotar
 /* Para el CSV y el Excel de la carpeta: se compara lo anotado hasta la última entrega; lo de después está por entregar */
 const GCU_W=[28,30,20,16,14,16,26],gCuFilas=(y,n,pc)=>[["Residuo","Anotado hasta la última entrega (kg)","Según el gestor (kg)","Diferencia (kg)","Diferencia (%)","Por entregar (kg)","Estado"],
  ...gCuadreData(y).map(x=>[T[x.t]?T[x.t].n:x.t,n(x.app-x.cas),n(x.ges),x.ges&&x.app?n(x.dif):"",x.ges&&x.pc!==null?pc(x.pc):"",x.cas>.05?n(x.cas):"",gCuEst(x)[1]])];
+/* v50 · Sin báscula, la app aprende de los kilos que certifica el gestor: lo pesado se da por bueno y se corrige lo estimado.
+   Se mira de una entrega a otra, porque lo que había antes de la primera puede no estar anotado. Si ya se ajustó, desde la
+   primera entrega posterior. Devuelve por cuánto hay que multiplicar, o 0 si no hay con qué o la diferencia es normal */
+function gCuAj(k){const L=recs.filter(r=>r.tipo===k);if(!L.length)return 0;const d0=(CFG.cald||{})[k]||"",d1=isoD(L.reduce((m,r)=>Math.min(m,r.ts),Infinity)),
+  E=(GES||[]).filter(e=>e.t===k&&String(e.f)>=(d0>d1?d0:d1)).map(e=>[String(e.f),e.kg]).sort((a,b)=>a[0]<b[0]?-1:1);if(E.length<2)return 0;
+ const a=E[0][0],b=E[E.length-1][0],s=A=>A.reduce((t,r)=>t+r.kg,0),R=L.filter(r=>isoD(r.ts)>a&&isoD(r.ts)<=b),es=s(R.filter(r=>r.est)),pe=s(R)-es,ge=E.filter(e=>e[0]>a).reduce((t,e)=>t+e[1],0);
+ if(!ge||es<=0||es<(es+pe)*.3)return 0;const q=(ge-pe)/es;return q>=.2&&q<=5&&Math.abs(q-1)>.15?q:0}
+function gCuAjusta(A){const h=isoD();A.forEach(([t,q])=>{const v=Math.round(kgL(t)*q*1000)/1000;if(v>0&&v<20){CFG.cal[t]=v;CFG.cald[t]=h}});S.set("ep_cfg",CFG);if(cloud())cfSube(CFG,null,["cal","cald"]);
+ gCuadre();try{refreshViews()}catch(e){}toast("✓ Desde ahora, sin báscula se calcula con los kilos de vuestro gestor")}
 function gCuadre(){const box=$("#gcuab");if(!box)return;
  const ys=[...new Set(recs.map(r=>new Date(r.ts).getFullYear()).concat(GES.map(e=>+String(e.f).slice(0,4))).filter(y=>y>2000))].sort((a,b)=>b-a);if(!ys.length)ys.push(new Date().getFullYear());
  if(!ys.map(String).includes(GCY))GCY=String(ys[0]);
- const D=gCuadreData(GCY);
+ const D=gCuadreData(GCY),AJ=xsCanEdit()&&!(typeof sdVista==="function"&&sdVista())?D.map(x=>[x.t,gCuAj(x.t)]).filter(x=>x[1]):[];
  box.innerHTML=`<div class="sdtop"><label for="gcuy">Año</label><select id="gcuy">${ys.map(y=>`<option${String(y)===GCY?" selected":""}>${y}</option>`).join("")}</select></div>
  ${D.length?`<div class="gimpw" tabindex="0" role="region" aria-label="Tabla"><table class="v9tb gcut"><caption class="vh">Kilos anotados frente a kilos del gestor</caption><thead><tr><th scope="col">Residuo</th><th scope="col">En la app (kg)</th><th scope="col">Del gestor (kg)</th><th scope="col">Diferencia</th><th scope="col">Estado</th></tr></thead><tbody>
  ${D.map(x=>{const[e,t]=gCuEst(x);return`<tr class="gc-${e}"><td>${esc(T[x.t]?T[x.t].n:x.t)}</td><td>${fmt(x.app-x.cas)}</td><td>${fmt(x.ges)}</td><td>${x.pc===null||!x.ges?"—":(x.pc>0?"+":"")+Math.round(x.pc)+" %"}</td><td>${t}${x.cas>.05?`<small>Por entregar: ${fmt(x.cas)} kg</small>`:""}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="empty">Aún no hay recogidas ni entregas este año.</p>`}
+ ${AJ.length?`<div class="gcuaj"><h4 id="gcuajh">Afinar lo que se calcula sin báscula</h4><p>Vuestro gestor certifica otros kilos:</p><ul>${AJ.map(([t,q])=>`<li><span>${esc(T[t].n)}</span> <b>${q>1?"+":"-"}${Math.round(Math.abs(q-1)*100)} %</b></li>`).join("")}</ul><button type="button" class="btn" id="gcuajb">Calcular con los kilos del gestor</button><p class="hint">Vale para lo que se anote desde ahora. Lo ya anotado no cambia.</p></div>`:""}
  <p class="foot">Se compara lo anotado hasta la última entrega de cada residuo. Una diferencia de hasta el 15 % es normal (humedad, taras, recogidas a caballo entre dos meses). Si es mayor, revisa los kilos estimados y que cada retirada esté registrada.</p>
  ${D.length?`<button type="button" class="btn ghost" id="gcucsv">Descargar el cuadre (CSV)</button>`:""}`;
+ const aj=$("#gcuajb");if(aj)aj.onclick=()=>gCuAjusta(AJ);
  $("#gcuy").onchange=e=>{GCY=e.target.value;gCuadre()};
  const c=$("#gcucsv");if(c)c.onclick=()=>{const rows=gCuFilas(GCY,v=>v.toFixed(1).replace(".",","),v=>Math.round(v));
   saveFile(`Cuadre_gestor_${fslug()}_${GCY}.csv`,"\ufeff"+rows.map(r=>r.map(csvQ).join(";")).join("\n"))}}

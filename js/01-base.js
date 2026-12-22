@@ -115,7 +115,7 @@ const PRE={
   tx:{papel:{r:"Limpieza"},envases:{r:"Limpieza"},vidrio:{r:"Limpieza"},organico:{r:"Limpieza"},pilas:{cont:"Bote de pilas",r:"Mantenimiento"},electronica:{cont:"Caja de aparatos (RAEE)",r:"Mantenimiento"},toner:{cont:"Caja junto a la impresora",r:"Administración"},bombillas:{r:"Mantenimiento"},quimicos:{cont:"Armario de limpieza cerrado",r:"Mantenimiento"}}},
  otr:{n:"Otro",gL:"Grupo",gP:"grupos",lu:"Menos residuos, entre todos",tag:"",zonas:["Zona 1","Zona 2","Zona 3"],grupos:["Grupo 1","Grupo 2","Grupo 3"],tx:{}},
 };
-function defCfg(k){const p=PRE[k];return{v:1,tp:k,nombre:"",tag:p.tag,gL:p.gL,gP:p.gP,lu:p.lu,zonas:p.zonas.slice(),grupos:p.grupos.slice(),off:[],tx:JSON.parse(JSON.stringify(p.tx)),cal:{},fac:{},bins:[],base:"",logo:"",logoR:1,pin:"",ex:[],sec:"",neg:"",dias:0,mis:[]}}
+function defCfg(k){const p=PRE[k];return{v:1,tp:k,nombre:"",tag:p.tag,gL:p.gL,gP:p.gP,lu:p.lu,zonas:p.zonas.slice(),grupos:p.grupos.slice(),off:[],tx:JSON.parse(JSON.stringify(p.tx)),cal:{},cald:{},fac:{},bins:[],base:"",logo:"",logoR:1,pin:"",ex:[],sec:"",neg:"",dias:0,mis:[]}}
 /* Residuos que la organización ha añadido por su código LER: {c:"120118",n:"Lodos de rectificado",p:1,o:"eli"} */
 const misFix=a=>(Array.isArray(a)?a:[]).map(m=>m&&/^\d{6}$/.test(m.c||"")&&!LERT[m.c]&&String(m.n||"").trim()?{c:m.c,n:String(m.n).trim().slice(0,60),p:m.p?1:0,o:["rec","val","eli"].includes(m.o)?m.o:""}:null).filter((m,i,L)=>m&&L.findIndex(x=>x&&x.c===m.c)===i).slice(0,30);
 function fixCfg(c){const d=defCfg("emp");if(!c||typeof c!=="object")return d;
@@ -127,6 +127,8 @@ function fixCfg(c){const d=defCfg("emp");if(!c||typeof c!=="object")return d;
  if(!o.ex.length&&Object.keys(T).every(k=>EXTRA.includes(k)||o.off.includes(k)))o.off=[];o.sec=typeof c.sec==="string"&&/^[a-z]{1,12}$/.test(c.sec)?c.sec:"";o.neg=typeof c.neg==="string"&&/^[a-z]{1,16}$/.test(c.neg)?c.neg:"";o.dias=[5,6,7].includes(+c.dias)?+c.dias:0;
  if(c.tx&&typeof c.tx==="object"){o.tx={};Object.keys(c.tx).forEach(k=>{if(!T[k]||!c.tx[k])return;const x={};["cont","r"].forEach(f=>{if(typeof c.tx[k][f]==="string"&&c.tx[k][f].trim())x[f]=c.tx[k][f].trim().slice(0,60)});if(Object.keys(x).length)o.tx[k]=x})}
  if(c.cal&&typeof c.cal==="object")Object.keys(c.cal).forEach(k=>{const n=+c.cal[k];if(T[k]&&n>0&&n<20)o.cal[k]=n});
+ /* v50 · desde cuándo vale cada peso: el ajuste con los kilos del gestor (49-gestores.js) no corrige dos veces lo mismo */
+ if(c.cald&&typeof c.cald==="object")Object.keys(c.cald).forEach(k=>{if(T[k]&&/^\d{4}-\d\d-\d\d$/.test(c.cald[k]))o.cald[k]=c.cald[k]});
  o.bins=(Array.isArray(c.bins)?c.bins:[]).filter(b=>b&&T[b.t]).slice(0,60).map(b=>({n:String(b.n||T[b.t].n).slice(0,40),z:String(b.z||"").slice(0,60),t:b.t,l:Math.min(1000,Math.max(1,+b.l||30)),k:Math.min(1000,Math.max(0,+b.k||0))}));
  if(c.fac&&typeof c.fac==="object")Object.keys(c.fac).forEach(k=>{const n=+c.fac[k];if(n>=0&&n<1000)o.fac[k]=n});
  o.logo=typeof c.logo==="string"&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(c.logo)&&c.logo.length<200000?c.logo:"";o.logoR=+c.logoR>0&&+c.logoR<20?+c.logoR:1;o.pin=typeof c.pin==="string"&&/^[0-9a-z]{1,16}$/.test(c.pin)?c.pin:"";

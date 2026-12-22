@@ -48,7 +48,8 @@ test("con más personas se proponen los grupos del negocio y se puede cambiar de
   await page.locator("#obsec button", { hasText: "Taller" }).click();
   await page.selectOption("#obneg", "coches");
   await expect(page.locator("#obgr")).toHaveValue("Taller\nRecepción");
-  expect(await page.evaluate(() => obCfg().ex)).toEqual(["metal", "neumaticos"]);
+  // v50 · y, en un taller, cada residuo peligroso con su código en vez de todo en «Productos químicos»
+  expect(await page.evaluate(() => obCfg().ex)).toEqual(expect.arrayContaining(["metal", "neumaticos", "ler130208", "ler160107", "ler160601", "ler150202"]));
   await page.fill("#obpe", "2");
   await expect(page.locator("#obgr")).toHaveValue("Equipo");
   await page.locator("#obsec button", { hasText: "Oficina" }).click();

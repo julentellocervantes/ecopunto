@@ -21,13 +21,14 @@ function cfBaja(){if(!cloud())return;xsLoad();let c=0;
   /* Lo que queda guardado aquí es lo de la organización: así no reaparece al volver a abrir */
   const off=XS.neg?XS.neg.off||[]:CFG.off;if(canon2(extOn(CFG))!==canon2(XS.ex)||canon2(CFG.off)!==canon2(off)){CFG.ex=XS.ex.slice();CFG.off=off.slice();S.set("ep_ext",[]);c=1}
   if(XS.neg)tonAdd(Object.keys(T).filter(k=>!EXTRA.includes(k)&&!off.includes(k)))}
- if((XS.mis||[]).some(m=>!CFG.mis.some(x=>x.c===m.c))){CFG.mis=misFix(CFG.mis.concat(XS.mis));c=1}
+ /* Lo anotado de un residuo que este dispositivo aún no conocía se había dejado fuera al recibirlo: se vuelve a pedir */
+ if((XS.mis||[]).some(m=>!CFG.mis.some(x=>x.c===m.c))){CFG.mis=misFix(CFG.mis.concat(XS.mis));c=1;pull()}
  const K=XS.cf?CF_K.filter(k=>k in XS.cf&&JSON.stringify(XS.cf[k])!==JSON.stringify(CFG[k])):[];K.forEach(k=>CFG[k]=JSON.parse(JSON.stringify(XS.cf[k])));
  if(c||K.length)S.set("ep_cfg",CFG);if(!K.length)return;
  if(K.includes("fac"))Object.keys(FAC0).forEach(k=>FAC[k]=k in CFG.fac?CFG.fac[k]:FAC0[k]);
  if(K.includes("tx"))Object.keys(T0).forEach(k=>{const x=CFG.tx[k]||{};T[k].cont=x.cont||T0[k].cont;T[k].d=x.cont||T0[k].d;T[k].r=x.r||T0[k].r});
  try{brandUI();refreshViews()}catch(e){}}
 /* La primera vez, lo que ya tuviera puesto quien es responsable */
-const cfHay=()=>CFG.bins.length||CFG.logo||CFG.dias||["tx","cal","fac"].some(k=>Object.keys(CFG[k]).length);
-{const x0=xsSync;xsSync=async function(){const r=await x0.apply(this,arguments);try{if(xsCloud()){if(!XS.cf&&ORG.is_admin&&cfHay()){XS.cf=cfDe(CFG);xsSave()}else cfBaja()}}catch(e){}return r}}
+const cfHay=()=>CFG.bins.length||CFG.logo||CFG.dias||["cal","fac"].some(k=>Object.keys(CFG[k]).length)||JSON.stringify(CFG.tx)!==JSON.stringify(defCfg(CFG.tp).tx);/* lo que viene de serie no cuenta: un ordenador recién entrado no debe imponer sus ajustes vacíos */
+{const x0=xsSync;xsSync=async function(){const r=await x0.apply(this,arguments);try{if(xsCloud()){if(!XS.cf&&ORG.is_admin&&cfHay()){XS.cf=cfDe(CFG);xsSave()}cfBaja()}}catch(e){}return r}}
 try{cfBaja()}catch(e){}

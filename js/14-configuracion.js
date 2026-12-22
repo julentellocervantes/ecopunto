@@ -78,7 +78,7 @@ $("#bprint").onclick=()=>{readCfg();const base=W.base||defBase();
  $("#bpshare").onclick=()=>{S.set("ep_cfg",W);S.set("ep_ext",[]);try{sessionStorage.setItem("ep_skip","share")}catch(e){}location.reload()}};
 $("#cfcp").onclick=async()=>{readCfg();const u=cfgURL();try{await navigator.clipboard.writeText(u);toast("✓ Enlace copiado")}catch(e){prompt("Copia este enlace:",u)}};
 /* Con organización compartida se espera un momento a que llegue al servidor: la página se recarga después */
-$("#cfsv").onclick=async()=>{readCfg();const w=W,w0=W0;S.set("ep_cfg",w);S.set("ep_ext",[]);if(cloud()&&ORG.is_admin){$("#cfsv").disabled=true;try{await Promise.race([cfSube(w,w0),new Promise(r=>setTimeout(r,3000))])}catch(e){}$("#cfsv").disabled=false}
+$("#cfsv").onclick=async()=>{readCfg();const w=W,w0=W0;Object.keys(DENS).forEach(k=>{if((w.cal[k]||0)!==(CFG.cal[k]||0))w.cald[k]=isoD()});S.set("ep_cfg",w);S.set("ep_ext",[]);if(cloud()&&ORG.is_admin){$("#cfsv").disabled=true;try{await Promise.race([cfSube(w,w0),new Promise(r=>setTimeout(r,3000))])}catch(e){}$("#cfsv").disabled=false}
  if(w.tp!==CFG.tp&&!cloud()&&recs.length&&recs.every(r=>String(r.id)[0]==="s"))S.set("ep_recs","demo");if(w.nombre&&(!meta.centro||meta.centro===CFG.nombre)){meta.centro=w.nombre;S.set("ep_meta",meta)}toast("✓ Configuración guardada");try{sessionStorage.setItem("ep_skip","1")}catch(e){}
  setTimeout(()=>{try{history.replaceState(null,"",location.pathname)}catch(e){}location.reload()},450)};
 $("#cfx").onclick=closeCfg;$("#scfg").onclick=async()=>{if(await askPin("Escribe el PIN para cambiar la configuración."))openCfg(null,false)};$("#sqr").onclick=openScan;

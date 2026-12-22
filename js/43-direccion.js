@@ -181,6 +181,8 @@ function dirCalView(d){const b=$("#dircal");if(!b)return;const q=dirCalidad(d);
 /* Balance recuerda la última vista y abre la que diga el enlace (#resultados/esg) */
 function dirHashView(){const m=location.hash.match(/^#resultados\/(\w+)$/);return m&&$(`#p4 .subtabs [data-v="${m[1]}"]`)?m[1]:null}
 {const hv=dirHashView(),bv=S.get("ep_bv","");if(hv){go(3);setView(hv)}else if(bv&&$(`#p4 .subtabs [data-v="${bv}"]`)&&bv!=="res"){$("#p4").dataset.v=bv;$$("#p4 .subtabs button").forEach(b=>{const o=b.dataset.v===bv;b.classList.toggle("on",o);b.setAttribute("aria-pressed",String(o))});if(curTab===3)setView(bv)}}
+/* v50 · Esa vista se pinta con los ficheros cargados hasta aquí: al acabar de cargar se repinta con todo (informe CSRD, códigos LER, cuadre…) */
+alCargar(()=>{if(curTab===3)setView($("#p4").dataset.v||"res")});
 addEventListener("popstate",e=>{const v=dirHashView();if(v){e.stopImmediatePropagation();go(3);setView(v)}},true);
 
 /* ---------- PDF de una página y CSV ---------- */

@@ -22,7 +22,9 @@ function panel(){const s=stats(),pr=Math.min(1,s.mes/goal),pg=$("#pg");
 $("#goal").onchange=e=>{const x=String(e.target.value).trim().replace(/\s*kg$/i,"").replace(",","."),v=/^\d+(\.\d+)?$/.test(x)?parseFloat(x):NaN,ge=$("#goalerr");
  if(ge)ge.textContent=v>0&&v<100000?"":"Escribe un número de kilos entre 1 y 99.999, por ejemplo 60 o 62,5.";e.target.toggleAttribute("aria-invalid",!(v>0&&v<100000));
  if(v>0&&v<100000){goal=v;if(cloud()){if(ORG.is_admin)saveOrg(Object.assign({},ORG,{goal:v}))}else S.set("ep_goal",v)}panel()};
-function setView(v){$("#p4").dataset.v=v;if(v==="ges")setTimeout(gesRender,0);$$("#p4 .subtabs button").forEach(b=>{const o=b.dataset.v===v;b.classList.toggle("on",o);b.setAttribute("aria-pressed",String(o))});$("#main").scrollTop=0;if(v==="inf")rep();else panel()}
+/* Al abrir la app en esta vista, los ficheros que vienen después (gestores, residuos por código) aún no están: se espera a que acabe de cargar */
+const alCargar=f=>document.readyState==="loading"?document.addEventListener("DOMContentLoaded",()=>setTimeout(f,0),{once:true}):setTimeout(f,0);
+function setView(v){$("#p4").dataset.v=v;if(v==="ges")alCargar(()=>gesRender());$$("#p4 .subtabs button").forEach(b=>{const o=b.dataset.v===v;b.classList.toggle("on",o);b.setAttribute("aria-pressed",String(o))});$("#main").scrollTop=0;if(v==="inf")rep();else panel()}
 $$("#p4 .subtabs button").forEach(b=>b.onclick=()=>setView(b.dataset.v));$("#tor").onclick=()=>setView("inf");
 $("#dm").onclick=()=>{if(cloud())return;recs=recs.filter(r=>String(r.id)[0]!=="s");saveLocal();panel();toast("Datos de demostración quitados")};
 /* ---------- Informe ---------- */

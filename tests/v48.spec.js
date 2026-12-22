@@ -127,7 +127,8 @@ test("los tipos opcionales no salen si no se activan, y el listado del gestor lo
   await abrirEmpresa(page);
   await expect(page.locator("#w-quick .qt button")).toHaveCount(10);
   const t = await page.evaluate(() => [gImpTipo("120101", "Virutas férreas"), gImpTipo("150103", "Envases de madera"), gImpTipo("120109", "Taladrina"), gImpTipo("150202", "Trapos"), gImpTipo("", "Palets de madera")]);
-  expect(t).toEqual(["metal", "madera", "quimicos", "quimicos", "madera"]);
+  // v50 · la taladrina y los trapos con aceite tienen su propio código, y ahora su propio residuo
+  expect(t).toEqual(["metal", "madera", "ler120109", "ler150202", "madera"]);
   await page.evaluate(() => { GIMP = [{ f: "2026-11-05", t: "metal", l: "12 01 01", kg: 1850, g: "Norte", n: "1", o: "x", sel: true }]; gImpAnadir(); });
   await expect(page.locator("#w-quick .qt button")).toHaveCount(11);
   await page.reload();

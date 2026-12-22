@@ -87,7 +87,7 @@ function auRep(){if(!auCfg().rep)return;const [a,b]=auMo(1),L=recs.filter(r=>r.t
  auAdd({id:"rep:"+auYm(a),ic:"doc",t:"Informe de "+auMn(a)+" listo",d:`${fmt(s.kg)} kg · ${s.n} ${s.n===1?"recogida":"recogidas"} · ${s.sep} % separado`,a:"rep"})}
 function auSem(){if(!auCfg().sem||typeof v9Week!=="function")return;const w=wkStart(Date.now()),L=recs.filter(r=>r.ts>=w-7*DAY&&r.ts<w);if(!L.length)return;
  auAdd({id:"sem:"+w,ic:"share",t:"Resumen semanal listo",d:`${fmt(v9kg(L))} kg la semana pasada`,a:"sem"})}
-function auReto(){const c=auCfg();if(!c.reto||CLASES.length<2||!xsCanEdit()||!recs.length)return;xsLoad();const [m0,m1]=auMo(0),ym=auYm(m0);if(c.rm===ym)return;
+function auReto(){const c=auCfg();if(!c.reto||CLASES.length<2||!xsCanEdit()||!xsListo()||!recs.length)return;xsLoad();const [m0,m1]=auMo(0),ym=auYm(m0);if(c.rm===ym)return;
  if(XS.retos.some(r=>retState(r)!=="fin"))return;const n=new Date();if((m1-n.getTime())/DAY<6)return;
  const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),R={id:xid(),n:"Reto de "+auMn(m0),t:"all",m:XS.sedes.length>1&&XS.sedes.every(s=>s.p>0)?"kgp":"kg",d0:iso(n),d1:iso(new Date(m1-DAY)),pr:"",g:[],np:{},auto:1},i=n.getMonth()%4;
  if(XS.sedes.length>1)R.se=1;/* v50 · con varias sedes, el reto del mes es entre ellas */

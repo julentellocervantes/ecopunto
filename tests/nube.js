@@ -49,7 +49,10 @@ async function nubeFalsa(context, { cuentas = [], orgs = [], xs = {}, recs = {},
       Object.assign(o, { name: d.p_name, groups: d.p_groups, zones: d.p_zones, goal: d.p_goal }); return [200, { ...o, duenos: undefined, is_admin: true, admin_code: "ADMIN234" }];
     }
     if (fn === "ep_xs_get") return [200, N.xs[d.p_code] || null];
-    if (fn === "ep_xs_put") { const v = ((N.xs[d.p_code] || {}).ver || 0) + 1; N.xs[d.p_code] = { data: d.p_data, ver: v }; return [200, v]; }
+    if (fn === "ep_xs_put") { const a = N.xs[d.p_code], v = ((a || {}).ver || 0) + 1;
+      // como el de verdad: si otro dispositivo los ha cambiado, no los pisa
+      if (a && String(d.p_ver) !== String(a.ver)) return [400, { code: "40001", message: "Los ajustes han cambiado en otro dispositivo" }];
+      N.xs[d.p_code] = { data: d.p_data, ver: v }; return [200, v]; }
     if (fn === "ep_access") { const o = N.orgs.find(x => x.code === String(d.p_code || "").toUpperCase()); if (!o) return [400, { code: "P0001", message: "No existe ninguna organización con ese código" }];
       const jefe = !!c && o.duenos.includes(c.user.email); return [200, { role: jefe ? "responsable" : c ? "empleado" : null, account: !!c, plan: o.plan || null, plan_status: o.plan_status || null, plan_since: o.plan_since || null, plan_until: o.plan_until || null, perms: o.perms || {} }]; }
     if (fn === "ep_records") return [200, N.recs[d.p_code] || []];
@@ -64,13 +67,14 @@ async function nubeFalsa(context, { cuentas = [], orgs = [], xs = {}, recs = {},
     if (fn === "ep_demo_request") return [200, null];
     return [200, []];
   };
-  await context.route("https://*.supabase.co/**", async r => {
+  /** El mismo servidor para otro dispositivo (otro contexto del navegador) */
+  N.en = ctx => ctx.route("https://*.supabase.co/**", async r => {
     const req = r.request(), u = new URL(req.url()); let datos = {}; try { datos = JSON.parse(req.postData() || "{}"); } catch (e) {}
     const m = u.pathname.match(/^\/(auth|rest)\/v1\/(?:rpc\/)?([\w-]+)/); if (!m) return r.fulfill({ status: 404, headers: CORS, body: "" });
     N.llamadas.push({ fn: m[2], datos, metodo: req.method() });
     const [status, json] = m[1] === "auth" ? auth(m[2], datos, req) : rpc(m[2], datos, req);
     await r.fulfill({ status, headers: CORS, contentType: "application/json", body: JSON.stringify(json === undefined ? null : json) });
   });
-  return N;
+  await N.en(context); return N;
 }
 module.exports = { nubeFalsa };

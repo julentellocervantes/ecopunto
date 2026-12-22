@@ -20,7 +20,9 @@ const ERR_ES=[[/email_address_not_authorized|email.{0,80}not authorized/i,"Ahora
 const errMsg=e=>{if(!e)return"Error desconocido";const t=(e.code||"")+" "+(e.message||e.error_description||""),x=ERR_ES.find(r=>r[0].test(t));return x?x[1]:e.message||e.error_description||"Error desconocido"};
 const isNet=e=>!e||!e.code||/fetch|network|Failed/i.test(e.message||"");
 function sbInit(){const c=sbCfg();sb=null;try{if(c.url&&c.key&&window.supabase)sb=supabase.createClient(c.url,c.key,{auth:{persistSession:true,storageKey:"ep_auth"}})}catch(e){sb=null}
- if(sb)sb.auth.onAuthStateChange(()=>setTimeout(()=>{if(ORG)conecta(ORG.code,true);else orgUI()},0))}
+ /* v50 · Al abrir la app y cada vez que se vuelve a ella, el servidor avisa de la sesión varias veces: solo se conecta de nuevo si la
+    persona ha cambiado o si no había conexión. Antes se pedía todo tres veces, y en un móvil con mala cobertura se notaba */
+ let ses=null;if(sb)sb.auth.onAuthStateChange((ev,s)=>{const u=s&&s.user?s.user.id:"",ya=ses===null||u===ses;/* el primer aviso es el del arranque, que ya conecta por su cuenta */ses=u;setTimeout(()=>{if(ORG&&(!ya||syncOff))conecta(ORG.code,true);else orgUI()},0)})}
 function brandUI(){const nm=(cloud()?ORG.name:CFG.nombre)||"",t=CFG.tag||nm;$$(".brand .tg").forEach(e=>{e.textContent=t;e.title=nm;e.style.display=t?"":"none"});$$(".brand .olg").forEach(e=>e.remove());if(CFG.logo)$$(".brand").forEach(b=>{const i=new Image();i.className="olg";i.src=CFG.logo;i.alt=nm?"Logo de "+nm:"Logo";b.insertBefore(i,b.querySelector(".tg"))})}
 function relabel(){brandUI();$("#rcl").textContent="3. "+GL;$("#hcc").textContent="CO2 evitado por "+GL.toLowerCase();$("#igrL").textContent=GL;$("#invn").textContent=INV.length?"("+INV.length+")":"";$("#lgh").textContent="Liga de "+GP.toLowerCase();$("#stcl").textContent=GP;;
  $("#rfoot").textContent=cloud()?"Los registros se comparten con "+ORG.name+" (código "+ORG.code+"). No se recogen datos personales.":"Los registros se guardan en este dispositivo. No se recogen datos personales.";
@@ -42,7 +44,7 @@ async function connect(code,quiet){code=String(code||"").trim().toUpperCase();if
  const n=++CNX,{data,error}=await sb.rpc("ep_org",{p_code:code});
  if(error&&n<CNXOK)return;if(!error)CNXOK=Math.max(CNXOK,n);
  if(error){if(isNet(error)){const c=S.get("ep_orgc_"+code,null);if(c){syncOff=true;applyOrg(c);recs=S.get("ep_cache_"+code,[]);refreshViews();orgUI()}if(!quiet)toast("Sin conexión con el servidor")}else{if(!quiet)toast(errMsg(error));if(ORG&&ORG.code===code)leaveOrg()}return}
- const first=!ORG||ORG.code!==code;applyOrg(data);if(first){recs=S.get("ep_cache_"+code,[]).filter(r=>!r.pend);invAdopt(code)}orgUI();await flush();await pull();await invSync();if(!quiet&&first)toast("✓ Conectado a "+data.name)}
+ const first=!ORG||ORG.code!==code;applyOrg(data);if(first){recs=S.get("ep_cache_"+code,[]).filter(r=>!r.pend);invAdopt(code)}orgUI();await flush();await Promise.all([pull(),invSync()]);if(!quiet&&first)toast("✓ Conectado a "+data.name)}
 async function pull(){if(!cloud())return;if(pulling)return pulling;pulling=(async()=>{const code=ORG.code,{data,error}=await sb.rpc("ep_records",{p_code:code});
  if(!ORG||ORG.code!==code)return;
  if(error){syncOff=isNet(error);relabel();return}syncOff=false;
@@ -87,7 +89,7 @@ async function orgUI(){const c=sbCfg(),u=sb?(await sb.auth.getSession()).data.se
 $("#ocb").onclick=()=>connect($("#oc").value);$("#oc").addEventListener("keydown",e=>{if(e.key==="Enter")connect($("#oc").value)});
 $("#olv").onclick=leaveOrg;$("#sync").onclick=()=>{openSheet();setTimeout(()=>$("#orgsec").scrollIntoView({block:"start"}),50)};
 $("#sbs").onclick=()=>{const url=$("#sbu").value.trim().replace(/\/+$/,""),key=$("#sbk").value.trim();if(url&&!/^https:\/\//.test(url)){toast("La URL debe empezar por https://");return}
- S.set("ep_sb",{url,key});sbInit();toast(sb?"✓ Conexión guardada":"Conexión quitada");if(!sb&&ORG)leaveOrg();orgUI()};
+ S.set("ep_sb",{url,key});sbInit();toast(sb?"✓ Conexión guardada":"Conexión quitada");if(!sb&&ORG)leaveOrg();else if(ORG)connect(ORG.code,true);orgUI()};
 async function auth(signUp){const email=$("#ae").value.trim(),password=$("#ap").value;if(!email||password.length<8){toast("Escribe el email y una contraseña de 8 caracteres o más");return}
  const {data,error}=signUp?await sb.auth.signUp({email,password,options:{emailRedirectTo:defBase()||undefined}}):await sb.auth.signInWithPassword({email,password});
  if(error){toast(errMsg(error));return}$("#ap").value="";if(signUp&&!data.session)toast("Revisa tu correo para confirmar la cuenta y luego entra");else toast("✓ Sesión iniciada")}

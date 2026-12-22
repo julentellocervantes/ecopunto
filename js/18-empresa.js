@@ -33,7 +33,7 @@ function xDlgClose(silent){if(!XD)return;const x=XD;XD=null;x.d.remove();if(!$("
 
 /* ---------- Ajustes compartidos (XS) ---------- */
 /* Lo que se pone en Ajustes › Configurar y vale para toda la organización (66-mismos-ajustes.js) */
-const CF_K=["tag","tx","cal","fac","bins","dias","logo","logoR"];
+const CF_K=["tag","tx","cal","cald","fac","bins","dias","logo","logoR"];
 const xid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function xsFix(x){const o={v:1,sedes:[],retos:[]};if(!x||typeof x!=="object")return o;
  const mis=misFix(x.mis);if(mis.length){o.mis=mis;mis.forEach(m=>lerReg(m.c,m))}
@@ -44,7 +44,9 @@ function xsFix(x){const o={v:1,sedes:[],retos:[]};if(!x||typeof x!=="object")ret
  o.sedes=(Array.isArray(x.sedes)?x.sedes:[]).filter(s=>s&&s.n).slice(0,30).map(s=>({id:String(s.id||xid()).slice(0,20),n:String(s.n).trim().slice(0,50),p:Math.max(0,Math.min(1e6,Math.round(+s.p||0))),c:String(s.c||"").slice(0,60),z:(Array.isArray(s.z)?s.z:[]).map(z=>String(z).slice(0,80)).slice(0,60)}));
  o.retos=(Array.isArray(x.retos)?x.retos:[]).filter(r=>r&&r.n&&r.d0&&r.d1).slice(0,40).map(r=>({id:String(r.id||xid()).slice(0,20),n:String(r.n).trim().slice(0,60),t:T[r.t]?r.t:"all",m:["kg","regs","dias","kgp"].includes(r.m)?r.m:"kg",d0:String(r.d0).slice(0,10),d1:String(r.d1).slice(0,10),pr:String(r.pr||"").slice(0,120),g:(Array.isArray(r.g)?r.g:[]).map(g=>String(g).slice(0,60)).slice(0,60),se:r.se?1:0,np:(r.np&&typeof r.np==="object")?Object.fromEntries(Object.entries(r.np).filter(([k,v])=>+v>0).slice(0,60).map(([k,v])=>[String(k).slice(0,60),Math.round(+v)])):{}}));
  return o}
-let XS=xsFix(null),XSK="",XSV=null,XSOLD=false;
+let XS=xsFix(null),XSK="",XSV=null,XSOLD=false,XSOK="";/* XSOK: la organización cuyos ajustes ya se han leído del servidor */
+/* v50 · Lo automático espera a tenerlos: un dispositivo recién entrado creaba su propio reto del mes y el servidor lo rechazaba («Otra persona cambió los ajustes») */
+const xsListo=()=>!xsCloud()||XSOK===ORG.code;
 const xsCloud=()=>cloud()&&!XSOLD;
 function xsKey(){return cloud()?"ep_xsc_"+ORG.code:"ep_xs"}
 function xsLoad(){const k=xsKey();if(k===XSK)return;XSK=k;
@@ -59,12 +61,13 @@ const xsOld=e=>e&&(e.code==="PGRST202"||e.code==="42883"||/Could not find the fu
 let XSP=Promise.resolve();
 const xsPush=()=>XSP=XSP.then(xsPush1,xsPush1);
 async function xsPush1(){if(!xsCloud()||!ORG.is_admin)return;const code=ORG.code;if(!S.get("ep_xsq_"+code,0))return;const va=JSON.stringify(XS);
- const {data,error}=await sb.rpc("ep_xs_put",{p_code:code,p_data:XS,p_ver:XSV});
+ const {data,error}=await sb.rpc("ep_xs_put",{p_code:code,p_data:JSON.parse(va),p_ver:XSV});
  if(error){if(xsOld(error)){XSOLD=true;return}if(error.code==="40001"){toast("Otra persona cambió los ajustes: se cargan los suyos");S.set("ep_xsq_"+code,0);await xsPull(true);return}if(!isNet(error))toast(errMsg(error));return}
  XSV=data;S.set("ep_xsv_"+code,XSV);/* si ha cambiado mientras viajaba, queda pendiente */if(JSON.stringify(XS)===va)S.set("ep_xsq_"+code,0)}
 async function xsPull(force){if(!xsCloud())return;const code=ORG.code,{data,error}=await sb.rpc("ep_xs_get",{p_code:code});
  if(!ORG||ORG.code!==code)return;
  if(error){if(xsOld(error))XSOLD=true;return}
+ XSOK=code;
  if(!data||!data.data){if((XS.sedes.length||XS.retos.length)&&ORG.is_admin){S.set("ep_xsq_"+code,1);xsPush()}return}
  if(!force&&S.get("ep_xsq_"+code,0))return;
  if(data.ver!==XSV||force){XS=xsFix(data.data);XSV=data.ver;S.set("ep_xsc_"+code,XS);S.set("ep_xsv_"+code,XSV);xsRefresh()}}
