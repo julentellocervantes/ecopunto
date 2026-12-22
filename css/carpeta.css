@@ -146,7 +146,7 @@ body.pilfin #cierre{display:none}
 .qsel.con3 .qsdw{order:-1}
 @media(max-width:560px){.qsel.con3{grid-template-columns:repeat(2,minmax(0,1fr))}.qsel.con3 .qsdw{grid-column:1/-1}}
 /* Enlaces de las sedes */
-.sden{list-style:none;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.sden{list-style:none;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:12px}
 .sden li{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid var(--hair,var(--line));border-radius:var(--r2,10px)}
 .sden li b{display:block;font-size:1.15rem;margin-bottom:8px}
 .sden .cuqr{width:104px;padding:6px}

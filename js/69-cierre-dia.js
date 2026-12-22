@@ -90,9 +90,12 @@ function cdPinta(){const b=$("#w-dia"),A=cdAhora();A.forEach(x=>{const l=b.query
 /* Al repintar, el foco se queda en el mismo control */
 function cdFoco(f){const l=f.closest("li[data-k]");if(l)return`li[data-k="${l.dataset.k}"] `+(f.dataset.cs?`[data-cs="${f.dataset.cs}"]`:f.type==="checkbox"?"[type=checkbox]":".tkq input");
  return f.dataset.cg?`[data-cg="${CSS.escape(f.dataset.cg)}"]`:f.dataset.cd?`[data-cd="${f.dataset.cd}"]`:f.id?"#"+f.id:""}
+/* La primera pintada llega antes que js/22 (carga el último): sin LANG, se mira la elección guardada */
+function cdLet(){let l="es";try{l=typeof LANG==="string"?LANG:(localStorage.getItem("ep_lang")||navigator.language||"es").slice(0,2)}catch(e){}
+ return({en:"M T W T F S S",ca:"dl dt dc dj dv ds dg",eu:"al ar az og or lr ig"}[l]||"L M X J V S D").split(" ")}
 /* Las dos últimas semanas, de lunes a domingo */
 function cdCal(G,g,h,sel){const l=cdMas(wkStart(h),-7),n=Math.min(8,diasAb()),o=G[g];
- return`<div class="tkcal"><div class="tkd" aria-hidden="true">${["L","M","X","J","V","S","D"].map(x=>`<span>${x}</span>`).join("")}</div><div class="tkw" role="group" aria-label="Las dos últimas semanas">${Array.from({length:14},(_,i)=>{const d=cdMas(l,i),nd=new Date(d).getDate();
+ return`<div class="tkcal"><div class="tkd" aria-hidden="true" data-noi18n>${cdLet().map(x=>`<span>${x}</span>`).join("")}</div><div class="tkw" role="group" aria-label="Las dos últimas semanas">${Array.from({length:14},(_,i)=>{const d=cdMas(l,i),nd=new Date(d).getDate();
   if(d>h)return`<span class="fu" aria-hidden="true">${nd}</span>`;const r=o&&o.D.has(d),m=cdMarca(d,g),c=!r&&!m&&cierra(d+12*36e5,n),e=r||m===1?"ok":m==="x"||c?"ce":"no";
   return`<button type="button" class="${e}${d===h?" ho":""}" data-cd="${d}" aria-pressed="${d===sel}" aria-label="${cdMay(cdDia(d))}: ${e==="ok"?"anotado":e==="ce"?"cerrado":"sin anotar"}">${nd}</button>`}).join("")}</div></div>`}
 

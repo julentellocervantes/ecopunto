@@ -56,7 +56,7 @@
 .eqnota{border-style:solid;color:var(--ink)}
 /* Pagos */
 .pgw{margin:14px 0}
-.pgplans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0}
+.pgplans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin:8px 0}
 .pgplan{display:grid;gap:4px;align-content:start;padding:12px;border:1px solid var(--hair);border-radius:var(--r2,14px);background:var(--paper)}
 .pgplan span{color:var(--dim);font-size:.85rem}
 .pgbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}

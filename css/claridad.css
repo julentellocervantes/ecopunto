@@ -43,7 +43,7 @@ html[data-pro] :is(.field>.lb,.field>label,.pane .field>.lb,.pane .field>label){
 /* ---------- 5. La carpeta ---------- */
 #p4[data-v="carp"] [data-s]:not([data-s~="carp"]){display:none}
 /* Rejilla propia: la carpeta manda y lo que se hace con ella va al lado */
-html[data-pro] #p4[data-v="carp"] .dash.tb{display:grid!important;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr)!important;grid-template-rows:none!important;grid-auto-rows:auto!important;gap:18px!important;align-items:start}
+html[data-pro] #p4[data-v="carp"] .dash.tb{display:grid!important;grid-template-columns:minmax(0,1.7fr) minmax(min(280px,100%),1fr)!important;grid-template-rows:none!important;grid-auto-rows:auto!important;gap:18px!important;align-items:start}
 html[data-pro] #p4[data-v="carp"] .dash.tb>.tbw{grid-column:auto!important;grid-row:auto!important}
 @media (max-width:899px){html[data-pro] #p4[data-v="carp"] .dash.tb{grid-template-columns:minmax(0,1fr)!important}}
 /* La solapa es el título de la caja; debajo, el cartón y la hoja */
@@ -231,7 +231,7 @@ html[data-pro] #wg>.w[data-w="cumple"]{padding:0!important;background:none!impor
 html[data-pro] #wg>.w[data-w="cumple"] .wh{align-self:flex-start;max-width:100%;margin:0;padding:10px 18px 9px;background:var(--carton);border:2px solid var(--canto);border-bottom:0;border-radius:14px 14px 0 0;position:relative;top:2px;z-index:1;min-height:0;gap:14px}
 html[data-pro] #wg.edit>.w[data-w="cumple"] .wh{padding-right:44px}
 html[data-pro] #wg>.w[data-w="cumple"] .wh h2{font-size:1.32rem!important}
-html[data-pro] #wg>.w[data-w="cumple"] .wh .wlk{padding:0;color:var(--ink);opacity:.85}
+html[data-pro] #wg>.w[data-w="cumple"] .wh .wlk{padding:8px 0;margin-block:-8px;color:var(--ink);opacity:.85}
 html[data-th="noche"] #wg>.w[data-w="cumple"] .wh :is(h2,.wlk),html[data-th="lima"] #wg>.w[data-w="cumple"] .wh :is(h2,.wlk){color:#F6F1E6!important}
 #w-cumple{flex:1;display:flex;background:var(--carton);border:2px solid var(--canto);border-radius:0 16px 16px 16px;padding:10px 20px 12px 10px;box-shadow:0 14px 30px -18px rgba(31,26,20,.6)}
 .mchoja{flex:1;position:relative;background:var(--hoja);border-radius:3px;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;box-shadow:0 1px 0 rgba(31,26,20,.2),3px 4px 0 rgba(31,26,20,.1)}
@@ -460,7 +460,7 @@ html[data-pro] #p3 #rt button.sel{background:var(--c)!important;border-color:var
 #ibox .anr{margin-top:20px;padding-top:16px;border-top:1px solid var(--pline,var(--hair))}
 #ibox .anrow .wmini{background:var(--field)}
 /* Es papel: blanco también con el tema oscuro, y con las demás hojas debajo */
-html[data-pro] #p4 .dash>#pv{padding:22px 18px 30px!important;background:var(--field)!important;overflow:hidden!important;display:grid;place-items:start center}
+html[data-pro] #p4[data-v="inf"] .dash>#pv{padding:22px 18px 30px!important;background:var(--field)!important;overflow:hidden!important;display:grid;place-items:start center}
 #pv .rpp{--paper:#fff;--field:#f4f6f3;--ink:#111412;--dim:#59615b;--hair:#dfe4df;--pline:#dfe4df;width:100%;max-width:520px;background:#fff;color:#111412;box-shadow:0 1px 2px rgba(17,20,18,.18),5px 6px 0 -1px #fff,6px 7px 1px -1px rgba(17,20,18,.22),10px 12px 0 -2px #fff,11px 13px 1px -2px rgba(17,20,18,.2),0 24px 40px -18px rgba(17,20,18,.35)}
 #pv .rpp-t{margin-bottom:0;padding-bottom:20px}
 @media (min-width:900px){
@@ -562,3 +562,17 @@ html[data-pro] #pldlg .plno li.plcorp .xic{color:var(--dim)}
 .plya>summary::after{content:"";width:8px;height:8px;margin-left:auto;border-right:2.5px solid var(--dim);border-bottom:2.5px solid var(--dim);transform:rotate(45deg) translate(-2px,-2px)}
 .plya[open]>summary::after{transform:rotate(-135deg)}
 .plya>summary::-webkit-details-marker{display:none}
+
+/* ---------- 17 · Móviles pequeños y zonas de toque ---------- */
+@media (max-width:379px){#p4>.subtabs button{font-size:.8rem;padding-inline:3px}}
+@media (max-width:345px){
+ #p4>.subtabs{display:grid;grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:var(--r3)}
+ #p4>.subtabs button{font-size:.86rem;border-radius:var(--r2)}
+ #p3 input::placeholder{font-size:.95rem}
+ html[lang=eu] .tabbar button{font-size:.63rem}
+ html[data-pro] :is(#p3,#p2) .seg button{white-space:normal;padding-inline:3px;font-size:.82rem}
+ #p1 .w-find .quick .qa{font-size:.86rem!important;padding-inline:6px!important;gap:6px!important}
+}
+.pgver{display:inline-flex;align-items:center;min-height:44px}
+.plnota .lnk,#gcifrasb.lnk{min-height:32px;padding-block:6px}
+.bar>div>span:last-child{margin-left:auto}

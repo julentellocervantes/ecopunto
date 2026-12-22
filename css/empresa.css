@@ -30,7 +30,7 @@
 .sdtop .wmini{margin:0}
 .sdbest{display:flex;gap:10px;align-items:center;background:var(--tint);border-radius:var(--r3);padding:10px 14px;margin:0 0 12px}
 .sdbest .xic{color:var(--ac);width:1.5em;height:1.5em}
-.sdcmp{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.sdcmp{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}
 .sdrow{border:2px solid var(--hair);border-radius:var(--r3);padding:14px;display:grid;gap:8px;background:var(--paper)}
 .sdh b{font:900 1.35rem/1 var(--disp)}.sdh small{display:block;color:var(--dim)}
 .sdbar{height:10px;border-radius:var(--rp);background:var(--field);overflow:hidden}
@@ -40,7 +40,7 @@
 .sdsp{width:100%;height:28px}.sdsp polyline{fill:none;stroke:var(--ac2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 
 /* Retos */
-.retb{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.retb{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px}
 .retb>.btn,.retb>.empty{grid-column:1/-1}
 .rtc{border:2px solid var(--hair);border-radius:var(--r3);padding:14px;display:grid;gap:6px;background:var(--paper)}
 .rtc.rt-act{border-color:var(--ac)}
@@ -110,7 +110,7 @@
  #p4[data-v="cla"] .dash{grid-template-columns:minmax(0,1.15fr) repeat(3,minmax(0,1fr))}
  #p4[data-v="cla"] .dash>.box:has(#retb){grid-column:1;grid-row:1}
  #p4 .retb{grid-template-columns:1fr}
- #p4 .sdcmp{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+ #p4 .sdcmp{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
 }
 #p4[data-v="cla"] .badges{grid-template-columns:1fr}
 .anr{margin-top:12px;display:grid;gap:6px}

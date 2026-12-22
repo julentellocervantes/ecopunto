@@ -204,7 +204,7 @@ html[data-theme="dark"] .st-ok{--sc:#34D27A}html[data-theme="dark"] .st-due{--sc
 .mpwait{text-align:center;padding:30px 10px}.mpwait h3{font:900 1.6rem/1 var(--disp);margin:18px 0 8px;border:0;padding:0}
 .mpspin{display:inline-block;width:54px;height:54px;border-radius:50%;border:5px solid var(--hair);border-top-color:var(--verde);animation:mpsp .8s linear infinite}
 @keyframes mpsp{to{transform:rotate(360deg)}}
-.mpskg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:20px;align-items:start}
+.mpskg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(min(260px,100%),1fr);gap:20px;align-items:start}
 .mpskg>*{min-width:0}
 .mpskp{border-radius:var(--r3);border:2px solid var(--line);background:#fff;padding:10px;display:grid;place-items:center}
 .mpskv{width:100%;height:auto;max-height:62vh;display:block}
