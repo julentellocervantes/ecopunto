@@ -41,7 +41,7 @@
 .plnota .lnk{all:unset;cursor:pointer;margin-left:6px;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .plnota .lnk:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
 /* v53 · Lo que no entra en el plan (js/47-piloto.js) */
-#p4.plbloq .dash,#p2.plbloq:not(.plinv)>[data-ev],#p2.plbloq>:not(h1,#plne,[data-ev]),#p2.plinv :is(.box:has(#iadd),#ivnew,.iform),
+#p4.plbloq .dash,#p2.plbloq:not(.plinv)>[data-ev],#p2.plbloq>:not(h1,#plne,[data-ev]),#p2.plinv :is(.box:has(#iadd),#ivnew,.iform,.plej),
 .sinequ :is(#wg>.w,#wtrc>*):is([data-w="inv"],[data-wa="inv"]),
 .sinlig :is(#wg>.w,#wtrc>*):is([data-w="liga"],[data-w="reto"],[data-w="part"],[data-w="auto"],[data-wa="liga"],[data-wa="reto"],[data-wa="part"],[data-wa="auto"]),
 .sindir :is(#wg>.w,#wtrc>*,#wpre button):is([data-w="dir"],[data-w="valor"],[data-w="tend"],[data-w="cal"],[data-wa="dir"],[data-wa="valor"],[data-wa="tend"],[data-wa="cal"],[data-wp="dir"]),.sindir #cierredir,

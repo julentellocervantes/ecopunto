@@ -118,6 +118,9 @@ test("con el plan cancelado también queda como archivo, y el informe es el de r
   await expect(c).toContainText("Vuestro plan ha terminado"); await expect(c.locator("button", { hasText: "Informe para renovar" })).toBeVisible();
   await expect(page.locator("body")).not.toContainText("Vuestro mes gratis"); await page.evaluate(() => { openQL({ t: "papel", z: "Cocina", l: 120, n: "", k: 0 }); });
   await expect(page.locator(".xdlg")).toContainText("Vuestro plan ha terminado"); expect(N.pedidas("ep_add")).toEqual([]);
+  // «Tu plan» y los avisos tampoco hablan de un piloto
+  await cierra(page); await page.evaluate(() => planAbre()); await expect(page.locator("#pldlg .plup")).toContainText("Vuestro plan ha terminado"); await expect(page.locator("#pldlg .pldias")).toHaveCount(0);
+  expect(await page.evaluate(() => avList().find(x => x.k === "plan").t)).toBe("Vuestro plan ha terminado");
   await sinErrores(err);
 });
 
