@@ -58,7 +58,7 @@ html[data-sp="org"] #rain,html[data-sp="demo"] #rain{opacity:.4}
 .qqr{width:58px;min-height:58px;border:2px solid var(--ink);border-radius:var(--r3);background:var(--paper);display:grid;place-items:center;box-shadow:var(--lift-s)}.qqr .ic{width:28px;height:28px;margin:0}
 [data-calm] .qform .qsv::after{animation:none}
 /* Botón flotante y ventana de anotar */
-.fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;gap:8px;min-height:58px;padding:0 22px 0 16px;border:2.5px solid var(--ink);border-radius:var(--rp);background:var(--verde);color:#fff;font:900 1.05rem var(--sans);box-shadow:var(--lift);transition:transform .45s var(--spring);animation:fabIn .6s var(--spring) .3s backwards}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;gap:8px;min-height:58px;padding:0 22px 0 16px;border:2.5px solid var(--ink);border-radius:var(--rp);background:var(--verdeB);color:#fff;font:900 1.05rem var(--sans);box-shadow:var(--lift);transition:transform .45s var(--spring);animation:fabIn .6s var(--spring) .3s backwards}
 .fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:square}
 .fab::before{content:"";position:absolute;inset:-4px;border-radius:var(--rp);border:3px solid var(--verde);opacity:0;animation:ring 2.6s ease-out infinite}
 .fab:hover{transform:translateY(-3px) scale(1.03)}.fab:active{transform:scale(.94)}

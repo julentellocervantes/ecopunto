@@ -81,7 +81,7 @@
 .pgplans{gap:12px;align-items:stretch}
 .pgplan{position:relative;display:flex;flex-direction:column;gap:6px;padding:18px 16px 16px}
 .pgplan.pgrec{border:2px solid var(--verde);box-shadow:0 10px 28px -16px color-mix(in srgb,var(--verde) 80%,transparent);background:color-mix(in srgb,var(--verde) 5%,var(--paper))}
-.pgbadge{position:absolute;top:-11px;left:14px;margin:0;padding:4px 10px;border-radius:99px;background:var(--verde);color:#fff;font:700 .86rem/1.2 var(--sans)}
+.pgbadge{position:absolute;top:-11px;left:14px;margin:0;padding:4px 10px;border-radius:99px;background:var(--verdeB);color:#fff;font:700 .86rem/1.2 var(--sans)}
 .pgnom{font:800 1.15rem/1.2 var(--sans)}
 .pgpre{margin:4px 0 0;display:flex;align-items:baseline;gap:3px}
 .pgpre b{font:800 2rem/1 var(--sans);color:var(--ink)}

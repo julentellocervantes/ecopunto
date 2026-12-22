@@ -133,7 +133,7 @@ header .brand .spc{margin-left:2px}
 /* Racha y reto */
 .wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
 .wdays span{aspect-ratio:1;display:grid;place-items:center;border:2px solid var(--hair);border-radius:50%;font:800 .74rem var(--sans);color:var(--dim)}
-.wdays .on{background:var(--verde);border-color:var(--ink);color:#fff;animation:pop .5s var(--spring) backwards}.wdays .hoy{border-color:var(--ink);border-style:dashed}.wdays .on.hoy{border-style:solid}
+.wdays .on{background:var(--verdeB);border-color:var(--ink);color:#fff;animation:pop .5s var(--spring) backwards}.wdays .hoy{border-color:var(--ink);border-style:dashed}.wdays .on.hoy{border-style:solid}
 @keyframes pop{from{transform:scale(.3)}}
 .wrt{font:900 1.6rem/1 var(--disp);margin:0}
 #w-reto .btn{margin-top:12px}

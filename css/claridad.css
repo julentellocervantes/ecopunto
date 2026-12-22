@@ -277,7 +277,7 @@ html[data-pro] .tkq input{width:2.7rem;min-height:0;height:37px;padding:0!import
 .tk>.btn{width:100%;margin:0}
 .tk>.lnk{display:block;margin:4px auto 0;min-height:40px}
 .tkh{display:flex;align-items:center;gap:9px;margin:0 0 6px;font-size:1.1rem}
-.tkc1{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--verde);color:#fff}
+.tkc1{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--verdeB);color:#fff}
 .tkb{margin:0;display:flex;flex-wrap:wrap;gap:0 18px}
 .tkb .lnk{min-height:40px;text-align:left}
 .tkf .tkt{margin-bottom:4px}
@@ -432,7 +432,10 @@ html[data-pro] #p3 #rt button.sel{background:var(--c)!important;border-color:var
 @media (min-width:1000px){
  #p3 .cols>.box>:is(.anq,.field:has(#rt),#rre,#rdup){grid-column:1/-1}
  #p3 #rt{grid-template-columns:repeat(6,minmax(0,1fr))}
- #p3 .cols>.box>.fBB{grid-row:auto}
+ /* La fecha va bajo los kilos: así cabe todo en una pantalla y «Guardar» no la tapa */
+ #p3 .cols>.box>.fBB{display:contents}
+ #p3 .cols>.box>.fBB>.field{grid-column:2}
+ #p3 .cols>.box>.fBB>.rfch{grid-column:1}
 }
 /* Guardar, siempre a mano */
 #p3 #radd{position:sticky;bottom:10px;z-index:4;box-shadow:0 0 0 8px var(--paper)}
@@ -488,7 +491,7 @@ html[data-pro] #obsec button[aria-checked="true"]{border-color:var(--verde)!impo
 #almetaf:not(.vh){margin:14px 0 0}
 /* La acera: el rótulo del local y, delante, los contenedores que quedan listos */
 .alcalle{display:grid;align-content:start;padding:0 16px 14px;border-radius:var(--r3);background:color-mix(in srgb,var(--verde) 8%,var(--paper));border:1px solid var(--pline,var(--hair));overflow:hidden}
-.alrot{display:block;margin:0 -16px 16px;padding:15px 16px 12px;background:var(--verde);color:#fff;font:900 min(2.5rem,calc((100cqw - 24px)/var(--k,12)*2.35))/1.02 var(--disp);letter-spacing:.01em;text-align:center;overflow-wrap:anywhere}
+.alrot{display:block;margin:0 -16px 16px;padding:15px 16px 12px;background:var(--verdeB);color:#fff;font:900 min(2.5rem,calc((100cqw - 24px)/var(--k,12)*2.35))/1.02 var(--disp);letter-spacing:.01em;text-align:center;overflow-wrap:anywhere}
 .alcalle{container-type:inline-size}
 .alrot.sin{opacity:.55}
 .alcub{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:14px 0;margin:0;padding:0;list-style:none}
@@ -537,7 +540,7 @@ html[data-pro] #obsec button[aria-checked="true"]{border-color:var(--verde)!impo
 
 /* ---------- 16. «Tu plan» ----------
    Los 30 días del piloto a la vista y los planes sin nada encima. Va aparte de plan.css, que tiene el resto */
-#pldlg .plup{background:var(--verde);box-shadow:none;border-radius:var(--r3,16px);padding:18px}
+#pldlg .plup{background:var(--verdeB);box-shadow:none;border-radius:var(--r3,16px);padding:18px}
 #pldlg .plup.fin{background:#A8321F}
 #pldlg .plupt{margin:0 0 10px;font:900 1.7rem/1 var(--disp);font-variation-settings:"opsz" 30}
 #pldlg .plup .plest,#pldlg .plup .plest.fin{margin:0 0 8px;color:#fff;font-weight:700}
@@ -576,3 +579,9 @@ html[data-pro] #pldlg .plno li.plcorp .xic{color:var(--dim)}
 .pgver{display:inline-flex;align-items:center;min-height:44px}
 .plnota .lnk,#gcifrasb.lnk{min-height:32px;padding-block:6px}
 .bar>div>span:last-child{margin-left:auto}
+/* Verde que lleva letra blanca encima: en los temas oscuros, el verde de la casa es demasiado claro */
+html{--verdeB:var(--verde)}
+html:is([data-th="noche"],[data-th="lima"]){--verdeB:#1F7A45}
+html:is([data-th="noche"],[data-th="lima"]) .plchip.pronto .plsub{color:#F0A35E}
+html:is([data-th="noche"],[data-th="lima"]) .plchip.fin .plsub{color:#FF9A8E}
+html:is([data-th="noche"],[data-th="lima"])[data-pro] #p4 .cpbox>h3 small{opacity:.95}
