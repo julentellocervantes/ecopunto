@@ -3,7 +3,7 @@
 const { test, expect } = require("@playwright/test");
 const { execFileSync } = require("child_process");
 const path = require("path");
-const { vigilar, abrirEmpresa, sinErrores } = require("./ayuda");
+const { vigilar, abrirEmpresa, sinErrores, datosAlta } = require("./ayuda");
 const { nubeFalsa } = require("./nube");
 
 const DIA = 864e5;
@@ -137,7 +137,7 @@ test.describe("La cuenta", () => {
     await expect(page.locator("#obpe")).toHaveValue("45");
     await expect(page.locator("#obneg")).toHaveValue("hotel");
     await page.fill("#obn", "Hotel Miramar"); await page.click("#obf"); await page.click("#obf");
-    await page.fill("#obe", "ana@ejemplo.com"); await page.fill("#obp", "clave-larga-1"); await page.click("#obcr");
+    await datosAlta(page); await page.fill("#obe", "ana@ejemplo.com"); await page.fill("#obp", "clave-larga-1"); await page.click("#obcr");
     await expect(page.locator("#obesp")).toContainText("ana@ejemplo.com");
     await expect(page.locator("#obsb")).toBeHidden();
     await page.click("#obl");
@@ -186,7 +186,7 @@ test.describe("La cuenta", () => {
   });
 
   test("el enlace también vale en otro dispositivo", async ({ page, context }) => {
-    const err = vigilar(page), alta = { p_name: "Hotel Miramar", p_kind: "empresa", p_group_label: "Departamento", p_group_plural: "Departamentos", p_groups: ["Cocina", "Pisos"], p_zones: ["Cocina", "Planta 1"], p_goal: 800, p_authors: "" };
+    const err = vigilar(page), alta = { p_name: "Hotel Miramar", p_kind: "empresa", p_group_label: "Departamento", p_group_plural: "Departamentos", p_groups: ["Cocina", "Pisos"], p_zones: ["Cocina", "Planta 1"], p_goal: 800, p_authors: "", p_alta: { nif: "B12345674", nom: "Ana Ruiz", tel: "+34612345678", ok: true } };
     const N = await nubeFalsa(context, { cuentas: [{ email: "ana@ejemplo.com", password: "clave-larga-1", meta: { alta } }] }); await limpio(page);
     await page.goto(N.enlace("ana@ejemplo.com"));
     await expect(page.locator(".cucod")).toHaveText("K7P3QX", { timeout: 15000 });
@@ -234,7 +234,7 @@ test.describe("La cuenta", () => {
     const err = vigilar(page); await limpio(page);
     const N = await nubeFalsa(context, { falla: { signup: { status: 400, code: 400, error_code: "email_address_not_authorized", msg: "Email address not authorized" } } });
     await page.goto("/index.html?alta=1&neg=hotel&pers=45"); await page.fill("#obn", "Hotel Miramar"); await page.click("#obf"); await page.click("#obf");
-    await page.fill("#obe", "ana@ejemplo.com"); await page.fill("#obp", "clave-larga-1"); await page.click("#obcr");
+    await datosAlta(page); await page.fill("#obe", "ana@ejemplo.com"); await page.fill("#obp", "clave-larga-1"); await page.click("#obcr");
     await page.click("#obped");
     await expect(page.locator("#obm")).toContainText("Recibido.");
     expect(N.pedidas("ep_demo_request").pop().p_data).toMatchObject({ org: "Hotel Miramar", email: "ana@ejemplo.com" });
@@ -475,7 +475,7 @@ test.describe("Idiomas", () => {
     const err = vigilar(page);
     await page.addInitScript(() => { try { localStorage.setItem("ep_lang", "eu"); sessionStorage.setItem("ep_intro", "1"); } catch (e) {} });
     await page.goto("/index.html");
-    await expect(page.locator("#wcu")).toHaveText("Badugu kontua");
+    await expect(page.locator("#wcu")).toHaveText("Sartu");
     await expect(page.locator("#wt")).toHaveText(/^EcoPunto/);
     expect(await page.evaluate(() => i18nStr("18 de junio de 2027"))).toMatch(/ekain/i);
     expect(await page.evaluate(() => i18nStr("3 de septiembre de 2026"))).toMatch(/irail/i);

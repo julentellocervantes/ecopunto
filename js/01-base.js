@@ -27,6 +27,14 @@ const SP=(function(){const g=k=>{try{const v=localStorage.getItem(k);return v?JS
   name(id,n){const x=L.find(y=>y.id===id);if(x&&n&&x.n!==n){x.n=n;s("ep_spaces",L)}},
   newId(){return L.some(x=>x.id==="main")?"o"+Date.now().toString(36):"main"},
   del(id){const p=px(id);SPK.forEach(k=>{try{localStorage.removeItem(p+k)}catch(e){}});L=L.filter(x=>x.id!==id);if(!L.length)L=[{id:"main",k:"org",n:"Mi organización"}];s("ep_spaces",L);if(cur===id){cur=L[0].id;s("ep_space",cur)}return cur}}})();
+/* v54 · La app solo se abre con la cuenta o el código de una empresa. La demo, solo en un dispositivo que ya tiene alguna.
+   Esto decide qué se enseña; lo que de verdad protege los datos y el piloto está en el servidor (supabase/v54_acceso.sql).
+   En una copia local para desarrollar o probar (localhost) no hay puerta. */
+const PUERTA=!/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const accEn=id=>{const c=SP.peek(id,"ep_org");return!!c&&!!SP.peek(id,"ep_orgc_"+c)};
+const accOk=()=>!PUERTA||(SP.id==="demo"?SP.list.some(x=>x.id!=="demo"&&accEn(x.id)):accEn(SP.id));
+/* La dirección de la app. Aquí porque la sesión puede responder antes de que carguen los demás archivos */
+const defBase=()=>location.protocol.startsWith("http")?location.origin+location.pathname.replace(/index\.html$/,""):"";
 document.documentElement.dataset.sp=SP.id==="demo"?"demo":"org";
 const S={get(k,d){try{const v=localStorage.getItem(SP.key(k));return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(SP.key(k),JSON.stringify(v));return true}catch(e){
  /* v24: si el navegador se queda sin espacio, avisar en vez de perder el cambio sin decir nada */

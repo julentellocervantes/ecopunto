@@ -1,6 +1,6 @@
 # Que cualquier empresa pueda crear su cuenta (correo de confirmación)
 
-**Qué pasa hoy.** Al crear una organización, Supabase manda un correo para confirmar la cuenta. Con el servidor de correo que trae de serie **solo se lo envía a los miembros de vuestro equipo de Supabase**: a cualquier otra persona le devuelve «Email address not authorized». Es decir, una empresa que llega desde la web puede usar EcoPunto en su dispositivo, pero no crear la cuenta que comparte los datos con su equipo.
+**Qué pasa hoy.** Al crear una organización, Supabase manda un correo para confirmar la cuenta. Con el servidor de correo que trae de serie **solo se lo envía a los miembros de vuestro equipo de Supabase**: a cualquier otra persona le devuelve «Email address not authorized». Es decir, **desde la v54, mientras no se haga esto ninguna empresa nueva puede entrar**: la app ya no se abre sin cuenta. Lo que sí puede hacer es dejar la petición, que os llega por correo.
 
 **Cómo se arregla.** Diciéndole a Supabase que use otro servidor de correo. No hace falta dominio propio: sirve la cuenta de Gmail de EcoPunto. Son unos 10 minutos, una sola vez, desde el ordenador.
 

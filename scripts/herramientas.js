@@ -123,6 +123,7 @@ function pagina(s, { cab, pie, URL_WEB, V }) {
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="politica.js?v=54.0.0"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${s.title}</title>
 <meta name="description" content="${s.desc}">
@@ -165,7 +166,7 @@ ${junto(s.faq.map(([q, a]) => `  <details><summary>${q}</summary><p>${a}</p></de
 <section class="sfin" aria-labelledby="h-fin">
  <h2 id="h-fin">${s.fin[0]}</h2>
  <p>${s.fin[1]}</p>
- <div class="btns"><a class="btn pri" href="${app}" data-app>Empezar gratis</a>${s.fin[2]}</div>
+ <div class="btns"><a class="btn pri" href="${app}" data-app>Pedir el piloto gratis</a>${s.fin[2]}</div>
 </section>
 </main>
 

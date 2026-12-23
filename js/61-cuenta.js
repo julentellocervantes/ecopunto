@@ -37,7 +37,8 @@ async function cuSigue(u){const a=u&&u.user_metadata&&u.user_metadata.alta;if(CU
   if(ya)o=await cuOrg(ya.code);else{const r=await sb.rpc("ep_create_org",datos);if(r.error)throw r.error;o=r.data}
   try{await sb.auth.updateUser({data:{alta:null}})}catch(e){}
   if(!ya||S.get("ep_alta",null)||!ORG)cuPon(o,"org",x);return true})}
- catch(e){CU_YA=false;toast(errMsg(e));return false}}
+ catch(e){/* v54 · si lo que falla son los datos, se dice y se corrigen */if(/^(22023|PT409)$/.test(e.code||"")){try{await sb.auth.updateUser({data:{alta:null}})}catch(x){}S.set("ep_alta",null);/* la respuesta puede llegar antes que el último archivo */if(document.readyState==="loading")await new Promise(r=>document.addEventListener("DOMContentLoaded",r,{once:true}));altaMal(e,a);return false}
+  CU_YA=false;toast(errMsg(e));return false}}
 /* El enlace del correo puede llegar caducado o ya usado: se dice y se ofrece otro */
 const cuMal=/[#&]error(_code)?=/.test(CU_HASH),cuRec=/[#&]type=recovery/.test(CU_HASH);
 if(sb)sb.auth.onAuthStateChange((ev,s)=>{if(s&&s.user&&!cuRec)setTimeout(()=>cuSigue(s.user),0)});
@@ -58,7 +59,7 @@ async function cuReenvia(m,b){b.disabled=true;const {error}=await sb.auth.resend
 function cuEntrar(o){o=o||{};if(!sb){toast("Esta copia de la app no tiene servidor para compartir datos");return}
  const cta=!!(o.correo||o.cta),d=xDlg(cta?"Entrar con tu cuenta":"Entrar en vuestra organización",`${o.aviso?`<p class="cpdw" role="status">${esc(o.aviso)}</p>`:""}
  ${cta?"":`<form id="cuf1" class="cuf" novalidate><h4>Con el código del equipo</h4><p class="wsub">Os lo da quien lleva EcoPunto en la empresa. Para anotar no hace falta cuenta.</p>
- <div class="spj cuj"><input id="cuc" type="text" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Ejemplo: K7P3QX" aria-label="Código de la organización"><button class="btn" id="cucb">Entrar</button></div><p class="err" id="cuce" role="alert"></p></form>`}
+ <div class="spj cuj"><input id="cuc" type="text" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Ejemplo: K7P3QXMD" aria-label="Código de la organización"><button class="btn" id="cucb">Entrar</button></div><p class="err" id="cuce" role="alert"></p></form>`}
  <form id="cuf2" class="cuf" novalidate>${cta?"":"<h4>Con tu cuenta</h4>"}
  <div class="field"><label for="cue">Correo</label><input id="cue" type="email" maxlength="120" autocomplete="username" value="${esc(o.correo||"")}"></div>
  <div class="field"><label for="cup">Contraseña</label><input id="cup" type="password" autocomplete="current-password"></div>
@@ -76,7 +77,7 @@ async function cuLlega(u){if(u&&u.user_metadata&&u.user_metadata.alta&&u.user_me
  const {data,error}=await sb.rpc("ep_my_orgs");if(error){toast(errMsg(error));return}const L=data||[];
  const va=async c=>{try{cuPon(await cuOrg(c),"join")}catch(e){toast(errMsg(e))}};
  if(L.length===1){await va(L[0].code);return}
- if(!L.length){xDlgClose(true);$("#app").inert=false;toast("Esa cuenta aún no tiene ninguna organización: créala ahora");openOnb();return}
+ if(!L.length){xDlgClose(true);if(accOk())$("#app").inert=false;toast("Esa cuenta aún no tiene ninguna organización: créala ahora");openOnb();return}
  xDlg("¿En cuál entras?",`<div class="cul">${L.map((x,i)=>`<button type="button" class="btn ghost" data-cu="${i}" data-noi18n>${esc(x.name)}</button>`).join("")}</div>`).querySelectorAll("[data-cu]").forEach(b=>b.onclick=()=>{b.disabled=true;va(L[+b.dataset.cu].code)})}
 
 /* ---------- 3. Contraseña olvidada ---------- */
@@ -114,7 +115,7 @@ function orgSube(){if(!xsCloud()||!ORG.is_admin)return;const p=planGet();let c=0
 function orgBaja(){if(!cloud())return;xsLoad();const n=XS.neg,p=planGet();let c=0;
  if(XS.ex)tonAdd(XS.ex);
  if(n){if(CFG.sec!==n.s||(CFG.neg||"")!==n.n){CFG.sec=n.s;CFG.neg=n.n;c=1}tonQuita(n.off||[])}
- if(XS.pil&&p.id==="piloto"&&!p.src&&p.ini!==XS.pil&&planAlgo()){S.set("ep_plan",{id:"piloto",ini:XS.pil,r:ORG.code});c=1}
+ if(XS.pil&&!(ORG.acc&&ORG.acc.pil_ini)&&p.id==="piloto"&&!p.src&&p.ini!==XS.pil&&planAlgo()){S.set("ep_plan",{id:"piloto",ini:XS.pil,r:ORG.code});c=1}
  if(c)try{planTodo();plnTodo();refreshViews()}catch(e){}}
 {const x0=xsSync;xsSync=async function(){const r=await x0.apply(this,arguments);try{orgSube();orgBaja()}catch(e){}return r}}
 /* v53 · Con lo primero que se anota empieza el mes: se apunta en ese momento, no la próxima vez que se abra la app */
@@ -133,7 +134,7 @@ const cuSesion=()=>sb?sb.auth.getSession().then(({data})=>data&&data.session||nu
   p=document.createElement("p");p.id="obya";p.innerHTML=`<span>Se crea con tu cuenta:</span> <b data-noi18n>${esc(v)}</b> <button type="button" class="lnk">Usar otra</button>`;F[0].before(p);
   p.querySelector("button").onclick=()=>{OB.ses=false;p.remove();F.forEach(f=>f.hidden=false);$("#obe").focus()}});return r}}
 {const b=$("#obcr"),c0=b.onclick;b.onclick=async function(){if(!OB.ses)return c0.apply(this,arguments);const m=$("#obm");b.disabled=true;m.textContent="Creando…";
- try{await obCrea()}catch(e){m.textContent="No he podido conectar con el servidor. Prueba de nuevo o sigue solo en este dispositivo.";$("#obl").hidden=false}finally{b.disabled=false}}}
+ try{await obCrea()}catch(e){m.textContent="No he podido conectar con el servidor. Prueba otra vez en un momento.";$("#obl").hidden=false}finally{b.disabled=false}}}
 /* El menú del logo: las empresas de la cuenta, también en un ordenador nuevo, y cómo va la carpeta de cada una.
    La de la empresa abierta se apunta al abrir el menú, que es por donde se cambia a otra */
 SPK.add("ep_cpres");

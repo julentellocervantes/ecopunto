@@ -6,9 +6,9 @@ test("la app abre por primera vez sin errores", async ({ page }) => {
   await page.goto("/index.html");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  // v51 · la portada se va sola y deja la bienvenida, con cuatro negocios para probar
+  // v51 · la portada se va sola y deja la bienvenida, y desde la v54 dice cómo se entra
   await expect(page.locator("#wl")).toBeVisible();
-  await expect(page.locator("#wejs .ej")).toHaveCount(4);
+  await expect(page.locator("#wl .bvpasos li")).toHaveCount(2);
   await expect(page.locator("#intro")).toHaveCount(0);
   await sinErrores(err);
 });

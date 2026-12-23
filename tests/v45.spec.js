@@ -25,7 +25,7 @@ async function imprimir(page, conLogo, nombre = "Tello SL") {
 
 async function leerQR(page, i) {
   const png = await page.locator("#printv .etq-qr").nth(i).screenshot();
-  await page.addScriptTag({ path: "vendor/jsQR.js" });
+  await page.addScriptTag({ url: "/vendor/jsQR.js" });
   return page.evaluate(async b64 => {
     const im = new Image(); im.src = "data:image/png;base64," + b64; await im.decode();
     const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d"); x.drawImage(im, 0, 0);

@@ -134,7 +134,7 @@ const S = [
     ["Al mes", "Le enseñáis su informe.", "Un PDF con lo que ha medido y lo que le falta. Es la mejor forma de que siga."]],
   dato: ["21.096 certificados", "ISO 14001 había en España en 2025. En cada uno, alguien reúne todos los años los registros de residuos, los gestores autorizados y las entregas con su documento."],
   datoFuente: ["ISO Survey 2025, recogido por DQS", "https://www.dqsglobal.com/es/acerca-de/sala-de-prensa/iso-survey-2025-las-certificaciones-iso-crecen-un-11-en-el-mundo-y-un-28-en-espana"],
-  plan: "Cada cliente tiene su plan: <b>Esencial, 29 € al mes</b>, o <b>Empresa, 79 € al mes</b>, y el primer mes es gratis. Si lleváis varios, escribidnos y lo vemos juntos.",
+  plan: "Cada cliente tiene su plan: <b>Esencial, 29 € al mes</b>, o <b>Empresa, 79 € al mes</b>, y el primer mes es gratis. Se empieza con uno y, cuando tenga plan, añadís los demás con la misma cuenta.",
   faq: [["¿El cliente ve los datos de otros?", "No. Cada organización tiene su código y sus datos, y solo entra quien vosotros o el cliente añadáis."],
     ["¿De quién son los datos?", "Del cliente. Puede descargarlos en PDF, Excel y CSV cuando quiera, también si deja de trabajar con vosotros."],
     ["Somos gestores autorizados. ¿Nos sirve?", "Sí: vuestros clientes importan el Excel que ya les mandáis y sus entregas quedan con vuestro número de autorización y su documento."],
@@ -171,6 +171,7 @@ function pagina(s) {
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="politica.js?v=54.0.0"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${s.title}</title>
 <meta name="description" content="${s.desc}">
@@ -199,7 +200,7 @@ ${cab.replace('href="../index.html?alta=1"', `href="${app}"`)}
  <div class="sh-txt">
   <h1 id="h1">${s.h1}</h1>
   <p class="lead">${s.lead}</p>
-  <div class="btns"><a class="btn pri" href="${app}" data-app>Empezar gratis</a><a class="btn alt" href="#ley">¿Qué os pide la ley?</a></div>
+  <div class="btns"><a class="btn pri" href="${app}" data-app>Pedir el piloto gratis</a><a class="btn alt" href="#ley">¿Qué os pide la ley?</a></div>
   <p class="sh-n">Un mes gratis y sin tarjeta. Después, desde 29 € al mes.</p>
  </div>
  ${video(s)}
@@ -244,7 +245,7 @@ ${s.faq.map(([q, a]) => `  <details><summary>${q}</summary><p>${a}</p></details>
 <section class="sfin" aria-labelledby="h-fin">
  <h2 id="h-fin">Un mes para comprobarlo</h2>
  <p>Empezáis hoy, con vuestros residuos y vuestro equipo. Al terminar tenéis un informe para decidir.</p>
- <div class="btns"><a class="btn pri" href="${app}" data-app>Empezar gratis</a><a class="btn alt" href="./#contacto">Pedir una presentación</a></div>
+ <div class="btns"><a class="btn pri" href="${app}" data-app>Pedir el piloto gratis</a><a class="btn alt" href="./#contacto">Pedir una presentación</a></div>
 </section>
 </main>
 

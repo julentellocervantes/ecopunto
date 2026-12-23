@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="politica.js?v=54.0.0"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Residuos en talleres e industria: peligrosos, plazos y archivo · EcoPunto</title>
 <meta name="description" content="Aceite de motor, disolventes, filtros, chatarra y madera: códigos LER, el plazo de seis meses y los documentos que hay que guardar.">
@@ -17,7 +18,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Hace las etiquetas de los bidones?","acceptedAnswer":{"@type":"Answer","text":"Sí: con el código LER, los peligros, los pictogramas, vuestros datos y la fecha, y con un QR para anotar. Si solo queréis una suelta, hacedla gratis aquí, sin cuenta."}},{"@type":"Question","name":"¿Qué es el archivo cronológico y quién lo lleva?","acceptedAnswer":{"@type":"Answer","text":"Un registro por fechas de lo que generáis y entregáis. Os toca si estáis registrados como productores de residuos peligrosos o si pasáis de 10 toneladas de no peligrosos al año. Se guarda cinco años."}},{"@type":"Question","name":"¿EcoPunto sustituye al documento de identificación?","acceptedAnswer":{"@type":"Answer","text":"No. El documento lo hace el gestor o el operador del traslado. EcoPunto lo guarda junto a la entrega y os dice de cuáles falta."}},{"@type":"Question","name":"¿Hay que avisar a la comunidad autónoma?","acceptedAnswer":{"@type":"Answer","text":"Sí, quien produce residuos peligrosos tiene que comunicarlo antes de empezar. Es un trámite de vuestra comunidad; EcoPunto no lo hace por vosotros, pero guarda el número que os dan (NIMA) y lo pone en las etiquetas."}},{"@type":"Question","name":"¿Y la memoria anual de residuos peligrosos?","acceptedAnswer":{"@type":"Answer","text":"La ley la pide antes del 1 de marzo a quien los produce. Varias comunidades la dan por hecha con los traslados que ya constan en el sistema del Ministerio (eSIR): preguntad en la vuestra. Los kilos por código LER salen de EcoPunto en Excel."}},{"@type":"Question","name":"¿Funciona en una nave sin cobertura?","acceptedAnswer":{"@type":"Answer","text":"Sí. Se anota sin conexión y se envía cuando el móvil vuelve a tener red."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"EcoPunto","item":"https://julentellocervantes.github.io/ecopunto/web/"},{"@type":"ListItem","position":2,"name":"Talleres e industria","item":"https://julentellocervantes.github.io/ecopunto/web/industria.html"}]}</script>
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="web.css?v=53.0.0">
+<link rel="stylesheet" href="web.css?v=54.0.0">
 </head>
 <body class="sector" style="--c:#C23A2C;--t:#fff">
 <!-- Generada con «node scripts/sectores.js». No la edites a mano. -->
@@ -29,7 +30,7 @@
   <span>EcoPunto</span>
  </a>
  <nav aria-label="Secciones">
-  <a href="./#ley">Qué os pide la ley</a><a href="./#paso1">Cómo funciona</a><a href="./#planes">Precios</a><a href="./#preguntas">Preguntas</a><a href="../index.html?entrar=1" class="ent">Entrar</a><a href="../index.html?alta=1&amp;neg=coches" class="cta" data-app>Empezar gratis</a>
+  <a href="./#ley">Qué os pide la ley</a><a href="./#paso1">Cómo funciona</a><a href="./#planes">Precios</a><a href="./#preguntas">Preguntas</a><a href="../index.html?entrar=1" class="ent">Entrar</a><a href="../index.html?alta=1&amp;neg=coches" class="cta" data-app>Pedir el piloto</a>
  </nav>
 </header>
 
@@ -38,7 +39,7 @@
  <div class="sh-txt">
   <h1 id="h1">Aceites, filtros y chatarra, con fecha y documento</h1>
   <p class="lead">Lo peligroso no puede pasar más de seis meses en el taller. EcoPunto cuenta los días desde que se anota, avisa antes de que se pasen y guarda cada entrega con su documento.</p>
-  <div class="btns"><a class="btn pri" href="../index.html?alta=1&amp;neg=coches" data-app>Empezar gratis</a><a class="btn alt" href="#ley">¿Qué os pide la ley?</a></div>
+  <div class="btns"><a class="btn pri" href="../index.html?alta=1&amp;neg=coches" data-app>Pedir el piloto gratis</a><a class="btn alt" href="#ley">¿Qué os pide la ley?</a></div>
   <p class="sh-n">Un mes gratis y sin tarjeta. Después, desde 29 € al mes.</p>
  </div>
  <video class="sh-v" src="video/carpeta.mp4" poster="video/carpeta.jpg" width="1280" height="800" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: la carpeta de auditoría con lo que está listo y lo que falta; se añade la autorización del gestor y queda completa"></video>
@@ -82,7 +83,7 @@
     <p class="vh" id="lfv" role="status"></p>
     <div class="lfl" id="lfl"></div>
    </div>
-   <div class="lpie"><a class="btn pri" id="lfgo" href="../index.html?alta=1">Abrir esta carpeta gratis</a><button type="button" class="btn alt" id="lfcp">Copiar la lista</button>
+   <div class="lpie"><a class="btn pri" id="lfgo" href="../index.html?alta=1">Pedir el piloto con esta carpeta</a><button type="button" class="btn alt" id="lfcp">Copiar la lista</button>
     <p>Se abre con vuestras respuestas ya puestas, sin tarjeta ni registro. En el mes gratis veis qué falta; descargarla entra en el plan Empresa.</p></div>
   </div>
  </div>
@@ -119,7 +120,7 @@
 <section class="sfin" aria-labelledby="h-fin">
  <h2 id="h-fin">Un mes para comprobarlo</h2>
  <p>Empezáis hoy, con vuestros residuos y vuestro equipo. Al terminar tenéis un informe para decidir.</p>
- <div class="btns"><a class="btn pri" href="../index.html?alta=1&amp;neg=coches" data-app>Empezar gratis</a><a class="btn alt" href="./#contacto">Pedir una presentación</a></div>
+ <div class="btns"><a class="btn pri" href="../index.html?alta=1&amp;neg=coches" data-app>Pedir el piloto gratis</a><a class="btn alt" href="./#contacto">Pedir una presentación</a></div>
 </section>
 </main>
 
@@ -131,14 +132,14 @@
  </div>
  <nav aria-label="Por sector"><p>Por sector</p><a href="hoteles.html">Hoteles</a><a href="restaurantes.html">Restaurantes y bares</a><a href="comercios.html">Comercios</a><a href="oficinas.html">Oficinas</a><a href="industria.html">Talleres e industria</a><a href="consultoras.html">Consultoras y gestores</a></nav>
  <nav aria-label="Herramientas gratis"><p>Gratis</p><a href="codigos-ler.html">Buscador de códigos LER</a><a href="etiqueta-residuo-peligroso.html">Etiqueta de residuo peligroso</a><a href="./#ley">Qué os pide la ley</a></nav>
- <nav aria-label="EcoPunto"><p>EcoPunto</p><a href="../index.html">Abrir la app</a><a href="./#planes">Precios</a><a href="./#preguntas">Preguntas</a><a href="./#contacto">Contacto</a></nav>
+ <nav aria-label="EcoPunto"><p>EcoPunto</p><a href="../index.html?entrar=1">Entrar</a><a href="./#planes">Precios</a><a href="./#preguntas">Preguntas</a><a href="./#contacto">Contacto</a></nav>
  <nav aria-label="Legal"><p>Legal</p><a href="../legal/privacidad.html">Privacidad</a><a href="../legal/condiciones.html">Condiciones de uso</a><a href="../legal/encargo-tratamiento.html">Encargo de tratamiento (RGPD)</a><a href="../legal/accesibilidad.html">Accesibilidad</a></nav>
 </footer>
-<script src="../js/00-errores.js?v=53.0.0"></script>
-<script src="web.js?v=53.0.0"></script>
-<script src="ley.js?v=53.0.0"></script>
-<script src="../js/25a-maqueta3d.js?v=53.0.0"></script>
-<script src="piezas3d.js?v=53.0.0"></script>
-<script src="vitrinas.js?v=53.0.0"></script>
+<script src="../js/00-errores.js?v=54.0.0"></script>
+<script src="web.js?v=54.0.0"></script>
+<script src="ley.js?v=54.0.0"></script>
+<script src="../js/25a-maqueta3d.js?v=54.0.0"></script>
+<script src="piezas3d.js?v=54.0.0"></script>
+<script src="vitrinas.js?v=54.0.0"></script>
 </body>
 </html>

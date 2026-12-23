@@ -1,6 +1,6 @@
 // v50 · Varios dispositivos y varias empresas: los mismos ajustes para todo el equipo y una cuenta que lleva a varios clientes
 const { test, expect } = require("@playwright/test");
-const { vigilar, sinErrores } = require("./ayuda");
+const { vigilar, sinErrores, datosAlta } = require("./ayuda");
 const { nubeFalsa } = require("./nube");
 
 const CUENTA = { email: "luis@ejemplo.com", password: "clave-larga-1" };
@@ -81,7 +81,7 @@ test("una cuenta, varias empresas: la segunda se crea sin contraseña y el menú
   // y la tercera se crea con la sesión abierta
   await page.locator("#spnew, #ornew").click(); await expect(page.locator("#onb")).toBeVisible();
   await page.fill("#obn", "Clínica Ejemplo"); await page.click("#obf"); await page.click("#obf");
-  await expect(page.locator("#obya")).toContainText(CUENTA.email); await expect(page.locator("#obe")).toBeHidden(); await page.click("#obcr");
+  await expect(page.locator("#obya")).toContainText(CUENTA.email); await expect(page.locator("#obe")).toBeHidden(); await datosAlta(page); await page.click("#obcr");
   await expect.poll(() => N.orgs.map(o => o.name)).toContain("Clínica Ejemplo"); expect(N.pedidas("signup")).toEqual([]);
   await sinErrores(err);
 });

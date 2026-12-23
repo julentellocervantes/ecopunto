@@ -6,7 +6,7 @@ const conecta=(c,q)=>document.readyState==="loading"?new Promise(r=>document.add
 /* Lo que trae el enlace de un correo de la cuenta (confirmar, contraseña nueva o caducado): supabase-js lo borra al leerlo */
 const CU_HASH=location.hash;
 const cloud=()=>!!(sb&&ORG);
-const sbCfg=()=>{const c=S.get("ep_sb",null);return c&&c.url&&c.key?c:{url:SB_URL,key:SB_KEY}};
+const sbCfg=()=>({url:SB_URL,key:SB_KEY});/* v54 · ya no se puede apuntar la app a otro servidor */
 const Q=()=>S.get("ep_q",[]),setQ=q=>S.set("ep_q",q);
 const saveLocal=()=>{if(!cloud())S.set("ep_recs",recs)};
 /* v50 · Los errores de la cuenta llegan del servidor en inglés: se explican en castellano */
@@ -33,18 +33,19 @@ function applyOrg(o){ORG=o;CLASES=o.groups.slice();ZONAS=o.zones.slice();GL=o.gr
  const tp={centro:"edu",empresa:"emp",oficina:"emp",otro:"otr"}[o.kind]||"edu";
  if(!$("#ql").hidden){const g=$("#qg"),v=g.value;g.innerHTML=`<option value="">Elige…</option>`+CLASES.map(c=>`<option${c===v?" selected":""}>${esc(c)}</option>`).join("");$("#qgl").textContent=GL}
  if(!S.get("ep_cfg",null)&&tp!==CFG.tp){const c=defCfg(tp);c.nombre=o.name;S.set("ep_cfg",c);try{sessionStorage.setItem("ep_skip","1")}catch(e){}location.reload()}}
-function leaveOrg(){ORG=null;INVOLD=false;S.set("ep_org","");INV=S.get("ep_inv",[]);if(!Array.isArray(INV))INV=[];INVNO="";CLASES=CLASES0.slice();ZONAS=ZONAS0.slice();GL=CFG.gL;GP=cap(CFG.gP);invForm();
+function leaveOrg(){ORG=null;CNXFIN=CNX;INVOLD=false;S.set("ep_org","");INV=S.get("ep_inv",[]);if(!Array.isArray(INV))INV=[];INVNO="";CLASES=CLASES0.slice();ZONAS=ZONAS0.slice();GL=CFG.gL;GP=cap(CFG.gP);invForm();
  {const r=S.get("ep_recs",[]),g=Number(S.get("ep_goal",60)),m=S.get("ep_meta",{centro:"",autores:""});recs=recsOk(r);goal=g>0?g:60;meta.centro=m.centro||"";meta.autores=m.autores||""}buildRegSegs();refreshViews();orgUI()}
 const toRec=r=>({id:"q"+r.cid,cid:r.cid,ts:r.ts,clase:r.clase,zona:r.zona,tipo:r.tipo,kg:r.kg,reuse:r.reuse,est:!!r.est,pend:1});
 /* v50 · Si dos intentos van a la vez, el fallo del viejo no puede tapar la conexión buena del nuevo (con mala cobertura
    la app se quedaba en «Sin conexión» y olvidaba el papel de la persona) */
-let CNX=0,CNXOK=0;
+/* v54 · y si se sale mientras se estaba conectando, esa conexión ya no vuelve a meter en la organización */
+let CNX=0,CNXOK=0,CNXFIN=0;
 async function connect(code,quiet){code=String(code||"").trim().toUpperCase();if(!code)return;
  if(!sb){if(!quiet)toast("Falta la conexión con el servidor (Ajustes → Conexión)");return}
  const n=++CNX,{data,error}=await sb.rpc("ep_org",{p_code:code});
- if(error&&n<CNXOK)return;if(!error)CNXOK=Math.max(CNXOK,n);
- if(error){if(isNet(error)){const c=S.get("ep_orgc_"+code,null);if(c){syncOff=true;applyOrg(c);recs=S.get("ep_cache_"+code,[]);refreshViews();orgUI()}if(!quiet)toast("Sin conexión con el servidor")}else{if(!quiet)toast(errMsg(error));if(ORG&&ORG.code===code)leaveOrg()}return}
- const first=!ORG||ORG.code!==code;applyOrg(data);if(first){recs=S.get("ep_cache_"+code,[]).filter(r=>!r.pend);invAdopt(code)}orgUI();await flush();await Promise.all([pull(),invSync()]);if(!quiet&&first)toast("✓ Conectado a "+data.name)}
+ if(n<=CNXFIN||error&&n<CNXOK)return;if(!error)CNXOK=Math.max(CNXOK,n);
+ if(error){/* solo se sale de la organización si el servidor dice que ya no existe, no por un fallo suyo */if(isNet(error)||!/^P000[12]$/.test(error.code)){const c=S.get("ep_orgc_"+code,null);if(c){syncOff=true;applyOrg(c);recs=S.get("ep_cache_"+code,[]);refreshViews();orgUI()}if(!quiet)toast("Sin conexión con el servidor")}else{if(!quiet)toast(errMsg(error));if(ORG&&ORG.code===code)leaveOrg()}return}
+ const first=!ORG||ORG.code!==code;applyOrg(data);if(wl.isConnected&&accOk())enter(true);if(first){recs=S.get("ep_cache_"+code,[]).filter(r=>!r.pend);invAdopt(code)}orgUI();await flush();await Promise.all([pull(),invSync()]);if(!quiet&&first)toast("✓ Conectado a "+data.name)}
 async function pull(){if(!cloud())return;if(pulling)return pulling;pulling=(async()=>{const code=ORG.code,{data,error}=await sb.rpc("ep_records",{p_code:code});
  if(!ORG||ORG.code!==code)return;
  if(error){syncOff=isNet(error);relabel();return}syncOff=false;
@@ -55,6 +56,8 @@ let flushing=false;
 async function flush(){if(!sb||flushing)return;flushing=true;try{for(const it of Q()){
  const {error}=await sb.rpc("ep_add",{p_code:it.code,p_client_id:it.cid,p_ts:new Date(it.ts).toISOString(),p_grp:it.clase,p_zona:it.zona,p_tipo:it.tipo,p_kg:it.kg,p_reuse:!!it.reuse,p_est:!!it.est});
  if(error&&isNet(error)){syncOff=true;relabel();break}
+ /* v54 · sin plan no se guarda, pero tampoco se tira: se queda en la cola por si lo contratan */
+ if(error&&error.code==="PT402"){if(!flush.av){flush.av=1;toast(errMsg(error))}continue}
  if(error)toast("No se pudo guardar un registro: "+errMsg(error));
  setQ(Q().filter(x=>x.cid!==it.cid))}}finally{flushing=false}}
 async function cloudAdd(it){const cid="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),q=Object.assign({},it,{cid,code:ORG.code});
@@ -75,8 +78,7 @@ function fillOrgForm(o,create){OK=o.kind||"centro";$("#on").value=o.name||"";$("
 function readOrgForm(){return{name:$("#on").value.trim(),kind:OK,group_label:$("#ogl").value.trim()||"Grupo",group_plural:$("#ogp").value.trim()||"Grupos",groups:olines($("#og").value),zones:olines($("#oz").value),goal:parseFloat($("#ogo").value)||60,authors:$("#oa").value.trim()}}
 async function saveOrg(o){const {data,error}=await sb.rpc("ep_update_org",{p_code:ORG.code,p_name:o.name,p_kind:o.kind,p_group_label:o.group_label,p_group_plural:o.group_plural,p_groups:o.groups,p_zones:o.zones,p_goal:o.goal,p_authors:o.authors});
  if(error){toast(errMsg(error));return false}applyOrg(data);refreshViews();orgUI();toast("✓ Configuración guardada");return true}
-async function orgUI(){const c=sbCfg(),u=sb?(await sb.auth.getSession()).data.session:null,user=u&&u.user;
- $("#sbu").value=c.url||"";$("#sbk").value=c.key||"";
+async function orgUI(){const u=sb?(await sb.auth.getSession()).data.session:null,user=u&&u.user;
  $("#orgst").textContent=!sb?"Ahora los datos solo se guardan en este dispositivo. Para compartirlos, añade la conexión con el servidor.":cloud()?"Conectado a «"+ORG.name+"» · código "+ORG.code+(ORG.is_admin?" · eres responsable":""):"Ahora los datos solo se guardan en este dispositivo. Escribe el código para compartirlos.";
  $("#orgjoin").hidden=!sb||cloud();$("#orgin").hidden=!cloud();$("#adm").hidden=!sb;
  $("#admout").hidden=!!user;$("#admin").hidden=!user;if(!user)return;
@@ -88,8 +90,6 @@ async function orgUI(){const c=sbCfg(),u=sb?(await sb.auth.getSession()).data.se
  $("#ocodes").hidden=!isA;if(isA)$("#ocodes").innerHTML="Código para todos: "+esc(ORG.code)+"<br>Código de responsable: "+esc(ORG.admin_code||"")}
 $("#ocb").onclick=()=>connect($("#oc").value);$("#oc").addEventListener("keydown",e=>{if(e.key==="Enter")connect($("#oc").value)});
 $("#olv").onclick=leaveOrg;$("#sync").onclick=()=>{openSheet();setTimeout(()=>$("#orgsec").scrollIntoView({block:"start"}),50)};
-$("#sbs").onclick=()=>{const url=$("#sbu").value.trim().replace(/\/+$/,""),key=$("#sbk").value.trim();if(url&&!/^https:\/\//.test(url)){toast("La URL debe empezar por https://");return}
- S.set("ep_sb",{url,key});sbInit();toast(sb?"✓ Conexión guardada":"Conexión quitada");if(!sb&&ORG)leaveOrg();else if(ORG)connect(ORG.code,true);orgUI()};
 async function auth(signUp){const email=$("#ae").value.trim(),password=$("#ap").value;if(!email||password.length<8){toast("Escribe el email y una contraseña de 8 caracteres o más");return}
  const {data,error}=signUp?await sb.auth.signUp({email,password,options:{emailRedirectTo:defBase()||undefined}}):await sb.auth.signInWithPassword({email,password});
  if(error){toast(errMsg(error));return}$("#ap").value="";if(signUp&&!data.session)toast("Revisa tu correo para confirmar la cuenta y luego entra");else toast("✓ Sesión iniciada")}
@@ -98,8 +98,8 @@ $("#alo").onclick=async()=>{await sb.auth.signOut();toast("Sesión cerrada")};
 $("#aaj").onclick=async()=>{const {data,error}=await sb.rpc("ep_join_admin",{p_code:ORG.code,p_admin_code:$("#aac").value});if(error){toast(errMsg(error));return}applyOrg(data);refreshViews();orgUI();toast("✓ Ya eres responsable")};
 $("#osv").onclick=async()=>{const o=readOrgForm();if(!o.name||!o.groups.length||!o.zones.length){toast("Pon un nombre, al menos un grupo y una zona");return}
  if(cloud()&&ORG.is_admin){await saveOrg(o);return}
- const {data,error}=await sb.rpc("ep_create_org",{p_name:o.name,p_kind:o.kind,p_group_label:o.group_label,p_group_plural:o.group_plural,p_groups:o.groups,p_zones:o.zones,p_goal:o.goal,p_authors:o.authors});
- if(error){toast(errMsg(error));return}await connect(data.code,true);toast("✓ Creada «"+data.name+"». Código: "+data.code)};
+ /* v54 · crear una pide los datos de la empresa: se hace en el alta */
+ closeSheet();openOnb();$("#obn").value=o.name;obGo(2)};
 window.addEventListener("online",()=>{if(cloud())flush().then(pull).then(invSync)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cloud())flush().then(pull).then(invSync)});
 setInterval(()=>{if(!document.hidden&&cloud())flush().then(pull).then(invSync)},60000);
@@ -123,6 +123,7 @@ let invFlushing=false;
 async function invFlush(){if(!sb||invFlushing||INVOLD)return;invFlushing=true;try{for(const q of IQ()){
  const {error}=q.op==="del"?await sb.rpc("ep_inv_del",{p_code:q.code,p_client_id:q.cid}):await sb.rpc("ep_inv_put",{p_code:q.code,p_client_id:q.cid,p_data:q.data});
  if(error&&(isNet(error)||oldSrv(error)))break;
+ if(error&&error.code==="PT402")continue;
  if(error)toast("Inventario: "+errMsg(error));
  setIQ(IQ().filter(x=>!(x.code===q.code&&x.cid===q.cid&&x.op===q.op)))}}finally{invFlushing=false}}
 async function invPull(){if(!cloud())return;const code=ORG.code,{data,error}=await sb.rpc("ep_inv_list",{p_code:code});if(!ORG||ORG.code!==code)return;

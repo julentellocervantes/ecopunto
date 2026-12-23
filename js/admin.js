@@ -4,7 +4,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const SB_URL="https://dzznmsfskcuzsteofvnj.supabase.co",SB_KEY="sb_publishable_qRfbWDM6DjIav2M1Aa8QBQ_JHZQbzZK";
-const cfg=(()=>{try{const c=JSON.parse(localStorage.getItem("ep_sb")||"null");return c&&c.url&&c.key?c:{url:SB_URL,key:SB_KEY}}catch(e){return{url:SB_URL,key:SB_KEY}}})();
+const cfg={url:SB_URL,key:SB_KEY};
 const sb=window.supabase?supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,storageKey:"ep_auth"}}):null;
 const base=location.href.split(/[?#]/)[0].replace(/admin\.html$/,"");
 const fdt=s=>s?new Date(s).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
@@ -47,6 +47,8 @@ async function start(){if(!sb){show("noorg");$("#noorg h1").textContent="No se p
 async function load(){localStorage.setItem("ep_admin_org",CODE);
  const [ov,au,ac,mb]=await Promise.all([sb.rpc("ep_admin_overview",{p_code:CODE}),sb.rpc("ep_audit",{p_code:CODE,p_limit:2000}),sb.rpc("ep_access",{p_code:CODE}),sb.rpc("ep_members",{p_code:CODE})]);
  ACC=ac.error?null:ac.data;MEM=mb.error?null:mb.data||[];
+ /* v54 · el panel entra con el plan Empresa, y eso lo dice el servidor */
+ if(ov.error&&ov.error.code==="PT402"){show("noorg");$("#noorg h1").textContent=ov.error.message;$("#noorg .hint").textContent="En la app podéis ver los planes, invitar al equipo y descargar todos vuestros datos.";return}
  if(ov.error){toast(/Could not find|PGRST202/.test(errMsg(ov.error))?"Falta actualizar el servidor: ejecuta supabase/v6_inventario_auditoria.sql":errMsg(ov.error));return}
  OV=ov.data;AUD=au.error?[]:au.data||[];AP=0;render();eqRender();incLoadA();errLoad()}
 /* v9: avisos de contenedores enviados desde el QR */

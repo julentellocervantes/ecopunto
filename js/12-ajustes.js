@@ -69,11 +69,13 @@ if(window.visualViewport){visualViewport.addEventListener("resize",fitSoon)}docu
 document.addEventListener("focusin",e=>{if(e.target.matches&&e.target.matches("input,select,textarea")&&e.target.type!=="range")setTimeout(()=>{if(document.activeElement!==e.target)return;try{e.target.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}},320)});
 setZ();setCalm(S.get("ep_calm",false)===true||matchMedia("(prefers-reduced-motion:reduce)").matches,0);
 const wl=$("#wl"),app=$("#app");
-function enter(ya){if(!wl.isConnected)return;S.set("ep_seen",1);app.inert=false;document.removeEventListener("keydown",esc2);const fin=()=>{wl.remove();if($("#onb").hidden)$("#h0").focus({preventScroll:true})};
+/* v54 · Lo que pedía un enlace (abrir un contenedor, el escáner…) espera a que se pueda entrar */
+let ALENTRAR=null;const alEntrar=f=>{if(accOk())f();else ALENTRAR=f};
+function enter(ya){if(!wl.isConnected||!accOk())return;document.documentElement.classList.remove("cerrada");if(ALENTRAR){const f=ALENTRAR;ALENTRAR=null;setTimeout(f,0)}S.set("ep_seen",1);app.inert=false;document.removeEventListener("keydown",esc2);const fin=()=>{wl.remove();if($("#onb").hidden)$("#h0").focus({preventScroll:true})};
  if(ya===true||document.documentElement.classList.contains("dentro")){fin();return}wl.classList.add("out");setTimeout(fin,calm?0:360)}
 function esc2(e){if(e.key==="Escape")enter()}
 /* v51 · El alta se abre ya, debajo de la bienvenida que se va: antes se veía la app vacía un momento entre las dos */
-$("#enter").onclick=enter;$("#enter2").onclick=()=>{enter();openOnb()};
+$("#enter2").onclick=()=>{enter();openOnb()};
 let startDemo=()=>{};/* v51: cuatro negocios de ejemplo, en js/70 */
 $("#demox").onclick=()=>{if(SP.id==="demo"){spNew($("#demox"));SP.del("demo");return}recs=recs.filter(r=>String(r.id)[0]!=="s");saveLocal();refreshViews();if(/\(demo\)$/.test(CFG.nombre)){openOnb()}else toast("Datos de ejemplo quitados")};
 /* ---------- Primeros pasos: 3 pasos para dejarlo listo ---------- */
@@ -94,7 +96,7 @@ function obCfg(){const tp=OB.tp,c=fixCfg(JSON.parse(JSON.stringify(tp===CFG.tp?C
 function obSave(){const c=obCfg(),g=parseFloat($("#obg").value),pe=Math.round(parseFloat($("#obpe").value));if(pe>0&&pe<1e5)BIZ.pers=pe;if(obSedes()>1)BIZ.nsed=obSedes();else delete BIZ.nsed;if(BIZ.pers||BIZ.nsed||S.get("ep_biz",null))S.set("ep_biz",BIZ);S.set("ep_cfg",c);if(g>0&&g<100000)S.set("ep_goal",g);S.set("ep_seen",1);
  const r=S.get("ep_recs",[]);if(Array.isArray(r))S.set("ep_recs",r.filter(x=>String(x.id)[0]!=="s"));S.set("ep_meta",{centro:c.nombre,autores:""});return c}
 /* Lo que pide el servidor para crear la organización */
-function obOrg(){const c=obCfg();return{p_name:c.nombre,p_kind:{edu:"centro",emp:"empresa",otr:"otro"}[c.tp]||"otro",p_group_label:c.gL,p_group_plural:cap(c.gP),p_groups:lines($("#obgr").value),p_zones:lines($("#obz").value),p_goal:parseFloat($("#obg").value)||60,p_authors:""}}
+function obOrg(){const c=obCfg();return{p_name:c.nombre,p_kind:{edu:"centro",emp:"empresa",otr:"otro"}[c.tp]||"otro",p_group_label:c.gL,p_group_plural:cap(c.gP),p_groups:lines($("#obgr").value),p_zones:lines($("#obz").value),p_goal:parseFloat($("#obg").value)||60,p_authors:"",p_alta:altaLee()}}
 /* Y lo que el servidor no guarda al crearla (a qué se dedica, cuántos sois, quién recoge), por si el correo se abre en otro dispositivo */
 function obMas(){const c=obCfg(),pe=Math.round(parseFloat($("#obpe").value)),w=OB.web||{},ns=obSedes();return{sec:c.sec,neg:c.neg,ex:c.ex,off:c.off,pers:pe>0&&pe<1e5?pe:0,q:w.q||"",nsed:ns>1?ns:0}}
 /* v50 · Cuántos locales son: decide el plan que os toca y si hay que crear sedes */
@@ -118,7 +120,7 @@ $("#obcr").onclick=async()=>{const email=$("#obe").value.trim(),password=$("#obp
   if(error){m.textContent=errMsg(error);if(typeof obFallo==="function")obFallo(error,email);return}
   if(!data.session){obSave();S.set("ep_alta",{e:email,f:isoD()});obEspera(email);return}
   await obCrea()}
- catch(e){m.textContent="No he podido conectar con el servidor. Prueba de nuevo o sigue solo en este dispositivo.";$("#obl").hidden=false}finally{b.disabled=false}};
+ catch(e){m.textContent="No he podido conectar con el servidor. Prueba otra vez en un momento.";$("#obl").hidden=false}finally{b.disabled=false}};
 $("#objb").onclick=async()=>{const code=$("#obj").value.trim().toUpperCase();if(!code)return;const {data,error}=await sb.rpc("ep_org",{p_code:code});if(error){$("#obm").textContent=errMsg(error);return}
  S.set("ep_seen",1);S.set("ep_org",data.code);S.set("ep_orgc_"+data.code,Object.assign({},data,{admin_code:null}));const r=S.get("ep_recs",[]);if(Array.isArray(r))S.set("ep_recs",r.filter(x=>String(x.id)[0]!=="s"));if(!S.get("ep_cfg",null)||/\(demo\)$/.test(CFG.nombre)){const c=defCfg({centro:"edu",empresa:"emp",oficina:"emp"}[data.kind]||"otr");c.nombre=data.name;S.set("ep_cfg",c)}obDone("join:"+data.code)};
 $("#obl").onclick=()=>{obSave();obDone()};
@@ -127,6 +129,6 @@ $("#dmore").onclick=()=>{const a=$("#dtipo").classList.toggle("all");$("#dmore")
 function askPin(msg){if(!CFG.pin||cloud())return Promise.resolve(true);return new Promise(res=>{const o=$("#pinov"),i=$("#pinin");$("#pinm").textContent=msg||"";$("#pinerr").textContent="";i.value="";o.hidden=false;setTimeout(()=>i.focus(),40);
  const end=v=>{o.hidden=true;$("#pinok").onclick=$("#pinno").onclick=i.onkeydown=null;res(v)},ok=()=>{if(hsh(i.value.trim())===CFG.pin)end(true);else{$("#pinerr").textContent="PIN incorrecto";i.select()}};
  $("#pinok").onclick=ok;$("#pinno").onclick=()=>end(false);i.onkeydown=e=>{if(e.key==="Enter")ok();if(e.key==="Escape")end(false)}})}
-try{const sk=sessionStorage.getItem("ep_skip"),lista=sessionStorage.getItem("ep_lista");if(sk){sessionStorage.removeItem("ep_skip");setTimeout(()=>{enter(true);if(sk==="onb"||sk==="share"){openOnb();if(sk==="share")obGo(2);return}if(sk==="demo")return;if(/^sp:/.test(sk)){if(!calm){const w=document.createElement("div");w.className="spw out";w.style.setProperty("--c",spCol(SP.cur));w.innerHTML="<b>"+esc(sk.slice(3))+"</b>";document.body.appendChild(w);setTimeout(()=>w.remove(),1000)}toast("Ahora estás en «"+sk.slice(3)+"»");return}/* con «Invita a tu equipo» a punto de abrirse, el código ya se ve ahí */if(!lista)toast(/^org:/.test(sk)?"✓ Organización creada. Código para tu equipo: "+sk.slice(4):/^join:/.test(sk)?"✓ Conectado a tu organización":"✓ Listo")},0)}else if(S.get("ep_seen",0)&&!/[?&](t|cfg|scan|org)=/.test(location.search)){app.inert=false;wl.remove()}}catch(e){}
+try{const sk=sessionStorage.getItem("ep_skip"),lista=sessionStorage.getItem("ep_lista");if(sk){sessionStorage.removeItem("ep_skip");setTimeout(()=>{enter(true);if(sk==="onb"||sk==="share"){/* con la app entera cargada: los pasos los terminan archivos posteriores */const f=()=>{openOnb();if(sk==="share")obGo(2)};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();return}if(sk==="demo")return;if(/^sp:/.test(sk)){if(!calm){const w=document.createElement("div");w.className="spw out";w.style.setProperty("--c",spCol(SP.cur));w.innerHTML="<b>"+esc(sk.slice(3))+"</b>";document.body.appendChild(w);setTimeout(()=>w.remove(),1000)}toast("Ahora estás en «"+sk.slice(3)+"»");return}/* con «Invita a tu equipo» a punto de abrirse, el código ya se ve ahí */if(!lista)toast(/^org:/.test(sk)?"✓ Organización creada. Código para tu equipo: "+sk.slice(4):/^join:/.test(sk)?"✓ Conectado a tu organización":"✓ Listo")},0)}else if(accOk()&&S.get("ep_seen",0)&&!/[?&](t|cfg|scan|org)=/.test(location.search)){app.inert=false;wl.remove()}}catch(e){}
 if(wl.isConnected){document.addEventListener("keydown",esc2);const h=$("#wt");h.tabIndex=-1;h.focus({preventScroll:true})}
 

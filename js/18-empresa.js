@@ -29,7 +29,7 @@ function xDlg(title,html,o){o=o||{};xDlgClose(true);const back=document.activeEl
   const a=f[0],z=f[f.length-1];if(!d.contains(document.activeElement)){e.preventDefault();a.focus();return}if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}};document.addEventListener("keydown",kd,true);
  if(!calm)d.querySelector(".mpdi").animate([{opacity:0,transform:"translateY(16px) scale(.98)"},{opacity:1,transform:"none"}],{duration:240,easing:"cubic-bezier(.2,.8,.2,1)"});
  setTimeout(()=>{if(d.contains(document.activeElement))return;const f=d.querySelector(o.focus||"input,select,button:not(.mpdx)");(f||d.querySelector(".mpdx")).focus({preventScroll:true})},30);return d}
-function xDlgClose(silent){if(!XD)return;const x=XD;XD=null;x.d.remove();if(!$(".mpdlg")&&!$("#mpo:not([hidden])"))$("#app").inert=false;if(x.on&&!silent)try{x.on()}catch(e){}if(x.back&&x.back.isConnected&&!silent)x.back.focus({preventScroll:true})}
+function xDlgClose(silent){if(!XD)return;const x=XD;XD=null;x.d.remove();if(!$(".mpdlg")&&!$("#mpo:not([hidden])")&&!wl.isConnected)$("#app").inert=false;if(x.on&&!silent)try{x.on()}catch(e){}if(x.back&&x.back.isConnected&&!silent)x.back.focus({preventScroll:true})}
 
 /* ---------- Ajustes compartidos (XS) ---------- */
 /* Lo que se pone en Ajustes › Configurar y vale para toda la organización (66-mismos-ajustes.js) */
@@ -273,10 +273,10 @@ function avOpen(){const L=avList(),c=avCfg();S.set("ep_aln",L.map(x=>x.id));avBa
  b.innerHTML=`${xic("bell")}<span class="avt">Avisos</span><span class="vh avs"></span><span class="avn" aria-hidden="true"></span>`;b.onclick=()=>{vib(8);avOpen()};st.before(b)})();
 {const rv0=refreshViews;refreshViews=function(){rv0.apply(this,arguments);clearTimeout(AVT);AVT=setTimeout(avRun,400)}}
 setTimeout(avRun,1200);setInterval(avRun,10*60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)avRun()});
-if(new URLSearchParams(location.search).has("avisos"))setTimeout(()=>{try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}enter();avOpen()},600);
+if(new URLSearchParams(location.search).has("avisos"))setTimeout(()=>{try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}enter();alEntrar(()=>avOpen())},600);
 
 /* ---------- Filas en Ajustes ---------- */
 {const os2=openSheet;openSheet=function(){os2.apply(this,arguments);if($("#ssed"))return;const anchor=$("#smap")||$("#scfg");if(!anchor)return;
- const mk=(id,ic,t,d,fn)=>{const b=document.createElement("button");b.type="button";b.id=id;b.className="srow org-only";b.innerHTML=`<span class="sri">${sico(ic)}</span><span class="srt"><b>${t}</b><small>${d}</small></span><span class="srch" aria-hidden="true">›</span>`;b.onclick=()=>{closeSheet();setTimeout(fn,60)};return b};
+ const mk=(id,ic,t,d,fn)=>{const b=document.createElement("button");b.type="button";b.id=id;b.className="srow org-only";b.innerHTML=`<span class="sri">${sico(ic)}</span><span class="srt"><b>${esc(t)}</b><small>${esc(d)}</small></span><span class="srch" aria-hidden="true">›</span>`;b.onclick=()=>{closeSheet();setTimeout(fn,60)};return b};
  const a=mk("ssed","sede","Sedes","Oficinas o centros de la organización y sus zonas",sedesEdit),b=mk("sret","trophy","Retos entre "+GP.toLowerCase(),"Con premio que pone la empresa",()=>{tab(3);setView("cla");setTimeout(()=>retEdit(),200)}),c=mk("savs","bell","Avisos","Contenedores por vaciar, días sin anotar y notificaciones",avOpen);
  anchor.after(a,b,c)};stb.onclick=openSheet}

@@ -2,7 +2,6 @@
 const b64e=s=>{const u=new TextEncoder().encode(s);let b="";u.forEach(c=>b+=String.fromCharCode(c));return btoa(b).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
 const decCfg=s=>{try{const b=atob(String(s).replace(/-/g,"+").replace(/_/g,"/"));const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));return o&&typeof o==="object"?o:null}catch(e){return null}};
 const lines=s=>[...new Set(String(s).split(/\n/).map(x=>x.trim().slice(0,60)).filter(Boolean))].slice(0,40);
-const defBase=()=>location.protocol.startsWith("http")?location.origin+location.pathname.replace(/index\.html$/,""):"";
 let W=null,W0=null;
 /* v50 · Los tipos marcados son los que se ven al anotar (TON), vengan de este dispositivo o de la organización. Antes salían los de
    este dispositivo, y al guardar desde un segundo ordenador se borraban los tipos de toda la organización */

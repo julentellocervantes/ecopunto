@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="politica.js?v=54.0.0"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Residuos en comercios y tiendas: tasa, cartón y qué guardar · EcoPunto</title>
 <meta name="description" content="Tenéis una tienda y dudas con los residuos: qué separar, qué papel guardar si os recoge el ayuntamiento y qué cambia si contratáis un gestor.">
@@ -17,7 +18,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Nos recoge el ayuntamiento. ¿Tenemos que hacer algo más?","acceptedAnswer":{"@type":"Answer","text":"Separar como pide su ordenanza y guardar el recibo de la tasa. Con eso demostráis que usáis el servicio público."}},{"@type":"Question","name":"¿Cuándo conviene contratar un gestor?","acceptedAnswer":{"@type":"Answer","text":"Cuando generáis mucho de un mismo residuo, como cartón o plástico: puede salir gratis o incluso cobrarse. A cambio, tenéis que guardar un documento por cada recogida."}},{"@type":"Question","name":"Somos tres. ¿No es demasiado?","acceptedAnswer":{"@type":"Answer","text":"Hasta cinco personas, EcoPunto quita los departamentos y la liga: se elige el residuo, se ponen las bolsas y se guarda."}},{"@type":"Question","name":"¿Vale para una tienda de alimentación?","acceptedAnswer":{"@type":"Answer","text":"Sí. Añade restos de carne y pescado, madera y el plan contra el desperdicio, que es obligatorio si pasáis de 1.300 m² y sois 10 personas o más."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"EcoPunto","item":"https://julentellocervantes.github.io/ecopunto/web/"},{"@type":"ListItem","position":2,"name":"Comercios","item":"https://julentellocervantes.github.io/ecopunto/web/comercios.html"}]}</script>
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="web.css?v=53.0.0">
+<link rel="stylesheet" href="web.css?v=54.0.0">
 </head>
 <body class="sector" style="--c:#1F5FAF;--t:#fff">
 <!-- Generada con «node scripts/sectores.js». No la edites a mano. -->
@@ -29,7 +30,7 @@
   <span>EcoPunto</span>
  </a>
  <nav aria-label="Secciones">
-  <a href="./#ley">Qué os pide la ley</a><a href="./#paso1">Cómo funciona</a><a href="./#planes">Precios</a><a href="./#preguntas">Preguntas</a><a href="../index.html?entrar=1" class="ent">Entrar</a><a href="../index.html?alta=1&amp;neg=ropa" class="cta" data-app>Empezar gratis</a>
+  <a href="./#ley">Qué os pide la ley</a><a href="./#paso1">Cómo funciona</a><a href="./#planes">Precios</a><a href="./#preguntas">Preguntas</a><a href="../index.html?entrar=1" class="ent">Entrar</a><a href="../index.html?alta=1&amp;neg=ropa" class="cta" data-app>Pedir el piloto</a>
  </nav>
 </header>
 
@@ -38,7 +39,7 @@
  <div class="sh-txt">
   <h1 id="h1">El cartón de la tienda, con su prueba</h1>
   <p class="lead">Si os recoge el ayuntamiento, hay que separar y guardar el recibo. Si contratáis una empresa, hay que demostrar qué se lleva. EcoPunto sirve para las dos cosas, también si sois tres.</p>
-  <div class="btns"><a class="btn pri" href="../index.html?alta=1&amp;neg=ropa" data-app>Empezar gratis</a><a class="btn alt" href="#ley">¿Qué os pide la ley?</a></div>
+  <div class="btns"><a class="btn pri" href="../index.html?alta=1&amp;neg=ropa" data-app>Pedir el piloto gratis</a><a class="btn alt" href="#ley">¿Qué os pide la ley?</a></div>
   <p class="sh-n">Un mes gratis y sin tarjeta. Después, desde 29 € al mes.</p>
  </div>
  <video class="sh-v mov" src="video/movil.mp4" poster="video/movil.jpg" width="390" height="844" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el móvil de una frutería se cierra el día con lo de siempre ya puesto, y al preguntar dónde va un brik de leche sale el contenedor amarillo"></video>
@@ -80,7 +81,7 @@
     <p class="vh" id="lfv" role="status"></p>
     <div class="lfl" id="lfl"></div>
    </div>
-   <div class="lpie"><a class="btn pri" id="lfgo" href="../index.html?alta=1">Abrir esta carpeta gratis</a><button type="button" class="btn alt" id="lfcp">Copiar la lista</button>
+   <div class="lpie"><a class="btn pri" id="lfgo" href="../index.html?alta=1">Pedir el piloto con esta carpeta</a><button type="button" class="btn alt" id="lfcp">Copiar la lista</button>
     <p>Se abre con vuestras respuestas ya puestas, sin tarjeta ni registro. En el mes gratis veis qué falta; descargarla entra en el plan Empresa.</p></div>
   </div>
  </div>
@@ -115,7 +116,7 @@
 <section class="sfin" aria-labelledby="h-fin">
  <h2 id="h-fin">Un mes para comprobarlo</h2>
  <p>Empezáis hoy, con vuestros residuos y vuestro equipo. Al terminar tenéis un informe para decidir.</p>
- <div class="btns"><a class="btn pri" href="../index.html?alta=1&amp;neg=ropa" data-app>Empezar gratis</a><a class="btn alt" href="./#contacto">Pedir una presentación</a></div>
+ <div class="btns"><a class="btn pri" href="../index.html?alta=1&amp;neg=ropa" data-app>Pedir el piloto gratis</a><a class="btn alt" href="./#contacto">Pedir una presentación</a></div>
 </section>
 </main>
 
@@ -127,14 +128,14 @@
  </div>
  <nav aria-label="Por sector"><p>Por sector</p><a href="hoteles.html">Hoteles</a><a href="restaurantes.html">Restaurantes y bares</a><a href="comercios.html">Comercios</a><a href="oficinas.html">Oficinas</a><a href="industria.html">Talleres e industria</a><a href="consultoras.html">Consultoras y gestores</a></nav>
  <nav aria-label="Herramientas gratis"><p>Gratis</p><a href="codigos-ler.html">Buscador de códigos LER</a><a href="etiqueta-residuo-peligroso.html">Etiqueta de residuo peligroso</a><a href="./#ley">Qué os pide la ley</a></nav>
- <nav aria-label="EcoPunto"><p>EcoPunto</p><a href="../index.html">Abrir la app</a><a href="./#planes">Precios</a><a href="./#preguntas">Preguntas</a><a href="./#contacto">Contacto</a></nav>
+ <nav aria-label="EcoPunto"><p>EcoPunto</p><a href="../index.html?entrar=1">Entrar</a><a href="./#planes">Precios</a><a href="./#preguntas">Preguntas</a><a href="./#contacto">Contacto</a></nav>
  <nav aria-label="Legal"><p>Legal</p><a href="../legal/privacidad.html">Privacidad</a><a href="../legal/condiciones.html">Condiciones de uso</a><a href="../legal/encargo-tratamiento.html">Encargo de tratamiento (RGPD)</a><a href="../legal/accesibilidad.html">Accesibilidad</a></nav>
 </footer>
-<script src="../js/00-errores.js?v=53.0.0"></script>
-<script src="web.js?v=53.0.0"></script>
-<script src="ley.js?v=53.0.0"></script>
-<script src="../js/25a-maqueta3d.js?v=53.0.0"></script>
-<script src="piezas3d.js?v=53.0.0"></script>
-<script src="vitrinas.js?v=53.0.0"></script>
+<script src="../js/00-errores.js?v=54.0.0"></script>
+<script src="web.js?v=54.0.0"></script>
+<script src="ley.js?v=54.0.0"></script>
+<script src="../js/25a-maqueta3d.js?v=54.0.0"></script>
+<script src="piezas3d.js?v=54.0.0"></script>
+<script src="vitrinas.js?v=54.0.0"></script>
 </body>
 </html>

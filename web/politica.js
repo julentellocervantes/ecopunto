@@ -1,0 +1,3 @@
+/* v54 · Política de contenido de la web: solo se ejecuta el código de sus propios archivos. Se pone desde aquí y no escrita en la página
+   porque así el navegador sigue adelantando la descarga de lo demás (js/00-tema.js lo explica) */
+(function(){var m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";m.content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; connect-src 'self' https://dzznmsfskcuzsteofvnj.supabase.co; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'";document.head.appendChild(m)})();

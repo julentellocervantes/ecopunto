@@ -120,7 +120,7 @@ const dirMes=()=>new Date().getDate()<=7&&!dirIn(dirWin("mes").a,Date.now()).len
 (function(){const st=$("#p4 .subtabs"),dash=$("#p4 .dash");if(!st||!dash||$('#p4 .subtabs [data-v="dir"]'))return;
  const b=document.createElement("button");b.type="button";b.dataset.v="dir";b.className="org-only";b.setAttribute("aria-pressed","false");b.textContent="Para dirección";
  st.prepend(b);b.onclick=()=>setView("dir");
- const mk=(cls,h,id)=>{const x=document.createElement("div");x.className=cls+" org-only";x.dataset.s="dir";x.innerHTML=(h?`<h3>${h}</h3>`:"")+`<div id="${id}"></div>`;return x};
+ const mk=(cls,h,id)=>{const x=document.createElement("div");x.className=cls+" org-only";x.dataset.s="dir";x.innerHTML=(h?`<h3>${esc(h)}</h3>`:"")+`<div id="${id}"></div>`;return x};
  [mk("box wide dirtop","Resumen para dirección","dirsum"),mk("box wide","Tendencia de 12 meses","dirtr"),mk("box","Qué hacer ahora","diracc"),
   mk("box wide",GP||"Departamentos","dirgr"),mk("box","Coste y retorno","dircost"),mk("box","Cumplimiento","dircum"),mk("box","Calidad de los datos","dircal")].reverse().forEach(x=>dash.prepend(x))})();
 function dirKpis(d){const c=d.c,p=d.pr,biz=dirBiz(),per=BIZ.pers>0;

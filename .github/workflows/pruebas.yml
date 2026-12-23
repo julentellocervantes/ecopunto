@@ -24,6 +24,12 @@ jobs:
         run: for f in js/*.js js/i18n/*.js web/*.js sw.js; do node --check "$f" || exit 1; done
       - name: Comprobar que las páginas generadas de la web están al día
         run: node scripts/sectores.js --comprobar
+      - name: Probar el SQL e intentar saltarse los límites del piloto
+        if: matrix.parte == 1
+        run: |
+          sudo systemctl start postgresql
+          cp -r supabase /tmp/sb && chmod -R a+rX /tmp/sb
+          sudo -u postgres sh /tmp/sb/pruebas/probar.sh
       - run: npx playwright test --shard=${{ matrix.parte }}/3
       - if: failure()
         uses: actions/upload-artifact@v4

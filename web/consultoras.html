@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="politica.js?v=54.0.0"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Software de residuos para consultoras ambientales y gestores · EcoPunto</title>
 <meta name="description" content="Los residuos de cada cliente anotados por el propio cliente y su carpeta lista antes de la auditoría. Una cuenta para entrar en todos.">
@@ -17,7 +18,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿El cliente ve los datos de otros?","acceptedAnswer":{"@type":"Answer","text":"No. Cada organización tiene su código y sus datos, y solo entra quien vosotros o el cliente añadáis."}},{"@type":"Question","name":"¿De quién son los datos?","acceptedAnswer":{"@type":"Answer","text":"Del cliente. Puede descargarlos en PDF, Excel y CSV cuando quiera, también si deja de trabajar con vosotros."}},{"@type":"Question","name":"Somos gestores autorizados. ¿Nos sirve?","acceptedAnswer":{"@type":"Answer","text":"Sí: vuestros clientes importan el Excel que ya les mandáis y sus entregas quedan con vuestro número de autorización y su documento."}},{"@type":"Question","name":"¿Se puede importar lo que ya tiene?","acceptedAnswer":{"@type":"Answer","text":"Sí. Desde Excel o CSV entran las recogidas y las entregas de años anteriores."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"EcoPunto","item":"https://julentellocervantes.github.io/ecopunto/web/"},{"@type":"ListItem","position":2,"name":"Consultoras y gestores","item":"https://julentellocervantes.github.io/ecopunto/web/consultoras.html"}]}</script>
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="web.css?v=53.0.0">
+<link rel="stylesheet" href="web.css?v=54.0.0">
 </head>
 <body class="sector" style="--c:#2B8150;--t:#fff">
 <!-- Generada con «node scripts/sectores.js». No la edites a mano. -->
@@ -29,7 +30,7 @@
   <span>EcoPunto</span>
  </a>
  <nav aria-label="Secciones">
-  <a href="./#ley">Qué os pide la ley</a><a href="./#paso1">Cómo funciona</a><a href="./#planes">Precios</a><a href="./#preguntas">Preguntas</a><a href="../index.html?entrar=1" class="ent">Entrar</a><a href="../index.html?alta=1" class="cta" data-app>Empezar gratis</a>
+  <a href="./#ley">Qué os pide la ley</a><a href="./#paso1">Cómo funciona</a><a href="./#planes">Precios</a><a href="./#preguntas">Preguntas</a><a href="../index.html?entrar=1" class="ent">Entrar</a><a href="../index.html?alta=1" class="cta" data-app>Pedir el piloto</a>
  </nav>
 </header>
 
@@ -38,7 +39,7 @@
  <div class="sh-txt">
   <h1 id="h1">Vuestros clientes anotan. Vosotros, revisáis.</h1>
   <p class="lead">La semana antes de la auditoría no debería ir de buscar albaranes. Con EcoPunto cada cliente apunta lo suyo durante el año y vosotros entráis en su carpeta y veis qué le falta.</p>
-  <div class="btns"><a class="btn pri" href="../index.html?alta=1" data-app>Empezar gratis</a><a class="btn alt" href="#ley">¿Qué os pide la ley?</a></div>
+  <div class="btns"><a class="btn pri" href="../index.html?alta=1" data-app>Pedir el piloto gratis</a><a class="btn alt" href="#ley">¿Qué os pide la ley?</a></div>
   <p class="sh-n">Un mes gratis y sin tarjeta. Después, desde 29 € al mes.</p>
  </div>
  <video class="sh-v" src="video/carpeta.mp4" poster="video/carpeta.jpg" width="1280" height="800" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: la carpeta de auditoría con lo que está listo y lo que falta; se añade la autorización del gestor y queda completa"></video>
@@ -76,7 +77,7 @@
     <p class="vh" id="lfv" role="status"></p>
     <div class="lfl" id="lfl"></div>
    </div>
-   <div class="lpie"><a class="btn pri" id="lfgo" href="../index.html?alta=1">Abrir esta carpeta gratis</a><button type="button" class="btn alt" id="lfcp">Copiar la lista</button>
+   <div class="lpie"><a class="btn pri" id="lfgo" href="../index.html?alta=1">Pedir el piloto con esta carpeta</a><button type="button" class="btn alt" id="lfcp">Copiar la lista</button>
     <p>Se abre con vuestras respuestas ya puestas, sin tarjeta ni registro. En el mes gratis veis qué falta; descargarla entra en el plan Empresa.</p></div>
   </div>
  </div>
@@ -95,7 +96,7 @@
 
 <section class="sdat" aria-label="Cifras y precio">
  <div><p class="sdat-n">21.096 certificados</p><p>ISO 14001 había en España en 2025. En cada uno, alguien reúne todos los años los registros de residuos, los gestores autorizados y las entregas con su documento.</p><p class="sdat-f"><a href="https://www.dqsglobal.com/es/acerca-de/sala-de-prensa/iso-survey-2025-las-certificaciones-iso-crecen-un-11-en-el-mundo-y-un-28-en-espana" target="_blank" rel="noopener">ISO Survey 2025, recogido por DQS</a></p></div>
- <div><h2>Cuánto cuesta</h2><p>Cada cliente tiene su plan: <b>Esencial, 29 € al mes</b>, o <b>Empresa, 79 € al mes</b>, y el primer mes es gratis. Si lleváis varios, escribidnos y lo vemos juntos.</p><p>Precios sin IVA y sin permanencia. <a href="./#planes">Ver los planes completos</a></p></div>
+ <div><h2>Cuánto cuesta</h2><p>Cada cliente tiene su plan: <b>Esencial, 29 € al mes</b>, o <b>Empresa, 79 € al mes</b>, y el primer mes es gratis. Se empieza con uno y, cuando tenga plan, añadís los demás con la misma cuenta.</p><p>Precios sin IVA y sin permanencia. <a href="./#planes">Ver los planes completos</a></p></div>
 </section>
 
 <section class="faq" id="preguntas" aria-labelledby="h-faq">
@@ -111,7 +112,7 @@
 <section class="sfin" aria-labelledby="h-fin">
  <h2 id="h-fin">Un mes para comprobarlo</h2>
  <p>Empezáis hoy, con vuestros residuos y vuestro equipo. Al terminar tenéis un informe para decidir.</p>
- <div class="btns"><a class="btn pri" href="../index.html?alta=1" data-app>Empezar gratis</a><a class="btn alt" href="./#contacto">Pedir una presentación</a></div>
+ <div class="btns"><a class="btn pri" href="../index.html?alta=1" data-app>Pedir el piloto gratis</a><a class="btn alt" href="./#contacto">Pedir una presentación</a></div>
 </section>
 </main>
 
@@ -123,14 +124,14 @@
  </div>
  <nav aria-label="Por sector"><p>Por sector</p><a href="hoteles.html">Hoteles</a><a href="restaurantes.html">Restaurantes y bares</a><a href="comercios.html">Comercios</a><a href="oficinas.html">Oficinas</a><a href="industria.html">Talleres e industria</a><a href="consultoras.html">Consultoras y gestores</a></nav>
  <nav aria-label="Herramientas gratis"><p>Gratis</p><a href="codigos-ler.html">Buscador de códigos LER</a><a href="etiqueta-residuo-peligroso.html">Etiqueta de residuo peligroso</a><a href="./#ley">Qué os pide la ley</a></nav>
- <nav aria-label="EcoPunto"><p>EcoPunto</p><a href="../index.html">Abrir la app</a><a href="./#planes">Precios</a><a href="./#preguntas">Preguntas</a><a href="./#contacto">Contacto</a></nav>
+ <nav aria-label="EcoPunto"><p>EcoPunto</p><a href="../index.html?entrar=1">Entrar</a><a href="./#planes">Precios</a><a href="./#preguntas">Preguntas</a><a href="./#contacto">Contacto</a></nav>
  <nav aria-label="Legal"><p>Legal</p><a href="../legal/privacidad.html">Privacidad</a><a href="../legal/condiciones.html">Condiciones de uso</a><a href="../legal/encargo-tratamiento.html">Encargo de tratamiento (RGPD)</a><a href="../legal/accesibilidad.html">Accesibilidad</a></nav>
 </footer>
-<script src="../js/00-errores.js?v=53.0.0"></script>
-<script src="web.js?v=53.0.0"></script>
-<script src="ley.js?v=53.0.0"></script>
-<script src="../js/25a-maqueta3d.js?v=53.0.0"></script>
-<script src="piezas3d.js?v=53.0.0"></script>
-<script src="vitrinas.js?v=53.0.0"></script>
+<script src="../js/00-errores.js?v=54.0.0"></script>
+<script src="web.js?v=54.0.0"></script>
+<script src="ley.js?v=54.0.0"></script>
+<script src="../js/25a-maqueta3d.js?v=54.0.0"></script>
+<script src="piezas3d.js?v=54.0.0"></script>
+<script src="vitrinas.js?v=54.0.0"></script>
 </body>
 </html>

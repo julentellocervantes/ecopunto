@@ -3,8 +3,8 @@
 const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url");
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
 
-async function nubeFalsa(context, { cuentas = [], orgs = [], xs = {}, recs = {}, items = {}, correo = true, falla = {} } = {}) {
-  const N = { cuentas: {}, orgs: orgs.map((o, i) => ({ kind: "empresa", group_label: "Departamento", group_plural: "Departamentos", groups: ["Cocina", "Sala"], zones: ["Planta baja"], goal: 60, authors: "", duenos: [], ...o })), llamadas: [], correos: [], recs, items,
+async function nubeFalsa(context, { cuentas = [], orgs = [], xs = {}, recs = {}, items = {}, correo = true, falla = {}, nifs = [] } = {}) {
+  const N = { cuentas: {}, orgs: orgs.map((o, i) => ({ kind: "empresa", group_label: "Departamento", group_plural: "Departamentos", groups: ["Cocina", "Sala"], zones: ["Planta baja"], goal: 60, authors: "", duenos: [], ...o })), llamadas: [], nifs, correos: [], recs, items,
     xs: Object.fromEntries(Object.entries(xs).map(([c, data]) => [c, { data, ver: 1 }])) };
   const alta = (email, password, meta = {}, confirmada = true) => (N.cuentas[email] = { password, confirmada, user: { id: "u-" + email, aud: "authenticated", role: "authenticated", email, user_metadata: { ...meta }, app_metadata: {}, identities: [{ id: "i-" + email, provider: "email" }], created_at: new Date().toISOString() } });
   cuentas.forEach(c => alta(c.email, c.password, c.meta));
@@ -40,6 +40,10 @@ async function nubeFalsa(context, { cuentas = [], orgs = [], xs = {}, recs = {},
     if (fn === "ep_my_orgs") return [200, N.orgs.filter(o => c && o.duenos.includes(c.user.email)).map(o => ({ code: o.code, name: o.name }))];
     if (fn === "ep_create_org") {
       if (!c) return [401, { code: "42501", message: "Hace falta iniciar sesión" }];
+      const a = d.p_alta || {};
+      if (!a.nif || !a.tel || !a.nom || a.ok !== true) return [400, { code: "22023", message: "Faltan los datos de la empresa. Recarga la página para tener la última versión" }];
+      if (N.nifs.includes(a.nif)) return [409, { code: "PT409", message: "Con estos datos ya se ha pedido un piloto. Entra con la cuenta que lo creó o escríbenos a ecopunto.work@gmail.com" }];
+      N.nifs.push(a.nif);
       const o = { code: "K7P" + (3 + N.orgs.length) + "QX", name: d.p_name, kind: d.p_kind, group_label: d.p_group_label, group_plural: d.p_group_plural, groups: d.p_groups, zones: d.p_zones, goal: d.p_goal, authors: "", duenos: [c.user.email] };
       N.orgs.push(o); return [200, { ...o, duenos: undefined, is_admin: true, admin_code: "ADMIN234" }];
     }
@@ -54,7 +58,9 @@ async function nubeFalsa(context, { cuentas = [], orgs = [], xs = {}, recs = {},
       if (a && String(d.p_ver) !== String(a.ver)) return [400, { code: "40001", message: "Los ajustes han cambiado en otro dispositivo" }];
       N.xs[d.p_code] = { data: d.p_data, ver: v }; return [200, v]; }
     if (fn === "ep_access") { const o = N.orgs.find(x => x.code === String(d.p_code || "").toUpperCase()); if (!o) return [400, { code: "P0001", message: "No existe ninguna organización con ese código" }];
-      const jefe = !!c && o.duenos.includes(c.user.email); return [200, { role: jefe ? "responsable" : c ? "empleado" : null, account: !!c, plan: o.plan || null, plan_status: o.plan_status || null, plan_since: o.plan_since || null, plan_until: o.plan_until || null, perms: o.perms || {} }]; }
+      const jefe = !!c && o.duenos.includes(c.user.email); return [200, { role: jefe ? "responsable" : c ? "empleado" : null, account: !!c, plan: o.plan || null, plan_status: o.plan_status || null, plan_since: o.plan_since || null, plan_until: o.plan_until || null, ...(o.srv || {}), perms: o.perms || {} }]; }
+    if (fn === "ep_plan_pide") { const o = N.orgs.find(x => x.code === d.p_code); if (o && o.srv) Object.assign(o.srv, { abierto: true, cierre: new Date(Date.now() + 15 * 864e5).toISOString() }); return [200, null]; }
+    if (fn === "ep_admin_rotate") { const o = N.orgs.find(x => x.code === d.p_code); o.code = "NUEV2345"; return [200, { ...o, duenos: undefined, is_admin: true, admin_code: null }]; }
     if (fn === "ep_records") return [200, N.recs[d.p_code] || []];
     if (fn === "ep_add") {
       const L = N.recs[d.p_code] = N.recs[d.p_code] || [], id = "00000000-0000-4000-8000-" + String(L.length + 1).padStart(12, "0");
