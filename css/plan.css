@@ -40,11 +40,12 @@
 .plnota b{color:var(--ink)}
 .plnota .lnk{all:unset;cursor:pointer;margin-left:6px;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .plnota .lnk:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
-/* v41 · Lo que no entra en el piloto */
-#p4.plbloq .dash,#p4.plbloq [data-s="esg"]{display:none!important}
-#p4.plpil .dash>[data-plbloq]{display:none!important}
-#p2.plbloq>*:not(h1):not(#plne){display:none!important}
-#p4.plbloq #plnb,#p2.plbloq #plne{padding:22px 20px;font-size:1rem;border-style:solid}
+/* v53 · Lo que no entra en el plan (js/47-piloto.js) */
+#p4.plbloq .dash,#p2.plbloq:not(.plinv)>[data-ev],#p2.plbloq>:not(h1,#plne,[data-ev]),#p2.plinv :is(.box:has(#iadd),#ivnew,.iform,.plej),
+.sinequ :is(#wg>.w,#wtrc>*):is([data-w="inv"],[data-wa="inv"]),
+.sinlig :is(#wg>.w,#wtrc>*):is([data-w="liga"],[data-w="reto"],[data-w="part"],[data-w="auto"],[data-wa="liga"],[data-wa="reto"],[data-wa="part"],[data-wa="auto"]),
+.sindir :is(#wg>.w,#wtrc>*,#wpre button):is([data-w="dir"],[data-w="valor"],[data-w="tend"],[data-w="cal"],[data-wa="dir"],[data-wa="valor"],[data-wa="tend"],[data-wa="cal"],[data-wp="dir"]),.sindir #cierredir,
+.sinsed :is(#wg>.w,#wtrc>*):is([data-w="sedes"],[data-wa="sedes"]){display:none!important}
 /* v42 · Tarjeta de «se activa al contratar» */
 .plnota.plbq{display:flex;gap:16px;align-items:flex-start;padding:24px;border:1px solid var(--hair);background:var(--paper);color:var(--ink)}
 .plbqi{flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--field)}
@@ -129,3 +130,5 @@
  #pldlg.pgancho .pgdcols{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}
  #pldlg.pgancho .pgdcta{max-width:360px;margin-left:auto}
 }
+/* v53 · Sin plan: se ve y se descarga, no se anota (js/73-limites.js) */
+body.solover #wg>.w:is([data-w="quick"],[data-w="dia"]),body.solover #p3>*:not(h1):not(.lmc),body.solover #gform,#p4:not([data-v="ges"])>#lmg{display:none!important}

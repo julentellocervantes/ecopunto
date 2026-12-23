@@ -41,6 +41,7 @@ function xsFix(x){const o={v:1,sedes:[],retos:[]};if(!x||typeof x!=="object")ret
  if(x.neg&&/^[a-z]{1,12}$/.test(x.neg.s||""))o.neg={s:x.neg.s,n:/^[a-z]{1,16}$/.test(x.neg.n||"")?x.neg.n:"",off:(Array.isArray(x.neg.off)?x.neg.off:[]).filter(k=>T[k]&&!EXTRA.includes(k)).slice(0,20)};
  if(x.cf&&typeof x.cf==="object"){const f=fixCfg(x.cf);o.cf={};CF_K.forEach(k=>{if(k in x.cf)o.cf[k]=f[k]})}
  if(/^\d{4}-\d\d-\d\d$/.test(x.pil||""))o.pil=x.pil;
+ if(x.ped&&/^(esencial|empresa|corporativo)$/.test(x.ped.k||"")&&/^\d{4}-\d\d-\d\d$/.test(x.ped.f||""))o.ped={k:x.ped.k,f:x.ped.f};/* v53 · el plan que ha pedido un responsable */
  o.sedes=(Array.isArray(x.sedes)?x.sedes:[]).filter(s=>s&&s.n).slice(0,30).map(s=>({id:String(s.id||xid()).slice(0,20),n:String(s.n).trim().slice(0,50),p:Math.max(0,Math.min(1e6,Math.round(+s.p||0))),c:String(s.c||"").slice(0,60),z:(Array.isArray(s.z)?s.z:[]).map(z=>String(z).slice(0,80)).slice(0,60)}));
  o.retos=(Array.isArray(x.retos)?x.retos:[]).filter(r=>r&&r.n&&r.d0&&r.d1).slice(0,40).map(r=>({id:String(r.id||xid()).slice(0,20),n:String(r.n).trim().slice(0,60),t:T[r.t]?r.t:"all",m:["kg","regs","dias","kgp"].includes(r.m)?r.m:"kg",d0:String(r.d0).slice(0,10),d1:String(r.d1).slice(0,10),pr:String(r.pr||"").slice(0,120),g:(Array.isArray(r.g)?r.g:[]).map(g=>String(g).slice(0,60)).slice(0,60),se:r.se?1:0,np:(r.np&&typeof r.np==="object")?Object.fromEntries(Object.entries(r.np).filter(([k,v])=>+v>0).slice(0,60).map(([k,v])=>[String(k).slice(0,60),Math.round(+v)])):{}}));
  return o}
@@ -92,12 +93,14 @@ let SEDP=S.get("ep_sedp","mes");if(!SPER.some(p=>p[0]===SEDP))SEDP="mes";
 /* v50 · Crear una sede es escribir su nombre: sus zonas se copian de la primera y se crean solas («Cocina · Centro»).
    Antes había que darlas de alta una a una en Ajustes y repartirlas aquí con casillas */
 function sedesEdit(){if(!xsCanEdit()){toast("Solo un responsable puede cambiar las sedes");return}xsLoad();
+ /* v53 · el Esencial es de una sede: no se crean más, y las que ya hubiera siguen */
+ const una=plnFalta("sed");if(una&&!XS.sedes.length){pilNo("sed");return}
  const corta=z=>{const i=z.lastIndexOf(" · ");return i>0?z.slice(0,i):z},alta=!XS.sedes.length,MAX=60;
  let W=JSON.parse(JSON.stringify(XS.sedes)).map(s=>Object.assign(s,{nz:[]}));
  const otra=()=>W.push({id:xid(),n:"",p:0,c:"",z:[],nz:W[0]?[...new Set([...W[0].z.map(corta),...W[0].nz])]:ZONAS.map(corta),ab:false});
  if(alta){W=[{id:xid(),n:"",p:0,c:"",z:ZONAS.slice(),nz:[]}];for(let i=Math.max(2,Math.min(30,+BIZ.nsed||2));i>1;i--)otra()}
  const d=xDlg(alta?"Vuestras sedes":"Sedes",`<p class="hint">Escribe el nombre de cada una. La app crea sus zonas, su enlace y su QR: su equipo anota solo en su sede y tú las comparas.</p><div id="sdl"></div>
-  <button type="button" class="btn ghost" id="sdadd">Añadir sede</button><p class="cpdw" id="sdpl" role="status" hidden></p><div class="sdfin"><p class="err" id="sderr" role="alert"></p><button type="button" class="btn" id="sdok">${alta?"Crear las sedes":"Guardar sedes"}</button></div>`,{wide:true});
+  <button type="button" class="btn ghost" id="sdadd"${una?" hidden":""}>Añadir sede</button><p class="cpdw" id="sdpl" role="status" hidden></p><div class="sdfin"><p class="err" id="sderr" role="alert"></p><button type="button" class="btn" id="sdok">${alta?"Crear las sedes":"Guardar sedes"}</button></div>`,{wide:true});
  const sinS=()=>ZONAS.filter(z=>!W.some(s=>s.z.includes(z)));
  const draw=()=>{const F=sinS();$("#sdl").innerHTML=W.map((s,i)=>`<fieldset class="sdc" data-i="${i}"><legend class="vh">Sede ${i+1}</legend>
    <div class="sdf"><div class="field"><label for="sdn${i}">Nombre</label><input id="sdn${i}" data-k="n" value="${esc(s.n)}" maxlength="40" autocomplete="off" placeholder="${["Ejemplo: Centro","Ejemplo: Estación","Ejemplo: Puerto","Ejemplo: Norte"][i%4]}"></div>
@@ -110,7 +113,7 @@ function sedesEdit(){if(!xsCanEdit()){toast("Solo un responsable puede cambiar l
    ${W.length>1?`<button type="button" class="lnk sddel" aria-label="Quitar la sede ${esc(s.n||String(i+1))}">Quitar</button>`:""}</div></fieldset>`).join("")+
   (F.length&&!alta?`<div class="sdsin"><p class="lb">Zonas sin sede</p>${F.map((z,k)=>`<div class="field"><label for="sdw${k}">${esc(z)}</label><select id="sdw${k}" data-zs="${esc(z)}"><option value="">Sin sede</option>${W.map((s,i)=>s.n?`<option value="${i}">${esc(s.n)}</option>`:"").join("")}</select></div>`).join("")}</div>`:"");
   const pl=PLANES[planGet().id]||PLANES.piloto,n=W.length,p=$("#sdpl"),mas=n>5?"Corporativo":"Empresa";p.hidden=!pl.sedes||n<=pl.sedes;
-  if(!p.hidden)p.innerHTML=`<span>${pl.sedes===1?"Vuestro plan incluye 1 sede.":`Vuestro plan incluye ${pl.sedes} sedes.`}</span> <span>Podéis dejarlas listas ya; para seguir con todas os toca el plan</span> <b>${mas}</b>.`};
+  if(!p.hidden)p.innerHTML=`<span>${pl.sedes===1?"Vuestro plan incluye 1 sede.":`Vuestro plan incluye ${pl.sedes} sedes.`}</span> <span>${una?"Seguís anotando en las que ya tenéis; para compararlas o añadir otra os toca el plan":"Podéis dejarlas listas ya; para seguir con todas os toca el plan"}</span> <b>${mas}</b>.`};
  const read=()=>$$("#sdl .sdc").forEach(f=>{const s=W[+f.dataset.i];f.querySelectorAll("[data-k]").forEach(i=>{s[i.dataset.k]=i.dataset.k==="p"?Math.max(0,parseInt(i.value)||0):i.value.replace(/\s*·\s*/g," ").trim()});s.ab=f.querySelector("details").open});
  d.addEventListener("change",e=>{const c=e.target.closest("[data-zs]");if(!c||c.value==="")return;read();W[+c.value].z.push(c.dataset.zs);W[+c.value].ab=true;draw()});
  const zona=f=>{const i=+f.dataset.i,t=$("#sdz"+i),v=t.value.replace(/\s*·\s*/g," ").trim();if(!v){t.focus();return}read();const s=W[i];s.ab=true;if(![...s.z.map(corta),...s.nz].some(z=>norm(z)===norm(v)))s.nz.push(v);draw();$("#sdz"+i).focus()};

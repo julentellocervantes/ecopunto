@@ -17,7 +17,7 @@ const DIR_BIZ0={gest:0,cuota:79,sepm:80};
 function dirBiz(){return Object.assign({},DIR_BIZ0,{gest:+BIZ.gest||0,cuota:BIZ.cuota===undefined?DIR_BIZ0.cuota:+BIZ.cuota||0,sepm:+BIZ.sepm>0&&+BIZ.sepm<=100?+BIZ.sepm:DIR_BIZ0.sepm})}
 const DIRP=[["mes","Este mes"],["pmes","Mes anterior"],["tri","Este trimestre"],["ytd","Este año"],["12m","Últimos 12 meses"]];
 /* v48 · «Todo el piloto»: solo mientras el plan es el piloto. Al terminar, se queda en sus 30 días */
-const dirPil=()=>{try{const p=planGet();return p.id==="piloto"?planPiloto(p):null}catch(e){return null}};
+const dirPil=()=>{try{const p=planGet();return p.id==="piloto"&&p.src!=="cancelado"?planPiloto(p):null}catch(e){return null}};
 const dirOpc=()=>dirPil()?[["pil","Todo el piloto"]].concat(DIRP):DIRP;
 /* Ventana [a,b) del periodo y la del periodo anterior comparable (mismos días) */
 function dirWin(p,now){now=now||new Date();const y=now.getFullYear(),m=now.getMonth(),t=now.getTime(),M=(yy,mm)=>new Date(yy,mm,1).getTime();

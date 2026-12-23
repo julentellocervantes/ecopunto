@@ -43,14 +43,14 @@ function gesInit(){if(!$("#gform")||$("#gform").dataset.ok)return;$("#gform").da
   if(!f||!(kg>0)||!g){e.textContent="Pon la fecha, los kilos y el nombre del gestor.";return}e.textContent="";
   GES.unshift({id:"g"+Date.now(),f,t:$("#gt").value,kg,g:g.slice(0,80),n:$("#gn").value.trim().slice(0,40),o:$("#go").value.trim().slice(0,120)});S.set("ep_gg",g);S.set("ep_ges",GES);
   $("#gk").value="";$("#gn").value="";$("#go").value="";fx($("#gadd"));toast("✓ Entrega registrada");gesRender()};
- $("#gg").value=S.get("ep_gg","");
+ if(!$("#gg").value)$("#gg").value=S.get("ep_gg","");/* al arrancar, esto llega un momento después de verse el formulario: no pisa lo ya escrito */
  $("#gcsv").onclick=()=>{const rows=[["Fecha","Residuo","Kg","Gestor","Documento","Observaciones"]].concat(GES.map(x=>[x.f,T[x.t]?T[x.t].n:x.t,String(x.kg).replace(".",","),x.g,x.n,x.o]));
   const csv="﻿"+rows.map(r=>r.map(csvQ).join(";")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="entregas-gestor.csv";a.click()};
  ["bpers","btasa","breu"].forEach(id=>{const el=$("#"+id),k={bpers:"pers",btasa:"tasa",breu:"reu"}[id];el.value=BIZ[k]||"";el.onchange=()=>{const v=parseFloat(el.value.replace(",","."));BIZ[k]=v>=0?v:BIZ0[k];S.set("ep_biz",BIZ);home();bizRender()}})}
 /* v50 · Las entregas más recientes primero, y solo unas pocas a la vista: con un año de datos la lista ocupaba nueve pantallas */
 let GESV=false;const gesN=()=>innerWidth>=900?14:8;
 function gesRender(){gesInit();const l=$("#gl");if(!l)return;const tot={};GES.forEach(x=>tot[x.t]=(tot[x.t]||0)+x.kg);const GO=GES.slice().sort((a,b)=>String(b.f).localeCompare(String(a.f)));
- l.innerHTML=GO.slice(0,GESV?1e6:gesN()).map(x=>`<div class="rec"><span aria-hidden="true">${T[x.t]?T[x.t].e:"🗑️"}</span><span>${esc(T[x.t]?T[x.t].n:x.t)}<small>${new Date(x.f).toLocaleDateString("es-ES")} · ${esc(x.g)}${x.n?" · doc. "+esc(x.n):""}${x.s&&sdNom(x.s)?" · "+esc(sdNom(x.s)):""}</small></span><b>${fmt(x.kg)} kg</b><button type="button" class="x" data-gid="${esc(x.id)}" aria-label="Borrar entrega: ${esc(T[x.t]?T[x.t].n:x.t)}, ${fmt(x.kg)} kg">×</button></div>`).join("")||'<p class="empty">Aún no hay entregas. Registra aquí cada retirada de un gestor autorizado (RAEE, tóner, pilas, químicos…) con su documento.</p>';
+ l.innerHTML=GO.slice(0,GESV?1e6:gesN()).map(x=>`<div class="rec"><span aria-hidden="true">${T[x.t]?T[x.t].e:"🗑️"}</span><span>${esc(T[x.t]?T[x.t].n:x.t)}<small>${new Date(x.f).toLocaleDateString("es-ES")} · ${esc(x.g)}${x.n?" · doc. "+esc(x.n):""}${x.s&&sdNom(x.s)?" · "+esc(sdNom(x.s)):""}</small></span><b>${fmt(x.kg)} kg</b><button type="button" class="x" data-gid="${esc(x.id)}" aria-label="Borrar entrega: ${esc(T[x.t]?T[x.t].n:x.t)}, ${fmt(x.kg)} kg">×</button></div>`).join("")||`<p class="empty">${planVer()?"No hay entregas anotadas.":"Aún no hay entregas. Registra aquí cada retirada de un gestor autorizado (RAEE, tóner, pilas, químicos…) con su documento."}</p>`;
  if(GO.length>gesN()){l.insertAdjacentHTML("beforeend",`<button type="button" class="btn ghost" id="glm">${GESV?"Ver solo las últimas":`Ver todas las entregas (${GO.length})`}</button>`);
   $("#glm").onclick=()=>{GESV=!GESV;gesRender();try{tbSoon(30)}catch(e){}const b=$("#glm");if(b)b.focus({preventScroll:GESV})}}
  $$("#gl [data-gid]").forEach(b=>b.onclick=async()=>{if(!(await askPin("Escribe el PIN para borrar la entrega.")))return;const x=GES.find(g=>g.id===b.dataset.gid);if(!x)return;GES=GES.filter(g=>g!==x);S.set("ep_ges",GES);gesRender();
@@ -203,8 +203,8 @@ const LOGO=`<svg class="bm lgm" viewBox="0 0 48 48" aria-hidden="true"><rect cla
 /* Modo pantalla para la tele */
 function kioClock(){if(!KIO)return;const n=new Date(),t=KIO.querySelector(".kclock time");if(t)t.textContent=n.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}
 function kioRender(){if(!KIO)return;const s=stats(),n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),mr=recs.filter(r=>r.ts>=M0);
- /* Sin departamentos no hay liga: se enseña de qué es lo recogido, con el color de cada contenedor */
- const sg=sinGrupos(),P={},ML=n.toLocaleDateString("es-ES",{month:"long"});if(sg)mr.forEach(r=>P[r.tipo]=(P[r.tipo]||0)+r.kg);
+ /* Sin departamentos, o con un plan que no trae la liga, no la hay: se enseña de qué es lo recogido, con el color de cada contenedor */
+ const sg=sinGrupos()||plnFalta(6),P={},ML=n.toLocaleDateString("es-ES",{month:"long"});if(sg)mr.forEach(r=>P[r.tipo]=(P[r.tipo]||0)+r.kg);
  const e=(sg?Object.entries(P).sort((a,b)=>b[1]-a[1]):ligaDe(mr)).slice(0,10),mx=e.length?e[0][1]:1,pr=Math.min(1,s.mes/goal),ids=TON.length?TON:Object.keys(T),t=T[ids[(Math.floor(Date.now()/DAY)+TIPI)%ids.length]],nm=(cloud()?ORG.name:CFG.nombre)||"EcoPunto";
  const td=qToday(),mm=(()=>{let m=monthly(6);while(m.length>2&&!m[0].n)m=m.slice(1);return m})(),mmx=Math.max(1,...mm.map(x=>x.kg)),last=recs.slice(0,12),first=!KIO.dataset.r,R=54,C=2*Math.PI*R,qr=cloud()?(()=>{try{return qrSVG(invUrl(),"M")}catch(x){return""}})():"";
  KIO.dataset.r=1;KIO.classList.toggle("kfirst",first);KIO.classList.toggle("kwq",!!qr);

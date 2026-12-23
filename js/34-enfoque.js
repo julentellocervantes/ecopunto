@@ -82,7 +82,7 @@ function arrReal(){return recs.filter(r=>String(r.id)[0]!=="s")}
 const arrDias=()=>new Set(arrReal().map(r=>isoD(r.ts))).size;
 function arrPasos(){const nube=typeof cloud==="function"&&cloud();return[
  {k:"rec",t:"Anotad la primera recogida",d:"Elegid el tipo, escribid los kilos y guardad.",ok:arrReal().length>0,go:()=>{const w=$('#wg>.w[data-w="quick"]');if(w){w.scrollIntoView({block:"center",behavior:"smooth"});const i=w.querySelector(".qkg");if(i)setTimeout(()=>i.focus({preventScroll:true}),350)}else tab(1)}},
- ...(+BIZ.nsed>1&&(!nube||ORG.is_admin)?[{k:"sed",t:"Cread vuestras sedes",d:"Cada una con sus zonas, su enlace y su QR.",ok:XS.sedes.length>1,go:()=>sedesEdit()}]:[]),
+ ...(+BIZ.nsed>1&&(!nube||ORG.is_admin)&&!plnFalta("sed")?[{k:"sed",t:"Cread vuestras sedes",d:"Cada una con sus zonas, su enlace y su QR.",ok:XS.sedes.length>1,go:()=>sedesEdit()}]:[]),
  /* En un comercio de pocas personas lo que cuesta es acordarse cada día: su segundo paso es el cierre del día, no los QR */
  ...(sinGrupos()?[{k:"cie",t:"Cerrad el día con un toque",d:arrDias()<CD_MIN?`Con ${CD_MIN} días anotados, la app os propone lo de siempre y solo confirmáis.`:"La app os propone lo de siempre: revisadlo y confirmad.",ok:Object.keys(S.get("ep_cdia",null)||{}).length>0,go:()=>{tab(0);const w=$('#wg>.w[data-w="'+(arrDias()<CD_MIN?"quick":"dia")+'"]');if(w)w.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"})}}]:[
  {k:"qr",t:"Dad de alta los contenedores e imprimid sus QR",d:"Escaneando el QR se anota en dos toques.",ok:CFG.bins&&CFG.bins.length>0,go:()=>{if(typeof openCfg==="function"){openCfg();setTimeout(()=>{const l=$("#cfbl");if(l)l.scrollIntoView({block:"center"})},350)}}}]),
@@ -114,7 +114,7 @@ try{arrRender()}catch(e){}
 {let obPrev=null;const o0=openOnb;openOnb=function(){obPrev=document.activeElement;return o0.apply(this,arguments)};
  const back=()=>{let p=obPrev;obPrev=null;if(!p)return;
   /* «Primeros pasos» se vuelve a pintar al cerrar: se busca el mismo paso en la lista nueva */
-  const k=p.dataset&&p.dataset.a;setTimeout(()=>{if(!p.isConnected&&k!=null)p=document.querySelector('#arr [data-a="'+k+'"]');if(p&&p.isConnected&&typeof p.focus==="function")p.focus({preventScroll:true})},30)};
+  const k=p.dataset&&p.dataset.a;setTimeout(()=>{if(ventana())return;/* ya se ha abierto otra */if(!p.isConnected&&k!=null)p=document.querySelector('#arr [data-a="'+k+'"]');if(p&&p.isConnected&&typeof p.focus==="function")p.focus({preventScroll:true})},30)};
  document.addEventListener("keydown",e=>{const o=$("#onb");if(e.key!=="Escape"||!o||o.hidden)return;
   if(document.querySelector(".sheet.on,#sheet.on,[role=dialog]:not([hidden]):not(#onb) [aria-modal]"))return;e.preventDefault();o.hidden=true;try{arrRender()}catch(x){}back()});
  const x=$("#obx");if(x)x.addEventListener("click",back)}

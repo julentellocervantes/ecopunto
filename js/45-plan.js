@@ -39,18 +39,28 @@ const PLAN_COL={piloto:1,esencial:2,empresa:3,corporativo:4};
 const PLAN_WEB="web/index.html";
 
 function planFirme(p){return p.src==="pago"&&typeof cloud==="function"&&cloud()}
-function planGet(){const g=S.get("ep_plan",null),p=g&&PLANES[g.id]?g:null;
- if(p&&(p.id==="piloto"||planFirme(p)))return p;
+/* v53 · El mes gratis empieza con lo primero que se anota, no el día en que se abre la app. «r» dice que ya ha empezado y dónde: en este
+   dispositivo (1) o en una organización (su código), porque quien sale de ella no se lleva su mes */
+const planAlgo=()=>recs.some(r=>String(r.id)[0]!=="s")||GES.length>0||INV.length>0;
+function planGet(){const g=S.get("ep_plan",null),en=typeof cloud==="function"&&cloud()?ORG.code:1,ajeno=g&&g.id==="piloto"&&(g.src?en===1:!!g.r&&g.r!==1&&g.r!==en),p=g&&PLANES[g.id]&&!ajeno?g:null;
+ if(p&&planFirme(p))return p;
+ if(p&&p.id==="piloto"){if(p.src||p.r)return p;
+  const n=planAlgo()?Object.assign({},p,{r:en}):p.ini===isoD()?p:{id:"piloto",ini:isoD()};if(n!==p)S.set("ep_plan",n);return n}
  const R=recs.filter(r=>String(r.id)[0]!=="s");
  /* con los datos de ejemplo se enseña el plan Empresa, sin guardarlo */if(!p&&R.length<recs.length)return{id:"empresa",ini:isoD(new Date())};
  /* el piloto empezó con la primera recogida, o el día en que se marcó otro plan a mano, si fue antes */
  const t=p&&!p.src?new Date(p.ini+"T12:00:00").getTime():0,n={id:"piloto",ini:isoD(new Date(R.reduce((a,r)=>Math.min(a,+r.ts||a),t>0?Math.min(t,Date.now()):Date.now())))};
- S.set("ep_plan",n);return n}
+ if(planAlgo())n.r=en;S.set("ep_plan",n);return n}
 function planPuede(){return !(typeof cloud==="function"&&cloud())||!!(typeof ORG!=="undefined"&&ORG&&ORG.is_admin)}
 /* Días del piloto: cuántos van, cuántos quedan y cuándo termina */
 function planPiloto(p){p=p||planGet();const a=new Date(p.ini+"T00:00:00"),hoy=new Date();hoy.setHours(0,0,0,0);
  const fin=new Date(a);fin.setDate(fin.getDate()+PLAN_PIL_DIAS);const van=Math.max(0,Math.round((hoy-a)/864e5)),quedan=Math.max(0,Math.round((fin-hoy)/864e5));
  return{fin,van:Math.min(van,PLAN_PIL_DIAS),quedan,acabado:quedan<=0}}
+/* v53 · Sin plan no se anota: al acabar el mes gratis, o el plan contratado, todo se sigue viendo y descargando. Con un plan ya pedido
+   se anota mientras llega la respuesta. En una organización compartida lo tiene que haber dicho el servidor: si aún no ha contestado,
+   no se cierra nada. Lo que se ve entonces está en js/73-limites.js */
+function planVer(){const p=planGet();if(p.id!=="piloto"||!planPiloto(p).acabado||decPedido()||cloud()&&!ORG.acc&&!S.get("ep_acc_"+ORG.code,null))return"";
+ return p.src==="cancelado"?"cancelado":"fin"}
 function planFecha(d){return d.toLocaleDateString("es-ES",{day:"numeric",month:"long"})}
 function planPrecio(pl){return pl.p===null?"A medida":pl.p===0?"0 €":pl.p+" €/mes"}
 /* Uso frente a los límites del plan */
@@ -58,7 +68,7 @@ function planUso(){let sedes=1;try{xsLoad();sedes=Math.max(1,XS.sedes.length)}ca
 function planAvisos(id){const pl=PLANES[id],u=planUso(),A=[];
  if(pl.sedes&&u.sedes>pl.sedes)A.push(`Tenéis ${u.sedes} sedes y vuestro plan incluye ${pl.sedes}.`);
  if(pl.pers&&u.pers>pl.pers)A.push(`Sois ${u.pers} personas y vuestro plan llega hasta ${pl.pers}.`);
- if(id==="piloto"&&planPiloto().acabado)A.push("El piloto gratuito ha terminado: elegid el plan que encaje para seguir con todo.");
+ if(id==="piloto"&&planPiloto().acabado)A.push("El piloto gratuito ha terminado: elegid un plan para seguir anotando.");
  return A}
 /* Plan recomendado según el uso: el más barato que cubre sedes y personas */
 function planSugerido(){const u=planUso();if(u.sedes>5)return"corporativo";if(u.sedes>1||u.pers>100)return"empresa";return"esencial"}
@@ -93,7 +103,7 @@ function planAbre(re){const p=planGet(),pl=PLANES[p.id],col=PLAN_COL[p.id],av=pl
  <details class="plya"${pil?"":" open"}><summary>Ya incluido en vuestro plan</summary><ul class="plinc">${inc.map(r=>`<li>${esc(r[0])}</li>`).join("")}</ul></details>
  <div class="plbtns"><a class="btn ghost" href="${PLAN_WEB}#planes" target="_blank" rel="noopener">Comparar todos los planes</a><a class="btn ghost" href="${PLAN_WEB}#contacto" target="_blank" rel="noopener">${p.id==="piloto"?"Hablar con nosotros":"Cambiar de plan o pedir factura"}</a></div>
  ${planYa(p)}
- <p class="foot">Precios sin IVA, por organización. El piloto trae lo principal y el resto se activa al contratar. En los planes de pago no se corta nada: si algo no entra, os lo decimos aquí.</p>`;
+ <p class="foot">Precios sin IVA, por organización. Lo que no entra en vuestro plan se activa al cambiar a uno mayor, y todo lo anotado se conserva.</p>`;
  if(re){const d=$("#pldlg");if(!d)return;const o=d.querySelector(".plcfg"),ab=o&&o.open;d.querySelector(".plcuerpo").innerHTML=html;const n=d.querySelector(".plcfg");if(n&&ab)n.open=true;planBotones();return}
  xDlg("Tu plan",`<div class="plcuerpo">${html}</div>`,{wide:false});const d=$(".xdlg:last-of-type");if(d)d.id="pldlg";planBotones()}
 /* Dónde se activa lo que ya se ha contratado: en la cuenta de la organización */
@@ -123,10 +133,12 @@ const PLAN_BEN={
 /* Gancho de arriba: cómo va el piloto, con sus 30 días a la vista, o por qué subir de plan */
 function planGancho(p){if(p.src==="pago"&&p.id!=="esencial")return"";let t="",d="";
  if(p.id==="piloto"){const k=planPiloto(p),van=Math.min(PLAN_PIL_DIAS,k.van+1);
+  /* un plan de pago que se cancela no es un piloto: ni sus 30 días ni su fecha */
+  if(p.src==="cancelado")return`<div class="plup plpil fin"><div><p class="plupt">Vuestro plan ha terminado</p><p class="plupd">Todo lo anotado sigue aquí: podéis verlo y descargarlo. Para seguir anotando, elegid un plan.</p></div>${decTienes()?'<button type="button" class="btn" id="plinf">Informe para renovar (PDF)</button>':""}</div>`;
   return`<div class="plup plpil${k.acabado?" fin":""}"><div><p class="plupt">${k.acabado?"Vuestro piloto ha terminado":k.quedan<=1?"Último día de piloto":`Os quedan ${k.quedan} días de piloto`}</p>
   <span class="pldias" aria-hidden="true">${Array.from({length:PLAN_PIL_DIAS},(_,i)=>`<i${i<van||k.acabado?' class="on"':""}></i>`).join("")}</span>
   ${k.acabado?`<p class="plest fin">Terminó el ${esc(planFecha(k.fin))}.</p>`:`<p class="plest"><span>Día ${van} de ${PLAN_PIL_DIAS}</span> · <span>termina el ${esc(planFecha(k.fin))}</span></p>`}
-  <p class="plupd">${k.acabado?"Todo lo que habéis anotado sigue guardado. Elegid un plan y recuperáis todo al momento.":"Lo que anotéis se queda con vosotros: al contratar seguís donde estabais."}</p></div>${typeof decTienes==="function"&&decTienes()?'<button type="button" class="btn" id="plinf">Informe del piloto (PDF)</button>':""}</div>`}
+  <p class="plupd">${k.acabado?"Todo lo anotado sigue aquí: podéis verlo y descargarlo. Para seguir anotando, elegid un plan.":"Lo que anotéis se queda con vosotros: al contratar seguís donde estabais."}</p></div>${typeof decTienes==="function"&&decTienes()?'<button type="button" class="btn" id="plinf">Informe del piloto (PDF)</button>':""}</div>`}
  else if(p.id==="esencial"){t=`Pasad a Empresa por ${PLANES.empresa.p-PLANES.esencial.p} € más al mes`;d="El informe ESG del año sale solo, con hasta 5 sedes comparadas, y descargáis la carpeta de auditoría."}
  else return"";
  return`<div class="plup"><div><p class="plupt">${esc(t)}</p><p class="plupd">${esc(d)}</p></div><button type="button" class="btn" id="plupcta">Ver planes y precios</button></div>`}

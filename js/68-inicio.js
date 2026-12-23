@@ -45,7 +45,7 @@ function iniTit(){const h=$("#h0");if(!h)return;let s=$("#h0s");
  if(!s){s=document.createElement("p");s.id="h0s";s.className="h0s";h.after(s)}
  /* el nombre de la organización ya está en la cabecera (y de fondo) */
  const g=$("#hg"),i=g?g.textContent.lastIndexOf(" · "):-1;if(i>0)g.textContent=g.textContent.slice(i+3);
- const t=qToday(),cer=cierra(Date.now(),diasAb()),tit=!recs.length?"Todo listo para empezar":t.n?`Hoy: ${fmt(t.kg)} kg`:cer?"Hoy cerráis":"Hoy, aún sin anotar";
+ const t=qToday(),cer=cierra(Date.now(),diasAb()),tit=!recs.length?"Todo listo para empezar":t.n?`Hoy: ${fmt(t.kg)} kg`:planVer()?"Vuestro historial":cer?"Hoy cerráis":"Hoy, aún sin anotar";
  if(!iniSuyo()){const x=`<span class="vh">Inicio. </span><span>${tit}</span>`;if(h.dataset.t!==x){h.dataset.t=x;h.innerHTML=x}}
  else delete h.dataset.t;
  const D=iniHoy(t),y=D.map(x=>`<span>${x}</span>`).join(" ");s.hidden=!y;if(s.dataset.t!==y){s.dataset.t=y;s.innerHTML=y}}

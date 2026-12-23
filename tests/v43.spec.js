@@ -216,7 +216,8 @@ test("web: los botones de pago con tarjeta solo salen con enlace de Stripe y sig
 test("«Tu plan» anima a subir: aviso del piloto, Empresa destacado con el ahorro anual y lo que se desbloquea", async ({ page }) => {
   const err = vigilar(page);
   await abrirEmpresa(page);
-  await page.evaluate(() => { S.set("ep_plan", { id: "piloto", ini: isoD(new Date(Date.now() - 20 * 864e5)) }); planAbre(); });
+  // desde la v53 el mes empieza con lo primero que se anota
+  await page.evaluate(() => { recs.push({ id: "r1", ts: Date.now() - 864e5, clase: "IT", zona: "Planta 1", tipo: "papel", kg: 5, reuse: false, est: false }); S.set("ep_plan", { id: "piloto", ini: isoD(new Date(Date.now() - 20 * 864e5)) }); planAbre(); });
   await expect(page.locator("#pldlg .plup")).toContainText("Os quedan 10 días de piloto");
   await expect(page.locator("#pgw .pgrec .pgnom")).toHaveText("Empresa");
   await expect(page.locator("#pgw .pgrec")).toContainText("ahorráis 158 €");

@@ -68,7 +68,7 @@ const cpFrase=C=>!C.falta.length?"Lista para enseñar.":C.falta.length===1?"Si m
 
 /* ---------- 1. La caja, en el sitio de «Cumplimiento» ---------- */
 {const h=$("#dircum"),b=h&&h.closest("#p4 .dash>*");if(b){b.classList.add("wide","cpbox");b.dataset.s="carp"}}
-const cpPil=()=>{try{return plnPil()&&plnFalta(9)}catch(e){return false}};
+const cpPil=()=>{try{return plnFalta(9)}catch(e){return false}};
 /* v51 · Dos cajas: la carpeta (qué falta y qué está listo, cada punto con su separador de color) y, al lado, lo que se hace
    con ella: descargarla, sus fechas y quién se lleva los residuos */
 const CP_COL={reg:"var(--azul)",ent:"var(--verde)",gst:"var(--marron)",tas:"var(--gris)",fra:"var(--amar)",pel:"var(--rojo)",rae:"var(--naran)",des:"var(--marron)"};
@@ -105,9 +105,6 @@ dirCumView=function(){const b=$("#dircum");if(!b)return;cpSolapa();const C=cpDat
 function cpLista(L){return`<ul class="cpf">${L.map(e=>`<li><time datetime="${isoD(e.d)}"><b>${e.d.getDate()}</b><span>${e.d.toLocaleDateString("es-ES",{month:"short"}).replace(".","")}</span></time><span>${Array.isArray(e.t)?`<span>${esc(e.t[0])}</span> <span>${esc(e.t[1])}</span>`:`<span>${esc(e.t)}</span>`}${e.rr?` <small>cada mes</small>`:""}</span></li>`).join("")}</ul>`}
 SPK.add("ep_carp");
 function cpIr(){cpAbre("carp")}
-/* En el piloto la carpeta se ve (lo que no entra es descargarla): sobra la línea de arriba y no se esconde la caja */
-{const b0=pilBloquea;pilBloquea=function(){const r=b0.apply(this,arguments),c=$("#dircum"),b=c&&c.closest("#p4 .dash>*");if(b)b.removeAttribute("data-plbloq");return r}}
-{const b0=plnBalance;plnBalance=function(){if(plnPil()&&["dir","carp"].includes($("#p4").dataset.v)){const n=$("#plnb");if(n)n.remove();return}return b0.apply(this,arguments)}}
 /* «Qué hacer ahora» (y el PDF para dirección): cuánto le falta a la carpeta, si no hay nada más urgente */
 {const a0=dirAcciones;dirAcciones=function(){const A=a0.apply(this,arguments);try{if(A.length<4&&recs.length){const n=cpData().falta.length;if(n)A.push([1,n===1?"A la carpeta de auditoría le falta 1 cosa.":`A la carpeta de auditoría le faltan ${n} cosas.`,"Ver la carpeta",cpIr,1])}}catch(e){}return A}}
 /* Orden de «Para dirección»: primero las cifras y la carpeta; el resto se coloca detrás sin huecos */

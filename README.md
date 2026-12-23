@@ -47,6 +47,19 @@ Cada publicación lleva su número: `node scripts/version.js 52.0.0` lo escribe 
 
 Big Shoulders Stencil y Atkinson Hyperlegible Next (SIL OFL 1.1), jsPDF (MIT), qrcode-generator de Kazuhiko Arase (MIT), jsQR (Apache 2.0, `vendor/LICENSE-jsQR.txt`), pictogramas del SGA de @ghs-hazard-pictograms/assets 2.1.0 (MIT, dentro de `js/etiqueta-rp.js`), supabase-js (MIT, `vendor/LICENSE-supabase-js.txt`), ZXing para JavaScript 0.23.0 (Apache 2.0, `vendor/LICENSE-zxing.txt`), pdf.js 6.5.438 (Apache 2.0, `vendor/pdfjs/LICENSE-pdfjs.txt`), three.js 0.187.0 (MIT, `vendor/LICENSE-three.txt`), Tesseract.js 7.0.0 y Tesseract.js-core 7.0.0 con el modelo de castellano de tessdata (Apache 2.0, `vendor/tesseract/`), que lee códigos de barras donde el navegador no trae lector propio (iPhone, Firefox). Datos de productos de Open Food Facts y sus bases hermanas (ODbL). La clasificación por foto descarga el modelo CLIP (transformers.js) la primera vez que se usa.
 
+## v53 · Cada plan, con lo suyo
+
+Hasta ahora el mes gratis terminaba y no cambiaba nada, y el Esencial abría todo lo de Empresa. Ahora la app hace lo que dice la tabla de planes.
+
+- **Al acabar el mes gratis, o un plan contratado**, la app se queda como archivo (`js/73-limites.js`): todo se ve y se descarga, se puede borrar y hacer copias, pero no se anota. Inicio, Anotar y Gestores dicen cómo seguir, y da igual si se llega desde un QR, un aviso o un archivo. Lo anotado sin cobertura antes de acabar se envía igual.
+- **El mes empieza con lo primero que se anota**, no el día en que se abre la app, y en una organización compartida es el mismo para todos (`planGet`, `js/45-plan.js`).
+- **Con un plan pedido se sigue anotando** 15 días, mientras llega la respuesta. Vale para todo el equipo, aunque lo pida una sola persona.
+- **Sin respuesta del servidor no se cierra nada**: quien paga no se queda sin anotar por un fallo de red.
+- **El Esencial no abre lo que es de Empresa** (`js/47-piloto.js`): ESG e informe anual, equipos, liga, retos, piloto automático, «Para dirección», panel de administración, descargar la carpeta y comparar o añadir sedes. En su sitio, una tarjeta dice qué es y cómo activarlo. En Inicio no hay tarjetas cerradas, y a quien solo anota no se le enseñan.
+- **Lo guardado no se esconde**: los equipos ya dados de alta se ven y se descargan, y en las sedes que hubiera se sigue anotando.
+
+El límite está en la app, no en el servidor. Qué incluye cada plan se cambia en `PLAN_INC` (`js/45-plan.js`) y en la tabla de `web/index.html`. Pruebas en `tests/v53.spec.js`. Todo lleva la versión 53.0.0.
+
 ## v52 · La web, en 3D
 
 La web de presentación (`web/`) cuenta con maquetas lo que antes contaba con dibujos planos, también en el móvil. Todo se modela en el código con la misma librería que ya usa el mapa de la app: ninguna imagen ni modelo externo.
