@@ -7,7 +7,7 @@
    En localhost no se envía nada: se guarda en window.EP_ERRS para las pruebas.
    ===================================================================== */
 (function(){
- var VER="53.0.0",URL0="https://dzznmsfskcuzsteofvnj.supabase.co",KEY0="sb_publishable_qRfbWDM6DjIav2M1Aa8QBQ_JHZQbzZK";
+ var VER="54.0.0",URL0="https://dzznmsfskcuzsteofvnj.supabase.co",KEY0="sb_publishable_qRfbWDM6DjIav2M1Aa8QBQ_JHZQbzZK";
  var sent={},count=0,MAX=10,LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
  window.EP_ERRS=[];window.EP_VER=VER;
  function ls(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
@@ -22,7 +22,7 @@
    page:location.pathname,ua:navigator.userAgent.slice(0,200),ver:VER};
   window.EP_ERRS.push(d);
   if(LOCAL||ls("ep_noerr"))return;
-  var c=ls("ep_sb")||{},u=c.url||URL0,k=c.key||KEY0;
+  var u=URL0,k=KEY0;
   try{fetch(u+"/rest/v1/rpc/ep_log_error",{method:"POST",keepalive:true,
    headers:{"Content-Type":"application/json",apikey:k,Authorization:"Bearer "+k},
    body:JSON.stringify({p_code:orgCode(),p_data:d})}).catch(function(){})}catch(e){}

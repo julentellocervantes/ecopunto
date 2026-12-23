@@ -4,9 +4,9 @@ Archivo del servidor: `ecopunto_supabase.sql` (tablas, permisos y funciones). Si
 
 ## Qué cambia
 
-- **Sin conexión configurada, la app funciona igual que antes**: los datos se guardan solo en ese dispositivo.
+- **Sin servidor no se entra en la app publicada** (v54): hace falta la cuenta o el código de una empresa.
 - **Organización**: puede ser un centro educativo, una empresa, una oficina u otro tipo. Cada una tiene su nombre, sus grupos (clases, departamentos, equipos...), sus zonas y su objetivo mensual. Todo se edita desde Ajustes.
-- **Código de organización** (6 letras, p. ej. `K7P3QX`): quien lo escribe en Ajustes ve y registra los datos de todos. Liga, gráficos, informe PDF y CSV pasan a ser de toda la organización.
+- **Código de organización** (8 letras, p. ej. `K7P3QXMD`): quien lo escribe en Ajustes ve y registra los datos de todos. Liga, gráficos, informe PDF y CSV pasan a ser de toda la organización.
 - **Responsables**: entran con email y contraseña. Son los únicos que pueden borrar registros, cambiar el objetivo y editar grupos y zonas. El resto solo necesita el código, sin cuenta.
 - **Sin conexión**: si falla internet, el registro se guarda en el dispositivo y se envía solo al volver.
 
@@ -15,8 +15,7 @@ Archivo del servidor: `ecopunto_supabase.sql` (tablas, permisos y funciones). Si
 1. En [supabase.com/dashboard](https://supabase.com/dashboard), crea un proyecto (plan Free, región Frankfurt `eu-central-1`). El plan gratis permite 2 proyectos activos.
 2. Abre **SQL Editor → New query**, pega todo `ecopunto_supabase.sql` y pulsa **Run**. Puedes volver a ejecutarlo sin problema.
 3. En **Project Settings → API** copia la **URL del proyecto** y la **clave publishable** (`sb_publishable_...`, o la `anon` antigua). Nunca uses la `service_role` / `secret`.
-4. Opción A: abre la app con `?servidor=1` al final de la dirección, ve a **Ajustes → Organización → Conexión con el servidor**, pega las dos cosas y pulsa Guardar. Hay que hacerlo una vez en cada dispositivo.
-   Opción B (mejor para repartirla): edita `index.html`, busca `const SB_URL="",SB_KEY="";` y pon ahí los dos valores. Así nadie tiene que configurarlo.
+4. Pon los dos valores en `SB_URL` y `SB_KEY` (`js/01-base.js`). Desde la v54 no se puede cambiar de servidor desde la app: otro servidor podría decir que hay un plan que no hay.
 5. En **Ajustes → Responsables**, pulsa **Crear cuenta** con tu email. Supabase envía un correo de confirmación por defecto; confírmalo y pulsa **Entrar**.
 6. Rellena "Crear una organización nueva": elige el tipo (centro, empresa, oficina), el nombre, los grupos y las zonas, y pulsa **Crear organización**. Te da dos códigos:
    - **Código para todos**: compártelo con el alumnado o la plantilla.

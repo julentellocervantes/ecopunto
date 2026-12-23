@@ -35,7 +35,7 @@ Mientras estén vacíos, o si son de prueba (`https://buy.stripe.com/test_…`),
 
 ## Cómo se asocia el pago a la organización
 
-Desde la app, el enlace lleva `?client_reference_id=CÓDIGO` (el código de 6 letras de la organización). El webhook busca la organización por ese código y guarda el id de la suscripción; las renovaciones, impagos y cancelaciones llegan después con ese id.
+Desde la app, el enlace lleva `?client_reference_id=CÓDIGO` (el código de 8 letras de la organización). El webhook busca la organización por ese código y guarda el id de la suscripción; las renovaciones, impagos y cancelaciones llegan después con ese id.
 
 Si alguien paga desde la web (sin código), el pago llega a Stripe sin organización: la función lo deja anotado en su registro y responde bien a Stripe. Asócialo a mano en el SQL Editor:
 
@@ -47,7 +47,7 @@ select public.ep_billing_set('CODIGO', 'sub_…', 'cus_…', 'empresa', 'active'
 
 Un plan de pago solo vale si consta en la cuenta de la organización. Cuando llegue el dinero:
 
-1. Busca el código de 6 letras en el correo de la petición («Contratar desde la app»). Si dice «Aún sin cuenta en la app», pídeles que la creen («Tu plan» › **Crear la cuenta**) y que te digan su código.
+1. Busca el código de 8 letras en el correo de la petición («Contratar desde la app»). Si dice «Aún sin cuenta en la app», pídeles que la creen («Tu plan» › **Crear la cuenta**) y que te digan su código.
 2. En Supabase → SQL Editor:
 
 ```sql

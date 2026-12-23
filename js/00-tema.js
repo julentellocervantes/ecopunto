@@ -1,0 +1,6 @@
+/* v54 · Política de contenido: aquí solo se ejecuta el código de estos archivos, nunca el que venga escrito dentro de un dato.
+   La pone este archivo, el primero que se carga, y no el HTML: con la etiqueta escrita en la página, Chrome deja de adelantar la descarga
+   de los demás y la primera visita pasaba de 1,7 a 8 segundos (con 50 ms de espera por archivo) */
+(function(){var m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";m.content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/; worker-src 'self' blob:; connect-src 'self' https: data: blob:; img-src 'self' https: data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'";document.head.appendChild(m)})();
+/* El tema, antes de pintar nada */
+(function(){try{var c=JSON.parse(localStorage.getItem("ep_space")||"null"),k=(!c||c==="main")?"ep_th":c+":ep_th",t=JSON.parse(localStorage.getItem(k)||"null");if(t==="medianoche")t="noche";if(!t||!/^(clarita|noche|bosque|oceano|atardecer|lavanda|lima|contraste)$/.test(t))t="clarita";var h=document.documentElement;h.setAttribute("data-th",t);if(!/^(noche|lima)$/.test(t))h.setAttribute("data-theme","light")}catch(e){}})();

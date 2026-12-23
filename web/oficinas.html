@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script src="politica.js?v=54.0.0"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Residuos en oficinas: ISO 14001, equipos y memoria anual · EcoPunto</title>
 <meta name="description" content="Papel, tóner, ordenadores con datos y los indicadores de la memoria anual. Cómo medir los residuos de una oficina sin perseguir a nadie.">
@@ -17,7 +18,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Qué indicadores salen?","acceptedAnswer":{"@type":"Answer","text":"Los de GRI 306: residuos generados, no destinados a eliminación y destinados a eliminación, por tipo y por sede. Hay además un informe con los de la norma europea ESRS E5-5."}},{"@type":"Question","name":"¿Qué hace falta para tirar un ordenador?","acceptedAnswer":{"@type":"Answer","text":"Que no lleve datos personales y que lo recoja un gestor de aparatos eléctricos. EcoPunto guarda el método de borrado, quién lo hizo y el certificado en PDF."}},{"@type":"Question","name":"¿Quién lo anota?","acceptedAnswer":{"@type":"Answer","text":"Quien vacía el contenedor, normalmente la limpieza. Tarda unos segundos y no necesita cuenta."}},{"@type":"Question","name":"¿Se puede ver por departamentos?","acceptedAnswer":{"@type":"Answer","text":"Sí. Cada recogida lleva su departamento, y hay una liga y retos para quien quiera animar a la gente."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"EcoPunto","item":"https://julentellocervantes.github.io/ecopunto/web/"},{"@type":"ListItem","position":2,"name":"Oficinas","item":"https://julentellocervantes.github.io/ecopunto/web/oficinas.html"}]}</script>
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="web.css?v=53.0.0">
+<link rel="stylesheet" href="web.css?v=54.0.0">
 </head>
 <body class="sector" style="--c:#5E6366;--t:#fff">
 <!-- Generada con «node scripts/sectores.js». No la edites a mano. -->
@@ -29,7 +30,7 @@
   <span>EcoPunto</span>
  </a>
  <nav aria-label="Secciones">
-  <a href="./#ley">Qué os pide la ley</a><a href="./#paso1">Cómo funciona</a><a href="./#planes">Precios</a><a href="./#preguntas">Preguntas</a><a href="../index.html?entrar=1" class="ent">Entrar</a><a href="../index.html?alta=1&amp;sec=oficina" class="cta" data-app>Empezar gratis</a>
+  <a href="./#ley">Qué os pide la ley</a><a href="./#paso1">Cómo funciona</a><a href="./#planes">Precios</a><a href="./#preguntas">Preguntas</a><a href="../index.html?entrar=1" class="ent">Entrar</a><a href="../index.html?alta=1&amp;sec=oficina" class="cta" data-app>Pedir el piloto</a>
  </nav>
 </header>
 
@@ -38,7 +39,7 @@
  <div class="sh-txt">
   <h1 id="h1">Los residuos de la oficina, listos para la memoria</h1>
   <p class="lead">El dato que falta cada diciembre: cuántos kilos, de qué y adónde han ido. EcoPunto lo recoge durante el año y lo entrega con los indicadores GRI 306, los equipos retirados y su borrado de datos.</p>
-  <div class="btns"><a class="btn pri" href="../index.html?alta=1&amp;sec=oficina" data-app>Empezar gratis</a><a class="btn alt" href="#ley">¿Qué os pide la ley?</a></div>
+  <div class="btns"><a class="btn pri" href="../index.html?alta=1&amp;sec=oficina" data-app>Pedir el piloto gratis</a><a class="btn alt" href="#ley">¿Qué os pide la ley?</a></div>
   <p class="sh-n">Un mes gratis y sin tarjeta. Después, desde 29 € al mes.</p>
  </div>
  <video class="sh-v" src="video/carpeta.mp4" poster="video/carpeta.jpg" width="1280" height="800" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: la carpeta de auditoría con lo que está listo y lo que falta; se añade la autorización del gestor y queda completa"></video>
@@ -80,7 +81,7 @@
     <p class="vh" id="lfv" role="status"></p>
     <div class="lfl" id="lfl"></div>
    </div>
-   <div class="lpie"><a class="btn pri" id="lfgo" href="../index.html?alta=1">Abrir esta carpeta gratis</a><button type="button" class="btn alt" id="lfcp">Copiar la lista</button>
+   <div class="lpie"><a class="btn pri" id="lfgo" href="../index.html?alta=1">Pedir el piloto con esta carpeta</a><button type="button" class="btn alt" id="lfcp">Copiar la lista</button>
     <p>Se abre con vuestras respuestas ya puestas, sin tarjeta ni registro. En el mes gratis veis qué falta; descargarla entra en el plan Empresa.</p></div>
   </div>
  </div>
@@ -115,7 +116,7 @@
 <section class="sfin" aria-labelledby="h-fin">
  <h2 id="h-fin">Un mes para comprobarlo</h2>
  <p>Empezáis hoy, con vuestros residuos y vuestro equipo. Al terminar tenéis un informe para decidir.</p>
- <div class="btns"><a class="btn pri" href="../index.html?alta=1&amp;sec=oficina" data-app>Empezar gratis</a><a class="btn alt" href="./#contacto">Pedir una presentación</a></div>
+ <div class="btns"><a class="btn pri" href="../index.html?alta=1&amp;sec=oficina" data-app>Pedir el piloto gratis</a><a class="btn alt" href="./#contacto">Pedir una presentación</a></div>
 </section>
 </main>
 
@@ -127,14 +128,14 @@
  </div>
  <nav aria-label="Por sector"><p>Por sector</p><a href="hoteles.html">Hoteles</a><a href="restaurantes.html">Restaurantes y bares</a><a href="comercios.html">Comercios</a><a href="oficinas.html">Oficinas</a><a href="industria.html">Talleres e industria</a><a href="consultoras.html">Consultoras y gestores</a></nav>
  <nav aria-label="Herramientas gratis"><p>Gratis</p><a href="codigos-ler.html">Buscador de códigos LER</a><a href="etiqueta-residuo-peligroso.html">Etiqueta de residuo peligroso</a><a href="./#ley">Qué os pide la ley</a></nav>
- <nav aria-label="EcoPunto"><p>EcoPunto</p><a href="../index.html">Abrir la app</a><a href="./#planes">Precios</a><a href="./#preguntas">Preguntas</a><a href="./#contacto">Contacto</a></nav>
+ <nav aria-label="EcoPunto"><p>EcoPunto</p><a href="../index.html?entrar=1">Entrar</a><a href="./#planes">Precios</a><a href="./#preguntas">Preguntas</a><a href="./#contacto">Contacto</a></nav>
  <nav aria-label="Legal"><p>Legal</p><a href="../legal/privacidad.html">Privacidad</a><a href="../legal/condiciones.html">Condiciones de uso</a><a href="../legal/encargo-tratamiento.html">Encargo de tratamiento (RGPD)</a><a href="../legal/accesibilidad.html">Accesibilidad</a></nav>
 </footer>
-<script src="../js/00-errores.js?v=53.0.0"></script>
-<script src="web.js?v=53.0.0"></script>
-<script src="ley.js?v=53.0.0"></script>
-<script src="../js/25a-maqueta3d.js?v=53.0.0"></script>
-<script src="piezas3d.js?v=53.0.0"></script>
-<script src="vitrinas.js?v=53.0.0"></script>
+<script src="../js/00-errores.js?v=54.0.0"></script>
+<script src="web.js?v=54.0.0"></script>
+<script src="ley.js?v=54.0.0"></script>
+<script src="../js/25a-maqueta3d.js?v=54.0.0"></script>
+<script src="piezas3d.js?v=54.0.0"></script>
+<script src="vitrinas.js?v=54.0.0"></script>
 </body>
 </html>

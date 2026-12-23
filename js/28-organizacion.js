@@ -37,7 +37,7 @@ function orOpen(){if(MV.o)mvClose(true);try{closeSpm()}catch(e){}
  <div class="orls">${L.map((x,i)=>{const s=spInfo(x),on=x.id===me.id;return `<button type="button" class="spr${on?" on":""}" data-sp="${esc(x.id)}" style="--c:${spCol(x)};--d:${i+T.length}"${on?' aria-current="true"':""}><span class="av">${av(x)}</span><span class="tx"><b>${esc(s.n)}</b><small>${esc(on?"Estás aquí":s.sub)}</small></span>${on?`<span class="ck">${xic("orok")}</span>`:xic("mvgo")}</button>`}).join("")}
  <button type="button" class="spa" id="ornew" style="--d:${L.length+T.length}"><span class="pl">${xic("orplus")}</span>Crear una organización</button>
  <button type="button" class="spa" id="orjo" style="--d:${L.length+T.length+1}" aria-expanded="false"><span class="pl">${xic("orhash")}</span>Unirme con un código</button>
- <div class="spj" id="spjf" hidden><input id="spjc" type="text" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Ejemplo: K7P3QX" aria-label="Código de la organización"><button type="button" class="btn" id="spjb">Unirme</button></div></div>
+ <div class="spj" id="spjf" hidden><input id="spjc" type="text" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Ejemplo: K7P3QXMD" aria-label="Código de la organización"><button type="button" class="btn" id="spjb">Unirme</button></div></div>
  </div></div>`;
  document.body.appendChild(o);MV.o=o;MV.back=document.activeElement;$("#app").inert=true;root.classList.add("mvon");
  $$(".brand").forEach(b=>b.setAttribute("aria-expanded","true"));

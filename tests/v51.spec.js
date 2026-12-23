@@ -23,7 +23,8 @@ const abrir = async (page, { cfg = TIENDA, R = rutina(20), extra = {} } = {}) =>
 };
 const hoy = page => page.evaluate(() => recs.filter(r => r.ts >= new Date(Date.now()).setHours(0, 0, 0, 0)).map(r => [r.tipo, r.kg, r.est]).sort());
 const cierre = page => page.locator('#wg>.w[data-w="dia"]');
-const ve = (page, v) => page.evaluate(v => ["carp", "ges", "inf", "esg"].includes(v) ? cpAbre(v) : (tab(3), setView(v)), v);
+// con el reloj parado, el tope de recolocaciones por segundo (TBN, js/24) no se vacía nunca: aquí se vacía a mano
+const ve = (page, v) => page.evaluate(v => (TBN = []) && ["carp", "ges", "inf", "esg"].includes(v) ? cpAbre(v) : (tab(3), setView(v)), v);
 
 /* ---------- Cierre del día ---------- */
 
@@ -101,11 +102,10 @@ test("sin nada anotado, cada pantalla dice lo suyo una vez y no enseña cajas va
 
 /* ---------- Bienvenida, ejemplos y alta ---------- */
 
-test("la bienvenida abre la app con un negocio como el vuestro", async ({ page }) => {
+test("los ejemplos abren la app con un negocio como el vuestro", async ({ page }) => {
   const err = vigilar(page);
   await page.addInitScript(() => { try { sessionStorage.setItem("ep_intro", "1"); } catch (e) {} });
-  await page.goto("/index.html"); await expect(page.locator("#wejs .ej")).toHaveCount(4);
-  await page.locator("#wejs .ej", { hasText: "Hotel" }).click();
+  await page.goto("/index.html"); await page.evaluate(() => startDemo("hotel"));
   await expect(page.locator("#demob")).toContainText("Un hotel con 45 personas. Los datos son inventados.");
   expect(await page.evaluate(() => ({ n: CFG.nombre, muchas: recs.length > 200, ids: recs.every(r => r.id[0] === "s"), carpeta: cpData().tot > 3 }))).toEqual({ n: "Hotel (demo)", muchas: true, ids: true, carpeta: true });
   await page.click("#demoot"); await page.locator('[role=dialog] .ej', { hasText: "Tienda" }).click();

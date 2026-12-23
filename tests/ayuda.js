@@ -54,6 +54,11 @@ const con3d = page => page.addInitScript(() => {
   WebGL2RenderingContext.prototype.getExtension = function (n) { return n === "WEBGL_debug_renderer_info" ? null : g.call(this, n); };
 });
 
+/** Los datos de la empresa que pide el alta. */
+async function datosAlta(page, { nif = "B12345674", nom = "Ana Ruiz", tel = "612 345 678" } = {}) {
+  await page.fill("#obnif", nif); await page.fill("#obnom", nom); await page.fill("#obtel", tel); await page.locator("#obok").check();
+}
+
 async function sinErrores(errores) { expect(errores, "Errores de JavaScript: " + errores.join(" | ")).toEqual([]); }
 
-module.exports = { vigilar, abrirEmpresa, abrirAjustes, cambiaPlan, con3d, sinErrores };
+module.exports = { vigilar, abrirEmpresa, abrirAjustes, cambiaPlan, con3d, datosAlta, sinErrores };

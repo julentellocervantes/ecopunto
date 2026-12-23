@@ -46,11 +46,18 @@ function eqPinta(){const b=$("#eqb");if(!b)return;const nA=EQL.filter(m=>m.role=
   <td><select data-u="${esc(m.user_id)}" aria-label="Papel de ${esc(m.email)}"${solo?" disabled":""}>${Object.entries(EQ_ROL).map(([k,[n]])=>`<option value="${k}"${k===m.role?" selected":""}>${esc(n)}</option>`).join("")}</select></td>
   <td>${f(m.since)}</td><td>${f(m.last_seen)}</td><td>${m.records||0}</td><td>${solo?"":`<button type="button" class="lnk eqfuera" data-u="${esc(m.user_id)}">Sacar del equipo</button>`}</td></tr>`}).join("")||`<tr><td colspan="6">Aún no ha entrado nadie con su cuenta.</td></tr>`}</tbody></table></div>
  <p class="hint">Para sumar a alguien: comparte el enlace o el QR de la organización (Ajustes → Invita a tu equipo). Cuando entre con su correo, aparece aquí como empleado.</p>
+ <p class="hint">Si alguien deja la empresa, sácalo del equipo y cambia el código: con el de ahora podría volver a entrar. Los demás tendrán que entrar con el nuevo, y los QR de los contenedores hay que imprimirlos otra vez.</p>
+ <button type="button" class="btn ghost" id="eqcod">Cambiar el código</button>
  <div class="field"><label for="eqan">Quién puede anotar recogidas</label><select id="eqan">${EQ_ANOTAR.map(([k,l])=>`<option value="${k}"${k===an?" selected":""}>${esc(l)}</option>`).join("")}</select></div>
- <p class="hint">«Solo quien entra con su cuenta» deja de aceptar recogidas anotadas solo con el código de 6 letras: cada recogida queda a nombre de alguien.</p>`;
+ <p class="hint">«Solo quien entra con su cuenta» deja de aceptar recogidas anotadas solo con el código: cada recogida queda a nombre de alguien.</p>`;
  $$("#eqb select[data-u]").forEach(s=>s.onchange=()=>eqSet(s.dataset.u,s.value));
  $$("#eqb .eqfuera").forEach(x=>x.onclick=()=>{const m=EQL.find(y=>y.user_id===x.dataset.u);if(!m)return;
   if(x.dataset.ok!=="1"){x.dataset.ok="1";x.textContent="¿Seguro? Toca otra vez";setTimeout(()=>{if(x.isConnected){x.dataset.ok="";x.textContent="Sacar del equipo"}},4000);return}eqSet(m.user_id,"fuera")});
+ /* v54 · el código nuevo, también sin el panel de administración */
+ $("#eqcod").onclick=async()=>{const b=$("#eqcod");if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="¿Seguro? Toca otra vez";setTimeout(()=>{if(b.isConnected){b.dataset.ok="";b.textContent="Cambiar el código"}},4000);return}
+  b.disabled=true;await flush();if(Q().some(q=>q.code===ORG.code)){toast("Hay recogidas sin enviar: prueba cuando haya conexión");b.disabled=false;return}
+  const v=ORG.code,{data,error}=await sb.rpc("ep_admin_rotate",{p_code:v,p_which:"code"});if(error){toast(errMsg(error));b.disabled=false;return}
+  S.set("ep_upl_"+data.code,S.get("ep_upl_"+v,0));S.set("ep_orgc_"+data.code,Object.assign({},data,{admin_code:null}));S.set("ep_org",data.code);try{sessionStorage.setItem("ep_lista",data.code)}catch(e){}obDone("org:"+data.code)};
  $("#eqan").onchange=async e=>{const p=Object.assign({anotar:"todos",inventario:"todos",mapa:"todos"},ORG.perms||{},{anotar:e.target.value});
   const {data,error}=await sb.rpc("ep_admin_perms",{p_code:ORG.code,p_perms:p});if(error){toast(errMsg(error));e.target.value=an;return}
   if(data&&data.perms)ORG.perms=data.perms;else ORG.perms=p;toast("✓ Permiso guardado");eqNotaAnotar()}}

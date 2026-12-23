@@ -12,7 +12,7 @@ App de residuos para **empresas** (hoteles, hostelería, comercios, oficinas, ta
 - **Balance.** Objetivo mensual, gráficos, liga de grupos, **CO2 evitado** con equivalencias, informe PDF y CSV.
 - **Carpeta de auditoría.** Lo que hay que poder enseñar sobre los residuos, con su norma y lo que falta, listo para descargar.
 - **Instalable y sin conexión.** Funciona como app en el móvil y sin internet.
-- **Datos compartidos (opcional).** Con un código de 6 letras, todos los móviles de la organización suman en la misma liga e informe (Supabase).
+- **Datos compartidos.** Con un código de 8 letras, todos los móviles de la organización suman en la misma liga e informe (Supabase).
 
 ## Diseño
 
@@ -31,9 +31,18 @@ Ajustes → **Organización, contenedores y QR**:
 5. Contenedores con QR: los dais de alta e imprimís las etiquetas (4 por A4).
 6. Un QR o enlace copia la misma configuración en otros móviles.
 
+## v54 · Quién entra y quién puede pedir el piloto
+
+- **La app publicada no se abre sin la cuenta o el código de una empresa** (`PUERTA` y `accOk` en `js/01-base.js`, `js/00-dentro.js`, `js/74-acceso.js`). La bienvenida es lo único que ve quien llega de la web, de un QR sin código o de `?demo=`. En `localhost` no hay puerta, para desarrollar y probar; `tests/v54.spec.js` la prueba en `ecopunto.localhost`.
+- **El piloto pide NIF, nombre, teléfono, correo confirmado y aceptar las condiciones, y es uno por empresa.** Lo decide el servidor (`ep_create_org`, `supabase/v54_acceso.sql`). Quien ya paga un plan puede añadir más empresas, cada una con su NIF. Para dar otro piloto: `select public.ep_pilot_libera('B12345678');`.
+- **El mes gratis y los límites de cada plan también están en el servidor**: sin plan no acepta recogidas, y los equipos, las sedes, el panel y el historial solo van en los planes que los traen.
+- **Límite que conviene saber:** la app es pública y estática. Alguien con conocimientos podría saltarse la pantalla de entrada en su navegador, y tendría una app vacía que no guarda nada en el servidor.
+- **Seguridad:** política de contenido (CSP) en todas las páginas, sin scripts en línea; fuera la conexión con otro servidor; códigos de 8 letras; freno al formulario de la web; «Cambiar el código» en «Equipo y papeles».
+- **Orden al publicar:** primero el SQL y después la app. `supabase/pruebas/probar.sh` lo prueba en un Postgres local, y el CI también.
+
 ## Compartir datos entre dispositivos
 
-Sin servidor, cada móvil guarda sus propios registros. Para que toda la organización comparta liga e informe, sigue [supabase/LEEME_conectar_Supabase.md](supabase/LEEME_conectar_Supabase.md) (unos 10 minutos, plan gratuito). Con una organización conectada, el nombre, los grupos y las zonas los cambia un responsable en Ajustes → Responsables. Desde v6 el inventario de equipos también se comparte (ejecuta además `supabase/v6_inventario_auditoria.sql`, ya incluido al final de `ecopunto_supabase.sql`).
+Para que toda la organización comparta liga e informe, sigue [supabase/LEEME_conectar_Supabase.md](supabase/LEEME_conectar_Supabase.md) (unos 10 minutos, plan gratuito). Con una organización conectada, el nombre, los grupos y las zonas los cambia un responsable en Ajustes → Responsables. Desde v6 el inventario de equipos también se comparte (ejecuta además `supabase/v6_inventario_auditoria.sql`, ya incluido al final de `ecopunto_supabase.sql`).
 
 ## Publicación
 
@@ -190,7 +199,7 @@ Se simuló un mes de uso en una gestoría, un hotel, un taller, una consultora y
 
 - Con una organización compartida y una cuenta del equipo, las **entregas al gestor** (Balance › Gestores) y las **cifras de la empresa** (plantilla, factura del gestor, cuota) se guardan en Supabase y llegan a todos los dispositivos del equipo. Antes vivían solo en el navegador de quien las anotaba.
 - Se siguen guardando también en el dispositivo: sin red se trabaja igual y se sube al volver. Los borrados también viajan.
-- Solo las ve quien entra con su cuenta y está en el equipo. Escriben responsables y empleados; las cifras de la empresa, solo responsables. El código de 6 letras por sí solo no da acceso.
+- Solo las ve quien entra con su cuenta y está en el equipo. Escriben responsables y empleados; las cifras de la empresa, solo responsables. El código de 8 letras por sí solo no da acceso.
 - Gestores dice dónde están guardadas las entregas.
 - Servidor: `supabase/v46_nube.sql` (tabla `org_items`, funciones `ep_items_list` y `ep_items_put`), ya aplicado en producción.
 
