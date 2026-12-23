@@ -43,7 +43,7 @@ function gesInit(){if(!$("#gform")||$("#gform").dataset.ok)return;$("#gform").da
   if(!f||!(kg>0)||!g){e.textContent="Pon la fecha, los kilos y el nombre del gestor.";return}e.textContent="";
   GES.unshift({id:"g"+Date.now(),f,t:$("#gt").value,kg,g:g.slice(0,80),n:$("#gn").value.trim().slice(0,40),o:$("#go").value.trim().slice(0,120)});S.set("ep_gg",g);S.set("ep_ges",GES);
   $("#gk").value="";$("#gn").value="";$("#go").value="";fx($("#gadd"));toast("✓ Entrega registrada");gesRender()};
- $("#gg").value=S.get("ep_gg","");
+ if(!$("#gg").value)$("#gg").value=S.get("ep_gg","");/* al arrancar, esto llega un momento después de verse el formulario: no pisa lo ya escrito */
  $("#gcsv").onclick=()=>{const rows=[["Fecha","Residuo","Kg","Gestor","Documento","Observaciones"]].concat(GES.map(x=>[x.f,T[x.t]?T[x.t].n:x.t,String(x.kg).replace(".",","),x.g,x.n,x.o]));
   const csv="﻿"+rows.map(r=>r.map(csvQ).join(";")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="entregas-gestor.csv";a.click()};
  ["bpers","btasa","breu"].forEach(id=>{const el=$("#"+id),k={bpers:"pers",btasa:"tasa",breu:"reu"}[id];el.value=BIZ[k]||"";el.onchange=()=>{const v=parseFloat(el.value.replace(",","."));BIZ[k]=v>=0?v:BIZ0[k];S.set("ep_biz",BIZ);home();bizRender()}})}

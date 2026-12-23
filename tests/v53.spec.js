@@ -294,3 +294,17 @@ for (const [l, fin, cerrado, vacio] of [["en", "Your free month has ended", "Cha
     await page.evaluate(() => { tab(3); setView("cla"); }); await expect(page.locator("#plnb")).toContainText(cerrado); await expect(page.locator("#plnb")).not.toContainText(/Se activa|Ver tu plan/);
     await sinErrores(err);
   });
+
+test("lo que se escribe nada más abrir Gestores no se borra al terminar de cargar", async ({ page }) => {
+  await abrirEmpresa(page, { extra: { ep_recs: recogidas(3, 1) } });
+  await page.evaluate(() => { document.querySelector("#gg").value = "Gestor Ejemplo"; cpAbre("ges"); });
+  await expect(page.locator("#gl")).toContainText("Aún no hay entregas"); await expect(page.locator("#gg")).toHaveValue("Gestor Ejemplo");
+});
+
+test("al cerrar el alta, el foco no se va a la página de detrás si ya se ha abierto otra ventana", async ({ page }) => {
+  await abrirEmpresa(page);
+  await page.evaluate(() => { document.querySelector("#st").focus(); openOnb(); });
+  await expect(page.locator("#obn")).toBeFocused();
+  await page.evaluate(() => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); mapOpen(); window.FOC = []; document.addEventListener("focusin", e => FOC.push(!!e.target.closest("#mpov"))); });
+  await page.waitForTimeout(300); expect(await page.evaluate(() => FOC)).toEqual([true]);
+});

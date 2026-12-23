@@ -114,7 +114,7 @@ try{arrRender()}catch(e){}
 {let obPrev=null;const o0=openOnb;openOnb=function(){obPrev=document.activeElement;return o0.apply(this,arguments)};
  const back=()=>{let p=obPrev;obPrev=null;if(!p)return;
   /* «Primeros pasos» se vuelve a pintar al cerrar: se busca el mismo paso en la lista nueva */
-  const k=p.dataset&&p.dataset.a;setTimeout(()=>{if(!p.isConnected&&k!=null)p=document.querySelector('#arr [data-a="'+k+'"]');if(p&&p.isConnected&&typeof p.focus==="function")p.focus({preventScroll:true})},30)};
+  const k=p.dataset&&p.dataset.a;setTimeout(()=>{if(ventana())return;/* ya se ha abierto otra */if(!p.isConnected&&k!=null)p=document.querySelector('#arr [data-a="'+k+'"]');if(p&&p.isConnected&&typeof p.focus==="function")p.focus({preventScroll:true})},30)};
  document.addEventListener("keydown",e=>{const o=$("#onb");if(e.key!=="Escape"||!o||o.hidden)return;
   if(document.querySelector(".sheet.on,#sheet.on,[role=dialog]:not([hidden]):not(#onb) [aria-modal]"))return;e.preventDefault();o.hidden=true;try{arrRender()}catch(x){}back()});
  const x=$("#obx");if(x)x.addEventListener("click",back)}
