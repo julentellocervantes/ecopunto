@@ -31,6 +31,14 @@ Ajustes → **Organización, contenedores y QR**:
 5. Contenedores con QR: los dais de alta e imprimís las etiquetas (4 por A4).
 6. Un QR o enlace copia la misma configuración en otros móviles.
 
+## v54.2 · Seguridad
+
+- **El código está en un cartel a la vista de cualquiera.** Con él solo se anota y se avisa, con freno (150 recogidas y 20 avisos por hora y conexión) y sin escribir a más de 60 días atrás. El inventario y los cambios del mapa piden una cuenta (`supabase/v54_seguridad.sql`).
+- **Lo nuevo en la base de datos nace cerrado:** cada función nueva necesita su `grant execute … to anon` o `authenticated` a propósito.
+- La app solo puede hablar con los servidores que usa (CSP en `js/00-tema.js`): al subir de versión `transformers`, hay que cambiar allí también la dirección y la de `onnxruntime-web`.
+- La app y el panel no se abren dentro de la página de otro, y las acciones de GitHub van fijadas por su huella.
+- **Orden:** primero la app, después el SQL (las versiones anteriores tiraban las recogidas que el freno rechaza).
+
 ## v54.1 · La imagen de cada archivo
 
 - `js/76-imagen.js`: un dibujo por documento (`ILU`, primitivas en una cuadrícula de 48) que sale igual en el PDF, en el Excel y en el botón que lo descarga. `docCab` es la cabecera común de todos los PDF. Un documento nuevo solo necesita su dibujo y una llamada a `docCab`.

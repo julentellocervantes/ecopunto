@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   pruebas:
     runs-on: ubuntu-latest
@@ -14,8 +16,8 @@ jobs:
       matrix:
         parte: [1, 2, 3]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
@@ -32,7 +34,7 @@ jobs:
           sudo -u postgres sh /tmp/sb/pruebas/probar.sh
       - run: npx playwright test --shard=${{ matrix.parte }}/3
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: resultados-${{ matrix.parte }}
           path: test-results/

@@ -1,6 +1,8 @@
 /* EcoPunto · panel de administración (admin.html)
    Usa la misma sesión que la app (storageKey "ep_auth") y las funciones del servidor de supabase/v6_inventario_auditoria.sql. */
 (function(){
+/* v54.2 · Nunca dentro de la página de otro (js/00-tema.js) */
+try{if(window.top!==window.self&&window.top.location.origin!==location.origin)throw 0}catch(e){document.documentElement.style.display="none";return}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const SB_URL="https://dzznmsfskcuzsteofvnj.supabase.co",SB_KEY="sb_publishable_qRfbWDM6DjIav2M1Aa8QBQ_JHZQbzZK";

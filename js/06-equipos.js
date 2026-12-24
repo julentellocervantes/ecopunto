@@ -84,7 +84,7 @@ $("#ilist").onclick=e=>{const b=e.target.closest("[data-act]");if(!b)return;cons
 const cq=csvQ;
 $("#icsv").onclick=()=>saveFile("EcoPunto_inventario.csv",["codigo,tipo,marca_modelo,n_serie,"+GL.toLowerCase()+",zona,fecha_entrada,peso_kg,recomendacion,borrado_metodo,borrado_herramienta,borrado_fecha,borrado_responsable,verificado_por,salida_destino,salida_receptor,salida_fecha"].concat(INV.map(i=>[i.cod,devOf(i.tipo)[1].replace(/^\S+\s/,""),i.mod,i.ser,i.grupo,i.zona,isoD(i.ts),i.kg||"",i.dec,i.bor?lab(METS,i.bor.met):"",i.bor?i.bor.herr:"",i.bor?i.bor.fecha:"",i.bor?i.bor.resp:"",i.bor?i.bor.ver:"",i.sal?lab(SALS,i.sal.dest):"",i.sal?i.sal.ent:"",i.sal?i.sal.fecha:""].map(cq).join(","))).join("\n"));
 function cert(it){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>cert(it));return}
- const d=new J({unit:"mm",format:"a4"}),W=210,M=18,dv=devOf(it.tipo),b=it.bor,org=meta.centro||ORGF,cl=s=>String(s==null?"-":s).replace(/[^\x00-\xFF]/g,"").trim()||"-";
+ const d=new J({unit:"mm",format:"a4"}),W=210,M=18,dv=devOf(it.tipo),b=it.bor,org=(typeof orgName==="function"&&orgName())||meta.centro||ORGF,cl=s=>String(s==null?"-":s).replace(/[^\x00-\xFF]/g,"").trim()||"-";
  const tx=(t,x,y,sz,bo,c,al)=>{d.setFont("helvetica",bo?"bold":"normal");d.setFontSize(sz);d.setTextColor(...(c||[31,26,20]));d.text(cl(t),x,y,al?{align:al}:undefined)};
  docCab(d,{k:"borrado",m:M,cab:"ECOPUNTO · N.º "+it.cod,tit:"Certificado de borrado de datos",sub:cl(org)});
  let y=62;const H=t=>{y+=5;tx(t,M,y,14,1,[31,26,20]);d.setFillColor(43,129,80);d.rect(M,y+2.2,16,1.3,"F");d.setFillColor(226,216,199);d.rect(M+16,y+2.6,W-2*M-16,.5,"F");y+=11};

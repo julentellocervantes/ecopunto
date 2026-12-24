@@ -58,6 +58,8 @@ async function flush(){if(!sb||flushing)return;flushing=true;try{for(const it of
  if(error&&isNet(error)){syncOff=true;relabel();break}
  /* v54 · sin plan no se guarda, pero tampoco se tira: se queda en la cola por si lo contratan */
  if(error&&error.code==="PT402"){if(!flush.av){flush.av=1;toast(errMsg(error))}continue}
+ /* v54.2 · demasiadas en una hora: esperan en el móvil y salen solas, no se pierden */
+ if(error&&error.code==="54000"){if(!flush.mu){flush.mu=1;toast("Hay muchas recogidas seguidas: las que faltan se enviarán solas dentro de un rato")}break}
  if(error)toast("No se pudo guardar un registro: "+errMsg(error));
  setQ(Q().filter(x=>x.cid!==it.cid))}}finally{flushing=false}}
 async function cloudAdd(it){const cid="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),q=Object.assign({},it,{cid,code:ORG.code});

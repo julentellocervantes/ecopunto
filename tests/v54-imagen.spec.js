@@ -9,7 +9,7 @@ const abrir = (page, cfg = {}) => abrirEmpresa(page, { extra: { ep_cfg: { v: 1, 
 for (const logo of [false, true]) test(`cada PDF lleva su dibujo${logo ? ", también con el logo de la empresa" : ""}`, async ({ page }) => {
   const errores = vigilar(page); await abrir(page, logo ? { logo: LOGO, logoR: 1 } : {});
   const ks = await page.evaluate(async () => {
-    await pdfLoad(); const v = [], o = iluPdf; iluPdf = (d, k, ...a) => { v.push(k); o(d, k, ...a) };
+    await pdfLoad(); const v = [], o = iluPdf, dc = docCab; docCab = (d, x) => { if (x.k === "borrado") window.CERT = x.sub; dc(d, x) }; iluPdf = (d, k, ...a) => { v.push(k); o(d, k, ...a) };
     saveFile = async () => {}; dlBlob = () => {}; jspdf.jsPDF.API.save = () => {};
     const y = new Date().getFullYear();
     $("#dpdf").onclick(); anPDF(y); csrdPDF(y); dirPdf(dirData("12m")); decPdf(); cpIndicePdf(["1.pdf"]); cpDesPdf({ kg: 80, o: 20, m: ["dona"], e: "", r: "" });
@@ -17,6 +17,7 @@ for (const logo of [false, true]) test(`cada PDF lleva su dibujo${logo ? ", tamb
     await new Promise(r => setTimeout(r, 600)); return v;
   });
   expect([...ks].sort()).toEqual(["anual", "borrado", "carpeta", "comida", "csrd", "direccion", "renovar", "residuos"]);
+  expect(await page.evaluate(() => window.CERT)).toBe("Hotel Miramar"); // de quién es el certificado, no «Empresa u organización»
   await sinErrores(errores);
 });
 
