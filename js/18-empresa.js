@@ -145,7 +145,7 @@ async function zonasPon(Z){if(Z.length===ZONAS.length&&Z.every((z,i)=>z===ZONAS[
 
 /* Balance → Sedes: la lista la pinta js/50-sedes.js */
 function sedView(){const box=$("#sedb");if(!box)return;xsLoad();if(XS.sedes.length)return sedPanel(box);const ed=xsCanEdit();
- box.innerHTML=`<p class="empty">Si tenéis varios locales, oficinas o naves, escribe el nombre de cada uno: la app crea sus zonas, su enlace y su QR. Su equipo anota solo en su sede y aquí las comparas.</p>${ed?`<button type="button" class="btn" id="sedcfg">Crear sedes</button>`:`<p class="hint">Un responsable puede crearlas en Ajustes.</p>`}`;const b=$("#sedcfg");if(b)b.onclick=sedesEdit}
+ box.innerHTML=`<p class="empty"><span class="v3o" aria-hidden="true">${o3("shop","office","works")}</span>Si tenéis varios locales, oficinas o naves, escribe el nombre de cada uno: la app crea sus zonas, su enlace y su QR. Su equipo anota solo en su sede y aquí las comparas.</p>${ed?`<button type="button" class="btn" id="sedcfg">Crear sedes</button>`:`<p class="hint">Un responsable puede crearlas en Ajustes.</p>`}`;const b=$("#sedcfg");if(b)b.onclick=sedesEdit}
 (function(){const st=$("#p4 .subtabs");if(!st||$('#p4 [data-v="sed"]'))return;const b=document.createElement("button");b.type="button";b.dataset.v="sed";b.className="org-only";b.setAttribute("aria-pressed","false");b.textContent="Sedes";
  const g=st.querySelector('[data-v="ges"]');st.insertBefore(b,g);b.onclick=()=>setView("sed");
  const box=document.createElement("div");box.className="box wide org-only";box.dataset.s="sed";box.innerHTML=`<h3>Comparación de sedes</h3><div id="sedb"></div>`;
@@ -176,7 +176,7 @@ function retCard(r,big){const L=retScore(r),s=retState(r),top=L[0],mx=Math.max(1
  ${nadie?s==="prox"?"":`<p class="rtno">${s==="fin"?"Nadie llegó a sumar.":`Todavía no suma nadie. Cuenta lo que se anote desde el ${desde}.`}</p>`:`<ol class="rtl">${L.slice(0,big?(boardOn()?5:10):3).map((x,i)=>`<li style="--w:${x.v/mx*100}%"><span class="rk">${i+1}</span><span class="nm">${esc(x.g)}</span><b>${esc(rUnit(r,x.v))}</b></li>`).join("")}</ol>`}
  ${big&&xsCanEdit()?`<div class="rtb"><button type="button" class="wmini" data-re="${esc(r.id)}">Editar</button><button type="button" class="wmini" data-rd="${esc(r.id)}">Borrar</button></div>`:""}</article>`}
 function retView(){const box=$("#retb");if(!box)return;xsLoad();const L=XS.retos.slice().sort((a,b)=>({act:0,prox:1,fin:2}[retState(a)]-{act:0,prox:1,fin:2}[retState(b)])||(a.d1<b.d1?1:-1));
- box.innerHTML=(L.length?L.map(r=>retCard(r,true)).join(""):`<p class="empty">Proponed un reto entre ${esc(GP.toLowerCase())}: quién separa más papel este mes, quién anota más días… y un premio que pone la empresa.</p>`)+(xsCanEdit()?`<button type="button" class="btn ghost" id="retnew">Nuevo reto</button>`:"");
+ box.innerHTML=(L.length?L.map(r=>retCard(r,true)).join(""):`<p class="empty"><span class="v3o" aria-hidden="true">${o3("m2","m1","m3")}</span>Proponed un reto entre ${esc(GP.toLowerCase())}: quién separa más papel este mes, quién anota más días… y un premio que pone la empresa.</p>`)+(xsCanEdit()?`<button type="button" class="btn ghost" id="retnew">Nuevo reto</button>`:"");
  const nb=$("#retnew");if(nb)nb.onclick=()=>retEdit();
  $$("#retb [data-re]").forEach(b=>b.onclick=()=>retEdit(XS.retos.find(r=>r.id===b.dataset.re)));
  $$("#retb [data-rd]").forEach(b=>b.onclick=async()=>{if(!(await askPin("Escribe el PIN para borrar el reto.")))return;XS.retos=XS.retos.filter(r=>r.id!==b.dataset.rd);await xsSave();toast("Reto borrado")})}

@@ -99,7 +99,7 @@ defs.innerHTML='<defs><mask id="ic-cut" maskUnits="userSpaceOnUse" x="-4" y="-4"
 document.body.prepend(defs);
 /* cada icono arranca en un punto distinto de su ciclo para que no se muevan todos a la vez */
 let seq=0;
-const html=k=>{const d=I[k];if(!d)return"";const n=seq++,dl=-((n*0.73)%2.4).toFixed(2);
+const html=k=>{const d=I[k];if(!d)return"";if(O3.has(k))return`<span class="ic o3 o3-${k}" aria-hidden="true"></span>`;const n=seq++,dl=-((n*0.73)%2.4).toFixed(2);
  return `<span class="ic" data-a="${d[2]}" style="--ic:${d[0]};--dl:${dl}s;--rg:${(n%3)}" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="pl">${d[1]}</g><g class="ink" mask="url(#ic-cut)">${d[1]}</g><g class="em"><path d="M20.2 3.6l1.6-1.6M21.4 7h2.2M17.6 1.6V-.6"/></g></svg></span>`};
 const SKIP=/^(SCRIPT|STYLE|TEXTAREA|TITLE|INPUT)$/;
 function swap(root){if(!root)return;if(root.nodeType===3){root=root.parentNode;if(!root)return}
@@ -110,4 +110,6 @@ function swap(root){if(!root)return;if(root.nodeType===3){root=root.parentNode;i
   const t=document.createElement("template");t.innerHTML=esc(n.data).replace(RE,(m,e)=>html(EM[e]));n.replaceWith(t.content)})}
 swap(document.body);
 new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")swap(m.target);else m.addedNodes.forEach(swap)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
-return{html,swap}})();
+return{html,swap,EM}})();
+/* v56 · El objeto en 3D de un emoji, y el de un tipo de residuo (vacío si no lo hay) */
+const O3E=e=>{const k=ICO.EM[String(e||"").replace(/\uFE0F/g,"")];return O3.has(k)?k:""},o3=(...K)=>K.map(k=>`<i class="o3 o3-${k}" aria-hidden="true"></i>`).join(""),o3T=k=>{const n=O3E((CAT[k]||T[k]||{}).e);return n?o3(n):""};

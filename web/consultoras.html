@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script src="politica.js?v=55.0.0"></script>
+<script src="politica.js?v=56.0.0"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Software de residuos para consultoras ambientales y gestores · EcoPunto</title>
 <meta name="description" content="Los residuos de cada cliente anotados por el propio cliente y su carpeta lista antes de la auditoría. Una cuenta para entrar en todos.">
@@ -18,8 +18,10 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿El cliente ve los datos de otros?","acceptedAnswer":{"@type":"Answer","text":"No. Cada organización tiene su código y sus datos, y solo entra quien vosotros o el cliente añadáis."}},{"@type":"Question","name":"¿De quién son los datos?","acceptedAnswer":{"@type":"Answer","text":"Del cliente. Puede descargarlos en PDF, Excel y CSV cuando quiera, también si deja de trabajar con vosotros."}},{"@type":"Question","name":"Somos gestores autorizados. ¿Nos sirve?","acceptedAnswer":{"@type":"Answer","text":"Sí: vuestros clientes importan el Excel que ya les mandáis y sus entregas quedan con vuestro número de autorización y su documento."}},{"@type":"Question","name":"¿Se puede importar lo que ya tiene?","acceptedAnswer":{"@type":"Answer","text":"Sí. Desde Excel o CSV entran las recogidas y las entregas de años anteriores."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"EcoPunto","item":"https://julentellocervantes.github.io/ecopunto/web/"},{"@type":"ListItem","position":2,"name":"Consultoras y gestores","item":"https://julentellocervantes.github.io/ecopunto/web/consultoras.html"}]}</script>
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="web.css?v=55.0.0">
-<link rel="stylesheet" href="../css/marca.css?v=55.0.0">
+<link rel="stylesheet" href="web.css?v=56.0.0">
+<link rel="stylesheet" href="../css/marca.css?v=56.0.0">
+<link rel="stylesheet" href="../css/objetos3d.css?v=56.0.0">
+<link rel="stylesheet" href="relieve.css?v=56.0.0">
 </head>
 <body class="sector" style="--c:#2B8150;--t:#fff">
 <!-- Generada con «node scripts/sectores.js». No la edites a mano. -->
@@ -51,16 +53,16 @@
  <div class="stab"><table>
   <thead><tr><th scope="col">Cuándo</th><th scope="col">Qué pasa</th><th scope="col">Quién</th></tr></thead>
   <tbody>
-   <tr><th scope="row">Cada día</th><td>Escanear el QR y anotar la recogida</td><td>Cliente</td></tr>
-   <tr><th scope="row">Cada recogida del gestor</th><td>Foto al albarán o importar el Excel</td><td>Cliente o gestor</td></tr>
-   <tr><th scope="row">Cada mes</th><td>Mirar qué falta en la carpeta y pedirlo</td><td>Consultora</td></tr>
-   <tr><th scope="row">Antes de la auditoría</th><td>Descargar la carpeta y revisarla</td><td>Consultora</td></tr>
-   <tr><th scope="row">Fin de año</th><td>Informe anual con GRI 306</td><td>Consultora</td></tr>
+   <tr><th scope="row">Cada día</th><td><div class="o3r"><i class="o3 o3-x-qr" aria-hidden="true"></i><span>Escanear el QR y anotar la recogida</span></div></td><td>Cliente</td></tr>
+   <tr><th scope="row">Cada recogida del gestor</th><td><div class="o3r"><i class="o3 o3-x-hoja" aria-hidden="true"></i><span>Foto al albarán o importar el Excel</span></div></td><td>Cliente o gestor</td></tr>
+   <tr><th scope="row">Cada mes</th><td><div class="o3r"><i class="o3 o3-x-carpeta" aria-hidden="true"></i><span>Mirar qué falta en la carpeta y pedirlo</span></div></td><td>Consultora</td></tr>
+   <tr><th scope="row">Antes de la auditoría</th><td><div class="o3r"><i class="o3 o3-x-escudo" aria-hidden="true"></i><span>Descargar la carpeta y revisarla</span></div></td><td>Consultora</td></tr>
+   <tr><th scope="row">Fin de año</th><td><div class="o3r"><i class="o3 o3-x-trofeo" aria-hidden="true"></i><span>Informe anual con GRI 306</span></div></td><td>Consultora</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="ley" id="ley" aria-labelledby="h-ley">
- <div class="ley-hd"><h2 id="h-ley">¿Qué os pide la ley?</h2>
+ <div class="ley-hd"><i class="gi" data-g="escudo" aria-hidden="true"></i><h2 id="h-ley">¿Qué os pide la ley?</h2>
   <p>Poned los datos de un cliente y sale lo que tiene que poder enseñar, con su artículo delante. La lista se copia para mandársela.</p></div>
  <div class="lwrap">
   <form id="lf" class="lform" novalidate>
@@ -88,10 +90,10 @@
 <section class="sdia" aria-labelledby="h-dia">
  <h2 id="h-dia">Cómo se empieza con un cliente</h2>
  <ol>
-  <li><b>Primero</b><div><h3>Abrís su organización.</h3><p>Nombre, sector y personas: salen puestos los residuos y las zonas de ese tipo de negocio.</p></div></li>
-  <li><b>Después</b><div><h3>Le mandáis el enlace.</h3><p>Su equipo entra con un código, sin cuentas ni contraseñas, y pega los QR.</p></div></li>
-  <li><b>Luego</b><div><h3>Os quedáis como responsables.</h3><p>Con una sola cuenta pasáis de un cliente a otro desde el logo, y ahí mismo veis cómo va la carpeta de cada uno.</p></div></li>
-  <li><b>Al mes</b><div><h3>Le enseñáis su informe.</h3><p>Un PDF con lo que ha medido y lo que le falta. Es la mejor forma de que siga.</p></div></li>
+  <li><i class="o3 o3-x-edificio" aria-hidden="true"></i><b>Primero</b><div><h3>Abrís su organización.</h3><p>Nombre, sector y personas: salen puestos los residuos y las zonas de ese tipo de negocio.</p></div></li>
+  <li><i class="o3 o3-x-qr" aria-hidden="true"></i><b>Después</b><div><h3>Le mandáis el enlace.</h3><p>Su equipo entra con un código, sin cuentas ni contraseñas, y pega los QR.</p></div></li>
+  <li><i class="o3 o3-x-carpeta" aria-hidden="true"></i><b>Luego</b><div><h3>Os quedáis como responsables.</h3><p>Con una sola cuenta pasáis de un cliente a otro desde el logo, y ahí mismo veis cómo va la carpeta de cada uno.</p></div></li>
+  <li><i class="o3 o3-x-hoja" aria-hidden="true"></i><b>Al mes</b><div><h3>Le enseñáis su informe.</h3><p>Un PDF con lo que ha medido y lo que le falta. Es la mejor forma de que siga.</p></div></li>
  </ol>
 </section>
 
@@ -101,7 +103,7 @@
 </section>
 
 <section class="faq" id="preguntas" aria-labelledby="h-faq">
- <h2 id="h-faq">Lo que suelen preguntarnos</h2>
+ <div class="faq-h"><h2 id="h-faq">Lo que suelen preguntarnos</h2><i class="gi" data-g="bocadillo" aria-hidden="true"></i></div>
  <div class="faq-list">
   <details><summary>¿El cliente ve los datos de otros?</summary><p>No. Cada organización tiene su código y sus datos, y solo entra quien vosotros o el cliente añadáis.</p></details>
   <details><summary>¿De quién son los datos?</summary><p>Del cliente. Puede descargarlos en PDF, Excel y CSV cuando quiera, también si deja de trabajar con vosotros.</p></details>
@@ -114,10 +116,12 @@
  <h2 id="h-fin">Un mes para comprobarlo</h2>
  <p>Empezáis hoy, con vuestros residuos y vuestro equipo. Al terminar tenéis un informe para decidir.</p>
  <div class="btns"><a class="btn pri" href="../index.html?alta=1" data-app>Pedir el piloto gratis</a><a class="btn alt" href="./#contacto">Pedir una presentación</a></div>
+ <i class="gi" data-g="movil" aria-hidden="true"></i>
 </section>
 </main>
 
 <footer class="foot">
+ <div class="via" aria-hidden="true"><i class="o3 o3-c-papel" style="left:6%"></i><i class="o3 o3-c-envases" style="left:21%"></i><i class="o3 o3-c-vidrio" style="left:36%"></i><i class="o3 o3-c-organico" style="left:51%"></i><i class="o3 o3-c-resto" style="left:66%"></i><i class="o3 o3-c-pilas" style="left:81%"></i><i class="o3 o3-c-textil" style="left:94%"></i><b></b></div>
  <div class="foot-brand">
   <p class="foot-name"><span class="e">Eco</span>Punto</p>
   <p>Creada por Rostyslav Dariichuk y Julen Tello.</p>
@@ -128,11 +132,12 @@
  <nav aria-label="EcoPunto"><p>EcoPunto</p><a href="../index.html?entrar=1">Entrar</a><a href="./#planes">Precios</a><a href="./#preguntas">Preguntas</a><a href="./#contacto">Contacto</a></nav>
  <nav aria-label="Legal"><p>Legal</p><a href="../legal/privacidad.html">Privacidad</a><a href="../legal/condiciones.html">Condiciones de uso</a><a href="../legal/encargo-tratamiento.html">Encargo de tratamiento (RGPD)</a><a href="../legal/accesibilidad.html">Accesibilidad</a></nav>
 </footer>
-<script src="../js/00-errores.js?v=55.0.0"></script>
-<script src="web.js?v=55.0.0"></script>
-<script src="ley.js?v=55.0.0"></script>
-<script src="../js/25a-maqueta3d.js?v=55.0.0"></script>
-<script src="piezas3d.js?v=55.0.0"></script>
-<script src="vitrinas.js?v=55.0.0"></script>
+<script src="../js/00-errores.js?v=56.0.0"></script>
+<script src="web.js?v=56.0.0"></script>
+<script src="ley.js?v=56.0.0"></script>
+<script src="giro.js?v=56.0.0"></script>
+<script src="../js/25a-maqueta3d.js?v=56.0.0"></script>
+<script src="piezas3d.js?v=56.0.0"></script>
+<script src="vitrinas.js?v=56.0.0"></script>
 </body>
 </html>
