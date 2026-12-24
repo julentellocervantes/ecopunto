@@ -31,6 +31,15 @@ Ajustes → **Organización, contenedores y QR**:
 5. Contenedores con QR: los dais de alta e imprimís las etiquetas (4 por A4).
 6. Un QR o enlace copia la misma configuración en otros móviles.
 
+## v55 · Kit de puesta en marcha
+
+Lo que se le entrega al cliente, preparado por la app (`js/75-kit.js`, estilos al final de `css/claridad.css`). Antes, tras el alta no había ningún contenedor creado y había que darlos de alta uno a uno para poder imprimir un QR.
+
+- **Contenedores propuestos.** `kitPropone(zonas, tipos)` pone los de cada zona según su nombre (`KIT_Z`) y lo que la organización separa. Lo que no encaja en ninguna va al almacén, con el recipiente de `KIT_UNO`. Tope de 60, con sitio reservado para que ningún residuo se quede sin contenedor. El cliente quita, añade y cambia el tamaño.
+- **Un PDF para imprimir** (`kitPdf`): lista de dónde va cada etiqueta, cartel del equipo (uno por sede), guía para quien vacía, para quien lo gestiona y para quien decide, y las etiquetas QR, cuatro por hoja. Cambia con el plan, con si hace falta cuenta para anotar y con el idioma.
+- **Dónde está**: al crear la organización, en «Primeros pasos» y en Ajustes. Solo para quien es responsable. Los contenedores se guardan en los ajustes compartidos (`XS.cf.bins`), sin SQL nuevo.
+- Los residuos peligrosos siguen necesitando su etiqueta obligatoria (v50); el kit lo recuerda.
+
 ## v54 · Quién entra y quién puede pedir el piloto
 
 - **La app publicada no se abre sin la cuenta o el código de una empresa** (`PUERTA` y `accOk` en `js/01-base.js`, `js/00-dentro.js`, `js/74-acceso.js`). La bienvenida es lo único que ve quien llega de la web, de un QR sin código o de `?demo=`. En `localhost` no hay puerta, para desarrollar y probar; `tests/v54.spec.js` la prueba en `ecopunto.localhost`.

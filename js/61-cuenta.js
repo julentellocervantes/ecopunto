@@ -95,11 +95,11 @@ if(sb&&cuRec)sb.auth.getSession().then(({data})=>{if(data&&data.session)cuNueva(
 function cuLista(){const url=(defBase()||location.href.split("?")[0])+"?org="+ORG.code;let qr="";try{qr=qrSVG(url,"M")}catch(e){}
  xDlg("Invita a tu equipo",`<p class="wsub">Quien entre con este código anota desde su móvil, sin cuenta ni contraseña, y todo suma en el mismo balance.</p>
  <div class="culs">${qr?`<div class="cuqr" aria-hidden="true">${qr}</div>`:""}<div><span class="lb">Código del equipo</span><b class="cucod" data-noi18n>${esc(ORG.code)}</b><span class="hint">O que escaneen este QR con la cámara.</span></div></div>
- <button type="button" class="btn" id="culi">Enviar el enlace al equipo</button><button type="button" class="btn ghost" id="cuno">Lo haré después</button>`,{onClose:()=>{CU_LISTA=false;try{upOfrece()}catch(e){}}});
- $("#culi").onclick=orInvite;$("#cuno").onclick=()=>xDlgClose()}
+ <button type="button" class="btn" id="culk">Preparar etiquetas, cartel y guías</button><button type="button" class="btn ghost" id="culi">Enviar el enlace al equipo</button><button type="button" class="btn ghost" id="cuno">Lo haré después</button>`,{onClose:()=>{CU_LISTA=false;try{upOfrece()}catch(e){}}});
+ $("#culk").onclick=()=>{xDlgClose();kitAbre()};$("#culi").onclick=orInvite;$("#cuno").onclick=()=>xDlgClose()}
 let CU_LISTA=false;
 {let c="";try{c=sessionStorage.getItem("ep_lista")||"";if(c)sessionStorage.removeItem("ep_lista")}catch(e){}
- if(c&&sb){CU_LISTA=true;let n=0;const t=setInterval(()=>{if(cloud()&&ORG.code===c&&!syncOff){clearInterval(t);cuLista()}else if(++n>60){clearInterval(t);CU_LISTA=false}},250)}}
+ if(c&&sb){CU_LISTA=true;let n=0;const t=setInterval(()=>{if(cloud()&&ORG.code===c&&!syncOff&&typeof kitAbre==="function"/* con todos los archivos cargados: 63 y 75 añaden lo suyo */){clearInterval(t);cuLista()}else if(++n>60){clearInterval(t);CU_LISTA=false}},250)}}
 /* Subir lo anotado en este dispositivo se ofrece después, no encima */
 {const u0=upOfrece;upOfrece=function(){if(CU_LISTA)return;return u0.apply(this,arguments)}}
 
