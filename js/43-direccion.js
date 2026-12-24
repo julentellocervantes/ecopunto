@@ -190,17 +190,16 @@ addEventListener("popstate",e=>{const v=dirHashView();if(v){e.stopImmediatePropa
 /* ---------- PDF de una página y CSV ---------- */
 function dirPdf(d){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>dirPdf(d));return}
  const doc=new J({unit:"mm",format:"a4"}),c=d.c,W=210,M=16;let y=18;
- const tx=(t,x,yy,sz,b,col,al)=>{doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(sz);doc.setTextColor(...(col||[20,30,25]));doc.text(String(t),x,yy,al?{align:al}:undefined)};
- doc.setFillColor(18,22,20);doc.rect(0,0,W,34,"F");tx("ECOPUNTO · RESUMEN PARA DIRECCIÓN",M,13,9,true,[74,222,128]);tx(v9org(),M,24,18,true,[255,255,255]);
- tx(dirPLabel(d.p)+" · "+new Date(d.w.a).toLocaleDateString("es-ES")+" – "+new Date(Math.min(d.w.b,Date.now())).toLocaleDateString("es-ES"),M,30,9,false,[200,210,205]);y=46;
+ const tx=(t,x,yy,sz,b,col,al)=>{doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(sz);doc.setTextColor(...(col||[31,26,20]));doc.text(String(t),x,yy,al?{align:al}:undefined)};
+ docCab(doc,{k:"direccion",h:36,cab:"ECOPUNTO · RESUMEN PARA DIRECCIÓN",tit:v9org(),sub:cpTr(dirPLabel(d.p))+" · "+new Date(d.w.a).toLocaleDateString("es-ES")+" – "+new Date(Math.min(d.w.b,Date.now())).toLocaleDateString("es-ES")});y=46;
  const K=[["Residuos gestionados",fmt(c.kg)+" kg",d.pr.kg],["Tasa de separación",c.sep===null?"—":Math.round(c.sep)+" %"],["CO2e evitado",fmt(c.co2)+" kg",d.pr.co2],["Ahorro estimado",dirEur(c.eur),d.pr.eur],c.ele?["Segunda vida",fmt(c.reu)+" kg"]:["Recogidas",String(c.n)],["Peligrosos",fmt(c.pel)+" kg"]];
- K.forEach((k,i)=>{const x=M+(i%3)*60,yy=y+Math.floor(i/3)*26;doc.setDrawColor(210,215,212);doc.roundedRect(x,yy,56,22,2,2);tx(k[0],x+4,yy+6,8,false,[90,95,92]);tx(k[1],x+4,yy+15.5,15,true)});
- y+=58;doc.setFont("helvetica","normal");doc.setFontSize(10);const fr=doc.splitTextToSize(dirFrase(d),W-2*M);doc.setTextColor(20,30,25);doc.text(fr,M,y);y+=fr.length*5+6;
+ K.forEach((k,i)=>{const x=M+(i%3)*60,yy=y+Math.floor(i/3)*26;doc.setDrawColor(217,206,187);doc.roundedRect(x,yy,56,22,2,2);tx(k[0],x+4,yy+6,8,false,[91,77,59]);tx(k[1],x+4,yy+15.5,15,true)});
+ y+=58;doc.setFont("helvetica","normal");doc.setFontSize(10);const fr=doc.splitTextToSize(dirFrase(d),W-2*M);doc.setTextColor(31,26,20);doc.text(fr,M,y);y+=fr.length*5+6;
  tx("Tendencia mes a mes",M,y,13,true);y+=5;const M12=dirMeses(12),MM=M12.slice(Math.max(0,M12.findIndex(x=>x.n))),mx=Math.max(1,...MM.map(x=>x.kg)),bw=Math.min(30,(W-2*M)/MM.length);
- MM.forEach((x,i)=>{const h=x.kg/mx*32,rh=x.kg?x.resto/x.kg*h:0,xx=M+i*bw+1.5;doc.setFillColor(43,129,80);doc.rect(xx,y+32-h,bw-3,h-rh,"F");doc.setFillColor(140,143,138);doc.rect(xx,y+32-rh,bw-3,rh,"F");tx(x.lab,xx+(bw-3)/2,y+37,7,false,[90,95,92],"center")});y+=48;
+ MM.forEach((x,i)=>{const h=x.kg/mx*32,rh=x.kg?x.resto/x.kg*h:0,xx=M+i*bw+1.5;doc.setFillColor(43,129,80);doc.rect(xx,y+32-h,bw-3,h-rh,"F");doc.setFillColor(140,143,138);doc.rect(xx,y+32-rh,bw-3,rh,"F");tx(x.lab,xx+(bw-3)/2,y+37,7,false,[91,77,59],"center")});y+=48;
  if(!sinGrupos()){tx(GP,M,y,13,true);y+=7;dirGrupos(d).filter(g=>g.c.n).slice(0,8).forEach(g=>{tx(g.k,M,y,9);tx(fmt(g.c.kg)+" kg",M+90,y,9,true,null,"right");if(g.c.sep!==null)tx(Math.round(g.c.sep)+" % separado",M+128,y,9,false,null,"right");y+=5.5});y+=5}
- const A=dirAcciones(d);if(A.length){tx("Qué hacer ahora",M,y,13,true);y+=7;A.forEach(a=>{doc.setFont("helvetica","normal");doc.setFontSize(10);const t=doc.splitTextToSize("• "+a[1].replace(/<[^>]+>/g,"").replace(/&laquo;/g,"«").replace(/&raquo;/g,"»").replace(/&amp;/g,"&"),W-2*M);doc.setTextColor(20,30,25);doc.text(t,M,y);y+=t.length*4.8+1.5})}
- const q=dirCalidad(d);tx(`Calidad de los datos: ${q.nota} (${q.s}/100) · ${q.pes} % pesado con báscula. Generado con EcoPunto el ${new Date().toLocaleDateString("es-ES")}.`,M,287,7.5,false,[110,115,112]);
+ const A=dirAcciones(d);if(A.length){tx("Qué hacer ahora",M,y,13,true);y+=7;A.forEach(a=>{doc.setFont("helvetica","normal");doc.setFontSize(10);const t=doc.splitTextToSize("• "+a[1].replace(/<[^>]+>/g,"").replace(/&laquo;/g,"«").replace(/&raquo;/g,"»").replace(/&amp;/g,"&"),W-2*M);doc.setTextColor(31,26,20);doc.text(t,M,y);y+=t.length*4.8+1.5})}
+ const q=dirCalidad(d);tx(`Calidad de los datos: ${q.nota} (${q.s}/100) · ${q.pes} % pesado con báscula. Generado con EcoPunto el ${new Date().toLocaleDateString("es-ES")}.`,M,287,7.5,false,[112,97,76]);
  if(recs.some(r=>String(r.id).startsWith("s")))tx("Incluye datos de demostración.",W-M,287,7.5,true,[180,60,40],"right");
  saveFile("EcoPunto_"+fslug()+"_direccion_"+d.p+".pdf",doc.output("blob"))}
 function dirCsv12(){const M=dirMeses(12),h=["mes","kg","separado_kg","resto_kg","tasa_separacion_pct","co2e_evitado_kg","ahorro_estimado_eur","recogidas"];

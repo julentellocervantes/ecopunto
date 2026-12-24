@@ -34,6 +34,15 @@ const esc = (s: unknown) =>
 const fecha = (iso: string) =>
   new Date(iso).toLocaleString("es-ES", { timeZone: "Europe/Madrid", dateStyle: "long", timeStyle: "short" });
 
+// El mismo aspecto que los correos de supabase/correos/ (las imágenes salen de scripts/correos.js). `titulo` y `filas` se escapan aquí; `intro` llega escapada.
+const marco = (img: string, titulo: string, intro: string, filas: [string, string][]) =>
+  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EFE6D5"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFDF8;border:3px solid #1F1A14;border-radius:14px;border-collapse:separate;overflow:hidden;font:15px/1.5 Verdana,Arial,sans-serif;color:#1F1A14">
+<tr><td style="background:#2B8150;border-bottom:3px solid #1F1A14;line-height:0"><img src="https://julentellocervantes.github.io/ecopunto/icons/correo-${img}.png" width="594" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>
+<tr><td style="padding:26px 28px"><h1 style="margin:0 0 8px;font:700 28px/1.2 Impact,'Arial Black',sans-serif">${esc(titulo)}</h1><p style="margin:0 0 18px;color:#5B4D3B">${intro}</p>
+<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">${filas.map(([k, v]) =>
+    `<tr><th style="text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid #E2D8C7;white-space:nowrap">${esc(k)}</th><td style="padding:9px 0;border-bottom:1px solid #E2D8C7;white-space:pre-wrap">${esc(v)}</td></tr>`).join("")}</table></td></tr></table></td></tr></table>`;
+
 function correo(p: Peticion) {
   const d = p.data || {};
   const filas: [string, string][] = [
@@ -41,12 +50,8 @@ function correo(p: Peticion) {
     ["Personas", d.size], ["Sedes", d.sites], ["Qué quieren conseguir", d.msg || "—"],
     ["Recibida", fecha(p.created_at)],
   ];
-  const html = `<div style="font:16px/1.5 system-ui,sans-serif;color:#16181A;max-width:560px">
-<h2 style="margin:0 0 4px">Nueva petición desde la web</h2>
-<p style="margin:0 0 18px;color:#4A524C">Responde a este correo y le contestas directamente a ${esc(d.name || "quien la envió")}.</p>
-<table style="border-collapse:collapse;width:100%">${filas.map(([k, v]) =>
-    `<tr><th style="text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid #E3E7E1;white-space:nowrap">${esc(k)}</th><td style="padding:8px 0;border-bottom:1px solid #E3E7E1;white-space:pre-wrap">${esc(v)}</td></tr>`).join("")}
-</table></div>`;
+  const html = marco("peticion", "Nueva petición desde la web",
+    `Responde a este correo y le contestas directamente a ${esc(d.name || "quien la envió")}.`, filas);
   const text = filas.map(([k, v]) => `${k}: ${v ?? ""}`).join("\n");
   return {
     from: FROM, to: [TO], reply_to: d.email || undefined,

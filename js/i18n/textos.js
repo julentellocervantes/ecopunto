@@ -2650,6 +2650,7 @@ window.I18N_TEXTOS=[
 ["Escanea el código con la cámara del móvil.", "Scan the code with your phone's camera.", "Escaneja el codi amb la càmera del mòbil.", "Eskaneatu kodea mugikorraren kamerarekin."],
 ["Elige el residuo y escribe los kilos.", "Choose the waste and type the kilos.", "Tria el residu i escriu els quilos.", "Aukeratu hondakina eta idatzi kiloak."],
 ["Guarda. No hace falta cuenta ni contraseña.", "Save. No account or password needed.", "Desa. No cal compte ni contrasenya.", "Gorde. Ez da konturik ez pasahitzik behar."],
+["Guarda. La primera vez, entra con tu cuenta.", "Save. The first time, sign in with your account.", "Desa. La primera vegada, entra amb el teu compte.", "Gorde. Lehen aldian, sartu zure kontuarekin."],
 ["Si no puedes escanearlo, abre EcoPunto y entra con el código", "If you can't scan it, open EcoPunto and join with the code", "Si no el pots escanejar, obre EcoPunto i entra amb el codi", "Ezin baduzu eskaneatu, ireki EcoPunto eta sartu kode honekin:"],
 ["Enlaces y QR de cada sede", "Links and QR for each site", "Enllaços i QR de cada seu", "Egoitza bakoitzaren estekak eta QRak"],
 ["Imprimir un cartel con el QR", "Print a poster with the QR", "Imprimeix un cartell amb el QR", "Inprimatu kartel bat QRarekin"],

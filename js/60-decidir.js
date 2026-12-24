@@ -32,18 +32,18 @@ function decLogros(d){const c=d.c,L=dirIn(d.w.a,d.w.b).slice().sort((a,b)=>a.ts-
  return o}
 function decPdf(){const d=decTienes();if(!d){toast("Hacen falta al menos 5 recogidas para este informe");return}if(!(window.jspdf&&window.jspdf.jsPDF)){pdfLoad(()=>decPdf());return}
  const pil=!!dirPil(),c=d.c,f=t=>new Date(t).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}),fin=Math.min(d.w.b,Date.now())-1,L=dirIn(d.w.a,d.w.b),ini=pil?d.w.a:Math.min(...L.map(r=>r.ts)),meses=Math.max(1,Math.round((fin-ini)/(30.4*DAY))),
-  o=cpDoc(pil?"ECOPUNTO · INFORME DEL PILOTO":"ECOPUNTO · INFORME PARA RENOVAR",orgName(),`Del ${f(ini)} al ${f(fin)}`),h=(c.n*DEC_MIN.rec+meses*DEC_MIN.mes)/60;
+  o=cpDoc(pil?"ECOPUNTO · INFORME DEL PILOTO":"ECOPUNTO · INFORME PARA RENOVAR",orgName(),`Del ${f(ini)} al ${f(fin)}`,pil?"piloto":"renovar"),h=(c.n*DEC_MIN.rec+meses*DEC_MIN.mes)/60;
  o.K([[c.n.toLocaleString("es-ES"),"recogidas anotadas"],[fmt(c.kg)+" kg","de residuos"],[Math.round(c.sep)+" %","separado del resto"],sinGrupos()?[String(new Set(L.map(r=>new Date(r.ts).toDateString())).size),"días con recogidas"]:[c.grp+" de "+CLASES.length,(GP||"grupos").toLowerCase()+" que han anotado"],[fmt(c.co2)+" kg","de CO2e evitados"],[(h<10?h.toFixed(1).replace(".",","):Math.round(h))+" h","de hojas de cálculo (estimación)"]],3);
  o.H("Lo que habéis conseguido");decLogros(d).forEach(x=>o.li(x));
  const by={};L.forEach(r=>by[r.tipo]=(by[r.tipo]||0)+r.kg);
  o.H("Kilos por residuo");o.T([["Residuo",76],["Código LER",34],["kg",34,1],["% del total",34,1]],Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,v])=>[T[k]?T[k].n:k,cpLer(k),fmt(v),v/c.kg<.005?"<1 %":Math.round(v/c.kg*100)+" %"]));
  const C=cpData();o.H("La carpeta de auditoría",28+C.L.length*8);o.P(cpTr(`Listo: ${C.ok} de ${C.tot} puntos.`)+" "+cpTr(cpFrase(C)));o.T([["Comprobación",62],["Estado",22,0,cpCol],["Detalle",94]],C.L.map(x=>[x.n,CP_E[x.e][1],cpTxt(x)]));
  if(pil){const[k,por]=planMotivo(),p=PLANES[k],a=PLAN_COL[k];o.H("Cómo seguir",50);
-  o.P(p.p===null?`Plan que os encaja: ${p.n}, con presupuesto a medida.`:`Plan que os encaja: ${p.n}, ${p.p} € al mes o ${p.p*10} € al año (dos meses gratis), sin IVA.`,[17,20,18]);o.P(por);
+  o.P(p.p===null?`Plan que os encaja: ${p.n}, con presupuesto a medida.`:`Plan que os encaja: ${p.n}, ${p.p} € al mes o ${p.p*10} € al año (dos meses gratis), sin IVA.`,[31,26,20]);o.P(por);
   if(p.sedes>1)o.li(`Hasta ${p.sedes} sedes, comparadas en un solo informe.`);PLAN_INC.filter(r=>r[a]&&!r[1]).forEach(r=>o.li(PLAN_BEN[r[0]]||r[0]));if(k==="esencial")o.li("Seguís anotando sin fecha de fin, con vuestro balance y vuestro informe en PDF.");
   o.y+=2;o.P("Sin permanencia, y todo lo anotado en el piloto se conserva. Para contratar: «Tu plan» en EcoPunto, o ecopunto.work@gmail.com.")}
  else{const F=cpFechas().filter(e=>e.id!=="cierre").slice(0,6);if(F.length){o.H("Próximas fechas");o.T([["Fecha",44],["Qué",134]],F.map(e=>[e.d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}),cpTit(e,cpTr)]))}}
- o.y+=2;o.P(`Las horas son una estimación: ${DEC_MIN.rec} minutos por recogida y ${DEC_MIN.mes} por informe mensual, frente a llevarlo en una hoja de cálculo. El CO2e usa los factores WARM v16 de la EPA.`,[100,116,106]);
+ o.y+=2;o.P(`Las horas son una estimación: ${DEC_MIN.rec} minutos por recogida y ${DEC_MIN.mes} por informe mensual, frente a llevarlo en una hoja de cálculo. El CO2e usa los factores WARM v16 de la EPA.`,[112,97,76]);
  saveFile(`EcoPunto_${pil?"informe_del_piloto":"informe_para_renovar"}_${fslug()}.pdf`,o.fin(("EcoPunto · "+(pil?"Informe del piloto":"Informe para renovar")+" · "+orgName()).slice(0,95)))}
 /* En «Para dirección», con «Todo el piloto» elegido, el botón principal es ese informe */
 {const v0=dirView;dirView=function(){const r=v0.apply(this,arguments);try{if(dirPil()&&$("#dirper")&&$("#dirper").value==="pil"&&decTienes()){const b=$("#dirpdf");b.textContent="Informe del piloto (PDF)";b.onclick=decPdf}}catch(e){}return r}}

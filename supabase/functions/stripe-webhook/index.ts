@@ -120,6 +120,16 @@ async function orgDe(sub: string | null, customer: string | null): Promise<{ cod
   return r.ok ? ((await r.json())[0] || null) : null;
 }
 
+// El mismo aspecto que los correos de supabase/correos/ (las imágenes salen de scripts/correos.js). `titulo` y `filas` se escapan aquí; `intro` llega escapada.
+const marco = (img: string, titulo: string, intro: string, filas: [string, string][], enlace = "") =>
+  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EFE6D5"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFDF8;border:3px solid #1F1A14;border-radius:14px;border-collapse:separate;overflow:hidden;font:15px/1.5 Verdana,Arial,sans-serif;color:#1F1A14">
+<tr><td style="background:#2B8150;border-bottom:3px solid #1F1A14;line-height:0"><img src="https://julentellocervantes.github.io/ecopunto/icons/correo-${img}.png" width="594" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>
+<tr><td style="padding:26px 28px"><h1 style="margin:0 0 8px;font:700 28px/1.2 Impact,'Arial Black',sans-serif">${esc(titulo)}</h1><p style="margin:0 0 18px;color:#5B4D3B">${intro}</p>
+<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">${filas.map(([k, v]) =>
+    `<tr><th style="text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid #E2D8C7;white-space:nowrap">${esc(k)}</th><td style="padding:9px 0;border-bottom:1px solid #E2D8C7;white-space:pre-wrap">${esc(v)}</td></tr>`).join("")}</table>
+${enlace ? `<p style="margin:20px 0 0"><a href="${esc(enlace)}" style="font-weight:700;color:#1F5FAF">Ver la factura en Stripe</a></p>` : ""}</td></tr></table></td></tr></table>`;
+
 // Aviso por correo de cada cobro (o cobro fallido). Si falla el correo, el webhook sigue bien.
 // deno-lint-ignore no-explicit-any
 export async function avisoPago(inv: any, ok: boolean) {
@@ -140,11 +150,9 @@ export async function avisoPago(inv: any, ok: boolean) {
     ["Modo", inv.livemode ? "Real" : "Prueba"],
   ];
   const titulo = ok ? "Pago recibido" : "Pago fallido";
-  const html = `<div style="font:16px/1.5 system-ui,sans-serif;color:#16181A;max-width:560px">
-<h2 style="margin:0 0 12px">${titulo}${inv.livemode ? "" : " (prueba)"}</h2>
-<table style="border-collapse:collapse;width:100%">${filas.map(([k, v]) =>
-    `<tr><th style="text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid #E3E7E1;white-space:nowrap">${esc(k)}</th><td style="padding:8px 0;border-bottom:1px solid #E3E7E1">${esc(v)}</td></tr>`).join("")}
-</table>${/^https:\/\//.test(inv.hosted_invoice_url || "") ? `<p><a href="${esc(inv.hosted_invoice_url)}">Ver la factura en Stripe</a></p>` : ""}</div>`;
+  const html = marco(ok ? "pago" : "fallido", `${titulo}${inv.livemode ? "" : " (prueba)"}`,
+    ok ? "Stripe acaba de cobrar esta factura." : "Stripe no ha podido cobrar esta factura.", filas,
+    /^https:\/\//.test(inv.hosted_invoice_url || "") ? inv.hosted_invoice_url : "");
   try {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",

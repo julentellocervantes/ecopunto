@@ -31,6 +31,13 @@ Ajustes → **Organización, contenedores y QR**:
 5. Contenedores con QR: los dais de alta e imprimís las etiquetas (4 por A4).
 6. Un QR o enlace copia la misma configuración en otros móviles.
 
+## v54.1 · La imagen de cada archivo
+
+- `js/76-imagen.js`: un dibujo por documento (`ILU`, primitivas en una cuadrícula de 48) que sale igual en el PDF, en el Excel y en el botón que lo descarga. `docCab` es la cabecera común de todos los PDF. Un documento nuevo solo necesita su dibujo y una llamada a `docCab`.
+- Los CSV, los calendarios (.ics) y la copia de seguridad son texto y no admiten imágenes: el dibujo va en su botón.
+- El cartel con el QR (`cartel`, js/63) es un contenedor verde con los pasos dibujados.
+- Correos: `node scripts/correos.js` escribe `supabase/correos/*.html` y `icons/correo-*.png`. Cómo ponerlos, en `supabase/correos/LEEME.md`.
+
 ## v54 · Quién entra y quién puede pedir el piloto
 
 - **La app publicada no se abre sin la cuenta o el código de una empresa** (`PUERTA` y `accOk` en `js/01-base.js`, `js/00-dentro.js`, `js/74-acceso.js`). La bienvenida es lo único que ve quien llega de la web, de un QR sin código o de `?demo=`. En `localhost` no hay puerta, para desarrollar y probar; `tests/v54.spec.js` la prueba en `ecopunto.localhost`.
