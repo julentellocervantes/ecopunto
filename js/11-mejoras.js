@@ -171,7 +171,7 @@ function wApp(){const b=$("#w-app");if(!b)return;
  if(!b.dataset.ok){b.dataset.ok=1;b.innerHTML=`<div class="wapp">${L.map((x,i)=>`<button type="button" data-ai="${i}"><span class="wai" aria-hidden="true">${x[0]}</span><b>${esc(x[1])}</b><small>${esc(x[2])}</small></button>`).join("")}</div>`;
   b.addEventListener("click",e=>{const x=e.target.closest("[data-ai]");if(x){vib(8);L[+x.dataset.ai][3]()}})}}
 function wInf(){const b=$("#w-inf");if(!b)return;const n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),L=recs.filter(r=>r.ts>=M0),s=stats(L);
- b.innerHTML=`<div class="wrep"><div class="wrep-h"><b>${("Informe")} de ${MES[n.getMonth()]}</b><small>${esc(orgName())}</small></div><div class="wrep-k"><span><b>${fmt(s.tot)}</b>kg</span><span><b>${fmt(s.co2)}</b>kg CO2e</span><span><b>${L.length}</b>registros</span></div></div>
+ b.innerHTML=`<div class="wrep"><div class="wrep-h"><b>${("Informe")} de ${MES[n.getMonth()]}</b><small>${esc((cloud()?ORG.name:meta.centro||CFG.nombre)||"Organización")}</small></div><div class="wrep-k"><span><b>${fmt(s.tot)}</b>kg</span><span><b>${fmt(s.co2)}</b>kg CO2e</span><span><b>${L.length}</b>registros</span></div></div>
  <div class="wrow"><button type="button" class="wmini wpri" id="wipdf">${("Descargar PDF")}</button><button type="button" class="wmini" id="wiver">Ver informe</button></div>`;
  $("#wipdf").onclick=()=>{if(($("#mper")))$("#mper").value="mes";$(("#dpdf")).click()};$("#wiver").onclick=()=>wGo(3,"inf")}
 function wInv(){const b=$("#w-inv");if(!b)return;const inn=INV.filter(i=>!i.sal),pend=inn.filter(i=>needW(i)&&!i.bor).length,out=INV.length-inn.length;
