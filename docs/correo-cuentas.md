@@ -1,6 +1,8 @@
 # Que cualquier empresa pueda crear su cuenta (correo de confirmación)
 
-**Qué pasa hoy.** Al crear una organización, Supabase manda un correo para confirmar la cuenta. Con el servidor de correo que trae de serie **solo se lo envía a los miembros de vuestro equipo de Supabase**: a cualquier otra persona le devuelve «Email address not authorized». Es decir, **desde la v54, mientras no se haga esto ninguna empresa nueva puede entrar**: la app ya no se abre sin cuenta. Lo que sí puede hacer es dejar la petición, que os llega por correo.
+**Hecho el 24 de diciembre de 2026**: los correos de las cuentas salen de `ecopunto.work@gmail.com`. Esta guía queda por si hay que cambiar la contraseña o repetirlo.
+
+**Por qué hace falta.** Al crear una organización, Supabase manda un correo para confirmar la cuenta. Con el servidor de correo que trae de serie **solo se lo envía a los miembros de vuestro equipo de Supabase**: a cualquier otra persona le devuelve «Email address not authorized» y no puede entrar.
 
 **Cómo se arregla.** Diciéndole a Supabase que use otro servidor de correo. No hace falta dominio propio: sirve la cuenta de Gmail de EcoPunto. Son unos 10 minutos, una sola vez, desde el ordenador.
 
@@ -32,11 +34,11 @@ En [Authentication → URL configuration](https://supabase.com/dashboard/project
 
 ## 4. Probarlo
 
-Con un correo que **no** sea de vuestro equipo de Supabase: abre la app en una ventana privada → Ajustes → **Crear la organización** → debe llegar el correo y, al pulsar el enlace, la organización queda creada. Mira también la carpeta de spam.
+Con un correo que **no** sea de vuestro equipo de Supabase: abre la app en una ventana privada → **Pedir el piloto gratis** → rellena los datos (gasta el piloto de ese NIF; se libera con `select public.ep_pilot_libera('NIF');`) → debe llegar el correo y, al pulsar el enlace, la organización queda creada. Mira también la carpeta de spam.
 
 ## 5. Ponerlo en la privacidad
 
-Desde ese momento, el correo de quien crea una cuenta pasa por Google. Añade a Google en los subencargados de `legal/encargo-tratamiento.html` (apartado 5) y en `legal/privacidad.html` (apartado 3).
+Hecho: Google está en `legal/encargo-tratamiento.html` (apartado 5) y en `legal/privacidad.html` (apartado 3).
 
 ## Límites
 
@@ -44,7 +46,7 @@ Desde ese momento, el correo de quien crea una cuenta pasa por Google. Añade a 
 - Gmail deja enviar unos **500 correos al día** y siempre sale como remitente la propia cuenta de Gmail.
 - Cuando haya dominio propio, lo suyo es pasar a un servicio de envío (Resend, Brevo…) con una dirección como `hola@vuestrodominio`: menos correos en spam.
 
-## Mientras no esté hecho
+## Si deja de funcionar
 
 La app no deja a la empresa sin salida: si el correo no se puede enviar, guarda la petición con sus datos y os llega el aviso de siempre a `ecopunto.work@gmail.com` para crearle la organización a mano.
 
