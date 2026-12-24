@@ -25,6 +25,9 @@ function eqEsperan(){const n=cloud()&&ORG.is_admin&&ORG.acc?+ORG.acc.esperan||0:
  b=document.createElement("section");b.id="eqav";b.dataset.n=n;b.className="cierre org-only";b.setAttribute("aria-labelledby","eqavh");
  b.innerHTML=`<div><h2 id="eqavh">Hay quien pide entrar en el equipo</h2><p>Hasta que lo aceptes, no verá el inventario ni las entregas. Acepta solo a quien conozcas.</p></div><div class="cierreb"><button type="button" class="btn" id="eqavb">Ver quién es</button></div>`;
  h.before(b);$("#eqavb").onclick=eqAbrir}
+/* v55.0.1 · Hasta que conteste el servidor, o sin conexión, vale el último papel que dijo: al abrir la app sin cobertura no se podía
+   anotar en las organizaciones que piden cuenta */
+{const a0=applyOrg;applyOrg=function(){const v=ORG,r=a0.apply(this,arguments);if(ORG&&!ORG.acc){const c=v&&v.code===ORG.code&&v.acc||S.get("ep_acc_"+ORG.code,null);if(c){ORG.acc=c;ORG.role=c.role||null;if(c.perms&&!ORG.perms)ORG.perms=c.perms}}return r}}
 function eqRole(){return cloud()&&ORG?(ORG.role||(ORG.is_admin?"responsable":null)):null}
 function eqPuedeAnotar(){if(!cloud())return true;const r=eqRole(),p=(ORG.perms&&ORG.perms.anotar)||"todos";
  if(r==="direccion")return"Tu acceso es de consulta: puedes ver el balance y los informes, pero no anotar. Un responsable puede cambiar tu papel.";

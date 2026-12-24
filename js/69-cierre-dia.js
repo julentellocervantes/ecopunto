@@ -139,7 +139,7 @@ async function cdCierra(){const h=cd0(Date.now()),d=CD.d||h,g=CD.k.slice(11),k=C
 const cdBusca=s=>recs.find(r=>enfSig(r)===s);
 function cdPuede(u){if(Date.now()-u.t>36e5)return false;const R0=u.s.map(cdBusca);return R0.every(Boolean)&&(!cloud()||ORG.is_admin||R0.every(r=>String(r.id)[0]==="q"))}
 async function cdDeshaz(){const u=CD.ult;if(!u||!cdPuede(u))return;CD.ult=null;const nube=cloud(),R0=u.s.map(cdBusca).filter(Boolean),[f,g]=[u.c.slice(0,10),u.c.slice(11)];
- for(const r of R0){const id=String(r.id);if(nube&&id[0]==="q")setQ(Q().filter(x=>"q"+x.cid!==id));else if(nube){const{error}=await sb.rpc("ep_delete",{p_id:id});if(error){toast(errMsg(error));continue}}recs=recs.filter(x=>x!==r)}
+ for(const r of R0){let id=String(r.id);if(nube&&id[0]==="q"){const s=await deCola(id.slice(1));id=s?s.id:""}if(nube&&id){const{error}=await sb.rpc("ep_delete",{p_id:id});if(error){toast(errMsg(error));continue}}recs=recs.filter(x=>x!==r)}
  cdPonMarca(new Date(f+"T00:00:00").getTime(),g,0);saveLocal();rsum();home();toast("Cierre deshecho");if(nube)pull()}
 
 /* ---------- 4. Un aviso a la hora de cerrar ----------

@@ -24,7 +24,7 @@ function dirWin(p,now){now=now||new Date();const y=now.getFullYear(),m=now.getMo
  let a,b,pa,pb,yA,yB;
  if(p==="pmes"){a=M(y,m-1);b=M(y,m);pa=M(y,m-2);pb=a}
  else if(p==="pil"&&dirPil()){const k=dirPil();a=new Date(planGet().ini+"T00:00:00").getTime();b=k.acabado?Math.min(t,k.fin.getTime()+DAY):t;pa=a-(b-a);pb=a}
- else if(p==="tri"){const q=Math.floor(m/3)*3;a=M(y,q);b=t;pa=M(y,q-3);pb=pa+(b-a)}
+ else if(p==="tri"){const q=Math.floor(m/3)*3;a=M(y,q);b=t;pa=M(y,q-3);pb=Math.min(a,pa+(b-a))}
  else if(p==="ytd"){a=M(y,0);b=t;pa=M(y-1,0);pb=new Date(y-1,m,now.getDate(),now.getHours(),now.getMinutes()).getTime()}
  else if(p==="12m"){a=M(y,m-11);b=t;pa=M(y,m-23);pb=a}
  else{a=M(y,m);b=t;pa=M(y,m-1);pb=Math.min(a,new Date(y,m-1,now.getDate(),now.getHours(),now.getMinutes()).getTime())}
