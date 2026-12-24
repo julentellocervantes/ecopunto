@@ -92,7 +92,7 @@ function piezas(L){
    b.caja(.86,.07,.84,osc(color,.72),0,0,.39,{r:.09,n:3});b.caja(.56,.05,.5,osc(color,.82),0,.07,.39,{r:.06,n:3,raya:false});b.caja(.3,.05,.07,TINTA,0,.0,.84,{borde:false});
    M=[a,b];geoCont.set(color,M)}
   const g=new L.Group(),tapa=new L.Group();g.add(M[0].malla(),tapa);tapa.position.set(0,.94,-.39);tapa.add(M[1].malla());
-  const q=new L.Mesh(new L.PlaneGeometry(.34,.34),qrMat());q.position.set(0,.5,.336);q.rotation.x=-.07;g.add(q);g.tapa=tapa;
+  const q=new L.Mesh(new L.PlaneGeometry(.34,.34),qrMat());q.position.set(0,.5,.336);q.rotation.x=.07;g.add(q);g.tapa=tapa;
   /* 0 cerrada, 1 abierta del todo */
   g.abre=v=>{tapa.rotation.x=-1.85*v};return g}
 

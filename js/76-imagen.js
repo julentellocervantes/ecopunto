@@ -45,16 +45,29 @@ function iluPng(k,px){const c=document.createElement("canvas"),x=c.getContext("2
   x.fillStyle=t==="r"?e[6]:t==="c"?e[4]:e[2];x.fill();if(e[e.length-1]!==0){x.strokeStyle=ILU_T;x.lineWidth=ILU_G;x.stroke()}});
  return Uint8Array.from(atob(c.toDataURL("image/png").split(",")[1]),a=>a.charCodeAt(0))}
 
+/* v54.3 · Los dibujos en 3D (icons/3d, hechos con las piezas de la web: scripts/imagen3d.js). Se cargan con el generador de PDF.
+   Si falta alguno (sin conexión la primera vez), el documento sale con el dibujo plano de siempre */
+const ILU3={};let ilu3P=null;
+function ilu3(){if(!ilu3P){let falta=0;const todo=Promise.all(["residuos","anual","direccion","csrd","borrado","carpeta","comida","piloto","renovar","tabla"].map(async k=>{try{const r=await fetch(`icons/3d/${k}.jpg`);if(!r.ok)throw 0;const b=await r.blob();
+  ILU3[k]=await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=ko;f.readAsDataURL(b)})}catch(e){falta++}})).then(()=>{if(falta)ilu3P=null});ilu3P=Promise.race([todo,new Promise(r=>setTimeout(r,6000))])}return ilu3P}
+/* Imagen para el Excel: bytes, tipo y proporción */
+function iluXls(k){if(!ILU3[k])return{b:iluPng(k,288),x:"png",r:1};return{b:Uint8Array.from(atob(ILU3[k].split(",")[1]),a=>a.charCodeAt(0)),x:"jpeg",r:ILU3_R}}
+const ILU3_R=1.45,ILU3_S=.23; /* ancho entre alto, y qué parte de abajo es suelo: como en scripts/imagen3d/escenas.js */
+
 /* La cabecera de todos los PDF. k: qué dibujo · cab: qué documento es · tit: de quién · sub: de cuándo · h: alto.
-   gr: la cifra grande de una portada (el año) */
-function docCab(d,o){const W=210,M=o.m||16,h=o.h||46,gr=o.gr,s=gr?52:h-14,sx=W-M-s,sy=(h-s)/2,B=[255,255,255],t=(x,X,Y,z,b,c)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(z);d.setTextColor(...c);d.text(x,X,Y)};
- d.setFillColor(43,129,80);d.rect(0,0,W,h,"F");d.setFillColor(35,107,66);for(let x=35;x<W;x+=35)d.rect(x,0,.8,h,"F");d.setFillColor(31,26,20);d.rect(0,h,W,1.8,"F");
- d.setFillColor(255,253,248);d.setDrawColor(31,26,20);d.setLineWidth(.8);d.roundedRect(sx,sy,s,s,3,3,"FD");iluPdf(d,o.k,sx+s*.1,sy+s*.1,s*.8);
- let lx=M;if(CFG.logo)try{const lh=gr?16:18,lw=Math.min(40,lh*(CFG.logoR||1));d.setFillColor(...B);if(gr){d.roundedRect(sx-lw-10,sy,lw+4,lh+4,2,2,"F");d.addImage(CFG.logo,"PNG",sx-lw-8,sy+2,lw,lh)}else{d.roundedRect(M,(h-lh-4)/2,lw+4,lh+4,2,2,"F");d.addImage(CFG.logo,"PNG",M+2,(h-lh)/2,lw,lh);lx=M+lw+10}}catch(e){}
+   gr: la cifra grande de una portada (el año). La pared y el suelo siguen a la izquierda del dibujo sin que se note el corte */
+function docCab(d,o){const W=210,M=o.m||16,h=o.h||46,gr=o.gr,im=ILU3[o.k],ih=gr?66:h,iw=ih*ILU3_R,s=gr?52:h-14,sx=im?W-iw:W-M-s,sy=(h-s)/2,sue=im?h-ih*ILU3_S:h,B=[255,255,255],t=(x,X,Y,z,b,c)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(z);d.setTextColor(...c);d.text(x,X,Y)};
+ d.setFillColor(43,129,80);d.rect(0,0,W,h,"F");d.setFillColor(35,107,66);
+ if(im){const q=iw/5,g=iw/150;for(let x=sx-Math.floor(sx/q)*q;x<W;x+=q)d.rect(x-g/2,0,g,h,"F");d.setFillColor(213,189,148);d.rect(0,sue,W,h-sue,"F");d.setFillColor(31,26,20);d.rect(0,sue-iw*.8/300,sx,iw*1.6/300,"F");d.addImage(im,"JPEG",sx,h-ih,iw,ih,"ilu3-"+o.k)}
+ else for(let x=35;x<W;x+=35)d.rect(x,0,.8,h,"F");
+ d.setFillColor(31,26,20);d.rect(0,h,W,1.8,"F");
+ if(!im){d.setFillColor(255,253,248);d.setDrawColor(31,26,20);d.setLineWidth(.8);d.roundedRect(sx,sy,s,s,3,3,"FD");iluPdf(d,o.k,sx+s*.1,sy+s*.1,s*.8)}
+ let lx=M;if(CFG.logo)try{const lh=gr?16:im?Math.min(18,sue-12):18,lw=Math.min(40,lh*(CFG.logoR||1)),caja=(x,y)=>{d.setFillColor(...B);d.roundedRect(x,y,lw+4,lh+4,2,2,"F");d.addImage(CFG.logo,"PNG",x+2,y+2,lw,lh)};
+  if(gr)im?caja(W-M-lw-4,6):caja(sx-lw-10,sy);else{caja(M,(sue-lh-4)/2);lx=M+lw+10}}catch(e){}
  const w=sx-lx-5,cabe=(x,z,b)=>{x=String(typeof cpTr==="function"?cpTr(String(x)):x);d.setFont("helvetica",b?"bold":"normal");d.setFontSize(z);while(z>(b?11:7)&&d.getTextWidth(x)>w)d.setFontSize(z-=.5);while(d.getTextWidth(x)>w&&x.length>4)x=x.slice(0,-2).trimEnd()+"…";return[x,z]};
  const pon=(x,Y,z,b,c)=>{const[a,q]=cabe(x,z,b);t(a,lx,Y,q,b,c)},ce=[214,236,222];
- if(gr){pon(o.cab,22,9,1,ce);t(gr,lx,52,o.gz||46,1,B);pon(o.tit,68,20,1,B);pon(o.sub,80,10,0,ce)}
- else{const c=h/2;pon(o.cab,c-8,9,1,ce);pon(o.tit,c+3.5,19,1,B);pon(o.sub,c+12,9.5,0,ce)}
+ if(gr){const y=im?[sue-57,sue-37,sue-20.5,sue-10]:[22,52,68,80];pon(o.cab,y[0],9,1,ce);t(gr,lx,y[1],o.gz||46,1,B);pon(o.tit,y[2],20,1,B);pon(o.sub,y[3],10,0,ce)}
+ else{const c=sue/2;pon(o.cab,c-8,9,1,ce);pon(o.tit,c+3.5,19,1,B);pon(o.sub,c+12,9.5,0,ce)}
  if(o.demo)docDemo(d,h,M)}
 /* Bajo la cabecera, para que no tape nada */
 function docDemo(d,h,M){const x="Incluye datos de ejemplo";d.setFont("helvetica","bold");d.setFontSize(8);const a=d.getTextWidth(typeof cpTr==="function"?cpTr(x):x);d.setFillColor(242,194,31);d.rect(210-M-a-6,h+1.8,a+6,5.2,"F");d.setTextColor(31,26,20);d.text(x,210-M-a-3,h+5.5)}

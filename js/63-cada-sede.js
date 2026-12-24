@@ -115,11 +115,13 @@ const CART_I={
 const cartI=k=>`<svg viewBox="0 0 48 48" aria-hidden="true">${CART_I[k]}</svg>`;
 const cartCubo=c=>`<svg viewBox="0 0 60 70" aria-hidden="true"><path d="M8 19h44l-4 43a3 3 0 0 1-3 2.7H15A3 3 0 0 1 12 62z" fill="${c}" stroke="#1F1A14" stroke-width="2.6"/><path d="M22 27l1.5 30M38 27l-1.5 30" stroke="#1F1A14" stroke-opacity=".3" stroke-width="2.6" stroke-linecap="round"/><path d="M4 10.5h52a1.5 1.5 0 0 1 1.5 1.5v7h-55v-7A1.5 1.5 0 0 1 4 10.5z" fill="${c}" stroke="#1F1A14" stroke-width="2.6"/><path d="M23 10.5V6h14v4.5" fill="none" stroke="#1F1A14" stroke-width="2.6"/><circle cx="17" cy="64.5" r="4" fill="#1F1A14"/><circle cx="43" cy="64.5" r="4" fill="#1F1A14"/></svg>`;
 /* Quien entra con el código no siempre puede anotar sin cuenta: lo decide la organización */
+/* v54.3 · las escenas en 3D del cartel. Si no llegan (sin conexión), sale con los dibujos planos */
+const cart3=n=>new Promise(r=>{const i=new Image(),t=setTimeout(()=>r(""),6000);i.onload=()=>{clearTimeout(t);r(`<img src="${i.src}" alt="" class="cart3${n==="cartel"?" g":""}">`)};i.onerror=()=>{clearTimeout(t);r("")};i.src=`icons/3d/${n}.jpg`});
 const cartLibre=()=>{const p=ORG&&(ORG.acc&&ORG.acc.perms||ORG.perms);return!(p&&p.anotar&&p.anotar!=="todos")};
-function cartel(L){const v=$("#printv"),org=cloud()?ORG.name:CFG.nombre,C=TON.slice(0,6);v.classList.add("carteles");
+async function cartel(L){const[pie,...pas]=await Promise.all(["cartel","paso-1","paso-2","paso-3"].map(cart3)),v=$("#printv"),org=cloud()?ORG.name:CFG.nombre,C=TON.slice(0,6);v.classList.add("carteles");
  v.innerHTML=L.map(s=>{const n=s?s.n:org;return`<section class="cart"><header>${CFG.logo?`<img src="${CFG.logo}" alt="">`:""}<b data-noi18n class="${n.length>34?"xl":n.length>20?"l":""}">${esc(n)}${s?`<small>${esc(org)}</small>`:""}</b></header><h1>Anota aquí cada cubo que vacíes</h1>
- <div class="cartq">${sdQr(sdUrl(s))}</div><ol>${[["qr","Escanea el código con la cámara del móvil."],["kg","Elige el residuo y escribe los kilos."],["ok",cartLibre()?"Guarda. No hace falta cuenta ni contraseña.":"Guarda. La primera vez, entra con tu cuenta."]].map(([k,t],i)=>`<li><i aria-hidden="true">${i+1}</i>${cartI(k)}<span>${t}</span></li>`).join("")}</ol>
- <div class="cartc" aria-hidden="true">${C.map(k=>cartCubo(T[k].c)).join("")}</div>
+ <div class="cartq">${sdQr(sdUrl(s))}</div><ol>${[["qr","Escanea el código con la cámara del móvil."],["kg","Elige el residuo y escribe los kilos."],["ok",cartLibre()?"Guarda. No hace falta cuenta ni contraseña.":"Guarda. La primera vez, entra con tu cuenta."]].map(([k,t],i)=>`<li><i aria-hidden="true">${i+1}</i>${pas[i]||cartI(k)}<span>${t}</span></li>`).join("")}</ol>
+ <div class="cartc${pie?" g":""}" aria-hidden="true">${pie||C.map(k=>cartCubo(T[k].c)).join("")}</div>
  <footer><div><span>Si no puedes escanearlo, abre EcoPunto y entra con el código</span> <b data-noi18n>${esc(ORG.code)}</b></div><div class="cartm" data-noi18n>${EP_MARK}<span>EcoPunto</span></div></footer></section>`}).join("");
  const fin=()=>{v.classList.remove("carteles");v.innerHTML=""};addEventListener("afterprint",fin,{once:true});setTimeout(()=>window.print(),120)}
 /* «Invitar», con varias sedes, es elegir cuál */

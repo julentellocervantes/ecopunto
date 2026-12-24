@@ -1,19 +1,10 @@
 /* Los correos de EcoPunto: node scripts/correos.js
-   Escribe las plantillas de supabase/correos/ (se pegan en Supabase → Authentication → Emails) y las imágenes de icons/correo-*.png,
-   que se cargan desde la web publicada. Los dibujos usan el mismo lenguaje que los documentos (js/76-imagen.js).
+   Escribe las plantillas de supabase/correos/ (se pegan en Supabase → Authentication → Emails).
+   Las imágenes (icons/correo-*.png) las dibuja scripts/imagen3d.js y se cargan desde la web publicada.
    A propósito sin nada que haya escrito quien se registra (nombre, empresa): así nadie puede usar el correo para mandar sus textos. */
-const fs = require("fs"), path = require("path"), vm = require("vm");
+const fs = require("fs"), path = require("path");
 const RAIZ = path.join(__dirname, ".."), WEB = "https://julentellocervantes.github.io/ecopunto/";
-const V = "#2B8150", A = "#F2C21F", Z = "#1F5FAF", R = "#C23A2C", M = "#7B4A26", K = "#D5BD94", B = "#FFFFFF", G = "#5E6366", T = "#1F1A14";
-
-const DIB = {
-  confirmar: [["r", 4, 11, 40, 28, 2.5, K], ["l", [[5, 13], [24, 28], [43, 13]], T, 2.2], ["c", 37, 36, 8.5, V], ["l", [[33, 36], [36, 39], [41, 33]], B, 2.8]],
-  contrasena: [["l", [[15, 22], [15, 15], [18, 8.5], [24, 6], [30, 8.5], [33, 15], [33, 22]], T, 7], ["l", [[15, 22], [15, 15], [18, 8.5], [24, 6], [30, 8.5], [33, 15], [33, 22]], G, 3.2], ["r", 8, 21, 32, 22, 3, A], ["c", 24, 30, 3.4, T], ["l", [[24, 31], [24, 37]], T, 3]],
-  cambiada: [["p", [[24, 4], [41, 10], [39.5, 28], [24, 44], [8.5, 28], [7, 10]], V], ["l", [[15.5, 23], [22, 29.5], [33, 17]], B, 4.4]],
-  peticion: [["p", [[4, 8], [44, 8], [44, 34], [22, 34], [12, 43], [12, 34], [4, 34]], B], ["l", [[11, 16], [37, 16]], V, 3], ["l", [[11, 22], [37, 22]], Z, 3], ["l", [[11, 28], [27, 28]], A, 3]],
-  pago: [["r", 4, 10, 40, 28, 3, Z], ["r", 4, 16, 40, 6, 0, T, 0], ["r", 9, 28, 9, 5, 1, A], ["c", 37, 36, 8.5, V], ["l", [[33, 36], [36, 39], [41, 33]], B, 2.8]],
-  fallido: [["r", 4, 10, 40, 28, 3, Z], ["r", 4, 16, 40, 6, 0, T, 0], ["r", 9, 28, 9, 5, 1, A], ["c", 37, 36, 8.5, R], ["l", [[34, 33], [40, 39]], B, 2.8], ["l", [[40, 33], [34, 39]], B, 2.8]],
-};
+const V = "#2B8150", A = "#F2C21F", Z = "#1F5FAF", T = "#1F1A14";
 
 const PLANTILLAS = {
   confirmar: {
@@ -68,24 +59,6 @@ ${p.pasos.map(([c, t, d], i) => `<tr><td width="44" valign="top" style="padding:
 `;
 }
 
-const cubo = (x, y, c, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="${T}" stroke-width="3"><path d="M8 19h44l-4 46H12z" fill="${c}"/><path d="M22 27l1.5 30M38 27l-1.5 30" stroke-opacity=".3" stroke-linecap="round"/><path d="M23 10.5V5h14v5.5" fill="none"/><rect x="2.5" y="10.5" width="55" height="8.5" rx="1.5" fill="${c}"/></g>`;
-/* 600 × 220: nervios de contenedor, el dibujo en su etiqueta y los contenedores a los lados */
-const cabecera = dib => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220" width="600" height="220" style="display:block"><rect width="600" height="220" fill="${V}"/>
-${Array.from({ length: 11 }, (_, i) => `<rect x="${50 * (i + 1)}" width="4" height="220" fill="#236B42"/>`).join("")}<rect y="196" width="600" height="24" fill="${K}"/><rect y="194" width="600" height="3" fill="${T}"/>
-${cubo(14, 124, Z, 1.15)}${cubo(84, 112, A, 1.33)}${cubo(436, 112, M, 1.33)}${cubo(518, 124, G, 1.15)}
-<rect x="214" y="22" width="172" height="172" rx="16" fill="#FFFDF8" stroke="${T}" stroke-width="4"/><svg x="232" y="40" width="136" height="136" viewBox="0 0 48 48">${dib}</svg></svg>`;
-
-(async () => {
-  const d = path.join(RAIZ, "supabase/correos"); fs.mkdirSync(d, { recursive: true });
-  for (const [k, p] of Object.entries(PLANTILLAS)) fs.writeFileSync(path.join(d, k + ".html"), html(k, p));
-  if (process.argv.includes("--sin-imagenes")) return;
-  const src = fs.readFileSync(path.join(RAIZ, "js/76-imagen.js"), "utf8").split("/* El mismo dibujo, en el botón")[0];
-  const { ILU, iluSvg } = vm.runInNewContext(src + ";({ILU,iluSvg})");
-  Object.assign(ILU, DIB);
-  const nav = await require("@playwright/test").chromium.launch(), pg = await nav.newPage({ viewport: { width: 600, height: 220 }, deviceScaleFactor: 2 });
-  for (const k of Object.keys(DIB)) {
-    await pg.setContent(`<body style="margin:0">${cabecera(iluSvg(k).replace(/^<svg[^>]*>|<\/svg>$/g, ""))}`);
-    await pg.screenshot({ path: path.join(RAIZ, `icons/correo-${k}.png`) });
-  }
-  await nav.close(); console.log("Correos escritos:", Object.keys(PLANTILLAS).join(", "), "· imágenes:", Object.keys(DIB).join(", "));
-})();
+const d = path.join(RAIZ, "supabase/correos"); fs.mkdirSync(d, { recursive: true });
+for (const [k, p] of Object.entries(PLANTILLAS)) fs.writeFileSync(path.join(d, k + ".html"), html(k, p));
+console.log("Correos escritos:", Object.keys(PLANTILLAS).join(", "));

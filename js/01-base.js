@@ -246,6 +246,6 @@ async function pdfLetra(){try{const b64=b=>{const u=new Uint8Array(b);let s="";f
   Object.assign(W,J);W.API=J.API;window.jspdf.jsPDF=W}catch(e){}}
 function pdfLoad(cb){if(window.jspdf&&window.jspdf.jsPDF){if(cb)cb();return Promise.resolve()}
  if(!pdfP){pdfP=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="vendor/jspdf.umd.min.js";s.onload=ok;s.onerror=()=>{pdfP=null;s.remove();ko()};document.head.appendChild(s)})
-  .then(pdfLetra).then(()=>{if(typeof i18nDocs==="function"&&typeof I18N!=="undefined"&&I18N.ready)i18nDocs()})}
+  .then(pdfLetra).then(()=>typeof ilu3==="function"?ilu3():0).then(()=>{if(typeof i18nDocs==="function"&&typeof I18N!=="undefined"&&I18N.ready)i18nDocs()})}
  return pdfP.then(()=>{if(cb)cb()},()=>{if(typeof toast==="function")toast("No se pudo cargar el generador PDF")})}
 addEventListener("load",()=>{const f=()=>pdfLoad().catch(()=>{});setTimeout(()=>"requestIdleCallback" in window?requestIdleCallback(f,{timeout:8000}):f(),5000)});
