@@ -120,7 +120,7 @@ test("alta: el negocio se elige con botones y salen sus contenedores; departamen
   await expect(page.locator("#alcub")).toBeHidden(); await page.fill("#obn", "Bar Lolita"); await expect(page.locator("#alrot")).toHaveText("Bar Lolita");
   await page.locator("#obsec button").first().click(); await page.locator('#alneg [data-n="restaurante"]').click(); await page.fill("#obpe", "9");
   const cubos = page.locator("#alcub li"); await expect(cubos.filter({ hasText: "Aceite" })).toHaveCount(1); await expect(cubos.filter({ hasText: "Tóner" })).toHaveCount(0);
-  await expect(page.locator("#almeta")).toContainText("Objetivo para empezar"); await page.click("#obf");
+  await expect(page.locator("#almeta")).toContainText("separar el 80 %"); await page.click("#obf");
   const g = page.locator('.alq[data-k="g"]'), z = page.locator('.alq[data-k="z"]'), n = await g.locator(".alcl li").count(), quitado = await g.locator(".alcl li span").nth(1).innerText();
   await g.locator(".alcl button").nth(1).click(); await expect(g.locator(".alcl li")).toHaveCount(n - 1);
   await expect(g.locator(".alsug button").first()).toHaveText("+ " + quitado); // lo quitado se recupera con un toque

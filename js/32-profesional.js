@@ -30,8 +30,8 @@ function kpiCalc(){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),M0=new Da
  kg=L=>L.reduce((a,r)=>a+r.kg,0),sep=L=>{const t=kg(L);return t?(t-kg(L.filter(r=>r.tipo==="resto")))/t*100:null},
  c=stats(cur),p=stats(prv),b=bizCalc(cur),dim=new Date(y,m+1,0).getDate(),day=n.getDate(),
  fc=day?kg(cur)/day*dim:0,fcv=typeof v9Fcast==="function"?v9Fcast():null;
- return{cmp,kg:kg(cur),kgP:kg(prv),sep:sep(cur),sepP:sep(prv),co2:c.co2,co2P:p.co2,eur:b.eur,eurP:bizCalc(prv).eur,
-  pers:BIZ.pers>0?BIZ.pers:0,fc:fcv?fcv.proj:fc,fce:fcv?fcv.early:day<3,goal,n:cur.length,grp:new Set(cur.map(r=>r.clase).filter(Boolean)).size}}
+ return{cmp,kg:kg(cur),kgP:kg(prv),restoP:kg(prv.filter(r=>r.tipo==="resto")),sep:sep(cur),sepP:sep(prv),co2:c.co2,co2P:p.co2,eur:b.eur,eurP:bizCalc(prv).eur,
+  pers:BIZ.pers>0?BIZ.pers:0,fc:fcv?fcv.proj:fc,fce:fcv?fcv.early:day<3,n:cur.length,grp:new Set(cur.map(r=>r.clase).filter(Boolean)).size}}
 function kpiDelta(a,b,pts){if(b===null||b===undefined||a===null)return"";if(pts){const d=a-b;if(Math.abs(d)<.5)return`<em class="kpd eq">= igual</em>`;
   return`<em class="kpd ${d>0?"up":"dn"}">${d>0?"▲":"▼"} ${fmt(Math.abs(d))} pts</em>`}
  if(!b)return"";const d=(a-b)/b*100;if(d>300){const x=a/b;return`<em class="kpd up">▲ ×${x>=10?Math.round(x):fmt(x)}</em>`}if(Math.abs(d)<1)return`<em class="kpd eq">= igual</em>`;

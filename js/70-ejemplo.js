@@ -9,14 +9,14 @@
 SPK.add("ep_ej");
 /* Cada regla es lo que se tira: residuo, kilos de un día normal, qué días se anota (de 0 a 1), hora, grupo y zona */
 const NEJ={
- tienda:{t:"Tienda",d:"Una frutería con 3 personas",n:"Frutería",sec:"tienda",neg:"fruteria",g:["Equipo"],z:["Local"],meta:340,biz:{pers:3},q:"ayto",cierra:[0],falta:3,est:1,
+ tienda:{t:"Tienda",d:"Una frutería con 3 personas",n:"Frutería",sec:"tienda",neg:"fruteria",g:["Equipo"],z:["Local"],biz:{pers:3},q:"ayto",cierra:[0],falta:3,est:1,
   r:[["papel",6,.8,20,0,0],["organico",9,.9,20,0,0],["resto",3,.7,20,0,0],["envases",1.5,.45,20,0,0],["madera",24,.1,9,0,0],["vidrio",2,.06,20,0,0]]},
- bar:{t:"Bar",d:"Un bar con 9 personas",n:"Bar",sec:"hosteleria",neg:"restaurante",g:["Cocina","Sala","Barra"],z:["Cocina","Comedor","Barra","Almacén"],meta:720,biz:{pers:9},q:"ayto",cierra:[1],falta:4,
+ bar:{t:"Bar",d:"Un bar con 9 personas",n:"Bar",sec:"hosteleria",neg:"restaurante",g:["Cocina","Sala","Barra"],z:["Cocina","Comedor","Barra","Almacén"],biz:{pers:9},q:"ayto",cierra:[1],falta:4,
   r:[["organico",11,.97,17,0,0],["vidrio",9,.8,23,2,2],["resto",5,.85,23,1,1],["envases",2.5,.8,23,2,2],["papel",4,.6,10,0,3],["aceite",8,.1,17,0,0]]},
- hotel:{t:"Hotel",d:"Un hotel con 45 personas",n:"Hotel",sec:"hosteleria",neg:"hotel",g:["Cocina","Sala y bar","Pisos","Mantenimiento"],z:["Cocina","Comedor y bar","Plantas","Mantenimiento"],meta:2300,biz:{pers:45},q:"gestor",cierra:[],
+ hotel:{t:"Hotel",d:"Un hotel con 45 personas",n:"Hotel",sec:"hosteleria",neg:"hotel",g:["Cocina","Sala y bar","Pisos","Mantenimiento"],z:["Cocina","Comedor y bar","Plantas","Mantenimiento"],biz:{pers:45},q:"gestor",cierra:[],
   ges:[["organico",210],["vidrio",82]],
   r:[["organico",31,1,17,0,0],["resto",14,1,12,2,2],["vidrio",12,.8,22,1,1],["envases",7,.9,22,1,1],["papel",9,.6,11,2,2],["aceite",12,.12,17,0,0],["textil",6,.08,13,2,2],["electronica",4,.04,10,3,3]]},
- oficina:{t:"Oficina",d:"Una asesoría con 28 personas",n:"Asesoría",sec:"oficina",neg:"",g:["Dirección","Fiscal","Laboral","Informática"],z:["Planta 1","Planta 2","Cocina"],meta:170,biz:{pers:28},q:"ayto",cierra:[0,6],
+ oficina:{t:"Oficina",d:"Una asesoría con 28 personas",n:"Asesoría",sec:"oficina",neg:"",g:["Dirección","Fiscal","Laboral","Informática"],z:["Planta 1","Planta 2","Cocina"],biz:{pers:28},q:"ayto",cierra:[0,6],
   inv:[["portatil","Portátil de recepción",2.1,46,1],["portatil","Portátil de dirección",1.8,12,0],["monitor","Monitor de 24 pulgadas",4.2,12,0]],
   r:[["papel",5,.6,17,1,0],["papel",4,.5,17,2,1],["envases",1.6,.75,17,0,2],["organico",2.2,.75,17,2,2],["resto",2,.65,17,1,0],["vidrio",3,.05,12,0,2],["toner",1.4,.08,12,1,0],["electronica",5,.05,12,3,1,1]]}};
 
@@ -38,7 +38,7 @@ startDemo=function(k){const e=NEJ[k]||NEJ.oficina,c=defCfg("emp"),n=NEG[e.neg]||
  SP.del("demo");SP.add({id:"demo",k:"org",n:"Demo"});SP.go("demo");
  Object.assign(c,{nombre:nm,sec:e.sec,neg:e.neg,ex:(n.ex||[]).slice(),off:(n.off||[]).slice(),grupos:e.g.slice(),zonas:e.z.slice(),dias:7-e.cierra.length});
  const aud={q:e.q};if(e.q==="ayto")aud.tasa=new Date().getFullYear();if(e.ges)aud.gs={[norm("Gestor de ejemplo")]:{a:"EJEMPLO-001",v:""}};
- S.set("ep_ej",NEJ[k]?k:"oficina");S.set("ep_cfg",c);S.set("ep_recs",ejRecs(e));S.set("ep_goal",e.meta);S.set("ep_biz",Object.assign({},BIZ0,e.biz,{aud}));S.set("ep_ges",ejGes(e));S.set("ep_inv",ejInv(e));
+ S.set("ep_ej",NEJ[k]?k:"oficina");S.set("ep_cfg",c);S.set("ep_recs",ejRecs(e));S.set("ep_biz",Object.assign({},BIZ0,e.biz,{aud}));S.set("ep_ges",ejGes(e));S.set("ep_inv",ejInv(e));
  S.set("ep_meta",{centro:nm,autores:""});S.set("ep_seen",1);S.set("ep_tour",1);try{sessionStorage.setItem("ep_skip","demo");sessionStorage.setItem("ep_intro","1")}catch(x){}location.reload()};
 
 /* ---------- Los cuatro cubos: en la bienvenida y al pedir otro ejemplo ---------- */

@@ -28,13 +28,13 @@ function relabel(){brandUI();$("#rcl").textContent="3. "+GL;$("#igrL").textConte
  $("#rfoot").textContent=cloud()?"Los registros se comparten con "+ORG.name+" (código "+ORG.code+"). No se recogen datos personales.":"Los registros se guardan en este dispositivo. No se recogen datos personales.";
  const sy=$("#sync");sy.hidden=!cloud();if(cloud()){$("#synct").textContent=(syncOff?"Sin conexión · ":"")+ORG.name;sy.classList.toggle("off",syncOff);sy.title=syncOff?"Sin conexión: los registros se enviarán al volver":"Conectado a "+ORG.name}}
 function refreshViews(){relabel();home();rsum();if(curTab===3){panel();if($("#p4").dataset.v==="inf")rep()}}
-function applyOrg(o){ORG=o;CLASES=o.groups.slice();ZONAS=o.zones.slice();GL=o.group_label;GP=o.group_plural;goal=Number(o.goal)||60;meta.centro=o.name;meta.autores=o.authors||"";
+function applyOrg(o){ORG=o;CLASES=o.groups.slice();ZONAS=o.zones.slice();GL=o.group_label;GP=o.group_plural;meta.centro=o.name;meta.autores=o.authors||"";
  S.set("ep_org",o.code);S.set("ep_orgc_"+o.code,Object.assign({},o,{admin_code:null}));buildRegSegs();invForm();relabel();
  const tp={centro:"edu",empresa:"emp",oficina:"emp",otro:"otr"}[o.kind]||"edu";
  if(!$("#ql").hidden){const g=$("#qg"),v=g.value;g.innerHTML=`<option value="">Elige…</option>`+CLASES.map(c=>`<option${c===v?" selected":""}>${esc(c)}</option>`).join("");$("#qgl").textContent=GL}
  if(!S.get("ep_cfg",null)&&tp!==CFG.tp){const c=defCfg(tp);c.nombre=o.name;S.set("ep_cfg",c);try{sessionStorage.setItem("ep_skip","1")}catch(e){}location.reload()}}
 function leaveOrg(){ORG=null;CNXFIN=CNX;INVOLD=false;S.set("ep_org","");INV=S.get("ep_inv",[]);if(!Array.isArray(INV))INV=[];INVNO="";CLASES=CLASES0.slice();ZONAS=ZONAS0.slice();GL=CFG.gL;GP=cap(CFG.gP);invForm();
- {const r=S.get("ep_recs",[]),g=Number(S.get("ep_goal",60)),m=S.get("ep_meta",{centro:"",autores:""});recs=recsOk(r);goal=g>0?g:60;meta.centro=m.centro||"";meta.autores=m.autores||""}buildRegSegs();refreshViews();orgUI()}
+ {const r=S.get("ep_recs",[]),m=S.get("ep_meta",{centro:"",autores:""});recs=recsOk(r);meta.centro=m.centro||"";meta.autores=m.autores||""}buildRegSegs();refreshViews();orgUI()}
 const toRec=r=>({id:"q"+r.cid,cid:r.cid,ts:r.ts,clase:r.clase,zona:r.zona,tipo:r.tipo,kg:r.kg,reuse:r.reuse,est:!!r.est,pend:1});
 /* v50 · Si dos intentos van a la vez, el fallo del viejo no puede tapar la conexión buena del nuevo (con mala cobertura
    la app se quedaba en «Sin conexión» y olvidaba el papel de la persona) */
@@ -75,9 +75,9 @@ async function delRec(id){if(!cloud()){if(!(await askPin("Escribe el PIN para bo
 const OPRE={centro:["Clase","Clases",CLASES0,ZONAS0],empresa:["Departamento","Departamentos",["Dirección","Administración","Informática","Comercial","Producción","Recepción"],["Oficinas","Sala de reuniones","Office y cocina","Recepción","Almacén","Zona de impresoras"]],oficina:["Equipo","Equipos",["Equipo 1","Equipo 2","Equipo 3","Recepción"],["Planta baja","Primera planta","Sala de reuniones","Office y cocina","Zona de impresoras"]],otro:["Grupo","Grupos",["Grupo 1","Grupo 2","Grupo 3"],["Zona 1","Zona 2","Zona 3"]]};
 let OK="centro";
 const olines=t=>t.split("\n").map(x=>x.trim()).filter(Boolean);
-function fillOrgForm(o,create){OK=o.kind||"centro";$("#on").value=o.name||"";$("#ogl").value=o.group_label;$("#ogp").value=o.group_plural;$("#og").value=o.groups.join("\n");$("#oz").value=o.zones.join("\n");$("#ogo").value=o.goal||60;$("#oa").value=o.authors||"";
+function fillOrgForm(o,create){OK=o.kind||"centro";$("#on").value=o.name||"";$("#ogl").value=o.group_label;$("#ogp").value=o.group_plural;$("#og").value=o.groups.join("\n");$("#oz").value=o.zones.join("\n");$("#oa").value=o.authors||"";
  seg("#okd",[["centro","Centro educativo"],["empresa","Empresa"],["oficina","Oficina"],["otro","Otro"]],OK,v=>{OK=v;if(create){const p=OPRE[v];$("#ogl").value=p[0];$("#ogp").value=p[1];$("#og").value=p[2].join("\n");$("#oz").value=p[3].join("\n")}})}
-function readOrgForm(){return{name:$("#on").value.trim(),kind:OK,group_label:$("#ogl").value.trim()||"Grupo",group_plural:$("#ogp").value.trim()||"Grupos",groups:olines($("#og").value),zones:olines($("#oz").value),goal:parseFloat($("#ogo").value)||60,authors:$("#oa").value.trim()}}
+function readOrgForm(){return{name:$("#on").value.trim(),kind:OK,group_label:$("#ogl").value.trim()||"Grupo",group_plural:$("#ogp").value.trim()||"Grupos",groups:olines($("#og").value),zones:olines($("#oz").value),goal:cloud()&&Number(ORG.goal)||60,authors:$("#oa").value.trim()}}
 async function saveOrg(o){const {data,error}=await sb.rpc("ep_update_org",{p_code:ORG.code,p_name:o.name,p_kind:o.kind,p_group_label:o.group_label,p_group_plural:o.group_plural,p_groups:o.groups,p_zones:o.zones,p_goal:o.goal,p_authors:o.authors});
  if(error){toast(errMsg(error));return false}applyOrg(data);refreshViews();orgUI();toast("✓ Configuración guardada");return true}
 async function orgUI(){const u=sb?(await sb.auth.getSession()).data.session:null,user=u&&u.user;
@@ -88,7 +88,7 @@ async function orgUI(){const u=sb?(await sb.auth.getSession()).data.session:null
  if(cloud()){const u=(defBase()||location.href.split("?")[0])+"?org="+ORG.code;try{$("#oiqr").innerHTML=qrSVG(u,"M")}catch(e){}$("#oicp").onclick=async()=>{try{await navigator.clipboard.writeText(u);toast("✓ Enlace copiado")}catch(e){prompt("Copia este enlace:",u)}}}
   const isA=cloud()&&ORG.is_admin;$("#admjoin").hidden=!cloud()||isA;$("#admcfg").hidden=cloud()&&!isA;
  $("#admh").textContent=isA?"Configuración de «"+ORG.name+"»":"Crear una organización nueva";$("#osv").textContent=isA?"Guardar cambios":"Crear organización";
- if(!$("#admcfg").hidden&&!$("#admcfg").contains(document.activeElement))fillOrgForm(isA?ORG:{kind:{edu:"centro",emp:"empresa",otr:"otro"}[CFG.tp]||"centro",name:"",group_label:GL,group_plural:GP,groups:CLASES0,zones:ZONAS0,name:CFG.nombre,goal:60,authors:""},!isA);
+ if(!$("#admcfg").hidden&&!$("#admcfg").contains(document.activeElement))fillOrgForm(isA?ORG:{kind:{edu:"centro",emp:"empresa",otr:"otro"}[CFG.tp]||"centro",name:"",group_label:GL,group_plural:GP,groups:CLASES0,zones:ZONAS0,name:CFG.nombre,authors:""},!isA);
  $("#ocodes").hidden=!isA;if(isA)$("#ocodes").innerHTML="Código para todos: "+esc(ORG.code)+"<br>Código de responsable: "+esc(ORG.admin_code||"")}
 $("#ocb").onclick=()=>connect($("#oc").value);$("#oc").addEventListener("keydown",e=>{if(e.key==="Enter")connect($("#oc").value)});
 $("#olv").onclick=leaveOrg;$("#sync").onclick=()=>{openSheet();setTimeout(()=>$("#orgsec").scrollIntoView({block:"start"}),50)};

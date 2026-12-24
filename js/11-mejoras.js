@@ -48,7 +48,7 @@ function gesInit(){if(!$("#gform")||$("#gform").dataset.ok)return;$("#gform").da
   const csv="﻿"+rows.map(r=>r.map(csvQ).join(";")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="entregas-gestor.csv";a.click()};
  ["bpers","btasa","breu"].forEach(id=>{const el=$("#"+id),k={bpers:"pers",btasa:"tasa",breu:"reu"}[id];el.value=BIZ[k]||"";el.onchange=()=>{const v=parseFloat(el.value.replace(",","."));BIZ[k]=v>=0?v:BIZ0[k];S.set("ep_biz",BIZ);home();bizRender()}})}
 /* v50 · Las entregas más recientes primero, y solo unas pocas a la vista: con un año de datos la lista ocupaba nueve pantallas */
-let GESV=false;const gesN=()=>innerWidth>=900?14:8;
+let GESV=false;const gesN=()=>6;
 function gesRender(){gesInit();const l=$("#gl");if(!l)return;const tot={};GES.forEach(x=>tot[x.t]=(tot[x.t]||0)+x.kg);const GO=GES.slice().sort((a,b)=>String(b.f).localeCompare(String(a.f)));
  l.innerHTML=GO.slice(0,GESV?1e6:gesN()).map(x=>`<div class="rec"><span aria-hidden="true">${T[x.t]?T[x.t].e:"🗑️"}</span><span>${esc(T[x.t]?T[x.t].n:x.t)}<small>${new Date(x.f).toLocaleDateString("es-ES")} · ${esc(x.g)}${x.n?" · doc. "+esc(x.n):""}${x.s&&sdNom(x.s)?" · "+esc(sdNom(x.s)):""}</small></span><b>${fmt(x.kg)} kg</b><button type="button" class="x" data-gid="${esc(x.id)}" aria-label="Borrar entrega: ${esc(T[x.t]?T[x.t].n:x.t)}, ${fmt(x.kg)} kg">×</button></div>`).join("")||`<p class="empty">${planVer()?"No hay entregas anotadas.":"Aún no hay entregas. Registra aquí cada retirada de un gestor autorizado (RAEE, tóner, pilas, químicos…) con su documento."}</p>`;
  if(GO.length>gesN()){l.insertAdjacentHTML("beforeend",`<button type="button" class="btn ghost" id="glm">${GESV?"Ver solo las últimas":`Ver todas las entregas (${GO.length})`}</button>`);
@@ -205,7 +205,7 @@ function kioClock(){if(!KIO)return;const n=new Date(),t=KIO.querySelector(".kclo
 function kioRender(){if(!KIO)return;const s=stats(),n=new Date(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),mr=recs.filter(r=>r.ts>=M0);
  /* Sin departamentos, o con un plan que no trae la liga, no la hay: se enseña de qué es lo recogido, con el color de cada contenedor */
  const sg=sinGrupos()||plnFalta(6),P={},ML=n.toLocaleDateString("es-ES",{month:"long"});if(sg)mr.forEach(r=>P[r.tipo]=(P[r.tipo]||0)+r.kg);
- const e=(sg?Object.entries(P).sort((a,b)=>b[1]-a[1]):ligaDe(mr)).slice(0,10),mx=e.length?e[0][1]:1,pr=Math.min(1,s.mes/goal),ids=TON.length?TON:Object.keys(T),t=T[ids[(Math.floor(Date.now()/DAY)+TIPI)%ids.length]],nm=(cloud()?ORG.name:CFG.nombre)||"EcoPunto";
+ const e=(sg?Object.entries(P).sort((a,b)=>b[1]-a[1]):ligaDe(mr)).slice(0,10),mx=e.length?e[0][1]:1,me=mesSep(),pr=me.sep/100,ids=TON.length?TON:Object.keys(T),t=T[ids[(Math.floor(Date.now()/DAY)+TIPI)%ids.length]],nm=(cloud()?ORG.name:CFG.nombre)||"EcoPunto";
  const td=qToday(),mm=(()=>{let m=monthly(6);while(m.length>2&&!m[0].n)m=m.slice(1);return m})(),mmx=Math.max(1,...mm.map(x=>x.kg)),last=recs.slice(0,12),first=!KIO.dataset.r,R=54,C=2*Math.PI*R,qr=cloud()?(()=>{try{return qrSVG(invUrl(),"M")}catch(x){return""}})():"";
  KIO.dataset.r=1;KIO.classList.toggle("kfirst",first);KIO.classList.toggle("kwq",!!qr);
  const row=Array(6).fill(esc(nm.toUpperCase())).join("<i>✦</i>");
@@ -213,7 +213,7 @@ function kioRender(){if(!KIO)return;const s=stats(),n=new Date(),M0=new Date(n.g
  <button type="button" class="kx" aria-label="Salir del modo pantalla">×</button>
  <header class="kh"><div class="kbrand">${LOGO}<div><span class="kw">EcoPunto · en directo</span><b>${esc(nm)}</b></div></div><div class="kclock"><time>${n.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}</time><small>${cap(n.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}))}</small></div></header>
  <section class="kgrid">
- <div class="kc kring" style="--i:0"><p>Meta de ${ML}</p><div class="krg"><svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="${R}" class="kt"/><circle cx="64" cy="64" r="${R}" class="kp" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-pr)}"/></svg><span class="kn">${Math.round(pr*100)}<small>%</small></span></div><small>${fmt(s.mes)} de ${fmt(goal)} kg</small></div>
+ <div class="kc kring" style="--i:0"><p>Separado en ${ML}</p><div class="krg"><svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="${R}" class="kt"/><circle cx="64" cy="64" r="${R}" class="kp" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-pr)}"/></svg><span class="kn">${Math.round(pr*100)}<small>%</small></span></div><small>${me.ok?`Objetivo del ${fmt(me.sm)} %, cumplido`:`El objetivo es el ${fmt(me.sm)} %`}</small></div>
  <div class="kc kk" style="--i:1"><p>Hoy</p><span class="kn">${fmt(td.kg)}<small> kg</small></span><small>${td.n?`${td.n} ${td.n===1?"recogida":"recogidas"} desde esta mañana`:"Todavía nada anotado hoy"}</small></div>
  <div class="kc kk kco" style="--i:2"><p>CO<sub>2</sub> evitado</p><span class="kn">${fmt(s.co2)}<small> kg</small></span><small>como ${fq(s.co2/0.15)} km sin coche</small></div>
  ${qr?`<div class="kc kqr" style="--i:3"><p>Únete y anota</p><div class="kq">${qr}</div><span class="kcode">${esc(ORG.code)}</span></div>`:""}

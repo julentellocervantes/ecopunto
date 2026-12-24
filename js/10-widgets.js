@@ -2,7 +2,7 @@
    v5 · Inicio con widgets · selector de espacio en el logo · modo pantalla
    ===================================================================== */
 var WDEF={/* id: [título en organización, título personal, icono, enlace] */
- find:["¿Dónde va?","¿Dónde va?","🔎",""],meta:["Meta del mes","Tu meta del mes","🎯","Balance"],quick:["Anotar recogida","Anotar recogida","⚖️","Más opciones"],
+ find:["¿Dónde va?","¿Dónde va?","🔎",""],meta:["Objetivo del mes","Objetivo del mes","🎯","Balance"],quick:["Anotar recogida","Anotar recogida","⚖️","Más opciones"],
  liga:["Liga del mes","","🥇","Liga"],part:["Participación","","✓",""],
  last:["Últimas recogidas","Lo último que has anotado","♻️","Todo"],
  aten:["Necesita atención","","⚠️",""],reco:["Próximas recogidas","","🗑️",""],ahorro:["Ahorro estimado","","🎯","Cifras"],team:["Tu equipo","","🔗",""],bins:["Contenedores","Contenedores","🗑️",""],tip:["Consejo del día","Consejo del día","💡",""],app:["Lo que puedes hacer","Lo que puedes hacer","🛠",""],mes:["Este mes","","♻️","Balance"],inf:["Informe del mes","Tu resumen del mes","📄",""],inv:["Equipos","","💻","Abrir"],mapa:["Mapa del edificio","","🔳","Abrir"]};
@@ -28,11 +28,10 @@ function wLayout(){const s=wState(),o=wOrder();o.forEach((k,i)=>{const e=$(`#wg>
  const hid=o.filter(k=>s.h.includes(k));$("#wtrc").innerHTML=hid.length?hid.map(k=>`<button type="button" class="chip" data-wa="${k}">➕ ${esc((WDEF[k][0]))}</button>`).join(""):'<span class="hint" style="margin:0">Todos los widgets están a la vista.</span>';
  $$("#wtrc [data-wa]").forEach(b=>b.onclick=()=>{WST.h=WST.h.filter(x=>x!==b.dataset.wa);wSave();wLayout()});wPack()}
 function wRender(){if(!$("#wg"))return;if(!$("#wg .wh"))wInit();const s=stats(),n=new Date(),y=n.getFullYear(),m=n.getMonth(),M0=new Date(y,m,1).getTime(),mr=recs.filter(r=>r.ts>=M0);
- const dim=new Date(y,m+1,0).getDate(),left=dim-n.getDate()+1,need=Math.max(0,goal-s.mes);
- $("#hmx").innerHTML=s.mes>=goal?`<b class="wok">✓ Meta cumplida</b> · ${fmt(s.mes-goal)} kg por encima`:`Quedan <b>${left} días</b> y faltan <b>${fmt(need)} kg</b>, unos ${fmt(need/left)} kg al día.`;
+ $("#hmx").innerHTML=mesSepTx(mesSep());
  qBuild($("#w-quick"));wApp();wMes();wInf();wInv();wLast();wTip();
  {wLiga(mr);wPart(mr);wAten(s);wTeam();wReco();wAhorro()}
- wLayout();wDragInit();{const e=$("#sst");if(e){const pr=Math.min(1,s.mes/goal);e.innerHTML=`<small>${("Este mes")}</small><b>${fmt(s.mes)} kg</b><span class="sbar"><i style="--p:${pr}"></i></span><small>${Math.round(pr*100)} % de la meta · ${fmt(s.co2)} kg CO2 evitados</small>`}}if(KIO)kioRender()}
+ wLayout();wDragInit();{const e=$("#sst");if(e){const me=mesSep();e.innerHTML=`<small>${("Este mes")}</small><b>${fmt(s.mes)} kg</b><span class="sbar"><i style="--p:${me.sep/100}"></i></span><small>${Math.round(me.sep)} % separado del resto · ${fmt(s.co2)} kg CO2 evitados</small>`}}if(KIO)kioRender()}
 /* Anotar rápido */
 function wQuick(){const b=$("#w-quick");if(!b)return;if(!WQK||!TON.includes(WQK.t))WQK={t:TON.includes(R.t)?R.t:TON[0]};
  if(!b.dataset.ok){b.dataset.ok=1;

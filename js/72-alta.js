@@ -5,7 +5,7 @@
    3. El objetivo de kilos se propone solo y se cuenta en una frase; el campo sale si se quiere cambiar.
    4. Departamentos y zonas se quitan y se ponen con un toque, con sugerencias del mismo tipo de negocio.
       Quien tenga treinta puede seguir pegándolos en una lista.
-   Los campos de antes (#obneg, #obgr, #obz, #obg) siguen mandando: lo de aquí los rellena.
+   Los campos de antes (#obneg, #obgr, #obz) siguen mandando: lo de aquí los rellena.
    ===================================================================== */
 
 /* ---------- 1. A qué os dedicáis ---------- */
@@ -29,10 +29,8 @@ function alCalle(){if(!OB)return;const n=$("#obn").value.trim(),r=$("#alrot"),u=
  const key=L.join();if(u.dataset.k!==key){const ya=new Set((u.dataset.k||"").split(","));u.dataset.k=key;u.innerHTML=L.map(alBin).join("");let i=0;L.forEach((k,j)=>{if(!ya.has(k)){const li=u.children[j];li.classList.add("nu");li.style.setProperty("--i",i++)}})}
  u.hidden=!L.length;$("#alpie").textContent=L.length?"Vuestros contenedores, listos para anotar. Después podéis añadir o quitar.":"Elegid a qué os dedicáis y aquí saldrán vuestros contenedores."}
 
-/* ---------- 3. El objetivo, en una frase ---------- */
-function alMeta(){if(!OB)return;const v=parseFloat($("#obg").value)||0,pe=Math.round(parseFloat($("#obpe").value)),p=$("#almeta"),f=$("#almetaf"),ver=f.classList.contains("vh");p.hidden=!ver||!v;if(!ver||!v)return;
- p.innerHTML=`<span>${OB.gtoc?"Vuestro objetivo:":"Objetivo para empezar:"} <b>${fmt(v)} kg al mes</b>.</span> ${!OB.gtoc&&pe>0&&OB.sec?`<span>Es orientativo: en dos semanas lo ajustamos con lo que anotéis.</span> `:""}<button type="button" class="lnk" id="almetab">Cambiar</button>`;
- $("#almetab").onclick=()=>{const g=$("#obg");f.classList.remove("vh");g.tabIndex=0;p.hidden=true;g.focus();g.select()}}
+/* ---------- 3. El objetivo, en una frase (v54.6: separar, no juntar kilos) ---------- */
+function alMeta(){const p=$("#almeta");p.hidden=!OB||!OB.sec;p.innerHTML=`<span>Vuestro objetivo: <b>separar el ${fmt(sepMeta())} % de lo que generáis</b>.</span> <span>Se cambia en Balance.</span>`}
 
 /* ---------- 4. Departamentos y zonas ---------- */
 const alT=k=>$(k==="g"?"#obgr":"#obz"),alQ=k=>$(`.alq[data-k="${k}"]`);
@@ -81,13 +79,12 @@ $("#alnoms").addEventListener("click",e=>{const b=e.target.closest("[data-j]");i
 /* ---------- Enganches ---------- */
 function alTodo(){if(!OB)return;alSectores();alNeg();alCalle();alMeta();$$(".obst li")[1].hidden=obSalta()}
 {const s0=obSector;obSector=function(){const r=s0.apply(this,arguments);alTodo();return r};
- const m0=obMeta;obMeta=function(){const r=m0.apply(this,arguments);alMeta();return r};
  const l0=obLogo;obLogo=function(){const r=l0.apply(this,arguments);$("#oblgp").hidden=!OB.logo;$("label[for=oblg]").textContent=OB.logo?"Cambiar el logo":"Añadir vuestro logo";return r};
  const g0=obGo;obGo=function(i){const r=g0.apply(this,arguments),L=$$(".obst li");$("#obt").textContent=["Vuestro negocio","","Guardarlo en la nube"][i];L[1].hidden=obSalta();L[1].textContent=cap($("#obgp").value.trim()||"departamentos");
   if(i===1){alPinta("g");alPinta("z");alNombres()}if(i===2&&sb)$("#obf").textContent="Ahora no";return r};
- const o0=openOnb;openOnb=function(){$("#almetaf").classList.add("vh");$("#obg").tabIndex=-1;const r=o0.apply(this,arguments);
+ const o0=openOnb;openOnb=function(){const r=o0.apply(this,arguments);
   /* quien viene de mirar un negocio de ejemplo suele ser de ese ramo */
   let de="";try{de=sessionStorage.getItem("ep_de")||"";sessionStorage.removeItem("ep_de")}catch(e){}if(!OB.sec&&de&&SECT[de])obPonSec(de);
   alTodo();return r}}
-$("#obn").addEventListener("input",alCalle);$("#obg").addEventListener("input",alMeta);$("#obpe").addEventListener("input",alMeta);
+$("#obn").addEventListener("input",alCalle);
 {const b=$("#demox"),e=NEJ[S.get("ep_ej","")];if(b&&e)b.addEventListener("click",()=>{try{sessionStorage.setItem("ep_de",e.sec||"")}catch(x){}},true)}

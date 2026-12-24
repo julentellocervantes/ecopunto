@@ -52,33 +52,15 @@ const SECT={
  taller:{n:"Taller o industria",ex:["metal","madera","ler130208","ler150202","ler150110"],kg:15,g:["Producción","Mantenimiento","Almacén","Oficina"],z:["Nave","Taller","Almacén","Oficinas"]},
  tienda:{n:"Tienda o comercio",ex:["textil"],kg:15,g:["Ventas","Almacén","Administración"],z:["Tienda","Almacén","Trastienda"]},
  otro:{n:"Otra actividad",ex:[],kg:10,g:null,z:null}};
-/* Números redondos: 60, 90, 250, 1.200… */
-const redon=v=>{if(v<10)return Math.max(1,Math.round(v));const p=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/p)*p};
-function metaProp(pers,sec){const s=(typeof sec==="object"&&sec)||SECT[sec]||SECT.oficina;return pers>0?redon(pers*s.kg):0}
 {const o0=openOnb;openOnb=function(){const r=o0.apply(this,arguments);
- OB.sec=CFG.sec;OB.sec0=CFG.sec;OB.gtoc=S.get("ep_goal",null)!==null||cloud();
- seg("#obsec",Object.keys(SECT).map(k=>[k,SECT[k].n]),OB.sec,v=>{OB.sec=v;obSector()});const f=$("#obsec button");if(f&&!OB.sec)f.tabIndex=0;return r};
- const g=$("#obg"),p=$("#obpe");g.addEventListener("input",()=>{if(OB)OB.gtoc=true});p.addEventListener("input",obMeta)}
+ OB.sec=CFG.sec;OB.sec0=CFG.sec;
+ seg("#obsec",Object.keys(SECT).map(k=>[k,SECT[k].n]),OB.sec,v=>{OB.sec=v;obSector()});const f=$("#obsec button");if(f&&!OB.sec)f.tabIndex=0;return r}}
 function obSector(){const s=obNeg(),E0=PRE.emp;if(!s)return;
  /* Solo se cambian las listas que nadie ha tocado */
  const fab=k=>[E0[k==="g"?"grupos":"zonas"]].concat(obListas(k).filter(Boolean)).map(a=>a.join("\n"));
  [["#obgr","g",E0.grupos],["#obz","z",E0.zonas]].forEach(([id,k,d])=>{const i=$(id);if(fab(k).includes(lines(i.value).join("\n")))i.value=(obMini()?[k==="g"?MINI.g:MINI.z]:s[k]||(obPoco()?POCO[k]:d)).join("\n")});
- const x=$("#obsech");x.textContent=s.ex.length?"También podréis anotar: "+s.ex.map(k=>T[k].n).join(", "):"Con los tipos de residuo habituales. Podéis añadir más en Ajustes.";obMeta()}
-function obMeta(){if(!OB||OB.gtoc)return;const pe=Math.round(parseFloat($("#obpe").value)),v=metaProp(pe,obNeg());if(!v)return;$("#obg").value=v;
- $("#obgh").textContent=`Objetivo orientativo: unos ${(obNeg()||SECT.oficina).kg} kg por persona al mes. En dos semanas lo ajustamos con vuestros datos.`}
+ const x=$("#obsech");x.textContent=s.ex.length?"También podréis anotar: "+s.ex.map(k=>T[k].n).join(", "):"Con los tipos de residuo habituales. Podéis añadir más en Ajustes."}
 {const c0=obCfg;obCfg=function(){const c=c0.apply(this,arguments);if(OB.sec&&(OB.sec!==OB.sec0||(OB.neg||"")!==(CFG.neg||""))){const s=obNeg();c.sec=OB.sec;c.neg=OB.neg||"";if(s.off)c.off=[...new Set(c.off.concat(s.off))];c.ex=[...new Set((c.ex||[]).concat(s.ex))]}return c}}
-
-/* ---------- 3. Objetivo según el ritmo real ---------- */
-function metaSug(){if(parado())return null;const L=recs.filter(r=>String(r.id)[0]!=="s");if(!L.length||(cloud()&&!ORG.is_admin))return null;
- const now=Date.now(),t0=Math.min(...L.map(r=>r.ts)),d=(now-t0)/DAY;if(d<14)return null;
- const w=Math.min(28,d),kg=L.filter(r=>r.ts>=now-w*DAY).reduce((s,r)=>s+r.kg,0),v=redon(kg/w*30.4*1.05);
- if(kg<=0||new Set(L.filter(r=>r.ts>=now-w*DAY).map(r=>isoD(r.ts))).size<4)return null;
- if(v>goal*.6&&v<goal*1.6)return null;const mx=S.get("ep_metx",null);if(mx&&Math.abs(mx-v)<v*.4)return null;return v}
-function metaDlg(){const v=metaSug();if(!v){tab(3);setView("res");return}
- xDlg("Ajustar el objetivo del mes",`<p class="wsub">El objetivo es de ${fmt(goal)} kg al mes. A vuestro ritmo recogéis unos ${fmt(v/1.05)} kg.</p><p class="wsub">Con ${fmt(v)} kg, el avance y la previsión os servirán para algo.</p>
-  <button type="button" class="btn" id="metok">Poner ${fmt(v)} kg</button><button type="button" class="btn ghost" id="metno">Dejarlo como está</button>`);
- $("#metok").onclick=()=>{goal=v;if(cloud())saveOrg(Object.assign({},ORG,{goal:v}));else S.set("ep_goal",v);xDlgClose();refreshViews();toast("✓ Objetivo del mes: "+fmt(v)+" kg");avRun()};
- $("#metno").onclick=()=>{S.set("ep_metx",v);xDlgClose();avRun()}}
 
 /* ---------- 4. Avisos agrupados ---------- */
 const PARADO=7;
@@ -89,9 +71,8 @@ function parado(){if(!recs.length)return 0;const d=Math.floor((Date.now()-recs.r
  else{const dobla=(f,mk)=>{const g=L.filter(f);if(g.length>3){const i=L.indexOf(g[0]);L=L.filter(x=>!f(x));L.splice(i,0,mk(g))}};
   dobla(x=>x.k==="full"&&x.a.tipo,g=>({id:"ts:"+g.map(x=>x.id).join(),k:"full",ic:g[0].ic,t:`${g.length} recogidas atrasadas`,d:g.map(x=>x.t).join(", "),a:{au:"reco",lb:"Ver"}}));
   dobla(x=>x.k==="idle",g=>({id:"gs:"+g.map(x=>x.id).join(),k:"idle",ic:g[0].ic,t:`${g.length} ${GP.toLowerCase()} sin anotar`,d:g.map(x=>x.t).join(", "),a:{au:"res",lb:"Ver"}}))}
- const v=metaSug();if(v)L.push({id:"meta:"+v,k:"auto",ic:xic("autarget"),t:"El objetivo del mes no encaja",d:`Son ${fmt(goal)} kg y vais a unos ${fmt(v/1.05)} kg al mes`,a:{au:"meta",lb:"Ajustar"}});
  return L}}
-{const u0=auAct;auAct=function(a){if(a.au==="meta")return metaDlg();if(a.au==="anota")return tab(1);
+{const u0=auAct;auAct=function(a){if(a.au==="anota")return tab(1);
  if(a.au==="reco"){tab(0);const w=$('#wg>.w[data-w="reco"]');if(w)w.scrollIntoView({block:"center"});return}return u0.apply(this,arguments)}}
 
 /* ---------- 5. Inicio sin recogidas ---------- */

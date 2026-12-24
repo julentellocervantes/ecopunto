@@ -207,7 +207,6 @@ html[data-pro] .cierre .x:is(:hover,:focus-visible){opacity:1}
 .mm2 dd b:last-of-type:nth-last-child(2):not(:has(~.mmed)){grid-column:1/-1}
 .mmed{position:relative;display:block;height:10px;border-radius:5px;background:color-mix(in srgb,var(--verde) 18%,var(--paper));overflow:visible}
 .mmed i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--verde)}
-.mmed i.pr{background:color-mix(in srgb,var(--verde) 42%,var(--paper))}
 .mmed s{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink)}
 .mmx{display:none}
 @media (min-width:900px){
@@ -643,7 +642,6 @@ html:is([data-th="noche"],[data-th="lima"]){--verdeB:#1F7A45}
 html:is([data-th="noche"],[data-th="lima"]) .plchip.pronto .plsub{color:#F0A35E}
 html:is([data-th="noche"],[data-th="lima"]) .plchip.fin .plsub{color:#FF9A8E}
 html:is([data-th="noche"],[data-th="lima"])[data-pro] #p4 .cpbox>h3 small{opacity:.95}
-#almetab.lnk{min-height:32px}
 html[data-pro] #p1 .w-find .quick .qa{white-space:normal}
 /* Quien solo anota: sin el botón del informe, que no puede abrir, ni una caja de retos vacía que no puede llenar */
 .equipo #tor,.equipo #p4 .dash>.box:has(>#retb>.empty){display:none!important}
@@ -737,3 +735,9 @@ html.cerrada #wl{z-index:24}
 html[data-pro] #rqp button{min-height:44px;border:1px solid var(--pline)!important;font:800 .95rem var(--sans)}
 @media (max-width:560px){.epundo.conotro{flex-wrap:wrap;width:calc(100vw - 24px)}
  .epundo.conotro .eut{flex:1 0 calc(100% - 50px);order:1}.epundo.conotro .eux{order:2}.epundo.conotro .euu{flex:1 1 40%;order:3;min-height:44px}}
+
+/* v54.6 · Balance: por dónde empezar, al pie de «Kilos por zona» (ocupa el hueco que deja la lista de tipos, más larga) */
+#bzbox:has(>.bzq:not([hidden])){display:flex;flex-direction:column}
+.bzq{margin:auto 0 0;padding:12px 14px;border-radius:var(--r2,10px);background:color-mix(in srgb,var(--verde) 9%,var(--paper));color:var(--ink);font-weight:600;line-height:1.45}
+#bz+.bzq{margin-top:auto}#bz{margin-bottom:12px}
+#rfal.ok,#rfal.ok b{color:var(--ac)}

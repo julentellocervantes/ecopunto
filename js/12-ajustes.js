@@ -81,7 +81,7 @@ $("#demox").onclick=()=>{if(SP.id==="demo"){spNew($("#demox"));SP.del("demo");re
 /* ---------- Primeros pasos: 3 pasos para dejarlo listo ---------- */
 let OB=null;
 function openOnb(){const b=CFG.tp;OB={st:0,tp:b,logo:/\(demo\)$/.test(CFG.nombre)?"":CFG.logo,logoR:CFG.logoR,touched:false};
- $("#obn").value=/\(demo\)$/.test(CFG.nombre)?"":CFG.nombre;$("#obg").value=goal;$("#obpe").value=BIZ.pers||"";$("#obns").value=Math.max(1,+BIZ.nsed||1,typeof XS!=="undefined"?XS.sedes.length:0);obFill(b,true);obLogo();obGo(0);$("#onb").hidden=false;$("#onb").scrollTop=0;setTimeout(()=>{if(!$("#onb").contains(document.activeElement))$("#obn").focus()},60)}
+ $("#obn").value=/\(demo\)$/.test(CFG.nombre)?"":CFG.nombre;$("#obpe").value=BIZ.pers||"";$("#obns").value=Math.max(1,+BIZ.nsed||1,typeof XS!=="undefined"?XS.sedes.length:0);obFill(b,true);obLogo();obGo(0);$("#onb").hidden=false;$("#onb").scrollTop=0;setTimeout(()=>{if(!$("#onb").contains(document.activeElement))$("#obn").focus()},60)}
 function obFill(tp){const p=PRE[tp],same=tp===CFG.tp;$("#obgl").value=same?CFG.gL:p.gL;$("#obgp").value=same?CFG.gP:p.gP;$("#obgr").value=(same?CFG.grupos:p.grupos).join("\n");$("#obz").value=(same?CFG.zonas:p.zonas).join("\n");
  seg("#obtp",Object.keys(PRE).map(k=>[k,PRE[k].n]),tp,v=>{OB.tp=v;obFill(v,false)})}
 function obLogo(){$("#oblgp").innerHTML=OB.logo?`<img src="${OB.logo}" alt="Logo">`:"Sin logo"}
@@ -93,10 +93,10 @@ function obGo(i){OB.st=i;$$("[data-ob]").forEach(b=>b.hidden=+b.dataset.ob!==i);
 function obCfg(){const tp=OB.tp,c=fixCfg(JSON.parse(JSON.stringify(tp===CFG.tp?CFG:defCfg(tp))));c.tp=tp;c.nombre=$("#obn").value.trim().slice(0,80);
  c.gL=$("#obgl").value.trim().slice(0,20)||PRE[tp].gL;c.gP=$("#obgp").value.trim().slice(0,24)||PRE[tp].gP;const g=lines($("#obgr").value),z=lines($("#obz").value);if(g.length)c.grupos=g.slice(0,40);if(z.length)c.zonas=z.slice(0,40);
  c.logo=OB.logo||"";c.logoR=OB.logoR||1;if(tp!==CFG.tp)c.lu=PRE[tp].lu;return c}
-function obSave(){const c=obCfg(),g=parseFloat($("#obg").value),pe=Math.round(parseFloat($("#obpe").value));if(pe>0&&pe<1e5)BIZ.pers=pe;if(obSedes()>1)BIZ.nsed=obSedes();else delete BIZ.nsed;if(BIZ.pers||BIZ.nsed||S.get("ep_biz",null))S.set("ep_biz",BIZ);S.set("ep_cfg",c);if(g>0&&g<100000)S.set("ep_goal",g);S.set("ep_seen",1);
+function obSave(){const c=obCfg(),pe=Math.round(parseFloat($("#obpe").value));if(pe>0&&pe<1e5)BIZ.pers=pe;if(obSedes()>1)BIZ.nsed=obSedes();else delete BIZ.nsed;if(BIZ.pers||BIZ.nsed||S.get("ep_biz",null))S.set("ep_biz",BIZ);S.set("ep_cfg",c);S.set("ep_seen",1);
  const r=S.get("ep_recs",[]);if(Array.isArray(r))S.set("ep_recs",r.filter(x=>String(x.id)[0]!=="s"));S.set("ep_meta",{centro:c.nombre,autores:""});return c}
 /* Lo que pide el servidor para crear la organización */
-function obOrg(){const c=obCfg();return{p_name:c.nombre,p_kind:{edu:"centro",emp:"empresa",otr:"otro"}[c.tp]||"otro",p_group_label:c.gL,p_group_plural:cap(c.gP),p_groups:lines($("#obgr").value),p_zones:lines($("#obz").value),p_goal:parseFloat($("#obg").value)||60,p_authors:"",p_alta:altaLee()}}
+function obOrg(){const c=obCfg();return{p_name:c.nombre,p_kind:{edu:"centro",emp:"empresa",otr:"otro"}[c.tp]||"otro",p_group_label:c.gL,p_group_plural:cap(c.gP),p_groups:lines($("#obgr").value),p_zones:lines($("#obz").value),p_goal:60,p_authors:"",p_alta:altaLee()}}
 /* Y lo que el servidor no guarda al crearla (a qué se dedica, cuántos sois, quién recoge), por si el correo se abre en otro dispositivo */
 function obMas(){const c=obCfg(),pe=Math.round(parseFloat($("#obpe").value)),w=OB.web||{},ns=obSedes();return{sec:c.sec,neg:c.neg,ex:c.ex,off:c.off,pers:pe>0&&pe<1e5?pe:0,q:w.q||"",nsed:ns>1?ns:0}}
 /* v50 · Cuántos locales son: decide el plan que os toca y si hay que crear sedes */

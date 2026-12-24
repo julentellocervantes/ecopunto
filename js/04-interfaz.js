@@ -10,7 +10,6 @@ function recsOk(L){return(Array.isArray(L)?L:[]).filter(r=>{if(!r||typeof r!=="o
  if(typeof r.kg==="string")r.kg=parseFloat(r.kg.replace(",","."));if(typeof r.ts==="string")r.ts=/^\d+$/.test(r.ts)?+r.ts:Date.parse(r.ts);
  return typeof r.kg==="number"&&r.kg>0&&r.kg<=10000&&Number.isFinite(r.ts)&&r.ts>0})}
 recs=recsOk(recs);
-let goal=Number(S.get("ep_goal",(60)));if(!(goal>0))goal=(60);
 const root=document.documentElement;let calm=false;
 
 /* ---------- Utilidades de interfaz ---------- */

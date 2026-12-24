@@ -77,8 +77,8 @@ mn.addEventListener("touchstart",e=>{const t=e.touches[0];tx0=t.clientX;ty0=t.cl
 mn.addEventListener("touchmove",e=>{if(WDRAG||calm||e.target.closest("input,select,textarea,.seg,#ex,#cats,.subtabs,.qf"))return;const t=e.touches[0],dx=t.clientX-tx0,dy=t.clientY-ty0;if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6){const k=(curTab===0&&dx>0)||(curTab===3&&dx<0)?.12:.38;mn.classList.add("drag");mn.classList.remove("back");mn.style.transform=`translateX(${(dx*k).toFixed(1)}px) rotate(${(dx*k*.012).toFixed(2)}deg)`;mn.style.opacity=String(1-Math.min(.4,Math.abs(dx)/800))}},{passive:true});
 ["touchend","touchcancel"].forEach(ev=>mn.addEventListener(ev,()=>{if(!mn.classList.contains("drag"))return;mn.classList.remove("drag");mn.classList.add("back");mn.style.transform="";mn.style.opacity=""},{passive:true}));
 mn.addEventListener("touchend",e=>{if(e.target.closest("input,select,.seg"))return;const t=e.changedTouches[0],dx=t.clientX-tx0,dy=t.clientY-ty0;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.8){const i=curTab+(dx<0?1:-1);if(i>=0&&i<4)tab(i)}},{passive:true});
-function badges(s){if(!$("#bd"))return;const RR=recs.filter(r=>String(r.id)[0]!=="s"),n=new Date(),tot=RR.reduce((a,r)=>a+r.kg,0),mes=RR.filter(r=>{const d=new Date(r.ts);return d.getMonth()==n.getMonth()&&d.getFullYear()==n.getFullYear()}).reduce((a,r)=>a+r.kg,0);
- const B=[["🌱","Primer registro",RR.length>=1],["⚖️","50 kg recogidos",tot>=50],["♻️","Electrónica con segunda vida",RR.some(r=>r.tipo==="electronica"&&r.reuse)],["🎯","Meta del mes",mes>=goal],...(([["🏫","Participa cada "+GL.toLowerCase(),new Set(RR.map(r=>r.clase)).size>=CLASES.length]])),["🌍","100 kg de CO2 evitados",RR.reduce((a,r)=>a+co2(r),0)>=100],["🔋","Pilas bien gestionadas",RR.some(r=>r.tipo==="pilas")]];
+function badges(s){if(!$("#bd"))return;const RR=recs.filter(r=>String(r.id)[0]!=="s"),tot=RR.reduce((a,r)=>a+r.kg,0);
+ const B=[["🌱","Primer registro",RR.length>=1],["⚖️","50 kg recogidos",tot>=50],["♻️","Electrónica con segunda vida",RR.some(r=>r.tipo==="electronica"&&r.reuse)],["🎯","Objetivo del mes",mesSep().ok],...(([["🏫","Participa cada "+GL.toLowerCase(),new Set(RR.map(r=>r.clase)).size>=CLASES.length]])),["🌍","100 kg de CO2 evitados",RR.reduce((a,r)=>a+co2(r),0)>=100],["🔋","Pilas bien gestionadas",RR.some(r=>r.tipo==="pilas")]];
  const seen=S.get("ep_bd",[]),now=[];
  $("#bd").innerHTML=B.map(([e,t,ok],i)=>{if(ok)now.push(i);const nw=ok&&!seen.includes(i);return `<div class="bd${ok?" ok":""}${nw?" new":""}"><span aria-hidden="true">${ok?e:"🔒"}</span>${esc(t)}</div>`}).join("");
  S.set("ep_bd",now);const nb=$(".bd.new");if(nb){toast("🏅 ¡Nuevo logro desbloqueado!");fx(nb)}}
@@ -86,11 +86,11 @@ const ago=ts=>{const m=Math.max(0,Math.round((Date.now()-ts)/6e4));if(m<2)return
 function idleHTML(){return ""}
 function fillIdle(){}
 $("#out").addEventListener("click",e=>{const b=e.target.closest("[data-ex]");if(!b)return;q.value=b.dataset.ex;show();toRes()});
-function home(){const s=stats(),pr=Math.min(1,s.mes/goal),h=new Date().getHours(),pg=$("#hpg");
+function home(){const s=stats(),me=mesSep(),pr=me.sep/100,h=new Date().getHours(),pg=$("#hpg");
  $("#demob").hidden=!s.demo||cloud();if(!q.value.trim()&&!$("#out .res")){$("#out").innerHTML=idleHTML();fillIdle()}
  $("#hg").textContent=(h<6?"Buenas noches":h<13?"Buenos días":h<21?"Buenas tardes":"Buenas noches")+(CFG.nombre?", "+CFG.nombre:"");
- count($("#hpct"),Math.round(pr*100),0," %");$("#htxt").textContent=fmt(s.mes)+" de "+fmt(goal)+" kg este mes";$("#hco2").textContent=fmt(s.co2)+" kg de CO2 evitados. Toca para ver el balance.";
+ count($("#hpct"),Math.round(me.sep),0," %");$("#htxt").textContent="separado del resto este mes";$("#hco2").textContent=fmt(s.co2)+" kg de CO2 evitados. Toca para ver el balance.";
  pg.style.setProperty("--lvl",0);requestAnimationFrame(()=>requestAnimationFrame(()=>pg.style.setProperty("--lvl",pr)));
  wRender();spUI();
  }
-function rsum(){const w=Date.now()-7*864e5,r=recs.filter(x=>x.ts>w),kg=r.reduce((a,x)=>a+x.kg,0);$("#rsum").innerHTML=`<h3>Esta semana</h3><div class="bignum">${fmt(kg)} kg</div><p style="margin:0;color:var(--dim)">${r.length} recogidas registradas y ${fmt(r.reduce((a,x)=>a+co2(x),0))} kg de CO2 evitados. Cada kilo cuenta para la meta del mes.</p>`}
+function rsum(){const w=Date.now()-7*864e5,r=recs.filter(x=>x.ts>w),kg=r.reduce((a,x)=>a+x.kg,0);$("#rsum").innerHTML=`<h3>Esta semana</h3><div class="bignum">${fmt(kg)} kg</div><p style="margin:0;color:var(--dim)">${r.length} recogidas registradas y ${fmt(r.reduce((a,x)=>a+co2(x),0))} kg de CO2 evitados.</p>`}

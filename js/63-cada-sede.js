@@ -24,14 +24,14 @@ const sdVista=()=>sdMas()?SDV===null?sdFija():sdId(SDV):null;
 zonasV=()=>{const s=sdAnota();if(!s)return ZONAS;const Z=ZONAS.filter(z=>s.z.includes(z));return Z.length?Z:ZONAS};
 
 /* ---------- 1. Pintar solo una sede ----------
-   Mientras dura f, los datos son los de esa sede: recogidas, entregas, equipos, personas, meta y nombre. Solo para pintar o
+   Mientras dura f, los datos son los de esa sede: recogidas, entregas, equipos, personas y nombre. Solo para pintar o
    descargar: lo que guarda datos no pasa por aquí. */
-const sdFoto=()=>({recs,GES,INV,BIZ,goal,XS,Z:ZONAS,on:cloud()?ORG.name:null,cn:CFG.nombre,mc:meta.centro});
-function sdPonFoto(x){recs=x.recs;GES=x.GES;INV=x.INV;BIZ=x.BIZ;goal=x.goal;XS=x.XS;ZONAS=x.Z;if(x.on!==null&&ORG)ORG.name=x.on;CFG.nombre=x.cn;meta.centro=x.mc}
+const sdFoto=()=>({recs,GES,INV,BIZ,XS,Z:ZONAS,on:cloud()?ORG.name:null,cn:CFG.nombre,mc:meta.centro});
+function sdPonFoto(x){recs=x.recs;GES=x.GES;INV=x.INV;BIZ=x.BIZ;XS=x.XS;ZONAS=x.Z;if(x.on!==null&&ORG)ORG.name=x.on;CFG.nombre=x.cn;meta.centro=x.mc}
 function conSede(s,f,t,a){if(!s||SDX)return f.apply(t,a||[]);
  const L=XS.sedes,n=L.length||1,z=new Set(s.z),k=L.every(x=>x.p>0)?s.p/L.reduce((q,x)=>q+x.p,0):1/n,B=dirBiz(),o=sdFoto(),nom=x=>(x?x+" · ":"")+s.n;
  SDX=o;recs=recs.filter(r=>z.has(r.zona));GES=GES.filter(g=>g.s===s.id);INV=INV.filter(i=>z.has(i.zona));ZONAS=ZONAS.filter(x=>z.has(x));
- BIZ=Object.assign({},BIZ,{pers:+s.p||0,cuota:B.cuota/n,gest:B.gest*k});goal=Math.max(1,Math.round(goal*k));XS=Object.assign({},XS,{sedes:[]});
+ BIZ=Object.assign({},BIZ,{pers:+s.p||0,cuota:B.cuota/n,gest:B.gest*k});XS=Object.assign({},XS,{sedes:[]});
  if(o.on!==null)ORG.name=nom(o.on);CFG.nombre=nom(o.cn);meta.centro=nom(o.mc||o.cn);
  try{return f.apply(t,a||[])}finally{SDX=null;sdPonFoto(o)}}
 orgNom=()=>{const x=SDX||sdFoto();return x.on===null?x.cn:x.on};

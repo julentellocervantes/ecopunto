@@ -94,25 +94,25 @@ wCumple=function(){const b=$("#w-cumple");if(!b)return;const C=cpData(),f=C.falt
  b.querySelector("button")&&(b.querySelector("button").onclick=()=>f?f.a[1]():cpIr())};
 
 /* ---------- 5. El mes, en una tarjeta ---------- */
-/* Un medidor: lo que hay, hasta dónde llegará y la meta */
-const mesMed=(p,q,m)=>`<span class="mmed" aria-hidden="true">${q?`<i class="pr" style="width:${Math.min(100,q)}%"></i>`:""}<i style="width:${Math.min(100,p)}%"></i>${m?`<s style="left:${m}%"></s>`:""}</span>`;
+/* Un medidor: lo que hay y la meta */
+const mesMed=(p,m)=>`<span class="mmed" aria-hidden="true"><i style="width:${Math.min(100,p)}%"></i>${m?`<s style="left:${m}%"></s>`:""}</span>`;
 /* Los días del mes, en el ordenador: ocupa el alto que quede libre en la tarjeta */
 function mesDias(D,n){const mx=Math.max(...D),i=D.indexOf(mx),h=n.getDate();
  return`<div class="mmx"><p>Kilos por día</p><div class="mmxb" role="img" aria-label="El día con más kilos fue el ${i+1}: ${fmt(mx)} kg">${D.map((v,j)=>`<i${j+1===h?' class="ho"':j+1>h?' class="fu"':""} style="--v:${(v/mx*100).toFixed(1)}%" title="${j+1>h?"":`${j+1}: ${fmt(v)} kg`}"></i>`).join("")}</div><div class="mmxe" aria-hidden="true">${D.map((v,j)=>`<span>${j%7===0?j+1:""}</span>`).join("")}</div></div>`}
 wMes=function(){const b=$("#w-mes");if(!b)return;const n=new Date(),M=n.toLocaleDateString("es-ES",{month:"long"}),ant=new Date(n.getFullYear(),n.getMonth()-1,1).toLocaleDateString("es-ES",{month:"long"}),
   h=b.closest(".w").querySelector(".wh h2"),k=kpiCalc(),M0=new Date(n.getFullYear(),n.getMonth(),1).getTime(),by={};
  if(h){const t=M.charAt(0).toUpperCase()+M.slice(1);if(h.dataset.t!==t){h.dataset.t=t;h.textContent=t}}
- if(!k.kg){b.innerHTML=`<p class="wempty">Aún no hay kilos este mes. Con la primera recogida, aquí saldrán el total, el reparto y cómo vais con el objetivo.</p>`;return}
+ if(!k.kg){b.innerHTML=`<p class="wempty">Aún no hay kilos este mes. Con la primera recogida, aquí saldrán el total, el reparto y cuánto separáis.</p>`;return}
  const D=Array(new Date(n.getFullYear(),n.getMonth()+1,0).getDate()).fill(0);recs.forEach(r=>{if(r.ts>=M0){by[r.tipo]=(by[r.tipo]||0)+r.kg;D[new Date(r.ts).getDate()-1]+=r.kg}});
  const A=Object.entries(by).sort((x,y)=>y[1]-x[1]),V=A.length>5?A.slice(0,4):A,o=A.slice(V.length).reduce((s,x)=>s+x[1],0),pc=v=>v/k.kg<.005?"<1":Math.round(v/k.kg*100),
-  d=k.cmp&&k.kgP>0?(k.kg-k.kgP)/k.kgP*100:null,sm=dirBiz().sepm||80,p=k.goal?k.kg/k.goal*100:0,f=k.goal&&!k.fce?k.fc/k.goal*100:0,c=x=>(T[x]||T.resto).c;
+  d=k.cmp&&k.kgP>0?(k.kg-k.kgP)/k.kgP*100:null,me=mesSep(),sm=me.sm,re=by.resto||0,dr=k.cmp&&k.restoP>0?(re-k.restoP)/k.restoP*100:null,c=x=>(T[x]||T.resto).c;
  b.innerHTML=`<div class="mm"><div class="mm1"><p class="mmk"><b>${fmt(k.kg)}</b> kg</p>
   ${d===null?"":`<p class="mmd">${Math.abs(d)<1?`Igual que en ${ant} a estas alturas`:`${d>0?"▲":"▼"} ${Math.round(Math.abs(d))} % ${d>0?"más":"menos"} que en ${ant} a estas alturas`}</p>`}
   <div class="mmb" aria-hidden="true">${V.map(([x,v])=>`<i style="--c:${c(x)};flex:${v}" title="${esc(tipoC(x))}: ${fmt(v)} kg"></i>`).join("")}${o?`<i class="ot" style="flex:${o}"></i>`:""}</div>
   <ul class="mml">${V.map(([x,v])=>`<li><i style="--c:${c(x)}" aria-hidden="true"></i><span>${esc(tipoC(x))}</span> <b>${pc(v)} %</b></li>`).join("")}${o?`<li><i class="ot" aria-hidden="true"></i><span>Otros</span> <b>${pc(o)} %</b></li>`:""}</ul></div>
  ${mesDias(D,n)}
- <dl class="mm2"><div><dt>Separado del resto</dt><dd><b>${k.sep===null?"—":Math.round(k.sep)+" %"}</b>${mesMed(k.sep||0,0,sm)}<small>${k.sep>=sm?`Objetivo del ${Math.round(sm)} %, cumplido`:`El objetivo es el ${Math.round(sm)} %`}</small></dd></div>
-  ${k.goal?`<div><dt>Objetivo del mes</dt><dd><b>${Math.round(p)} %</b>${mesMed(p,f)}<small>${p>=100?`Cumplido: eran ${fmt(k.goal)} kg`:k.fce?`${fmt(k.kg)} de ${fmt(k.goal)} kg`:`A este ritmo, ${fmt(Math.round(k.fc))} de ${fmt(k.goal)} kg`}</small></dd></div>`:""}
+ <dl class="mm2"><div><dt>Separado del resto</dt><dd><b>${k.sep===null?"—":Math.round(k.sep)+" %"}</b>${mesMed(k.sep||0,sm)}<small>${me.ok?`Objetivo del ${fmt(sm)} %, cumplido`:`Con ${fmt(me.falta)} kg más separados, el ${fmt(sm)} %`}</small></dd></div>
+  ${re>0?`<div><dt>Al contenedor de resto</dt><dd><b>${fmt(re)} kg</b><small>${dr===null?k.fce?"Cuantos menos, mejor":`A este ritmo, ${fmt(Math.round(re/k.kg*k.fc))} kg al acabar el mes`:Math.abs(dr)<1?`Igual que en ${ant} a estas alturas`:`${Math.round(Math.abs(dr))} % ${dr>0?"más":"menos"} que en ${ant} a estas alturas`}</small></dd></div>`:""}
   ${k.co2>0?`<div><dt>CO2 evitado</dt><dd><b>${fmt(k.co2)} kg</b><small>Como ${Math.round(k.co2/EQV[0][2]).toLocaleString("es-ES")} km en coche</small></dd></div>`:""}</dl></div>`};
 
 /* ---------- 6. Últimas recogidas, sin repetir lo que no distingue nada ---------- */

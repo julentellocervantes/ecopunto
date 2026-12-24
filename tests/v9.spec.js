@@ -2,11 +2,11 @@
 const { test, expect } = require("@playwright/test");
 const { vigilar, abrirEmpresa, sinErrores } = require("./ayuda");
 
-test("previsión del mes y rachas en Balance", async ({ page }) => {
+test("objetivo del mes y rachas en Balance", async ({ page }) => {
   const errores = vigilar(page);
   await abrirEmpresa(page, { demo: true });
   await page.evaluate(() => { tab(3); setView("res"); });
-  await expect(page.locator("#v9fcb")).toBeVisible();
+  await expect(page.locator("#rfal")).toBeVisible();
   // Racha: un grupo que anota tres semanas seguidas
   const n = await page.evaluate(() => {
     const g = CLASES[0], now = Date.now();

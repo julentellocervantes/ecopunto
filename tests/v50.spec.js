@@ -396,7 +396,7 @@ test.describe("Varias sedes", () => {
     await expect(page.locator(".dirkt").first()).toContainText("70 kg");
     await page.selectOption("#sdvers", { label: "Puerto" });
     await expect(page.locator(".dirkt").first()).toContainText("20 kg");
-    await expect(page.locator("#dirfr")).toContainText("Grupo Brasa · Puerto");
+    expect(await page.evaluate(() => conSede(sdVista(), () => dirFrase(dirData("mes"))))).toContain("Grupo Brasa · Puerto");
     await page.evaluate(() => setView("carp"));
     const [zip] = await Promise.all([page.waitForEvent("download", { timeout: 30000 }), page.click("#cpzip")]);
     expect(zip.suggestedFilename()).toMatch(/^Carpeta_auditoria_Grupo_Brasa_Puerto_/);
