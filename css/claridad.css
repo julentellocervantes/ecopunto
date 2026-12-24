@@ -741,3 +741,5 @@ html[data-pro] #rqp button{min-height:44px;border:1px solid var(--pline)!importa
 .bzq{margin:auto 0 0;padding:12px 14px;border-radius:var(--r2,10px);background:color-mix(in srgb,var(--verde) 9%,var(--paper));color:var(--ink);font-weight:600;line-height:1.45}
 #bz+.bzq{margin-top:auto}#bz{margin-bottom:12px}
 #rfal.ok,#rfal.ok b{color:var(--ac)}
+/* La tabla de departamentos reparte el alto que le sobra a su tarjeta entre las filas */
+@media (min-width:900px){#p4 .box:has(>#dirgr){display:flex;flex-direction:column}#dirgr{flex:1;display:grid}#dirgr .dirtb thead{height:1px}}
