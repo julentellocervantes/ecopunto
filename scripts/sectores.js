@@ -188,6 +188,7 @@ function pagina(s) {
 <script type="application/ld+json">${JSON.stringify(migas)}</script>
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="web.css">
+<link rel="stylesheet" href="../css/marca.css">
 </head>
 <body class="sector" style="--c:${s.c};--t:${s.t}">
 <!-- Generada con «node scripts/sectores.js». No la edites a mano. -->

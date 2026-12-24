@@ -31,6 +31,15 @@ Ajustes → **Organización, contenedores y QR**:
 5. Contenedores con QR: los dais de alta e imprimís las etiquetas (4 por A4).
 6. Un QR o enlace copia la misma configuración en otros móviles.
 
+## v55 · La app y la web, con la misma cara
+
+- `css/marca.css` lo cargan la app y la web, el último: el logo, la tapa de contenedor, la forma de los botones. Lo que cambie ahí cambia en los dos sitios. Lo que es solo de la app está en `css/estetica.css`.
+- **Un solo logo.** La web llevaba otro símbolo y otro rótulo; ahora es el de la app en todas las páginas.
+- **Cada sección, un contenedor.** La cabecera de Inicio, Anotar, Carpeta, Balance y Equipos va pintada del color de su contenedor y con tapa; en la web, las secciones de color llevan la misma tapa. El menú de la app va en tinta, como la barra de la web.
+- **Un solo canto.** Tarjetas y botones tienen grosor por abajo, y el botón principal se hunde al pulsarlo. La web deja las sombras en diagonal y los bordes de 3 px (los objetos dibujados en 3D los conservan).
+- **La web sin 3D** (sin tarjeta gráfica o con «reducir movimiento») pone cada vídeo al lado de su texto; antes quedaba media pantalla vacía.
+- Los vídeos de la web están grabados otra vez con esta versión.
+
 ## v54.6 · El objetivo es separar, no juntar kilos
 
 - El objetivo del mes contaba todos los kilos, también los de resto: tirar más basura lo cumplía. Ahora es el **% separado** (`sepMeta`, `mesSep`, en `js/07-balance.js`), el mismo de «Para dirección» (`BIZ.sepm`, 80 % si nadie lo cambia), y dice cuántos kilos faltan por separar. Está en Inicio, Balance, la tele, el resumen semanal, el cierre de mes y el PDF.

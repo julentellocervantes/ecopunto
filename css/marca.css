@@ -1,0 +1,33 @@
+/* =====================================================================
+   v55 · Marca: lo que comparten la app y la web
+   Este archivo lo cargan las dos, el último. Si cambia aquí el logo, la tapa, un botón o el canto de una tarjeta, cambia en
+   los dos sitios. Lo que es solo de la app va en css/estetica.css y lo que es solo de la web, en web/web.css.
+
+   La idea: EcoPunto es una fila de contenedores. Cada sección va pintada del color de uno y lleva su tapa; las piezas que se
+   pueden coger (tarjetas y botones) tienen canto por abajo, como algo apoyado en una mesa.
+   ===================================================================== */
+:root{
+ --m-tinta:#16181A;--m-claro:#F4F6F2;
+ --m-verde:#2B8150;--m-azul:#1F5FAF;--m-amar:#F2C21F;--m-marron:#7B4A26;--m-naran:#D9711C;
+ --m-r:16px;--m-rb:12px;
+ --m-frena:cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- El logo: el mismo símbolo y el mismo rótulo ---------- */
+.lgm .lb{fill:#111412;stroke:#111412;stroke-width:2}
+.lgm .la{fill:none;stroke-width:4.4;stroke-linecap:round}.lgm .lh{stroke:none}
+.lgm .la0{stroke:#4ADE80;fill:#4ADE80}.lgm .la1{stroke:#16A34A;fill:#16A34A}.lgm .la2{stroke:#C9CEC9;fill:#C9CEC9}
+.lgm path.la{fill:none}.lgm .ld{fill:#4ADE80}
+.logo .wm,.foot-name{text-transform:uppercase}
+.logo .wm .e,.foot-name .e{color:#4ADE80}
+
+/* ---------- La tapa: cabecera de sección pintada como un contenedor ----------
+   --tc, el color; --tt, el de la letra. Las costillas son las del plástico, y se apagan antes de llegar al texto. */
+.tapa{--tc:var(--m-verde);--tt:#fff;position:relative;background:var(--tc);color:var(--tt);border-radius:5px 5px var(--m-r) var(--m-r);isolation:isolate}
+.tapa::before{content:"";position:absolute;z-index:1;top:0;left:-5px;right:-5px;height:13px;border-radius:7px 7px 4px 4px;background:color-mix(in srgb,var(--tc) 70%,#000)}
+.tapa::after{content:"";position:absolute;z-index:-1;inset:13px 0 0 45%;border-radius:0 0 var(--m-r) 0;pointer-events:none;
+ background:repeating-linear-gradient(90deg,transparent 0 25px,rgba(0,0,0,.13) 25px 28px,rgba(255,255,255,.1) 28px 29px);
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%)}
+
+/* ---------- Botones: una tecla con canto que se hunde al pulsarla ---------- */
+.btn.pri,html[data-pro] .btn:not(.ghost){border-radius:var(--m-rb);box-shadow:0 4px 0 var(--bc,color-mix(in srgb,var(--m-tinta) 34%,transparent))}
+.btn.alt{border-radius:var(--m-rb)}
