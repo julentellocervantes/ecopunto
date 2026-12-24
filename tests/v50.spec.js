@@ -396,7 +396,7 @@ test.describe("Varias sedes", () => {
     await expect(page.locator(".dirkt").first()).toContainText("70 kg");
     await page.selectOption("#sdvers", { label: "Puerto" });
     await expect(page.locator(".dirkt").first()).toContainText("20 kg");
-    await expect(page.locator("#dirfr")).toContainText("Grupo Brasa · Puerto");
+    expect(await page.evaluate(() => conSede(sdVista(), () => dirFrase(dirData("mes"))))).toContain("Grupo Brasa · Puerto");
     await page.evaluate(() => setView("carp"));
     const [zip] = await Promise.all([page.waitForEvent("download", { timeout: 30000 }), page.click("#cpzip")]);
     expect(zip.suggestedFilename()).toMatch(/^Carpeta_auditoria_Grupo_Brasa_Puerto_/);
@@ -405,7 +405,7 @@ test.describe("Varias sedes", () => {
     const filas = require("fs").readFileSync(await csv.path(), "utf8").trim().split("\n").slice(1);
     expect(filas).toHaveLength(2); for (const f of filas) expect(f).toContain("Puerto");
     // al mirar una sede no cambia nada de la organización
-    expect(await page.evaluate(() => [recs.length, ORG.name, CFG.nombre, ZONAS.length, XS.sedes.length, goal])).toEqual([4, "Grupo Brasa", "Grupo Brasa", 4, 2, 900]);
+    expect(await page.evaluate(() => [recs.length, ORG.name, CFG.nombre, ZONAS.length, XS.sedes.length])).toEqual([4, "Grupo Brasa", "Grupo Brasa", 4, 2]);
     await page.selectOption("#sdvers", "");
     await page.evaluate(() => setView("dir"));
     await expect(page.locator(".dirkt").first()).toContainText("70 kg");

@@ -31,6 +31,14 @@ Ajustes → **Organización, contenedores y QR**:
 5. Contenedores con QR: los dais de alta e imprimís las etiquetas (4 por A4).
 6. Un QR o enlace copia la misma configuración en otros móviles.
 
+## v54.6 · El objetivo es separar, no juntar kilos
+
+- El objetivo del mes contaba todos los kilos, también los de resto: tirar más basura lo cumplía. Ahora es el **% separado** (`sepMeta`, `mesSep`, en `js/07-balance.js`), el mismo de «Para dirección» (`BIZ.sepm`, 80 % si nadie lo cambia), y dice cuántos kilos faltan por separar. Está en Inicio, Balance, la tele, el resumen semanal, el cierre de mes y el PDF.
+- El alta ya no propone un objetivo de kilos, y se va el aviso «El objetivo del mes no encaja». La columna `orgs.goal` sigue en la base de datos porque `ep_update_org` la pide, pero la app no la enseña. No lleva SQL.
+- **Objetivos por departamento** (piloto automático): también en %. Su media de tres meses y unos puntos más, sin pasar del objetivo de todos. Avisa solo de quien separa peor que su propia media.
+- **Para dirección:** dice cuántos kilos faltan y en qué zona se junta más resto. Fuera la frase que repetía las seis cifras de encima (sigue en el PDF y en «Copiar resumen»). El CO2 y el ahorro que bajan no salen en rojo: bajan también al generar menos.
+- «Kilos por zona» acaba con la zona donde más resto se junta, y el archivo de entregas enseña las seis últimas.
+
 ## v54.5 · El día a día de quien anota
 
 - **Etiquetas QR que se leen mejor:** corrección Q en lugar de H, con el logo igual y en el mismo sitio. Los cuadros son más grandes, y el código se lee desde más lejos y algo movido. Las etiquetas ya impresas siguen sirviendo.

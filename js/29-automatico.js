@@ -40,17 +40,18 @@ function auRules(){const g=GP.toLowerCase();return[
  ["rep","doc","Informe del mes","El día 1 deja listo el informe del mes anterior, en PDF y con un resumen para compartir"],
  ["sem","share","Resumen semanal","Cada lunes prepara el resumen de la semana para pegar en Teams, Slack o el correo"],
  ["reto","trophy","Reto del mes","Si no hay ningún reto en marcha, crea uno entre "+g+" y cambia de tipo cada mes"],
- ["obj","autarget","Objetivos automáticos","Calcula el objetivo de cada uno con su media de los tres últimos meses y avisa de quién va por detrás"],
+ ["obj","autarget","Objetivos automáticos","Calcula cuánto debería separar cada uno, según sus tres últimos meses, y avisa de quién va por detrás"],
  ["ped","autruck","Pedir recogida al gestor","Cuando hay contenedores por vaciar, prepara el correo al gestor con la lista"],
  ["anom","aupulse","Detectar anomalías","Avisa si los kilos caen de golpe, si sube el resto o si se repiten fallos de separación en una zona"]]}
 
-/* ---------- Objetivos por departamento ---------- */
+/* ---------- Objetivos por departamento ----------
+   v54.6 · Lo que separa cada uno, no sus kilos: su media de tres meses y unos puntos más, sin pasar del objetivo de todos */
 function auObj(){const c=auCfg(),O=[];if(!c.obj||!CLASES.length)return O;const [a]=auMo(3),[,b]=auMo(1),[m0]=auMo(0),H=recs.filter(r=>r.ts>=a&&r.ts<b);if(!H.length)return O;
- const first=Math.min(...H.map(r=>r.ts)),mo=Math.max(1,Math.min(3,Math.round((b-Math.max(a,first))/(30*DAY))||1)),C=recs.filter(r=>r.ts>=m0);
- CLASES.forEach(g=>{const h=v9kg(H.filter(r=>r.clase===g))/mo;if(!(h>0))return;const t=Math.max(1,Math.round(h*(1+c.up/100))),v=v9kg(C.filter(r=>r.clase===g));O.push({g,t,v,p:Math.min(1,v/t)})});
+ const sm=Math.round(sepMeta()),C=recs.filter(r=>r.ts>=m0);
+ CLASES.forEach(g=>{const h=auSum(H.filter(r=>r.clase===g)),x=auSum(C.filter(r=>r.clase===g));if(!(h.kg>0))return;const t=Math.max(1,Math.min(sm,h.sep+c.up));O.push({g,t,m:h.sep,v:x.sep,kg:x.kg,p:Math.min(1,x.sep/t)})});
  return O.sort((x,y)=>y.p-x.p)}
 function auPace(){const n=new Date(),dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();return(n.getDate()-1+n.getHours()/24)/dim}
-function auBehind(O){const el=auPace();return el<.33?[]:O.filter(o=>o.v<o.t*el*.6)}
+function auBehind(O){const el=auPace();return el<.33?[]:O.filter(o=>o.kg>=5&&o.v<o.t&&o.v<o.m-3)/* por detrás: peor que su propia media */}
 
 /* ---------- Contenedores por vaciar y pedido al gestor ---------- */
 /* ¿Hay un gestor al que pedirle que venga? Si los residuos van al contenedor de la calle, no */
@@ -137,8 +138,8 @@ function auOpen(focus){const c=auCfg(),O=auObj(),L=auLog(),R=auRules(),ro=cloud(
  <ul class="aurl">${R.map(r=>`<li><span class="auic" aria-hidden="true">${xic(r[1])}</span><label class="ck" for="au-${r[0]}"><span><b>${esc(r[2])}</b><small>${esc(r[3])}</small></span><input type="checkbox" id="au-${r[0]}" data-au="${r[0]}"${c[r[0]]?" checked":""}${r[0]==="reto"&&ro?" disabled":""}></label></li>`).join("")}</ul>
  ${ro?`<p class="hint">El reto del mes lo crea el dispositivo de un responsable de la organización.</p>`:""}
  <section class="ausec" id="auobj"><h4 class="v9h">Objetivos de este mes</h4>
- <div class="field auup"><label for="auupi">Subir el objetivo sobre la media de los tres últimos meses (%)</label><input id="auupi" type="number" min="0" max="100" inputmode="numeric" value="${c.up}"></div>
- ${O.length?`<ol class="wlg auobl">${O.map(o=>`<li style="--w:${o.p*100}%"><span class="nm">${esc(o.g)}</span><b>${fmt(o.v)} / ${fmt(o.t)} kg</b></li>`).join("")}</ol>`:`<p class="empty">Cuando haya datos de un mes completo, aquí saldrá el objetivo de cada uno.</p>`}</section>
+ <div class="field auup"><label for="auupi">Puntos que pedir por encima de su media de los tres últimos meses</label><input id="auupi" type="number" min="0" max="100" inputmode="numeric" value="${c.up}"></div>
+ ${O.length?`<ol class="wlg auobl">${O.map(o=>`<li style="--w:${o.p*100}%"><span class="nm">${esc(o.g)}</span><b>${o.kg?o.v+" %":"—"} / ${o.t} %</b></li>`).join("")}</ol>`:`<p class="empty">Cuando haya datos de un mes completo, aquí saldrá el objetivo de cada uno.</p>`}</section>
  <section class="ausec"><h4 class="v9h">Gestor de residuos</h4><p class="wsub">${c.ge?"Los pedidos de recogida ya salen escritos para tu gestor.":"Pon el correo del gestor y los pedidos de recogida saldrán ya escritos."}</p><button type="button" class="wmini" id="auges">${c.ge?"Cambiar gestor":"Poner el gestor"}</button></section>
  <section class="ausec"><h4 class="v9h">Lo que ha hecho solo</h4>${L.length?`<ul class="aulog">${L.slice(0,8).map((e,i)=>`<li><span class="auic" aria-hidden="true">${xic(e.ic||"auto")}</span><span><b>${esc(e.t)}</b><small>${esc(auDay(e.ts))} · ${esc(e.d)}</small></span><button type="button" class="wmini" data-al="${i}">Abrir</button></li>`).join("")}</ul>`:`<p class="empty">Todavía nada. El primer informe saldrá a principios de mes y el primer resumen, el próximo lunes.</p>`}</section>`,{wide:true});
  d.addEventListener("change",e=>{const i=e.target;const o=auCfg();if(i.dataset.au){o[i.dataset.au]=i.checked;auSave(o);auRun();toast(i.checked?"✓ Activado":"Desactivado")}else if(i.id==="auupi"){o.up=Math.max(0,Math.min(100,parseInt(i.value)||0));auSave(o)}});

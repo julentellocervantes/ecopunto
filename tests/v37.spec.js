@@ -53,17 +53,17 @@ test("el CSV lleva BOM y no deja pasar fórmulas", async ({ page }) => {
   expect(buf.toString("utf8")).toContain("\"'=1+1\"");
 });
 
-test("objetivo mensual con coma y aviso si no vale", async ({ page }) => {
+test("objetivo de separación con coma y aviso si no vale", async ({ page }) => {
   await abrirEmpresa(page);
   await page.evaluate(() => { tab(3); setView("res"); });
   await page.fill("#goal", "62,5");
   await page.locator("#goal").dispatchEvent("change");
-  await expect.poll(() => page.evaluate(() => goal)).toBe(62.5);
+  await expect.poll(() => page.evaluate(() => dirBiz().sepm)).toBe(62.5);
   await expect(page.locator("#goal")).toHaveValue("62,5");
   await page.fill("#goal", "mucho");
   await page.locator("#goal").dispatchEvent("change");
   await expect(page.locator("#goalerr")).toContainText("Escribe un número");
-  expect(await page.evaluate(() => goal)).toBe(62.5);
+  expect(await page.evaluate(() => dirBiz().sepm)).toBe(62.5);
 });
 
 test("el título de la pestaña dice la sección e Inicio y Balance prevén lo mismo", async ({ page }) => {

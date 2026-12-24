@@ -26,12 +26,7 @@ const v9kg=L=>L.reduce((a,r)=>a+r.kg,0);
 
 /* ---------- 1. Previsión del mes ---------- */
 function v9Fcast(){const n=new Date(),M0=v9mo(),dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate(),el=Math.max(.5,(Date.now()-M0)/DAY),mes=v9kg(recs.filter(r=>r.ts>=M0));
- const proj=mes/el*dim,pc=goal>0?proj/goal*100:0;return{mes,proj,pc,early:el<3||!mes,dim,el}}
-function v9FcText(f){f=f||v9Fcast();if(goal>0&&f.mes>=goal)return `<span>Ya lleváis ${fmt(f.mes-goal)} kg más que el objetivo.</span> <b>¡Cumplido!</b>`;if(f.early)return "Aún es pronto para prever cómo acabará el mes.";
- return `<span>A este ritmo cerraréis el mes con unos ${fmt(f.proj)} kg, el ${Math.round(f.pc)} % del objetivo.</span> <b>${f.pc>=100?"¡Vais a cumplirlo!":f.pc>=80?"Os falta un empujón.":"Hará falta acelerar."}</b>`}
-function v9FcPaint(){const f=v9Fcast(),h=$("#hmx");if(h&&!h.querySelector(".v9fc")&&!f.early){const s=document.createElement("small");s.className="v9fc";s.innerHTML=v9FcText(f);h.appendChild(s)}
- const r=$("#rtxt");if(r){let e=$("#v9fcb");if(!e){e=document.createElement("p");e.id="v9fcb";e.className="v9fc";r.after(e)}e.innerHTML=v9FcText(f);e.classList.toggle("ok",goal>0&&f.mes>=goal||!f.early&&f.pc>=100)}}
-
+ const proj=mes/el*dim;return{mes,proj,early:el<3||!mes,dim,el}}
 /* ---------- 10. Rachas: semanas seguidas anotando ---------- */
 function v9Streak(g){const ws=new Set(recs.filter(r=>r.clase===g).map(r=>wkStart(r.ts)));let w=wkStart(Date.now());if(!ws.has(w))w-=7*DAY;let n=0;
  while(ws.has(w)){n++;w=wkStart(w-3*DAY)}return n}
@@ -130,14 +125,14 @@ function v9EsgView(){const b=$("#v9esg");if(!b)return;const ys=[...new Set(recs.
 /* ---------- 5. Resumen semanal para compartir ---------- */
 function v9WeekText(){const now=Date.now(),a=now-7*DAY,p=now-14*DAY,W=recs.filter(r=>r.ts>=a),P=recs.filter(r=>r.ts>=p&&r.ts<a),kg=v9kg(W),pk=v9kg(P),c2=W.reduce((x,r)=>x+co2(r),0);
  const top=ligaDe(W)[0];const ty={};W.forEach(r=>ty[r.tipo]=(ty[r.tipo]||0)+r.kg);const tt=Object.entries(ty).sort((x,y)=>y[1]-x[1]).slice(0,3);
- const f=v9Fcast(),st=CLASES.map(c=>[c,v9Streak(c)]).sort((x,y)=>y[1]-x[1])[0],io=incOpen().length;
+ const st=CLASES.map(c=>[c,v9Streak(c)]).sort((x,y)=>y[1]-x[1])[0],io=incOpen().length;
  const tr=x=>typeof i18nStr==="function"?i18nStr(x):x,L=[`${v9org()} · resumen de la semana`,"",kg?`Hemos recogido ${fmt(kg)} kg en ${W.length} recogidas`+(pk>0?` (${kg>=pk?"+":"−"}${Math.abs(Math.round((kg/pk-1)*100))} % que la semana anterior).`:"."):"Esta semana aún no hay recogidas anotadas."];
  if(kg){const re=v9kg(W.filter(r=>r.tipo==="resto"));L.push(`Separado del resto: ${Math.round((kg-re)/kg*100)} %.`)}
  if(kg)L.push(`CO2 evitado: unos ${fmt(c2)} kg, como ${fq(c2/0.15)} km en coche.`);
  if(tt.length){const li=tt.map(([k,v])=>`${T[k].n} ${fmt(v)} kg`).join(", ");L.push(tr("Lo que más:")+" "+(typeof i18nList==="function"?i18nList(li):li)+".")}
  if(top&&CLASES.length>1)L.push(`Lidera la semana: ${top[0]} con ${fmt(top[1])} kg separados.`);
  if(st&&st[1]>=2)L.push(`Mejor racha: ${st[0]}, ${st[1]} semanas seguidas anotando.`);
- L.push(`Meta del mes: ${fmt(f.mes)} de ${fmt(goal)} kg`+(f.early?".":`; a este ritmo llegaremos al ${Math.round(f.pc)} %.`));
+ {const m=mesSep();if(m.kg)L.push(`Este mes separamos el ${Math.round(m.sep)} %. El objetivo es el ${fmt(m.sm)} %.`)}
  if(io)L.push(`Avisos de contenedores abiertos: ${io}.`);
  L.push("",tr("Anota tus recogidas en EcoPunto:")+" "+(cloud()?invUrl():v9url()));return L.map(x=>typeof i18nStr==="function"?i18nStr(x):x).join("\n")}
 function v9Week(){const txt=v9WeekText(),d=xDlg("Resumen semanal",`<p class="wsub">Listo para pegar en Teams, Slack, WhatsApp o un correo. Puedes cambiar el texto antes de enviarlo.</p><textarea id="v9wt" rows="11" class="v9wt">${esc(txt)}</textarea>
@@ -168,7 +163,7 @@ function v9DipBox(){const b=$("#v9dip");if(!b)return;const c=v9Winner(0),p=v9Win
  b.innerHTML=(c.g||p.g)?`<ul class="v9dl">${row(p,1)}${row(c,0)}</ul><p class="foot">Para imprimirlo y entregarlo, o colgarlo en la intranet.</p>`:`<p class="empty">Cuando haya registros, aquí podrás descargar el diploma del ganador de cada mes.</p>`;
  b.querySelectorAll("[data-dip]").forEach(x=>x.onclick=()=>v9Diploma(+x.dataset.dip))}
 (function(){return;if($("#v9dip"))return;const lg=$("#lg");if(!lg)return;const box=document.createElement("div");box.className="box org-only";box.dataset.s="cla";box.innerHTML=`<h3>Diploma del mes</h3><div id="v9dip"></div>`;lg.closest(".box").after(box)})();
-{const p9=panel;panel=function(){p9.apply(this,arguments);try{v9FcPaint();v9DipBox();v9StPaint();if($("#p4").dataset.v==="esg")v9EsgView()}catch(e){}}}
+{const p9=panel;panel=function(){p9.apply(this,arguments);try{v9DipBox();v9StPaint();if($("#p4").dataset.v==="esg")v9EsgView()}catch(e){}}}
 (function(){const t=$("#tor");if(!t||$("#v9wkb"))return;const b=document.createElement("button");b.type="button";b.id="v9wkb";b.className="btn ghost v9wkb";b.innerHTML=xic("share")+"Compartir resumen semanal";b.onclick=v9Week;t.after(b)})();
 
 /* ---------- 7. Recogidas al calendario (.ics) ---------- */
@@ -179,7 +174,7 @@ function v9Ics(){const now=Date.now(),z=n=>String(n).padStart(2,"0"),dt=t=>{cons
  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//EcoPunto//Recogidas//ES","CALSCALE:GREGORIAN","X-WR-CALNAME:"+ex("Recogidas · "+v9org())].concat(ev,["END:VCALENDAR"]).join("\r\n");
  saveFile("Recogidas_"+fslug()+".ics",new Blob([ics],{type:"text/calendar"}));toast("✓ Ábrelo para añadir las recogidas a tu calendario")}
 {const wr9=wReco;wReco=function(){wr9.apply(this,arguments);const b=$("#w-reco");if(b&&!b.querySelector(".v9ics")){b.insertAdjacentHTML("beforeend",`<button type="button" class="wmini v9ics">${xic("cal")}Añadir al calendario</button>`);b.querySelector(".v9ics").onclick=v9Ics}}}
-{const wr10=wRender;wRender=function(){wr10.apply(this,arguments);try{v9FcPaint();v9StPaint()}catch(e){}}}
+{const wr10=wRender;wRender=function(){wr10.apply(this,arguments);try{v9StPaint()}catch(e){}}}
 
 /* ---------- 8. Copia de seguridad e importar histórico ---------- */
 const BKX=/^(ep_auth|ep_prod|ep_admin_org)|sb-.*-auth-token/;
@@ -248,4 +243,4 @@ function v9PalClose(go){if(!PAL)return;const p=PAL;PAL=null;p.o.remove();if(!$("
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==="k"||e.key==="K")){const w=$("#wl");if(w&&w.isConnected&&!w.classList.contains("out"))return;e.preventDefault();PAL?v9PalClose():v9Pal()}});
 
 /* ---------- Arranque ---------- */
-setTimeout(()=>{try{incSync(true);v9FcPaint();v9StPaint()}catch(e){}},1500);
+setTimeout(()=>{try{incSync(true);v9StPaint()}catch(e){}},1500);

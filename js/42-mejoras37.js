@@ -56,8 +56,7 @@ function tituloSec(i){const p=$$(".pane")[i],h=p&&p.querySelector("h1");const t=
 /* ---------- 9. Pestañas sincronizadas ----------
    Con la app abierta en dos pestañas, lo que se anota en una aparece en la otra sin recargar. */
 addEventListener("storage",e=>{try{if(!e.key||(typeof cloud==="function"&&cloud()))return;
- if(e.key===SP.key("ep_recs")){const L=recsOk(JSON.parse(e.newValue||"[]"));recs.length=0;L.forEach(r=>recs.push(r));refresca37();toast("Actualizado con lo anotado en otra pestaña")}
- else if(e.key===SP.key("ep_goal")){const g=Number(JSON.parse(e.newValue||"0"));if(g>0){goal=g;refresca37()}}}catch(er){}});
+ if(e.key===SP.key("ep_recs")){const L=recsOk(JSON.parse(e.newValue||"[]"));recs.length=0;L.forEach(r=>recs.push(r));refresca37();toast("Actualizado con lo anotado en otra pestaña")}}catch(er){}});
 function refresca37(){try{rsum()}catch(e){}try{if(curTab===0)home();if(curTab===3){panel();rep()}}catch(e){}}
 
 /* ---------- 10. Cambio de día ----------

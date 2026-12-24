@@ -100,26 +100,15 @@ test("si nadie anota en una semana, un solo aviso", async ({ page }) => {
   expect(L).toEqual(["Lleváis 18 días sin anotar"]);
 });
 
-test("el objetivo se propone en el alta y se corrige con los datos reales", async ({ page }) => {
-  await page.clock.setFixedTime(new Date(2026, 10, 24, 9));
+test("el alta no pide un objetivo de kilos y respeta los grupos puestos", async ({ page }) => {
   await abrirEmpresa(page);
   await page.evaluate(() => openOnb());
   await expect(page.locator("#obn")).toBeFocused(); // el foco llega 60 ms después y se llevaría lo que se escriba
   await page.fill("#obpe", "60");
   await page.locator("#obsec button", { hasText: "Hotel" }).click();
-  await expect(page.locator("#obg")).toHaveValue("3000");
+  await expect(page.locator("#almeta")).toContainText("separar el 80 %");
   await expect(page.locator("#obgr")).toHaveValue("Dirección\nIT\nComercial"); // sus grupos no se tocan
-  await page.fill("#obg", "500");
-  await page.fill("#obpe", "80");
-  await expect(page.locator("#obg")).toHaveValue("500");
   expect(await page.evaluate(() => obCfg().ex)).toEqual(["aceite", "textil"]);
-  const R = Array.from({ length: 20 }, (_, i) => rec({ ts: en(2026, 10, 3 + i), kg: 50 }));
-  await abrirEmpresa(page, { extra: { ep_recs: R, ep_goal: 60 } });
-  expect(await page.evaluate(() => avList().some((x) => x.t === "El objetivo del mes no encaja"))).toBe(true);
-  await page.evaluate(() => auAct({ au: "meta" }));
-  await page.click("#metok");
-  expect(await page.evaluate(() => goal)).toBeGreaterThan(1000);
-  expect(await page.evaluate(() => metaSug())).toBe(null);
 });
 
 test("los tipos opcionales no salen si no se activan, y el listado del gestor los activa", async ({ page }) => {

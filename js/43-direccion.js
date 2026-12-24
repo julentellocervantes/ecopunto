@@ -90,11 +90,12 @@ function dirCumple(){const now=Date.now(),d90=now-90*DAY,act=TON;
 function dirAcciones(d){const A=[],c=d.c,biz=dirBiz();
  const sin=(typeof CLASES!=="undefined"?CLASES:[]).filter(g=>!dirIn(d.w.a,d.w.b).some(r=>r.clase===g));
  if(sin.length&&sin.length<((CLASES||[]).length||99))A.push([3,`${sin.length===1?"«"+esc(sin[0])+"» no ha":sin.length+" "+esc(GP.toLowerCase())+" no han"} anotado nada en este periodo.`,"Ver la liga",()=>{setView("cla")}]);
- if(c.sep!==null&&Math.round(c.sep)<biz.sepm)A.push([3,`La tasa de separación (${Math.round(c.sep)} %) está por debajo del objetivo del ${biz.sepm} %: revisa qué acaba en resto.`,"Ver por tipo",()=>setView("res")]);
+ if(c.sep!==null&&Math.round(c.sep)<biz.sepm){/* v54.6 · dónde se pierde y cuánto falta: «revisa el resto» no decía por dónde empezar */
+  const Z={};dirIn(d.w.a,d.w.b).forEach(r=>{if(r.tipo==="resto")Z[r.zona]=(Z[r.zona]||0)+r.kg});const z=Object.entries(Z).sort((a,b)=>b[1]-a[1])[0],fa=fmt(sepFalta(c.kg,c.resto,biz.sepm));
+  A.push([3,z&&ZONAS.length>1?`Para llegar al ${biz.sepm} % hay que separar ${fa} kg más de los que van a resto. Donde más se junta es en ${esc(zonaL(z[0]))}.`:`Para llegar al ${biz.sepm} % hay que separar ${fa} kg más de los que van a resto.`,"Ver por zona",()=>setView("res")])}
  try{const late=TON.filter(k=>FRQ[T[k].f]).filter(k=>tarde(ritTipo(k),1.5));
   if(late.length)A.push([2,`${late.length===1?esc(T[late[0]].n)+" lleva":late.length+" tipos de residuo llevan"} más tiempo del previsto sin vaciarse.`,"Ver próximas recogidas",()=>{tab(0)}])}catch(e){}
  const cu=dirCumple();if(cu.pel.length&&cu.pel[0].dd>=150)A.push([3,`${esc(T[cu.pel[0].k].n)}: ${cu.pel[0].dd} días guardado sin entregar al gestor. El máximo son 6 meses.`,"Registrar entrega",()=>setView("ges"),1]);
- if(d.p==="mes"){try{const f=v9Fcast();if(!f.early&&f.pc<90)A.push([2,`A este ritmo el mes acabará en el ${Math.round(f.pc)} % del objetivo.`,"Ver la meta",()=>setView("res")])}catch(e){}}
  const q=dirCalidad(d);if(c.n&&q.pes<60){const cal=Object.keys(CFG.cal||{}).length;if(!cal)A.push([1,`El ${100-q.pes} % de los kilos son estimados. Pesad una vez una bolsa llena de cada residuo y apuntadlo en Ajustes: las estimaciones serán las vuestras.`,"Ajustar pesos",()=>openCfg()])}
  if(!BIZ.pers)A.push([1,"Indica cuántas personas sois para ver los kilos y el CO2 por persona.","Poner cifras",()=>{const i=$("#dirpers");if(i){i.scrollIntoView({block:"center"});i.focus()}}]);
  if(!c.n)A.push([3,"No hay recogidas en este periodo.","Anotar una",()=>tab(1)]);
@@ -126,8 +127,8 @@ const dirMes=()=>new Date().getDate()<=7&&!dirIn(dirWin("mes").a,Date.now()).len
 function dirKpis(d){const c=d.c,p=d.pr,biz=dirBiz(),per=BIZ.pers>0;
  const K=[["Residuos gestionados",fmt(c.kg)+" kg",dirDelta(c.kg,p.kg,false,false,true),c.n===1?"1 recogida":`${c.n} recogidas`],
   ["Tasa de separación",c.sep===null?"—":Math.round(c.sep)+" %",dirDelta(c.sep,p.sep,true),`objetivo ${biz.sepm} %`],
-  ["CO2 evitado",fmt(c.co2)+" kg",dirDelta(c.co2,p.co2),"según los factores de Ajustes"],
-  ["Ahorro estimado",dirEur(c.eur),dirDelta(c.eur,p.eur),"frente a tirarlo todo a resto"],
+  ["CO2 evitado",fmt(c.co2)+" kg",dirDelta(c.co2,p.co2,false,false,true),"según los factores de Ajustes"],
+  ["Ahorro estimado",dirEur(c.eur),dirDelta(c.eur,p.eur,false,false,true),"frente a tirarlo todo a resto"],
   per?["Kilos por persona",fmt(c.kg/BIZ.pers)+" kg",dirDelta(c.kg/BIZ.pers,p.kg/BIZ.pers,false,false,true),`${BIZ.pers} personas`]:["Residuos peligrosos",fmt(c.pel)+" kg",dirDelta(c.pel,p.pel,false,false,true),c.pelT?`Sobre todo: ${tipoC(c.pelT)}`:"Los que llevan * en la lista europea"],
   c.ele||p.ele||!c.n?["Segunda vida",fmt(c.reu)+" kg",dirDelta(c.reu,p.reu),c.ele?`${Math.round(c.reu/c.ele*100)} % de la electrónica`:"electrónica reutilizada o reparada"]:
    ["Lo que más generáis",esc(tipoC(c.top[0])),"",`${Math.round(c.top[1]/c.kg*100)} % de los kilos`]];/* v50 · sin aparatos electrónicos, «Segunda vida» era siempre 0 kg */
@@ -138,7 +139,7 @@ function dirView(){const box=$("#dirsum");if(!box)return;const per=dirAuto(),d=d
   if(va>=28*DAY&&yk.kg)proj=`<p class="dirly">A este ritmo, el año cerrará con unos <b>${fmt(yk.kg*x)} kg</b> y <b>${fmt(yk.co2*x)} kg de CO2e</b> evitados.</p>`}
  box.innerHTML=`<div class="dirbar"><label for="dirper">Periodo</label><select id="dirper">${dirOpc().map(([k,l])=>`<option value="${k}"${k===per?" selected":""}>${l}</option>`).join("")}</select>
   <span class="dircmp">${d.cmp?"Comparado con "+esc(dirCmpLabel(d.p)):"Aún no hay un periodo anterior completo con el que comparar"}</span></div>${dirKpis(d)}
-  <p class="dirfr" id="dirfr">${esc(dirFrase(d))}</p>${ly}${proj}
+  ${ly}${proj}
   <div class="dirbt"><button type="button" class="btn" id="dirpdf">PDF de una página</button><button type="button" class="btn ghost" id="dircp">Copiar resumen</button><button type="button" class="btn ghost" id="dircsv">CSV de 12 meses</button>${CLASES.length>1?`<button type="button" class="btn ghost" id="dircsvg">CSV por ${esc(GL.toLowerCase())} y mes</button>`:""}</div>`;
  $("#dirper").onchange=e=>{DIRPER=e.target.value;S.set("ep_dirp",DIRPER);dirView()};
  $("#dircp").onclick=async()=>{const t=dirFrase(d)+"\n"+dirAcciones(d).map(a=>"· "+a[1].replace(/<[^>]+>/g,"").replace(/&[a-z]+;/g,m=>({"&laquo;":"«","&raquo;":"»","&amp;":"&","&quot;":'"',"&lt;":"<","&gt;":">"}[m]||m))).join("\n");
@@ -215,7 +216,7 @@ const WNEW={dir:["Resumen para dirección","📄","Abrir","Los indicadores del m
  tend:["Tendencia","🌱","12 meses","Los kilos de los últimos 6 meses, separados y resto."],
  cumple:["Carpeta de auditoría","🔒","Ver","Lo que tenéis listo para una auditoría y lo que falta."],
  cal:["Calidad de los datos","✓","Ver","Qué fiable es el informe: kilos pesados, días con datos y participación."]};
-const WDESC={find:"Busca dónde va cualquier residuo o hazle una foto.",meta:"El objetivo de kilos del mes y cómo vais.",quick:"Anota una recogida sin salir de Inicio.",liga:"Clasificación de "+(typeof GP==="string"?GP.toLowerCase():"grupos")+" del mes.",
+const WDESC={find:"Busca dónde va cualquier residuo o hazle una foto.",meta:"El objetivo de separación y cómo vais este mes.",quick:"Anota una recogida sin salir de Inicio.",liga:"Clasificación de "+(typeof GP==="string"?GP.toLowerCase():"grupos")+" del mes.",
  part:"Cuántos "+(typeof GP==="string"?GP.toLowerCase():"grupos")+" han anotado este mes.",last:"Las últimas recogidas anotadas.",aten:"Lo que conviene revisar hoy.",reco:"Qué contenedores toca vaciar y cuáles van con retraso.",
  ahorro:"Lo que ahorráis frente a tirarlo todo a resto.",team:"Invita al equipo para que todos sumen.",bins:"Estado de los contenedores con QR.",tip:"Un consejo de reciclaje distinto cada día.",
  app:"Accesos a todo lo que hace la app.",mes:"Resumen del mes en cifras.",inf:"El informe del mes listo para descargar.",inv:"Equipos y RAEE pendientes de borrado o salida.",mapa:"El plano del edificio con cada contenedor."};
@@ -281,9 +282,9 @@ document.addEventListener("keydown",e=>{if(typeof atjOcupado!=="function"||atjOc
 /* ---------- Cierre de mes ---------- */
 function cierreMes(){const now=new Date(),old=$("#cierre");if(old)old.remove();if(now.getDate()>7)return;
  const a=new Date(now.getFullYear(),now.getMonth()-1,1),b=new Date(now.getFullYear(),now.getMonth(),1),key=isoD(a).slice(0,7);if(S.get("ep_cierre","")===key)return;
- const c=dirCalc(dirIn(a.getTime(),b.getTime()));if(!c.n)return;const mes=a.toLocaleDateString("es-ES",{month:"long"}),pc=goal>0?Math.round(c.kg/goal*100):0;
+ const c=dirCalc(dirIn(a.getTime(),b.getTime()));if(!c.n)return;const mes=a.toLocaleDateString("es-ES",{month:"long"});
  const el=document.createElement("section");el.id="cierre";el.className="cierre org-only";el.setAttribute("aria-labelledby","cierreh");
- el.innerHTML=`<div><h2 id="cierreh">Cierre de ${esc(mes)}</h2><p><b>${fmt(c.kg)} kg</b> (${pc} % del objetivo) · separación del <b>${Math.round(c.sep)} %</b> · <b>${fmt(c.co2)} kg</b> de CO2e evitado · ${dirEur(c.eur)} de ahorro estimado.</p></div>
+ el.innerHTML=`<div><h2 id="cierreh">Cierre de ${esc(mes)}</h2><p><b>${fmt(c.kg)} kg</b> · separación del <b>${Math.round(c.sep)} %</b> (objetivo, ${dirBiz().sepm} %) · <b>${fmt(c.co2)} kg</b> de CO2e evitado · ${dirEur(c.eur)} de ahorro estimado.</p></div>
  <div class="cierreb"><button type="button" class="btn" id="cierrepdf">Informe de ${esc(mes)}</button><button type="button" class="btn ghost" id="cierredir">Ver el resumen para dirección</button><button type="button" class="x" id="cierrex" aria-label="Cerrar el cierre de ${esc(mes)}">×</button></div>`;
  const g=$("#wg");if(!g)return;g.before(el);
  $("#cierrex").onclick=()=>{S.set("ep_cierre",key);el.remove()};

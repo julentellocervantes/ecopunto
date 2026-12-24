@@ -8,7 +8,7 @@ test("Balance › Dirección: indicadores, periodo, tendencia, acciones y export
   await page.evaluate(() => { tab(3); setView("dir"); });
   await expect(page.locator("#dirsum .dirkt")).toHaveCount(6);
   await expect(page.locator("#dirsum .dirkt").first()).toContainText("kg");
-  await expect(page.locator("#dirfr")).toContainText("Pruebas S. L.");
+  expect(await page.evaluate(() => dirFrase(dirData("mes")))).toContain("Pruebas S. L.");
   // v51 · la gráfica empieza en el primer mes con registros, no en meses vacíos
   const meses = await page.evaluate(() => { const a = new Date(Math.min(...recs.map(r => r.ts))), n = new Date(); return (n.getFullYear() - a.getFullYear()) * 12 + n.getMonth() - a.getMonth() + 1; });
   await expect(page.locator("#dirtr .dirm")).toHaveCount(Math.min(12, meses));

@@ -71,9 +71,9 @@ test("los primeros pasos llevan a su sitio", async ({ page }) => {
   await expect.poll(() => page.evaluate(() => document.getElementById("p4").dataset.v)).toBe("inf");
   // El objetivo del mes se sigue pudiendo cambiar en Balance
   await page.evaluate(() => setView("res"));
-  await page.fill("#goal", "80");
+  await page.fill("#goal", "85");
   await page.locator("#goal").dispatchEvent("change");
-  expect(await page.evaluate(() => goal)).toBe(80);
+  expect(await page.evaluate(() => sepMeta())).toBe(85);
   await page.evaluate(() => go(0));
   await expect(page.locator("#arr .arrl li").nth(3)).toHaveClass(/ok/);
   await sinErrores(err);
