@@ -7,9 +7,10 @@ dropdb --if-exists ecopunto_prueba 2>/dev/null; createdb ecopunto_prueba
 P="psql -q -X -v ON_ERROR_STOP=1 -d ecopunto_prueba"
 export PGOPTIONS="-c client_min_messages=warning"
 $P -f pruebas/supabase_de_mentira.sql
-for f in ecopunto_supabase v6_inventario_auditoria v7_mapa v8_empresas v9_mejoras v14_aviso_peticiones v43_empresas v46_nube v47_importar_exportar v48_tipos v49_comercios v50_residuos_ler v54_acceso v54_seguridad v54_seguridad; do
+for f in ecopunto_supabase v6_inventario_auditoria v7_mapa v8_empresas v9_mejoras v14_aviso_peticiones v43_empresas v46_nube v47_importar_exportar v48_tipos v49_comercios v50_residuos_ler v54_acceso v54_seguridad v54_seguridad v54_equipo v54_equipo; do
   # pg_net solo existe en Supabase: su función la pone la base de mentira
   sed '/create extension.*pg_net/Id' "$f.sql" | $P -f - >/dev/null
 done
 $P -f pruebas/v54.sql
 $P -f pruebas/v54_seguridad.sql
+$P -f pruebas/v54_equipo.sql

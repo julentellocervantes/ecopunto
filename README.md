@@ -31,6 +31,11 @@ Ajustes → **Organización, contenedores y QR**:
 5. Contenedores con QR: los dais de alta e imprimís las etiquetas (4 por A4).
 6. Un QR o enlace copia la misma configuración en otros móviles.
 
+## v54.4 · Entrar en el equipo lo acepta un responsable
+
+- El código está en un cartel y crear una cuenta es gratis: con las dos cosas, cualquiera veía el inventario y las entregas. Ahora quien entra por primera vez queda `pendiente` (`org_members.role`) y puede lo mismo que quien solo tiene el código, hasta que un responsable lo acepta en «Equipo y papeles» o en el panel. Quien ya estaba sigue igual.
+- `ep_access` devuelve `pendiente` a quien espera y `esperan` (cuántos) a los responsables. Lo decide el servidor: `supabase/v54_equipo.sql`. **Orden:** primero la app, después el SQL.
+
 ## v54.3 · Los dibujos, en 3D
 
 - `node scripts/imagen3d.js [cuáles…]` dibuja con las piezas de la web (`web/piezas3d.js`) las escenas de `scripts/imagen3d/escenas.js` y las guarda en `icons/correo-*.png` (correos) e `icons/3d/*.jpg` (documentos y cartel). Un correo o un PDF no pueden llevar 3D de verdad: llevan la foto.

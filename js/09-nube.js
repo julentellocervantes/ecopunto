@@ -130,7 +130,7 @@ async function invFlush(){if(!sb||invFlushing||INVOLD)return;invFlushing=true;tr
  setIQ(IQ().filter(x=>!(x.code===q.code&&x.cid===q.cid&&x.op===q.op)))}}finally{invFlushing=false}}
 async function invPull(){if(!cloud())return;const code=ORG.code,{data,error}=await sb.rpc("ep_inv_list",{p_code:code});if(!ORG||ORG.code!==code)return;
  if(error&&oldSrv(error)){INVOLD=true;{const up=S.get("ep_inv_up",{})||{};delete up[code];S.set("ep_inv_up",up);setIQ(IQ().filter(q=>q.code!==code))}INVNO="";INV=S.get("ep_inv",[]);if(!Array.isArray(INV))INV=[];invRefresh();return}
- if(error){if(!isNet(error)){INV=[];INVNO=errMsg(error)}invRefresh();return}
+ if(error){if(!isNet(error)){INV=[];INVNO=errMsg(error);const r=(ORG.perms&&ORG.perms.inventario)==="responsables";if(error.code==="42501"&&!r&&!ORG.is_admin){const{data:u}=await sb.auth.getSession();INVNO=u&&u.session?EQ_ESPERA:INVCTA}}invRefresh();return}
  INVNO="";let L=(Array.isArray(data)?data:[]).filter(d=>d&&d.id);IQ().filter(q=>q.code===code).forEach(q=>{L=L.filter(x=>x.id!==q.cid);if(q.op==="put"&&q.data)L.unshift(q.data)});
  INV=L;S.set("ep_invc_"+code,INV);invRefresh()}
 async function invSync(){if(!cloud()||INVOLD)return;await invFlush();await invPull()}
