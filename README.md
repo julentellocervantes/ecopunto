@@ -31,6 +31,11 @@ Ajustes → **Organización, contenedores y QR**:
 5. Contenedores con QR: los dais de alta e imprimís las etiquetas (4 por A4).
 6. Un QR o enlace copia la misma configuración en otros móviles.
 
+## v54.3 · Los dibujos, en 3D
+
+- `node scripts/imagen3d.js [cuáles…]` dibuja con las piezas de la web (`web/piezas3d.js`) las escenas de `scripts/imagen3d/escenas.js` y las guarda en `icons/correo-*.png` (correos) e `icons/3d/*.jpg` (documentos y cartel). Un correo o un PDF no pueden llevar 3D de verdad: llevan la foto.
+- Se cargan con el generador de PDF (`ilu3`, js/76). Si no llegan, el documento y el cartel salen con los dibujos planos. La proporción y la altura del suelo (`ILU3_R`, `ILU3_S`) tienen que ser las mismas que en las escenas.
+
 ## v54.2 · Seguridad
 
 - **El código está en un cartel a la vista de cualquiera.** Con él solo se anota y se avisa, con freno (150 recogidas y 20 avisos por hora y conexión) y sin escribir a más de 60 días atrás. El inventario y los cambios del mapa piden una cuenta (`supabase/v54_seguridad.sql`).
@@ -44,7 +49,7 @@ Ajustes → **Organización, contenedores y QR**:
 - `js/76-imagen.js`: un dibujo por documento (`ILU`, primitivas en una cuadrícula de 48) que sale igual en el PDF, en el Excel y en el botón que lo descarga. `docCab` es la cabecera común de todos los PDF. Un documento nuevo solo necesita su dibujo y una llamada a `docCab`.
 - Los CSV, los calendarios (.ics) y la copia de seguridad son texto y no admiten imágenes: el dibujo va en su botón.
 - El cartel con el QR (`cartel`, js/63) es un contenedor verde con los pasos dibujados.
-- Correos: `node scripts/correos.js` escribe `supabase/correos/*.html` y `icons/correo-*.png`. Cómo ponerlos, en `supabase/correos/LEEME.md`.
+- Correos: `node scripts/correos.js` escribe `supabase/correos/*.html`. Cómo ponerlos, en `supabase/correos/LEEME.md`.
 
 ## v54 · Quién entra y quién puede pedir el piloto
 

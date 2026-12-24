@@ -172,6 +172,10 @@ body.pilfin #cierre{display:none}
  .cart li i{position:absolute;left:50%;top:-4.5mm;width:9mm;height:9mm;margin-left:-4.5mm;border-radius:50%;background:#1F1A14;color:#fff;font:900 17pt/9mm "EP Stencil",Impact,sans-serif}
  .cart li svg{display:block;width:15mm;height:15mm;margin:0 auto 2mm}
  .cartc{align-self:stretch;display:flex;align-items:flex-end;justify-content:space-evenly;margin:auto -9mm 0;padding:3mm 9mm 0;background:#D5BD94;border-top:1mm solid #1F1A14}
+ .cartc.g{margin-top:auto;padding:0;display:block;border:0;background:none}.cartc.g img{display:block;width:100%;height:auto}
+ .cart li img{display:block;width:88%;height:auto;margin:0 auto 1mm}
+ .cart:has(.cartc.g){padding-top:7mm}.cart:has(.cartc.g) header{padding:2mm 7mm}.cart:has(.cartc.g) h1{font-size:42pt;margin:5mm 0 4.5mm}
+ .cart:has(.cartc.g) .cartq svg{width:80mm;height:80mm}.cart:has(.cartc.g) ol{position:relative;z-index:1;margin:8mm 0 -9mm}.cart:has(.cartc.g) li{padding:5mm 3mm 2.5mm}
  .cartc svg{display:block;width:20mm;height:23.3mm}
  .cart footer{align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:6mm;margin:0 -9mm;padding:4mm 9mm;background:#1F1A14;color:#fff;text-align:left;font:400 11.5pt/1.35 "EP Texto",system-ui,sans-serif}
  .cart footer b{display:block;font-weight:800;font-size:17pt;letter-spacing:.12em;color:#F2C21F}
