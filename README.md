@@ -31,6 +31,13 @@ Ajustes → **Organización, contenedores y QR**:
 5. Contenedores con QR: los dais de alta e imprimís las etiquetas (4 por A4).
 6. Un QR o enlace copia la misma configuración en otros móviles.
 
+## v54.5 · El día a día de quien anota
+
+- **Etiquetas QR que se leen mejor:** corrección Q en lugar de H, con el logo igual y en el mismo sitio. Los cuadros son más grandes, y el código se lee desde más lejos y algo movido. Las etiquetas ya impresas siguen sirviendo.
+- **Varios contenedores seguidos:** al guardar desde un QR, la barra de «Guardado» trae «Escanear otro». En un móvil que aún no ha anotado, el departamento sale puesto si en esa zona casi siempre vacía el mismo (`grupoDe`).
+- **Anotar:** los residuos van en el mismo orden que en Inicio (`iniTipos`) y los kilos habituales se ponen de un toque. Para buscar una ficha de `#rt`, usa `data-sg` y no su posición.
+- La barra de «Guardado» se quita al abrir otra ventana, el dibujo de los botones de descarga ya no pisa el texto, y «Últimas recogidas» llena su tarjeta. Todo en `js/77-dia-a-dia.js`. No lleva SQL.
+
 ## v54.4 · Entrar en el equipo lo acepta un responsable
 
 - El código está en un cartel y crear una cuenta es gratis: con las dos cosas, cualquiera veía el inventario y las entregas. Ahora quien entra por primera vez queda `pendiente` (`org_members.role`) y puede lo mismo que quien solo tiene el código, hasta que un responsable lo acepta en «Equipo y papeles» o en el panel. Quien ya estaba sigue igual.

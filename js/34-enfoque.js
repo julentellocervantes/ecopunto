@@ -36,7 +36,7 @@ function enfCheck(){if(!Array.isArray(recs))return;
 
 function enfShow(rec){let b=ENF.bar;
  if(!b){b=document.createElement("div");b.id="epundo";b.className="epundo";b.setAttribute("role","status");b.setAttribute("aria-live","polite");document.body.appendChild(b);ENF.bar=b;
-  b.addEventListener("click",e=>{const x=e.target.closest("button");if(!x)return;if(x.dataset.u==="1")enfUndo();else enfHide()})}
+  b.addEventListener("click",e=>{const x=e.target.closest("button");if(!x)return;if(x.dataset.u==="1")enfUndo();else{enfHide();if(x.dataset.u==="2")openScan("qr")}})}
  ENF.cur=rec;const t=$("#toast");if(t)t.classList.remove("on");
  const m=enfRaro(rec),nm=T[rec.tipo]?T[rec.tipo].n.toLowerCase():"",puede=enfPuede(rec);
  b.classList.toggle("warn",m!==null);
