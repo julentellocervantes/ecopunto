@@ -44,7 +44,7 @@ async function abrirEmpresa(page, { demo = false, extra = {} } = {}) {
 async function abrirAjustes(page) {
   if (await page.locator("#st").isVisible()) { await page.click("#st"); return; }
   await page.click("#tbmas");
-  await page.locator(".mvov .mvt", { hasText: /Ajustes|Settings|Ezarpenak/ }).click();
+  await page.locator(".mvov:not(.out) .mvt", { hasText: /Ajustes|Settings|Ezarpenak/ }).click();
 }
 
 /** La web apaga su 3D cuando los gráficos van por software, que es lo que hay en las máquinas de pruebas.

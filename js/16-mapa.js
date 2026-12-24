@@ -139,7 +139,9 @@ function mpSelObj(){const p=mpCur();if(!p||!MPO.sel)return null;return(MPO.sel.k
 function mpPush(){const p=mpCur();if(!p)return;MPO.undo.push({f:MPO.f,p:JSON.stringify(p)});if(MPO.undo.length>40)MPO.undo.shift()}
 function mpUndo(){const u=MPO.undo.pop();if(!u){toast("No hay nada que deshacer");return}MAP.pl[u.f]=JSON.parse(u.p);MPO.f=u.f;MPO.sel=null;mapSave();mpDraw();vib(6)}
 
-const mpCan=()=>!(mapCloud()&&ORG.perms&&ORG.perms.mapa==="responsables"&&!ORG.is_admin);
+/* v54.2 · el código está en un cartel a la vista: para cambiar el mapa hace falta además una cuenta (lo exige el servidor) */
+const mpCta=()=>mapCloud()&&!ORG.is_admin&&!!ORG.acc&&!ORG.acc.account;
+const mpCan=()=>!mpCta()&&!(mapCloud()&&ORG.perms&&ORG.perms.mapa==="responsables"&&!ORG.is_admin);
 function mpDraw(){if(!MPO)return;if(!mpCan()){MPO.edit=false;MPO.place=null}const p=mpCur(),nm=(cloud()?ORG.name:CFG.nombre)||"Tu organización";
  MPO.el.classList.toggle("edit",MPO.edit);$("#mpnm").textContent=nm;
  const eb=$("#mped");eb.innerHTML=MPO.edit?`${mico("check")}Listo`:`${mico("pen")}Editar`;eb.setAttribute("aria-pressed",String(MPO.edit));eb.style.display=MAP.pl.length&&mpCan()?"":"none";
@@ -148,7 +150,7 @@ function mpDraw(){if(!MPO)return;if(!mpCan()){MPO.edit=false;MPO.place=null}cons
  const fa=$("#mpfl [data-fa]");if(fa)fa.onclick=()=>mpNewFloor();
  if(!p){mpEmpty();return}
  mpStage();mpSide();mpFit()}
-function mpEmpty(){if(!mpCan()){const w=$("#mpwrap");w.classList.add("none");$("#mpside").innerHTML="";w.innerHTML=`<div class="mpe"><h3>Aún no hay mapa</h3><p>En ${esc(ORG.name)} solo los responsables pueden crear y cambiar el mapa del edificio.</p></div>`;return}
+function mpEmpty(){if(!mpCan()){const w=$("#mpwrap");w.classList.add("none");$("#mpside").innerHTML="";w.innerHTML=`<div class="mpe"><h3>Aún no hay mapa</h3><p>${mpCta()&&!(ORG.perms&&ORG.perms.mapa==="responsables")?"Para crear y cambiar el mapa, entra con tu cuenta en Ajustes.":`En ${esc(ORG.name)} solo los responsables pueden crear y cambiar el mapa del edificio.`}</p></div>`;return}
  {const st=$("#mpst");if(st){st.innerHTML="";st.style.cssText=""}}$("#mpwrap").classList.add("none");{const h=$("#mphint");if(h)h.textContent=""}
  $("#mpside").innerHTML="";const w=$("#mpwrap");w.innerHTML=`<div class="mpe"><h3>Crea el mapa de tu edificio</h3><p>Elige cómo empezar. Luego podrás mover y cambiar todo.</p>
  <div class="mpeo"><button type="button" class="mpec" data-e="sk"><span class="mpei">${mico("cam")}</span><b>Desde un boceto o plano</b><small>Haz una foto a un dibujo en papel o sube el plano (imagen o PDF). Detectamos las salas solas.</small></button>

@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#111412">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/admin.css?v=54.1.0">
+<link rel="stylesheet" href="css/admin.css?v=54.2.0">
 </head>
 <body>
 <header class="top">
@@ -64,10 +64,10 @@
           <select id="pan"><option value="todos">Cualquiera con el código de la organización</option><option value="cuenta">Solo quien entra con su cuenta (correo)</option><option value="responsables">Solo responsables</option></select>
         </label>
         <label>Quién ve y gestiona el inventario de equipos
-          <select id="pinv"><option value="todos">Cualquiera con el código de la organización</option><option value="responsables">Solo responsables</option></select>
+          <select id="pinv"><option value="todos">Cualquiera del equipo que entre con su cuenta</option><option value="responsables">Solo responsables</option></select>
         </label>
         <label>Quién puede cambiar el mapa del edificio
-          <select id="pmap"><option value="todos">Cualquiera con el código de la organización</option><option value="responsables">Solo responsables</option></select>
+          <select id="pmap"><option value="todos">Cualquiera del equipo que entre con su cuenta</option><option value="responsables">Solo responsables</option></select>
         </label>
         <button class="btn" id="psave" type="button">Guardar permisos</button>
         <div class="sub">
@@ -119,9 +119,9 @@
   <p class="foot">EcoPunto · Creado por Rostyslav Dariichuk y Julen Tello</p>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/00-errores.js?v=54.1.0"></script>
+<script src="js/00-errores.js?v=54.2.0"></script>
 <script src="vendor/supabase.js"></script>
-<script src="js/22-idiomas.js?v=54.1.0"></script>
-<script src="js/admin.js?v=54.1.0"></script>
+<script src="js/22-idiomas.js?v=54.2.0"></script>
+<script src="js/admin.js?v=54.2.0"></script>
 </body>
 </html>

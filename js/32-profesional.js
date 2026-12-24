@@ -20,7 +20,7 @@ function proApply(){const on=proOn(),h=document.documentElement;h.toggleAttribut
 {const al0=applyLabels;applyLabels=function(){al0.apply(this,arguments);const h0=$("#h0");
  if(h0&&proOn()&&(!CFG.lu||PRO_LU.includes(CFG.lu)))h0.textContent="Panel de residuos"}}
 {const ho0=home;home=function(){const r=ho0.apply(this,arguments);if(proOn()){const hg=$("#hg");
- if(hg){const loc={en:"en-GB",ca:"ca-ES"}[typeof LANG==="string"?LANG:"es"]||"es-ES",d=new Date().toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long"});hg.textContent=(CFG.nombre?CFG.nombre+" · ":"")+d.charAt(0).toUpperCase()+d.slice(1)}}return r}}
+ if(hg){const loc={en:"en-GB",ca:"ca-ES"}[typeof LANG==="string"?LANG:"es"]||"es-ES",d=new Date().toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long"});hg.textContent=(cloud()?ORG.name+" · ":CFG.nombre?CFG.nombre+" · ":"")+d.charAt(0).toUpperCase()+d.slice(1)}}return r}}
 
 /* ---------- Las cifras del mes ----------
    v51 · Las enseña la tarjeta del mes de Inicio (js/68-inicio.js); #kpis queda como el sitio donde van los avisos de arriba */
