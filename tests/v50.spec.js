@@ -405,7 +405,7 @@ test.describe("Varias sedes", () => {
     const filas = require("fs").readFileSync(await csv.path(), "utf8").trim().split("\n").slice(1);
     expect(filas).toHaveLength(2); for (const f of filas) expect(f).toContain("Puerto");
     // al mirar una sede no cambia nada de la organización
-    expect(await page.evaluate(() => [recs.length, ORG.name, CFG.nombre, ZONAS.length, XS.sedes.length, goal])).toEqual([4, "Grupo Brasa", "Grupo Brasa", 4, 2, 900]);
+    expect(await page.evaluate(() => [recs.length, ORG.name, CFG.nombre, ZONAS.length, XS.sedes.length])).toEqual([4, "Grupo Brasa", "Grupo Brasa", 4, 2]);
     await page.selectOption("#sdvers", "");
     await page.evaluate(() => setView("dir"));
     await expect(page.locator(".dirkt").first()).toContainText("70 kg");

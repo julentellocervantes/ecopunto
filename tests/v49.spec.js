@@ -19,7 +19,7 @@ test("una carnicería de 3 personas se da de alta sin grupos ni zonas y anota si
   const err = vigilar(page);
   await abrirEmpresa(page);
   await alta(page, "Tienda", "carniceria", 3);
-  await expect(page.locator("#obg")).toHaveValue("150");
+  await expect(page.locator("#almeta")).toContainText("separar el 80 %");
   await expect(page.locator("#obmini")).toBeVisible();
   await page.click("#obf");
   await expect(page.locator('[data-ob="2"]')).toBeVisible(); // se salta «Grupos y zonas»
