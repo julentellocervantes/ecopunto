@@ -6,6 +6,7 @@ begin
   select code into c from public.orgs where name = 'Hotel 55';
   perform public.ep_billing_set(c, null, null, 'empresa', 'active', null);
   update public.orgs set perms = '{"anotar":"todos","inventario":"todos","mapa":"todos"}' where code = c;
+  insert into public.org_members (org_id, user_id) select id, emp from public.orgs where code = c;
   perform t.ok('Inventario sin cuenta, ni verlo', t.como(null, format('select public.ep_inv_list(%L)', c)) like '42501%');
   perform t.ok('Ni cambiarlo', t.como(null, format('select public.ep_inv_put(%L,''i1'',''{"a":1}'')', c)) like '42501%');
   perform t.ok('Con cuenta, sí', t.como(emp, format('select public.ep_inv_put(%L,''i1'',''{"a":1}'')', c)) is null and t.como(emp, format('select public.ep_inv_list(%L)', c)) is null);

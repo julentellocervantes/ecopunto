@@ -47,3 +47,10 @@
 .pgbtns .btn{margin:0}
 .pgok{margin:0 0 10px;font:500 .92rem/1.4 var(--sans)}
 .pgok b{color:var(--verde,#15803d)}
+
+/* v54.4 · quien pide entrar en el equipo */
+.eqpe{margin:0 0 16px;padding:14px 16px;border:2px solid var(--ink);border-radius:12px;background:var(--field)}
+.eqpe h4{margin:0 0 8px}.eqpe ul{margin:0;padding:0;list-style:none}
+.eqpe li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:8px 0}
+.eqpe li b{overflow-wrap:anywhere}.eqpe li span{display:flex;align-items:stretch;gap:8px}.eqpe li .btn{width:auto;margin:0;min-height:44px;padding:8px 18px}
+.eqt select{min-width:132px}

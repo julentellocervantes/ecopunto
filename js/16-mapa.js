@@ -140,7 +140,7 @@ function mpPush(){const p=mpCur();if(!p)return;MPO.undo.push({f:MPO.f,p:JSON.str
 function mpUndo(){const u=MPO.undo.pop();if(!u){toast("No hay nada que deshacer");return}MAP.pl[u.f]=JSON.parse(u.p);MPO.f=u.f;MPO.sel=null;mapSave();mpDraw();vib(6)}
 
 /* v54.2 · el código está en un cartel a la vista: para cambiar el mapa hace falta además una cuenta (lo exige el servidor) */
-const mpCta=()=>mapCloud()&&!ORG.is_admin&&!!ORG.acc&&!ORG.acc.account;
+const mpCta=()=>mapCloud()&&!ORG.is_admin&&!!ORG.acc&&(!ORG.acc.account||!!ORG.acc.pendiente);
 const mpCan=()=>!mpCta()&&!(mapCloud()&&ORG.perms&&ORG.perms.mapa==="responsables"&&!ORG.is_admin);
 function mpDraw(){if(!MPO)return;if(!mpCan()){MPO.edit=false;MPO.place=null}const p=mpCur(),nm=(cloud()?ORG.name:CFG.nombre)||"Tu organización";
  MPO.el.classList.toggle("edit",MPO.edit);$("#mpnm").textContent=nm;
