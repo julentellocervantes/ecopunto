@@ -417,6 +417,8 @@ test("Gestores: el cuadre no se corta en el móvil y en el ordenador va a lo anc
   const err = vigilar(page); await abrir(page, { cfg: CADENA, R: RUTINA3, extra: { ep_xs: SEDES3(), ep_ges: [{ id: "g1", f: "2026-03-13", t: "organico", kg: 90, g: "Gestor Ejemplo", n: "DI-1", o: "" }, { id: "g2", f: "2026-02-27", t: "vidrio", kg: 1250, g: "Gestor Ejemplo", n: "DI-2", o: "" }] } });
   for (const w of info.project.name === "movil" ? [390, 320] : [1366]) {
     await page.setViewportSize({ width: w, height: 850 }); await ve(page, "ges"); await expect(page.locator(".gcut tbody tr").first()).toBeVisible(); await page.waitForTimeout(400);
+    // el tablero coloca las cajas un momento después de pintarlas: se espera a que la del cuadre tenga su sitio
+    if (w >= 900) await expect(page.locator(".tbw:has(#gcuab)")).toHaveAttribute("style", /--gc/);
     expect(await page.evaluate(() => { const t = document.querySelector(".gcut"), R = t.closest(".gimpw").getBoundingClientRect(); return [...t.querySelectorAll("tbody td")].filter(c => { if (!c.getClientRects().length) return false; const g = document.createRange(); g.selectNodeContents(c); return [...g.getClientRects()].some(r => r.right > R.right + 1) }).map(c => c.textContent.trim()) }), "a " + w + " px").toEqual([]);
   }
   if (info.project.name !== "movil") {

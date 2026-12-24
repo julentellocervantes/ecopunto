@@ -138,7 +138,8 @@ function pagina(s, { cab, pie, URL_WEB, V }) {
 <link rel="canonical" href="${u}">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="web.css">${s.f === ETQ.f ? "\n<style>@page{size:A4;margin:8mm 10mm}</style>" : ""}
+<link rel="stylesheet" href="web.css">
+<link rel="stylesheet" href="../css/marca.css">${s.f === ETQ.f ? "\n<style>@page{size:A4;margin:8mm 10mm}</style>" : ""}
 </head>
 <body class="sector herr" style="--c:${s.c};--t:${s.t}">
 <!-- Generada con «node scripts/sectores.js». No la edites a mano. -->

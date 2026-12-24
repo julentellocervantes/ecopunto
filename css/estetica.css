@@ -1,0 +1,52 @@
+/* =====================================================================
+   v55 · Estética de la app
+   Con css/marca.css, la app se viste como la web: menú en tinta, cada sección con la tapa y el color de su contenedor, y
+   tarjetas con canto. El blanco se queda para lo que se lee y se rellena.
+   ===================================================================== */
+#p1{--sc:var(--m-verde);--st:#fff}
+#p3{--sc:var(--m-azul);--st:#fff}
+#p4{--sc:var(--m-marron);--st:#fff}
+#p4:is([data-v="carp"],[data-v="ges"],[data-v="inf"],[data-v="esg"]){--sc:var(--m-amar);--st:var(--m-tinta)}
+#p2{--sc:var(--m-naran);--st:var(--m-tinta)}
+html:is([data-th="noche"],[data-th="lima"]) :is(#p1,#p2,#p3,#p4){--sc:color-mix(in srgb,var(--sc0) 78%,#000)}
+html:is([data-th="noche"],[data-th="lima"]) #p1{--sc0:var(--m-verde)}
+html:is([data-th="noche"],[data-th="lima"]) #p3{--sc0:var(--m-azul)}
+html:is([data-th="noche"],[data-th="lima"]) #p4{--sc0:var(--m-marron)}
+html:is([data-th="noche"],[data-th="lima"]) #p4:is([data-v="carp"],[data-v="ges"],[data-v="inf"],[data-v="esg"]){--sc:#D9AE1C}
+html:is([data-th="noche"],[data-th="lima"]) #p2{--sc:#D9803A}
+html[data-th="contraste"] :is(#p1,#p2,#p3,#p4){--sc:#000!important;--st:#fff!important}
+
+/* ---------- Cabecera de cada sección ---------- */
+html[data-pro] #main .tapa{--tc:var(--sc);--tt:var(--st);background:var(--tc)!important;margin:0 5px 16px!important;padding:27px 18px 14px!important;color:var(--tt)!important}
+html[data-pro] #main h1.tapa{line-height:1!important;-webkit-text-fill-color:currentColor!important;animation:none!important}
+html[data-pro] #main h1.tapa::after{display:block!important;width:auto!important;height:auto!important;border:0;margin:0;border-radius:0 0 var(--m-r) 0;background:repeating-linear-gradient(90deg,transparent 0 25px,rgba(0,0,0,.13) 25px 28px,rgba(255,255,255,.1) 28px 29px)!important}
+html[data-pro] #main .tapa :is(h1,#hg,.h0s){color:inherit!important}
+html[data-pro] #main .hhead.tapa{align-items:center}
+#main .tapa .h0s:empty{display:none}
+#main .tapa :focus-visible{outline-color:var(--tt)}
+html[data-pro] #main .tapa .wedit{color:var(--ink)}
+@media (max-width:899px){html[data-pro] #main .tapa{margin-inline:3px!important;padding:24px 15px 12px!important}}
+
+/* ---------- Menú y cabecera, en tinta ---------- */
+aside.side{--ink:#F4F6F2;--paper:#16181A;--field:#23272A;--dim:#B4BCB6;--pline:rgba(255,255,255,.17);--hair:rgba(255,255,255,.17);--line:rgba(255,255,255,.17);--canto:#16181A;color:var(--ink)}
+html[data-pro] aside.side{background:#16181A!important;border:0!important}
+.brand .wm .e{color:#4ADE80}
+aside.side .lgm .lb,.col>header .lgm .lb{fill:#24292B;stroke:#24292B}
+html[data-pro] aside.side .sidenav button.on{--ink:#16181A;--paper:#fff;--canto:#16181A;background:#fff!important;border-color:#fff!important;color:#16181A!important}
+html[data-pro] aside.side .sidenav button:not(.on):hover{background:rgba(255,255,255,.09)!important}
+aside.side :focus-visible{outline-color:#fff}
+@media (max-width:899px){
+ .col>header{--ink:#F4F6F2;--paper:#24292B;--field:#24292B;--dim:#B4BCB6;--pline:rgba(255,255,255,.2);--line:rgba(255,255,255,.2);background:#16181A;color:var(--ink);padding-block:8px!important;margin-bottom:12px}
+ .col>header :focus-visible{outline-color:#fff}
+}
+
+/* ---------- Tarjetas con canto ---------- */
+html[data-pro] :is(#wg>.w:not([data-w="dia"],[data-w="cumple"]),.stat,.dash>.box:not(.cpbox),.cols>.box,.rcol>.box,.in>.box){border:1.5px solid color-mix(in srgb,var(--ink) 17%,var(--paper))!important;box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 13%,transparent)!important;border-radius:var(--m-r)!important}
+html[data-th="contraste"] :is(#wg>.w:not([data-w="dia"],[data-w="cumple"]),.stat,.dash>.box:not(.cpbox),.cols>.box){border-color:#000!important;box-shadow:0 4px 0 #000!important}
+
+/* ---------- Botones ---------- */
+html[data-pro] .btn:not(.ghost){--bc:color-mix(in srgb,var(--ink) 34%,transparent);border-radius:var(--m-rb)!important;box-shadow:0 4px 0 var(--bc)!important;transition:translate .12s,box-shadow .12s,filter .2s!important}
+html[data-pro] .btn:not(.ghost):active{translate:0 3px;scale:1!important;box-shadow:0 1px 0 var(--bc)!important}
+
+/* Un portátil de 768 px de alto: la tapa ocupa lo justo para que «Anotar» siga cabiendo entera */
+@media (min-width:900px) and (max-height:820px){html[data-pro] #main h1.tapa{padding:17px 18px 4px!important;margin-bottom:6px!important}}

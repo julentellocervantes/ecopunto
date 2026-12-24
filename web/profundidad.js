@@ -30,7 +30,7 @@
   const set=()=>{fr=0;if(!ev)return;const r=el.getBoundingClientRect(),x=cl((ev.clientX-r.left)/r.width),y=cl((ev.clientY-r.top)/r.height),st=el.style;
    st.setProperty("--ry",((x-.5)*max*1.3).toFixed(2)+"deg");st.setProperty("--rx",((.5-y)*max).toFixed(2)+"deg");
    st.setProperty("--mx",(x*100).toFixed(1)+"%");st.setProperty("--my",(y*100).toFixed(1)+"%");
-   st.setProperty("--sx",(8-(x-.5)*12).toFixed(1)+"px");st.setProperty("--sy",(8-(y-.5)*12).toFixed(1)+"px")};
+   st.setProperty("--sx",(-(x-.5)*8).toFixed(1)+"px");st.setProperty("--sy",(7-(y-.5)*6).toFixed(1)+"px")};
   el.addEventListener("pointerenter",()=>el.classList.add("tilt"));
   el.addEventListener("pointermove",e=>{ev=e;if(!fr)fr=requestAnimationFrame(set)});
   el.addEventListener("pointerleave",()=>{ev=null;el.classList.remove("tilt");["--rx","--ry","--sx","--sy"].forEach(k=>el.style.removeProperty(k))})})
