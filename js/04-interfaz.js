@@ -25,7 +25,7 @@ function count(el,to,dec,suf){suf=suf||"";const de=el._de||0,n=el._n=(el._n||0)+
 /* v51 · el consejo sale entero: letra a letra se tardaba en leer, movía la tarjeta y en otro idioma empezaba en castellano */
 function type(el,txt){el.textContent=txt}
 function seg(id,opts,val,cb){const w=$(id),lb=w.parentNode.querySelector(".lb");w.setAttribute("role","radiogroup");if(lb){lb.id=lb.id||id.slice(1)+"L";w.setAttribute("aria-labelledby",lb.id)}w.innerHTML="";
- const bs=opts.map(([v,l])=>{const b=document.createElement("button"),on=v===val;b.type="button";b.setAttribute("role","radio");b.setAttribute("aria-checked",on);b.tabIndex=on?0:-1;b.className=on?"sel":"";b.textContent=l;b.onclick=()=>{bs.forEach(x=>{const o=x===b;x.classList.toggle("sel",o);x.setAttribute("aria-checked",o);x.tabIndex=o?0:-1});cb(v)};w.appendChild(b);return b});
+ const bs=opts.map(([v,l])=>{const b=document.createElement("button"),on=v===val;b.type="button";b.setAttribute("role","radio");b.dataset.sg=String(v);b.setAttribute("aria-checked",on);b.tabIndex=on?0:-1;b.className=on?"sel":"";b.textContent=l;b.onclick=()=>{bs.forEach(x=>{const o=x===b;x.classList.toggle("sel",o);x.setAttribute("aria-checked",o);x.tabIndex=o?0:-1});cb(v)};w.appendChild(b);return b});
  w.onkeydown=e=>{const k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!k)return;e.preventDefault();const i=bs.indexOf(document.activeElement);if(i<0)return;const n=bs[(i+k+bs.length)%bs.length];n.focus();n.click()}}
 
 

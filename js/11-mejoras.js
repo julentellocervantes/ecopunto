@@ -115,7 +115,7 @@ function qBuild(b){if(!b)return;if(!WQK||!TON.includes(WQK.t))WQK={t:TON.include
   <div class="qbg"><span class="qbl">Sin báscula, por bolsas:</span><div class="qbs"></div></div>
   <div class="qre" hidden><span id="${b.id||"q"}rel">¿Qué va a pasar con la electrónica?</span><div class="qreb" role="radiogroup" aria-labelledby="${b.id||"q"}rel"><button type="button" role="radio" data-re="0">Se recicla</button><button type="button" role="radio" data-re="1">Se reutiliza o repara</button></div></div>
   ${(`<div class="qsel"><label><span class="qgl"></span><select class="qg"></select></label><label><span>Zona</span><select class="qz"></select></label></div>`)}
-  <div class="qact"><button type="button" class="btn qsv"><span>Guardar registro</span></button>${(`<button type="button" class="qqr" aria-label="Escanear el QR del contenedor"><span aria-hidden="true">🔳</span></button>`)}</div>`;
+  <div class="qact"><button type="button" class="btn qsv"><span>Guardar recogida</span></button>${(`<button type="button" class="qqr" aria-label="Escanear el QR del contenedor"><span aria-hidden="true">🔳</span></button>`)}</div>`;
   b.addEventListener("click",e=>{const x=e.target.closest("button");if(!x)return;const i=b.querySelector(".qkg");
    if(x.dataset.re){WQK.re=x.dataset.re==="1";$$(".qform").forEach(qSync);return}
    if(x.dataset.qb){/* v49 · suma el peso estimado de una bolsa, un cubo o una unidad */
@@ -144,7 +144,7 @@ function qSync(b){const bg=b.querySelector(".qbg");if(bg){const B=typeof r1==="f
 function qSave2(b){const i=b.querySelector(".qkg"),raw=i.value.trim().replace(",","."),kg=parseFloat(raw);
  if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>10000){i.classList.add("bad");i.closest(".qkr").animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:260,iterations:2});toast("Escribe los kilos, por ejemplo 2,5");i.focus();return}
  i.classList.remove("bad");i.value="";const t=WQK.t,it={id:rid(),ts:Date.now(),clase:R.c,zona:R.z,tipo:t,kg,reuse:t==="electronica"&&!!WQK.re,est:!!WQK.est},sv=b.querySelector(".qsv");fx(sv);
- sv.classList.add("ok");sv.querySelector("span").textContent="✓ Guardado";setTimeout(()=>{sv.classList.remove("ok");sv.querySelector("span").textContent="Guardar registro"},1400);
+ sv.classList.add("ok");sv.querySelector("span").textContent="✓ Guardado";setTimeout(()=>{sv.classList.remove("ok");sv.querySelector("span").textContent="Guardar recogida"},1400);
  const tile=b.querySelector(`.qt [data-k="${t}"]`);if(tile&&!calm)tile.animate([{transform:"translateY(-3px) scale(1)"},{transform:"translateY(-18px) scale(1.18) rotate(-8deg)"},{transform:"translateY(-3px) scale(1)"}],{duration:520,easing:"cubic-bezier(.3,1.5,.5,1)"});
  if(cloud()){cloudAdd(it)}else{recs.unshift(it);saveLocal();rsum();home();const c=co2(it);toast("✓ "+(it.est?"≈ ":"")+fmt(kg)+" kg de "+T[t].n.toLowerCase()+(c>0?" · "+fmt(c)+" kg CO2 evitados":""))}
  WQK.re=false;WQK.est=false;$$(".qform").forEach(qSync);if(b.closest(".qlm"))setTimeout(qlClose,700)}

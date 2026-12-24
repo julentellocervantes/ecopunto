@@ -13,7 +13,7 @@
  if(cu&&qr){const f=document.createElement("div"),b=document.createElement("button");f.className="anq";cu.before(f);
   b.type="button";b.id="anqr";b.className="qa";b.innerHTML='<span aria-hidden="true">🔳</span><span>Escanear el QR del contenedor</span>';b.onclick=()=>qr.click();f.append(b,cu)}}
 /* Cada ficha, con el color de su contenedor */
-function anFichas(){$$("#rt button").forEach((b,i)=>{const t=T[TON[i]];if(t)b.style.setProperty("--c",t.c)})}
+function anFichas(){$$("#rt button").forEach(b=>{const t=T[b.dataset.sg];if(t)b.style.setProperty("--c",t.c)})}
 {const s0=seg;seg=function(id){const r=s0.apply(this,arguments);if(id==="#rt")anFichas();return r}}
 anFichas();
 

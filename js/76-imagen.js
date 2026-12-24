@@ -72,6 +72,7 @@ function docCab(d,o){const W=210,M=o.m||16,h=o.h||46,gr=o.gr,im=ILU3[o.k],ih=gr?
 /* Bajo la cabecera, para que no tape nada */
 function docDemo(d,h,M){const x="Incluye datos de ejemplo";d.setFont("helvetica","bold");d.setFontSize(8);const a=d.getTextWidth(typeof cpTr==="function"?cpTr(x):x);d.setFillColor(242,194,31);d.rect(210-M-a-6,h+1.8,a+6,5.2,"F");d.setTextColor(31,26,20);d.text(x,210-M-a-3,h+5.5)}
 
-/* El mismo dibujo, en el botón que lo descarga. En ::before: varios botones cambian de texto */
+/* El mismo dibujo, en el botón que lo descarga. En ::before: varios botones cambian de texto.
+   v54.5 · En una caja flexible: con el texto en dos líneas, el dibujo se queda a su lado y no encima */
 {const D={residuos:"#dpdf",anual:"#anpdf",direccion:"#dirpdf",csrd:"#csrdpdf",carpeta:"#cpzip",piloto:"#pilfininf,#plinf",renovar:"#plren",tabla:"#dcsv,#anxls,#csrdxls,#dircsv,#dircsvg,#v9ecsv,#gcsv,#sedcsv",calendario:"#cpics"},s=document.createElement("style");
- s.textContent=Object.entries(D).map(([k,q])=>`:is(${q})::before{content:"";flex:none;display:inline-block;vertical-align:middle;width:30px;height:30px;margin:-6px 9px -6px 0;border-radius:6px;background:#FFFDF8 url("data:image/svg+xml,${encodeURIComponent(iluSvg(k))}") center/26px no-repeat}`).join("\n");document.head.append(s)}
+ s.textContent=Object.entries(D).map(([k,q])=>`:is(${q})::before{content:"";flex:none;display:inline-block;vertical-align:middle;width:30px;height:30px;margin:-6px 9px -6px 0;border-radius:6px;background:#FFFDF8 url("data:image/svg+xml,${encodeURIComponent(iluSvg(k))}") center/26px no-repeat}`).join("\n")+`\n:is(${Object.values(D).join()}):not([hidden]){display:inline-flex;align-items:center;justify-content:center}`;document.head.append(s)}

@@ -35,7 +35,7 @@ document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.targ
 
 /* ---------- 5. Se recuerda el último tipo de residuo elegido (como ya pasaba con el grupo y la zona) ---------- */
 SPK.add("ep_rt");
-{const t=S.get("ep_rt","");if(t&&t!==R.t&&TON.includes(t)){const b=$$("#rt button")[TON.indexOf(t)];if(b)b.click()}
+{const t=S.get("ep_rt","");if(t&&t!==R.t&&TON.includes(t)){const b=$(`#rt [data-sg="${t}"]`);if(b)b.click()}
  const rt=$("#rt");if(rt)rt.addEventListener("click",()=>setTimeout(()=>S.set("ep_rt",R.t),0))}
 
 /* ---------- 5b. Campos de kilos: teclado numérico, tecla «Hecho» y el número se selecciona al tocarlo ---------- */

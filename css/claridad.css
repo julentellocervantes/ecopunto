@@ -731,3 +731,9 @@ html.cerrada #wl{z-index:24}
 #obsb .cpck{margin:2px 0 12px}
 #obesp .btn{margin-top:14px}
 @media (min-width:900px){.bvpasos h2{margin-bottom:16px}}
+
+/* ---------- v54.5 · Anotar: kilos de un toque, y la barra de «Guardado» con dos botones ---------- */
+#rqp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+html[data-pro] #rqp button{min-height:44px;border:1px solid var(--pline)!important;font:800 .95rem var(--sans)}
+@media (max-width:560px){.epundo.conotro{flex-wrap:wrap;width:calc(100vw - 24px)}
+ .epundo.conotro .eut{flex:1 0 calc(100% - 50px);order:1}.epundo.conotro .eux{order:2}.epundo.conotro .euu{flex:1 1 40%;order:3;min-height:44px}}

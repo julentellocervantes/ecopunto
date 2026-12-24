@@ -20,7 +20,7 @@ function cuPinta(){const w=$("#cuw");const r=comoUltima();if(!w)return;
  w.hidden=!otro;const b=w.querySelector("button");
  b.innerHTML=`<span aria-hidden="true">↻</span><span>Como la última: <b>${esc(T[r.tipo].n)}</b>${dondeDe(r)?" · "+esc(dondeDe(r)):""}</span>`}
 function cuAplica(){const r=comoUltima();if(!r)return;const pick=(sel,i)=>{const b=$$(sel+" button")[i];if(b&&b.getAttribute("aria-checked")!=="true")b.click()};
- pick("#rt",TON.indexOf(r.tipo));if(CLASES.includes(r.clase))pick("#rc",CLASES.indexOf(r.clase));{const Z=zonasV();if(Z.includes(r.zona))pick("#rz",Z.indexOf(r.zona))}
+ pick("#rt",$$("#rt button").findIndex(b=>b.dataset.sg===r.tipo));if(CLASES.includes(r.clase))pick("#rc",CLASES.indexOf(r.clase));{const Z=zonasV();if(Z.includes(r.zona))pick("#rz",Z.indexOf(r.zona))}
  if(r.tipo==="electronica")pick("#rseg",r.reuse?0:1);
  const k=$("#rk");if(k){k.placeholder="La última vez: "+fmt(r.kg)+" kg";k.focus()}cuPinta()}
 {const f=$("#rt")&&$("#rt").closest(".field");if(f){const w=document.createElement("div");w.id="cuw";w.className="cuw";w.hidden=true;
