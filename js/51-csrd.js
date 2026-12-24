@@ -40,7 +40,7 @@ function csrdXLSX(y){if(typeof pilNo==="function"&&pilNo(4))return;const D=csrdD
  sh.push({n:"Calidad del dato",w:[52,16,40],h:[0],rows:[["Comprobación","Valor","Nota"],["Kilos pesados con báscula",E.tot-D.est,""],["Kilos estimados por recipiente",D.est,E.tot?`${Math.round(D.est/E.tot*100)} % del total`:""],
   ["Kilos certificados por gestores autorizados",D.gkg,`${D.ges.length} entregas registradas`],["Recogidas anotadas",E.L.length,""]]});
  sh.push({n:"Metodología",w:[110],rows:csrdMetodo(D).map(t=>[t])});
- dlBlob(xlsx(sh),`ecopunto-csrd-esrs-e5-${D.y}.xlsx`);toast("✓ Excel CSRD descargado")}
+ dlBlob(xlsx(sh,"csrd"),`ecopunto-csrd-esrs-e5-${D.y}.xlsx`);toast("✓ Excel CSRD descargado")}
 const csrdParc=D=>`En ${D.y-1} se empezó a anotar el ${new Date(D.parc).toLocaleDateString("es-ES")}: ese año no está completo y no se calcula la variación.`;
 function csrdMetodo(D){return[...(D.parc?[csrdParc(D)]:[]),"Datos: recogidas anotadas en EcoPunto por la organización, con báscula o estimadas por recipiente (bolsas o cubos), y entregas a gestor autorizado registradas en Carpeta › Gestores.",
  "Clasificación: cada residuo se asigna a su código LER orientativo (Lista Europea de Residuos, Decisión 2014/955/UE) y a un destino: preparación para la reutilización (electrónica reutilizada o reparada), reciclaje, otras valorizaciones (compostaje, biocombustible) u otras operaciones de eliminación (resto y químicos).",
@@ -50,19 +50,16 @@ function csrdMetodo(D){return[...(D.parc?[csrdParc(D)]:[]),"Datos: recogidas ano
  "Estas cifras están preparadas para el requisito de divulgación E5-5 de la norma ESRS E5 (Reglamento Delegado (UE) 2023/2772). La organización debe revisarlas y el verificador contrastarlas con los certificados del gestor."]}
 function csrdPDF(y){if(typeof pilNo==="function"&&pilNo(4))return;const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>csrdPDF(y));return}
  const D=csrdData(y),E=D.E,F=csrdFilas(D),ON=orgName(),d=new J({unit:"mm",format:"a4"}),W=210,M=16,CW=178;let yy=0;
- const tx=(t,x,y,sz,b,c,al)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz);d.setTextColor(...(c||[20,30,24]));d.text(String(t),x,y,al?{align:al}:undefined)};
+ const tx=(t,x,y,sz,b,c,al)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz);d.setTextColor(...(c||[31,26,20]));d.text(String(t),x,y,al?{align:al}:undefined)};
  const fl=c=>d.setFillColor(...c),chk=h=>{if(yy+h>276){d.addPage();yy=22;return true}return false};
- const H=t=>{chk(30);yy+=6;tx(t,M,yy,14,1,[17,20,18]);fl([22,163,74]);d.rect(M,yy+2.2,16,1.3,"F");yy+=10};
- const P=t=>{d.setFont("helvetica","normal");d.setFontSize(10);const l=d.splitTextToSize(t,CW);chk(l.length*5+2);d.setTextColor(50,62,56);d.text(l,M,yy);yy+=l.length*4.8+2};
- const tbl=(cols,rows)=>{const head=()=>{fl([17,20,18]);d.roundedRect(M,yy-4.6,CW,7.4,1.5,1.5,"F");let x=M+2;cols.forEach(c=>{tx(c[0],c[2]?x+c[1]-4:x,yy,8.5,1,[255,255,255],c[2]?"right":0);x+=c[1]});yy+=7.4};chk(18);head();
+ const H=t=>{chk(30);yy+=6;tx(t,M,yy,14,1,[31,26,20]);fl([43,129,80]);d.rect(M,yy+2.2,16,1.3,"F");yy+=10};
+ const P=t=>{d.setFont("helvetica","normal");d.setFontSize(10);const l=d.splitTextToSize(t,CW);chk(l.length*5+2);d.setTextColor(62,52,40);d.text(l,M,yy);yy+=l.length*4.8+2};
+ const tbl=(cols,rows)=>{const head=()=>{fl([31,26,20]);d.roundedRect(M,yy-4.6,CW,7.4,1.5,1.5,"F");let x=M+2;cols.forEach(c=>{tx(c[0],c[2]?x+c[1]-4:x,yy,8.5,1,[255,255,255],c[2]?"right":0);x+=c[1]});yy+=7.4};chk(18);head();
   rows.forEach((r,i)=>{d.setFont("helvetica","normal");d.setFontSize(8.5);const L=r.map((v,j)=>d.splitTextToSize(String(v),cols[j][1]-4).slice(0,3)),n=Math.max(1,...L.map(l=>l.length)),rh=6.4+(n-1)*3.8;
-   if(chk(rh+.6))head();if(i%2){fl([244,246,243]);d.rect(M,yy-4.4,CW,rh,"F")}let x=M+2;L.forEach((l,j)=>{const c=cols[j];l.forEach((s,k)=>tx(s,c[2]?x+c[1]-4:x,yy+k*3.8,8.5,0,[30,40,34],c[2]?"right":0));x+=c[1]});yy+=rh});yy+=3};
+   if(chk(rh+.6))head();if(i%2){fl([247,242,232]);d.rect(M,yy-4.4,CW,rh,"F")}let x=M+2;L.forEach((l,j)=>{const c=cols[j];l.forEach((s,k)=>tx(s,c[2]?x+c[1]-4:x,yy+k*3.8,8.5,0,[31,26,20],c[2]?"right":0));x+=c[1]});yy+=rh});yy+=3};
  const kg=v=>typeof v==="number"?fmt(v):v;
- fl([17,20,18]);d.rect(0,0,W,86,"F");fl([22,163,74]);d.rect(0,86,W,3,"F");
- tx("ECOPUNTO · INFORME CSRD",M,22,9,1,[134,239,172]);tx("ESRS E5-5 · Residuos "+D.y,M,46,26,1,[255,255,255]);
- tx(d.splitTextToSize(ON,CW)[0],M,62,16,1,[255,255,255]);tx("Uso de recursos y economía circular · flujos de salida",M,74,10,0,[200,214,204]);
- if(D.demo)tx("Incluye datos de ejemplo",W-M,22,9,1,[253,224,71],"right");
- yy=102;[[fmt(E.tot)+" kg","residuos generados"],[Math.round(E.pc)+" %","desviado de la eliminación"],[fmt(E.haz)+" kg","residuos peligrosos"],[csrdPct(D.var),"frente a "+(D.y-1)]].forEach((k,i)=>{const x=M+i*(CW/4);fl([244,246,243]);d.roundedRect(x,yy,CW/4-4,28,3,3,"F");tx(k[0],x+5,yy+13,14,1,[17,20,18]);tx(k[1],x+5,yy+21,8,0,[80,94,86])});yy+=40;
+ docCab(d,{k:"csrd",h:90,gr:"E5-5 · "+D.y,gz:32,cab:"ECOPUNTO · INFORME CSRD",tit:ON,sub:"Uso de recursos y economía circular · flujos de salida",demo:D.demo});
+ yy=106;[[fmt(E.tot)+" kg","residuos generados"],[Math.round(E.pc)+" %","desviado de la eliminación"],[fmt(E.haz)+" kg","residuos peligrosos"],[csrdPct(D.var),"frente a "+(D.y-1)]].forEach((k,i)=>{const x=M+i*(CW/4);fl([247,242,232]);d.roundedRect(x,yy,CW/4-4,28,3,3,"F");tx(k[0],x+5,yy+13,14,1,[31,26,20]);tx(k[1],x+5,yy+21,8,0,[91,77,59])});yy+=40;
  H("Requisito de divulgación E5-5");
  tbl([["Requisito",26],["Indicador",80],[String(D.y)+" (kg)",26,1],[String(D.y-1)+" (kg)",26,1],["Var.",20,1]],F.map(f=>[f[0],f[1],kg(f[2]),kg(f[3]),!D.parc&&typeof f[2]==="number"&&typeof f[3]==="number"?csrdPct(csrdVar(f[2],f[3])):D.parc?"—":""]));
  if(D.parc)P(csrdParc(D));
@@ -73,7 +70,7 @@ function csrdPDF(y){if(typeof pilNo==="function"&&pilNo(4))return;const J=window
  H("Calidad del dato");
  tbl([["Comprobación",110],["Valor",68,1]],[["Kilos pesados con báscula",fmt(E.tot-D.est)+" kg"],["Kilos estimados por recipiente",fmt(D.est)+" kg"+(E.tot?` (${Math.round(D.est/E.tot*100)} %)`:"")],["Kilos certificados por gestores autorizados",fmt(D.gkg)+" kg"],["Entregas a gestor registradas",String(D.ges.length)],["Recogidas anotadas",String(E.L.length)]]);
  H("Metodología");csrdMetodo(D).forEach(P);
- const N=d.getNumberOfPages();for(let i=2;i<=N;i++){d.setPage(i);fl([22,163,74]);d.rect(M,287,CW,.5,"F");tx(("EcoPunto · Informe CSRD "+D.y+" · "+ON).slice(0,90),M,292,8,0,[100,116,106]);tx("Página "+i+" de "+N,W-M,292,8,0,[100,116,106],"right")}
+ const N=d.getNumberOfPages();for(let i=2;i<=N;i++){d.setPage(i);fl([43,129,80]);d.rect(M,287,CW,.5,"F");tx(("EcoPunto · Informe CSRD "+D.y+" · "+ON).slice(0,90),M,292,8,0,[112,97,76]);tx("Página "+i+" de "+N,W-M,292,8,0,[112,97,76],"right")}
  d.save(`ecopunto-csrd-esrs-e5-${D.y}.pdf`);toast("✓ Informe CSRD descargado")}
 /* Botones en Balance › ESG */
 function csrdBotones(){const b=$("#v9esg");if(!b||$("#csrdw"))return;const row=b.querySelector(".v9row");if(!row)return;

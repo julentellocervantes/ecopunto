@@ -85,19 +85,17 @@ const cq=csvQ;
 $("#icsv").onclick=()=>saveFile("EcoPunto_inventario.csv",["codigo,tipo,marca_modelo,n_serie,"+GL.toLowerCase()+",zona,fecha_entrada,peso_kg,recomendacion,borrado_metodo,borrado_herramienta,borrado_fecha,borrado_responsable,verificado_por,salida_destino,salida_receptor,salida_fecha"].concat(INV.map(i=>[i.cod,devOf(i.tipo)[1].replace(/^\S+\s/,""),i.mod,i.ser,i.grupo,i.zona,isoD(i.ts),i.kg||"",i.dec,i.bor?lab(METS,i.bor.met):"",i.bor?i.bor.herr:"",i.bor?i.bor.fecha:"",i.bor?i.bor.resp:"",i.bor?i.bor.ver:"",i.sal?lab(SALS,i.sal.dest):"",i.sal?i.sal.ent:"",i.sal?i.sal.fecha:""].map(cq).join(","))).join("\n"));
 function cert(it){const J=window.jspdf&&window.jspdf.jsPDF;if(!J){pdfLoad(()=>cert(it));return}
  const d=new J({unit:"mm",format:"a4"}),W=210,M=18,dv=devOf(it.tipo),b=it.bor,org=meta.centro||ORGF,cl=s=>String(s==null?"-":s).replace(/[^\x00-\xFF]/g,"").trim()||"-";
- const tx=(t,x,y,sz,bo,c,al)=>{d.setFont("helvetica",bo?"bold":"normal");d.setFontSize(sz);d.setTextColor(...(c||[20,40,32]));d.text(cl(t),x,y,al?{align:al}:undefined)};
- d.setFillColor(17,20,18);d.rect(0,0,W,46,"F");d.setFillColor(22,163,74);d.rect(0,46,W*.62,3,"F");d.setFillColor(74,222,128);d.rect(W*.62,46,W*.23,3,"F");d.setFillColor(201,206,201);d.rect(W*.85,46,W*.15+.2,3,"F");
- let lx=M;if(CFG.logo){try{const lh=20,lw=Math.min(44,lh*(CFG.logoR||1));d.setFillColor(255,255,255);d.roundedRect(M,13,lw+4,lh+4,2,2,"F");d.addImage(CFG.logo,"PNG",M+2,15,lw,lh);lx=M+lw+10}catch(e){}}
- tx("ECOPUNTO",lx,17,9,1,[74,222,128]);tx("Certificado de borrado de datos",lx,29,21,1,[255,255,255]);tx(org,lx,38,10,0,[163,171,165]);tx("N.º "+it.cod,W-M,15,10,1,[255,255,255],"right");
- let y=62;const H=t=>{y+=5;tx(t,M,y,14,1,[17,20,18]);d.setFillColor(22,163,74);d.rect(M,y+2.2,16,1.3,"F");d.setFillColor(226,230,226);d.rect(M+16,y+2.6,W-2*M-16,.5,"F");y+=11};
- const row=(k,v)=>{tx(k,M,y,9,1,[80,100,92]);const l=d.splitTextToSize(cl(v),118);d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(20,40,32);d.text(l,M+56,y);y+=Math.max(7,l.length*5+2)};
- const P=t=>{const l=d.splitTextToSize(cl(t),W-2*M);d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(50,70,62);d.text(l,M,y);y+=l.length*4.8+3};
+ const tx=(t,x,y,sz,bo,c,al)=>{d.setFont("helvetica",bo?"bold":"normal");d.setFontSize(sz);d.setTextColor(...(c||[31,26,20]));d.text(cl(t),x,y,al?{align:al}:undefined)};
+ docCab(d,{k:"borrado",m:M,cab:"ECOPUNTO · N.º "+it.cod,tit:"Certificado de borrado de datos",sub:cl(org)});
+ let y=62;const H=t=>{y+=5;tx(t,M,y,14,1,[31,26,20]);d.setFillColor(43,129,80);d.rect(M,y+2.2,16,1.3,"F");d.setFillColor(226,216,199);d.rect(M+16,y+2.6,W-2*M-16,.5,"F");y+=11};
+ const row=(k,v)=>{tx(k,M,y,9,1,[91,77,59]);const l=d.splitTextToSize(cl(v),118);d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(31,26,20);d.text(l,M+56,y);y+=Math.max(7,l.length*5+2)};
+ const P=t=>{const l=d.splitTextToSize(cl(t),W-2*M);d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(62,52,40);d.text(l,M,y);y+=l.length*4.8+3};
  H("1. Equipo");row("Tipo",dv[1]);row("Marca y modelo",it.mod||"-");row("N.º de serie o etiqueta",it.ser||"-");row("Procedencia",it.grupo+" · "+zonaL(it.zona));row("Fecha de entrada",fd(it.ts));
  H("2. Borrado");row("Método",lab(METS,b.met));row("Herramienta o procedimiento",b.herr||"-");row("Fecha del borrado",fdi(b.fecha));row("Responsable",b.resp);row("Verificado por",b.ver||"-");row("Resultado","Comprobado: no quedan datos accesibles en el equipo.");
  H("3. Declaración");
  P("La persona responsable declara que el equipo identificado arriba se ha sometido al procedimiento indicado, según las categorías de la guía NIST SP 800-88 Rev. 1 (Clear, Purge y Destroy), y que se ha comprobado que la información que contenía no puede recuperarse con los medios propios de ese método.");
  P("Este certificado es un registro interno de "+org+". Si el equipo se entrega a un gestor autorizado de RAEE, guarda también el justificante que emita el gestor.");
- y+=8;const bw=(W-2*M-12)/3;["Responsable del borrado","Verificación","Sello y fecha"].forEach((t,i)=>{const x=M+i*(bw+6);d.setDrawColor(180,195,200);d.roundedRect(x,y,bw,32,2,2,"S");tx(t,x+3,y+6,8,1,[80,100,92]);tx(i==0?b.resp:i==1?(b.ver||""):"",x+3,y+28,9,0)});
- d.setFillColor(226,230,226);d.rect(M,287,W-2*M,.4,"F");tx("EcoPunto · Generado el "+fd(Date.now())+" · Ref. NIST SP 800-88 Rev. 1",M,292,8,0,[100,120,112]);
+ y+=8;const bw=(W-2*M-12)/3;["Responsable del borrado","Verificación","Sello y fecha"].forEach((t,i)=>{const x=M+i*(bw+6);d.setDrawColor(185,155,104);d.roundedRect(x,y,bw,32,2,2,"S");tx(t,x+3,y+6,8,1,[91,77,59]);tx(i==0?b.resp:i==1?(b.ver||""):"",x+3,y+28,9,0)});
+ d.setFillColor(226,216,199);d.rect(M,287,W-2*M,.4,"F");tx("EcoPunto · Generado el "+fd(Date.now())+" · Ref. NIST SP 800-88 Rev. 1",M,292,8,0,[112,97,76]);
  saveFile("Certificado_borrado_"+it.cod+".pdf",d.output("arraybuffer"))}
 

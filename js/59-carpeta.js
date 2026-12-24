@@ -145,20 +145,18 @@ function cpDesDlg(){const d=cpA().des,D=d&&!d.no?d:null,W=cpDesDatos(),pil=cpPil
   if(!des.m.length){toast("Marcad al menos una medida");return}xDlgClose();cpSet({des});toast("✓ Plan guardado");if(!pil){await pdfLoad();saveFile("Plan_desperdicio_"+fslug()+".pdf",cpDesPdf(des))}}}
 
 /* ---------- Documento PDF con el estilo de los informes ---------- */
-function cpDoc(cab,tit,sub){const d=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=178,o={d,M,CW,y:0};
- const tx=o.tx=(t,x,y,sz,b,c,al)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz);d.setTextColor(...(c||[20,30,24]));d.text(String(t),x,y,al?{align:al}:undefined)},fl=c=>d.setFillColor(...c),chk=o.chk=h=>{if(o.y+h>276){d.addPage();o.y=22;return true}return false};
- fl([17,20,18]);d.rect(0,0,W,44,"F");fl([22,163,74]);d.rect(0,44,W,2.4,"F");let lx=M;
- if(CFG.logo)try{const h=18,w=Math.min(40,h*(CFG.logoR||1));fl([255,255,255]);d.roundedRect(M,13,w+4,h+4,2,2,"F");d.addImage(CFG.logo,"PNG",M+2,15,w,h);lx=M+w+10}catch(e){}
- tx(cab,lx,17,9,1,[134,239,172]);d.setFontSize(19);d.setFont("helvetica","bold");tx(d.splitTextToSize(tit,W-lx-M)[0],lx,28,19,1,[255,255,255]);tx(sub,lx,37,9.5,0,[200,214,204]);o.y=52;
- o.H=(t,s=24)=>{chk(14+s);o.y+=6;tx(t,M,o.y,13,1,[17,20,18]);fl([22,163,74]);d.rect(M,o.y+2.2,14,1.2,"F");fl([226,230,226]);d.rect(M+14,o.y+2.6,CW-14,.5,"F");o.y+=9.5};
- o.P=(t,c)=>{d.setFont("helvetica","normal");d.setFontSize(10);const l=d.splitTextToSize(t,CW);chk(l.length*4.8+2);d.setTextColor(...(c||[50,62,56]));d.text(l,M,o.y);o.y+=l.length*4.8+2};
- o.li=(t,col)=>{d.setFont("helvetica","normal");d.setFontSize(10);const l=d.splitTextToSize(t,CW-7);chk(l.length*4.8+2);fl(col||[22,163,74]);d.circle(M+1.6,o.y-1.3,1.1,"F");d.setTextColor(40,52,46);d.text(l,M+6,o.y);o.y+=l.length*4.8+1.4};
- o.K=(K,n)=>{const w=(CW-(n-1)*4)/n;K.forEach((k,i)=>{if(i&&i%n===0)o.y+=27;if(i%n===0)chk(27);const x=M+(i%n)*(w+4);fl([244,246,243]);d.roundedRect(x,o.y,w,23,2.5,2.5,"F");tx(k[0],x+5,o.y+11.5,15,1,[17,20,18]);tx(k[1],x+5,o.y+18.5,8,0,[80,94,86])});o.y+=30};
- o.T=(cols,rows)=>{chk(rows.length<=10?16+rows.length*6.4:36);const head=()=>{fl([17,20,18]);d.roundedRect(M,o.y-4.6,CW,7.4,1.5,1.5,"F");let x=M+2;cols.forEach(c=>{tx(c[0],c[2]?x+c[1]-4:x,o.y,8.5,1,[255,255,255],c[2]?"right":0);x+=c[1]});o.y+=7.4};head();
+function cpDoc(cab,tit,sub,k){const d=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=178,o={d,M,CW,y:0};
+ const tx=o.tx=(t,x,y,sz,b,c,al)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz);d.setTextColor(...(c||[31,26,20]));d.text(String(t),x,y,al?{align:al}:undefined)},fl=c=>d.setFillColor(...c),chk=o.chk=h=>{if(o.y+h>276){d.addPage();o.y=22;return true}return false};
+ docCab(d,{k:k||"carpeta",h:44,cab,tit,sub});o.y=52;
+ o.H=(t,s=24)=>{chk(14+s);o.y+=6;tx(t,M,o.y,13,1,[31,26,20]);fl([43,129,80]);d.rect(M,o.y+2.2,14,1.2,"F");fl([226,216,199]);d.rect(M+14,o.y+2.6,CW-14,.5,"F");o.y+=9.5};
+ o.P=(t,c)=>{d.setFont("helvetica","normal");d.setFontSize(10);const l=d.splitTextToSize(t,CW);chk(l.length*4.8+2);d.setTextColor(...(c||[62,52,40]));d.text(l,M,o.y);o.y+=l.length*4.8+2};
+ o.li=(t,col)=>{d.setFont("helvetica","normal");d.setFontSize(10);const l=d.splitTextToSize(t,CW-7);chk(l.length*4.8+2);fl(col||[43,129,80]);d.circle(M+1.6,o.y-1.3,1.1,"F");d.setTextColor(31,26,20);d.text(l,M+6,o.y);o.y+=l.length*4.8+1.4};
+ o.K=(K,n)=>{const w=(CW-(n-1)*4)/n;K.forEach((k,i)=>{if(i&&i%n===0)o.y+=27;if(i%n===0)chk(27);const x=M+(i%n)*(w+4);fl([247,242,232]);d.roundedRect(x,o.y,w,23,2.5,2.5,"F");tx(k[0],x+5,o.y+11.5,15,1,[31,26,20]);tx(k[1],x+5,o.y+18.5,8,0,[91,77,59])});o.y+=30};
+ o.T=(cols,rows)=>{chk(rows.length<=10?16+rows.length*6.4:36);const head=()=>{fl([31,26,20]);d.roundedRect(M,o.y-4.6,CW,7.4,1.5,1.5,"F");let x=M+2;cols.forEach(c=>{tx(c[0],c[2]?x+c[1]-4:x,o.y,8.5,1,[255,255,255],c[2]?"right":0);x+=c[1]});o.y+=7.4};head();
   rows.forEach((r,i)=>{d.setFont("helvetica","normal");d.setFontSize(8.5);const L=r.map((v,j)=>d.splitTextToSize(String(v),cols[j][1]-4).slice(0,4)),n=Math.max(1,...L.map(l=>l.length)),rh=6.4+(n-1)*3.8;if(chk(rh+.6))head();
-   if(i%2){fl([244,246,243]);d.rect(M,o.y-4.4,CW,rh,"F")}let x=M+2;L.forEach((l,j)=>{const c=cols[j];l.forEach((s,k)=>tx(s,c[2]?x+c[1]-4:x,o.y+k*3.8,8.5,!!c[3],c[3]?c[3](r):[30,40,34],c[2]?"right":0));x+=c[1]});o.y+=rh});o.y+=3};
- o.fin=pie=>{const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);fl([22,163,74]);d.rect(M,287,CW,.5,"F");tx(pie,M,292,8,0,[100,116,106]);tx(i+" / "+N,W-M,292,8,0,[100,116,106],"right")}
-  if(recs.some(r=>String(r.id)[0]==="s")){d.setPage(1);tx("Incluye datos de ejemplo",W-M,10,8.5,1,[253,224,71],"right")}return d.output("blob")};
+   if(i%2){fl([247,242,232]);d.rect(M,o.y-4.4,CW,rh,"F")}let x=M+2;L.forEach((l,j)=>{const c=cols[j];l.forEach((s,k)=>tx(s,c[2]?x+c[1]-4:x,o.y+k*3.8,8.5,!!c[3],c[3]?c[3](r):[31,26,20],c[2]?"right":0));x+=c[1]});o.y+=rh});o.y+=3};
+ o.fin=pie=>{const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);fl([43,129,80]);d.rect(M,287,CW,.5,"F");tx(pie,M,292,8,0,[112,97,76]);tx(i+" / "+N,W-M,292,8,0,[112,97,76],"right")}
+  if(recs.some(r=>String(r.id)[0]==="s")){d.setPage(1);docDemo(d,44,M)}return d.output("blob")};
  return o}
 /* Lo peligroso que hay hoy en el almacén: es lo primero que mira quien viene a comprobarlo */
 const cpPelig=()=>DIR_PEL.filter(k=>T[k]).map(k=>({k,...enCasa(k)})).filter(x=>x.ini).map(x=>({n:T[x.k].n,l:cpLer(x.k),kg:x.kg,a:new Date(x.ini),b:pelTope(x.ini)})).sort((x,y)=>x.b-y.b);
@@ -171,21 +169,21 @@ function cpIndicePdf(n){const C=cpData(),d1=Date.now()-365*DAY,R=recs.filter(r=>
  o.H("Estado de la carpeta");o.T([["Comprobación",48],["Estado",20,0,cpCol],["Detalle",70],["Norma",40]],C.L.map(x=>[x.n,CP_E[x.e][1],cpTxt(x),CP_LEY[x.id]||""]));
  const by={};R.forEach(r=>{(by[r.tipo]=by[r.tipo]||{a:0,g:0,n:0}).a+=r.kg});G.forEach(g=>{const b=by[g.t]=by[g.t]||{a:0,g:0,n:0};b.g+=g.kg;b.n++});
  o.H("Residuos de los últimos 12 meses");o.T([["Residuo",60],["Código LER",30],["Anotado (kg)",30,1],["Entregado (kg)",32,1],["Entregas",26,1]],Object.entries(by).sort((a,b)=>b[1].a-a[1].a).map(([k,b])=>[T[k]?T[k].n:k,cpLer(k),fmt(b.a),b.g?fmt(b.g):"—",b.n||"—"]));
- const pg=cpPelig(),fc=d=>d.toLocaleDateString("es-ES");if(pg.length){o.H("Residuos peligrosos guardados hoy");o.T([["Residuo",60],["Código LER",28],["Kilos",22,1],["Guardado desde el",32,1],["Entregar antes del",36,1,r=>r.tarde?[180,83,9]:[30,40,34]]],pg.map(x=>Object.assign([x.n,x.l,fmt(x.kg),fc(x.a),fc(x.b)],{tarde:x.b<Date.now()})))}
+ const pg=cpPelig(),fc=d=>d.toLocaleDateString("es-ES");if(pg.length){o.H("Residuos peligrosos guardados hoy");o.T([["Residuo",60],["Código LER",28],["Kilos",22,1],["Guardado desde el",32,1],["Entregar antes del",36,1,r=>r.tarde?[180,83,9]:[31,26,20]]],pg.map(x=>Object.assign([x.n,x.l,fmt(x.kg),fc(x.a),fc(x.b)],{tarde:x.b<Date.now()})))}
  const gs=cpGestores();if(gs.length){o.H("Gestores");o.T([["Gestor",66],["N.º de autorización o NIMA",50],["Contrato hasta",32],["Entregado (kg)",30,1]],gs.map(g=>[g.n,g.a||"Falta",g.v?new Date(g.v+"T00:00:00").toLocaleDateString("es-ES"):"—",g.kg?fmt(g.kg):"—"]))}
  const F=cpFechas().filter(x=>!/^(cierre|piloto|renovar)$/.test(x.id)).slice(0,6);
  if(F.length){o.H("Fechas clave");o.T([["Fecha",46],["Qué",132]],F.map(x=>[x.d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}),cpTit(x,cpTr)]))}
  o.H("Qué hay en esta carpeta");n.forEach(x=>o.li(x));
  o.H("Revisión");o.T([["Revisado por",78],["Fecha",40],["Firma",60]],[["","",""],["","",""]]);
- o.y+=3;o.P("El código LER que vale es el que figura en el documento de cada entrega. Este índice se genera con los datos anotados por la organización y es orientativo: no sustituye a los contratos, los documentos de identificación ni el asesoramiento profesional.",[100,116,106]);
+ o.y+=3;o.P("El código LER que vale es el que figura en el documento de cada entrega. Este índice se genera con los datos anotados por la organización y es orientativo: no sustituye a los contratos, los documentos de identificación ni el asesoramiento profesional.",[112,97,76]);
  return o.fin(("EcoPunto · Carpeta de auditoría · "+orgName()).slice(0,95))}
-function cpDesPdf(D){const o=cpDoc("ECOPUNTO · LEY 1/2025",orgName(),`Plan de prevención de las pérdidas y el desperdicio alimentario · ${cpHoy()}`);o.y+=4;
+function cpDesPdf(D){const o=cpDoc("ECOPUNTO · LEY 1/2025",orgName(),`Plan de prevención de las pérdidas y el desperdicio alimentario · ${cpHoy()}`,"comida");o.y+=4;
  o.H("Punto de partida");o.P(D.kg?`Orgánico anotado en EcoPunto: ${fmt(D.kg)} kg a la semana de media en los últimos 90 días.`:"Aún no hay orgánico anotado. La primera medida del plan es anotarlo.");
  o.H("Objetivo");o.P(`Reducir el orgánico un ${D.o} % en 12 meses`+(D.kg?`, hasta unos ${fmt(D.kg*(1-D.o/100))} kg a la semana.`:"."));
  o.H("Medidas, por orden de prioridad");CP_DES.forEach(([h,M])=>{const m=M.filter(x=>(D.m||[]).includes(x[0]));if(!m.length)return;o.chk(14);o.tx(h,o.M,o.y,10.5,1);o.y+=5.6;m.forEach(x=>o.li(x[0]==="dona"&&D.e?cpTr(x[1])+" ("+D.e+").":x[1]+"."));o.y+=2});
  if(!(D.m||[]).includes("dona"))o.P("Donación: la ley pide llegar a acuerdos para donar lo que sobra, salvo que se justifique que no es posible. Este plan aún no incluye ninguno.");
  o.H("Seguimiento");o.T([["Qué",60],["Quién",59],["Cuándo",59]],[["Anotar el orgánico","Toda la plantilla","Cada retirada"],["Comparar los kilos con el objetivo",D.r||"Por decidir","Cada mes, en EcoPunto"],["Revisar el plan",D.r||"Por decidir","Dentro de 12 meses"]]);
- o.y+=2;o.P("Documento de trabajo hecho con los datos de la organización. Revisadlo con quien lleve la seguridad alimentaria: cada comunidad autónoma puede pedir más.",[100,116,106]);
+ o.y+=2;o.P("Documento de trabajo hecho con los datos de la organización. Revisadlo con quien lleve la seguridad alimentaria: cada comunidad autónoma puede pedir más.",[112,97,76]);
  return o.fin(("EcoPunto · Plan contra el desperdicio · "+orgName()).slice(0,95))}
 
 /* ---------- 2. Descargar la carpeta ---------- */
@@ -197,7 +195,7 @@ function cpXlsx(){const R=recs.slice().sort((a,b)=>b.ts-a.ts),y=new Date().getFu
  const P=cpPelig();if(P.length)sh.push({n:"Peligrosos guardados",h:[0],w:[30,14,12,18,20],rows:[["Residuo","Código LER","Kilos","Guardado desde el","Entregar antes del"],...P.map(x=>[x.n,x.l,x.kg,isoD(x.a),isoD(x.b)])]});
  sh.push({n:"Cuadre "+y,h:[0],w:GCU_W,rows:gCuFilas(y,v=>v,v=>({v:v/100,s:3}))});
  const I=typeof INV!=="undefined"?INV:[];if(I.length)sh.push({n:"Equipos",h:[0],w:[22,26,18,16,14,26],rows:[["Equipo","Modelo","N.º de serie","Borrado de datos","Salida","Destino"],...I.map(it=>[devOf(it.tipo)[1].replace(/^\S+\s/,""),it.mod||"",it.ser||"",it.bor?"Sí":needW(it)?"Pendiente":"No hace falta",it.sal?it.sal.fecha||"":"",it.sal?lab(SALS,it.sal.dest):""])]});
- return xlsx(sh)}
+ return xlsx(sh,"tabla")}
 /* Lo que otras funciones descargan (el informe anual) se recoge para meterlo en el ZIP */
 let CPCAP=null;{const s0=saveFile;saveFile=function(n,d){if(CPCAP){CPCAP.push(d instanceof Blob?d:new Blob([d]));return Promise.resolve()}return s0.apply(this,arguments)}}
 function cpAnual(y){CPCAP=[];try{anPDF(y);return CPCAP[0]||null}catch(e){return null}finally{CPCAP=null}}
