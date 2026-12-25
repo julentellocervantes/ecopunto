@@ -30,9 +30,12 @@ function decLogros(d){const c=d.c,L=dirIn(d.w.a,d.w.b).slice().sort((a,b)=>a.ts-
  const q=dirCalidad(d);o.push(q.pes>=100?"Todos los kilos están pesados con báscula.":`Kilos pesados con báscula: ${q.pes} %. El resto se calcula por bolsas o cubos.`);
  const E=(GES||[]).filter(g=>{const t=new Date(g.f+"T12:00:00").getTime();return t>=d.w.a&&t<=d.w.b});if(E.length)o.push(`Entregas al gestor registradas: ${E.length} (${fmt(E.reduce((s,g)=>s+g.kg,0))} kg).`);
  return o}
+/* «Del 2 al 30 de noviembre de 2026»: el mes y el año, una vez si son los mismos */
+const decDe=(a,b)=>{const A=new Date(a),B=new Date(b),y=A.getFullYear()===B.getFullYear(),m=y&&A.getMonth()===B.getMonth(),f=(d,o)=>d.toLocaleDateString("es-ES",o);
+ return`Del ${m?A.getDate():f(A,{day:"numeric",month:"long",...(y?{}:{year:"numeric"})})} al ${f(B,{day:"numeric",month:"long",year:"numeric"})}`};
 function decPdf(){const d=decTienes();if(!d){toast("Hacen falta al menos 5 recogidas para este informe");return}if(!(window.jspdf&&window.jspdf.jsPDF)){pdfLoad(()=>decPdf());return}
  const pil=!!dirPil(),c=d.c,f=t=>new Date(t).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}),fin=Math.min(d.w.b,Date.now())-1,L=dirIn(d.w.a,d.w.b),ini=pil?d.w.a:Math.min(...L.map(r=>r.ts)),meses=Math.max(1,Math.round((fin-ini)/(30.4*DAY))),
-  o=cpDoc(pil?"ECOPUNTO · INFORME DEL PILOTO":"ECOPUNTO · INFORME PARA RENOVAR",orgName(),`Del ${f(ini)} al ${f(fin)}`,pil?"piloto":"renovar"),h=(c.n*DEC_MIN.rec+meses*DEC_MIN.mes)/60;
+  o=cpDoc(pil?"ECOPUNTO · INFORME DEL PILOTO":"ECOPUNTO · INFORME PARA RENOVAR",orgName(),decDe(ini,fin),pil?"piloto":"renovar"),h=(c.n*DEC_MIN.rec+meses*DEC_MIN.mes)/60;
  o.K([[c.n.toLocaleString("es-ES"),"recogidas anotadas"],[fmt(c.kg)+" kg","de residuos"],[Math.round(c.sep)+" %","separado del resto"],sinGrupos()?[String(new Set(L.map(r=>new Date(r.ts).toDateString())).size),"días con recogidas"]:[c.grp+" de "+CLASES.length,(GP||"grupos").toLowerCase()+" que han anotado"],[fmt(c.co2)+" kg","de CO2e evitados"],[(h<10?h.toFixed(1).replace(".",","):Math.round(h))+" h","de hojas de cálculo (estimación)"]],3);
  o.H("Lo que habéis conseguido");decLogros(d).forEach(x=>o.li(x));
  const by={};L.forEach(r=>by[r.tipo]=(by[r.tipo]||0)+r.kg);

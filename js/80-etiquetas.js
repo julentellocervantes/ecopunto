@@ -50,29 +50,29 @@ function etsAbre(o={}){const alta=!!o.alta,una=ZONAS.length<2,L=(CFG.bins.length
 function etsImprime(L){const w=W;W=CFG;try{$("#printv").innerHTML=L.map(b=>etqHTML(b,etsBase())).join("")}finally{W=w}setTimeout(()=>window.print(),80)}
 
 /* ---------- 3. En PDF: para mandarlas a quien tiene la impresora ---------- */
-/* La misma etiqueta, dibujada a 300 puntos por pulgada. Medidas en milímetros: 95 × 136, cuatro por hoja */
-function etsDib(c,b,im){const x=c.getContext("2d"),Q=c.width/95,q=v=>v*Q,t=T0[b.t]||T[b.t],P=LERD[b.t],nm=CFG.nombre||"",tr=s=>cpTr(String(s)),TI="#1F1A14",caja=(X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(q(X),q(Y),q(w),q(h),q(r)):x.rect(q(X),q(Y),q(w),q(h))};
- const letra=(z,f="900")=>{x.font=`${f} ${q(z*.3528)}px ${f==="900"?'"EP Stencil",Impact':'"EP Texto",system-ui'},sans-serif`},cabe=(s,z,an,f)=>{letra(z,f);while(z>7&&x.measureText(s).width>q(an))letra(z-=.5,f);return z};
- x.textAlign="center";x.textBaseline="alphabetic";x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.save();caja(.3,.3,94.4,135.4,4);x.clip();
+/* La misma etiqueta, dibujada con líneas y letra de verdad: sale nítida a cualquier tamaño y doce ocupan menos que una foto.
+   Medidas en milímetros: 95 × 136, cuatro por hoja. X, Y: su esquina en la hoja */
+function etsDib(d,b,X,Y,im){const t=T0[b.t]||T[b.t],P=LERD[b.t],nm=CFG.nombre||"",tr=s=>cpTr(String(s)),TI=[31,26,20],C=X+47.5,hex=c=>{c=c.replace("#","");if(c.length<6)c=[...c].map(x=>x+x).join("");return[0,2,4].map(i=>parseInt(c.slice(i,i+2),16))},rot=!!d.getFontList().titulos;
+ /* g: 2 rotulada, 1 negrita, 0 normal */
+ const letra=(z,g)=>{if(g===2&&rot)d.setFont("titulos","normal");else d.setFont("helvetica",g?"bold":"normal");d.setFontSize(z)},cabe=(s,z,an,g)=>{letra(z,g);while(z>7&&d.getTextWidth(s)>an)letra(z-=.5,g);return z},pon=(s,x,y,c=TI,al="center")=>{d.setTextColor(...c);d.text(s,x,y,{align:al})};
  /* la banda con el color y el nombre del residuo */
- const ch=P?18:13.4;x.fillStyle=t.c;x.fillRect(0,0,c.width,q(ch));x.fillStyle=tc(t.c);const ti=tr(t.n).toUpperCase();cabe(ti,20,87);x.fillText(ti,q(47.5),q(9.2));
- if(P){const s="LER "+P.c+(P.p?" · "+tr("Residuo peligroso"):"");cabe(s,9.5,87,"700");x.fillText(s,q(47.5),q(14.9))}x.restore();
- /* el QR, a cuadros enteros para que salga nítido, con el logo en medio */
- const g=qrcode(0,"Q");g.addData(binURL(b,etsBase()));g.make();const N=g.getModuleCount(),lado=P?80:84,m=Math.floor(q(lado)/(N+2)),X0=Math.round(q(47.5)-m*N/2),Y0=Math.round(q(ch+2)+m);x.fillStyle="#000";for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(g.isDark(i,j))x.fillRect(X0+j*m,Y0+i*m,m,m);
- const cy=(Y0+m*N/2)/Q,an=im.lg&&(CFG.logoR||1)>1.6,lw=an?29:20,lh=an?15:20;x.fillStyle="#fff";caja(47.5-lw/2-.5,cy-lh/2-.5,lw+1,lh+1,3);x.fill();
- if(im.lg){const r=im.lg.width/im.lg.height,W1=lw-3.2,H1=lh-3.2,w=Math.min(W1,H1*r),h=w/r;x.drawImage(im.lg,q(47.5-w/2),q(cy-h/2),q(w),q(h))}else x.drawImage(im.ep,q(47.5-lw/2+1),q(cy-lh/2+1),q(lw-2),q(lh-2));
+ const ch=P?18:13.4;d.setFillColor(...hex(t.c));d.roundedRect(X+.3,Y+.3,94.4,ch+5,4,4,"F");d.setFillColor(255,255,255);d.rect(X,Y+ch,95,6,"F");
+ const ti=tr(t.n).toUpperCase();cabe(ti,23,87,2);pon(ti,C,Y+9.4,hex(tc(t.c)));if(P){const s="LER "+P.c+(P.p?" · "+tr("Residuo peligroso"):"");cabe(s,9.5,87,1);pon(s,C,Y+14.9,hex(tc(t.c)))}
+ /* el QR: cada fila, de un trazo por tramo; con el logo en medio */
+ const q=qrcode(0,"Q");q.addData(binURL(b,etsBase()));q.make();const N=q.getModuleCount(),m=(P?80:84)/(N+2),X0=C-m*N/2,Y0=Y+ch+2+m;d.setFillColor(0,0,0);
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){if(!q.isDark(i,j))continue;let k=j;while(k+1<N&&q.isDark(i,k+1))k++;d.rect(X0+j*m,Y0+i*m,(k-j+1)*m,m+.012,"F");j=k}
+ const cy=Y0+m*N/2,an=CFG.logo&&(CFG.logoR||1)>1.6,lw=an?29:20,lh=an?15:20;d.setFillColor(255,255,255);d.roundedRect(C-lw/2-.5,cy-lh/2-.5,lw+1,lh+1,3,3,"F");
+ if(im.lg){const r=im.lg.width/im.lg.height,w=Math.min(lw-3.2,(lh-3.2)*r),h=w/r;d.addImage(CFG.logo,"PNG",C-w/2,cy-h/2,w,h,"ets-logo")}else d.addImage(im.ep,"PNG",C-lw/2+1,cy-lh/2+1,lw-2,lh-2,"ets-ep");
  /* de quién es, EcoPunto y, abajo, dónde va */
- let y=(Y0+m*N)/Q+2;x.fillStyle=TI;const marca=(z,Y,mk)=>{letra(z);const A="ECO",B="PUNTO",wa=x.measureText(A).width,wb=x.measureText(B).width,k=mk?q(8)+q(2):0,x0=q(47.5)-(wa+wb+k)/2;if(mk)x.drawImage(im.ep,x0,q(Y-6.2),q(8),q(8));x.textAlign="left";x.fillStyle="#2B8150";x.fillText(A,x0+k,q(Y));x.fillStyle=TI;x.fillText(B,x0+k+wa,q(Y));x.textAlign="center"};
- if(nm){const s=nm.toUpperCase(),z=nm.length>22?15:nm.length>13?20:26;letra(z);const pal=s.split(/\s+/),R=[""];pal.forEach(p=>{const v=(R[R.length-1]+" "+p).trim();if(x.measureText(v).width<=q(85)||!R[R.length-1])R[R.length-1]=v;else R.push(p)});
-  R.slice(0,2).forEach((r,i)=>{const e=i===1&&R.length>2?r+"…":r;cabe(e,z,85);y+=z*.3528*(i?1.02:.86);x.fillText(e,q(47.5),q(y))});marca(15,y+8.4,true)}else marca(30,y+9.4);
- x.fillStyle=TI;const pie=tr(b.n)+(b.z?" · "+tr(zonaL(b.z)):"");cabe(pie,12,85,"700");x.fillText(pie,q(47.5),q(126.4));x.fillStyle="#5B4D3B";const s2=tr("Al vaciarlo, escanéalo con la cámara del móvil");cabe(s2,8.5,85,"400");x.fillText(s2,q(47.5),q(131.2));
- x.strokeStyle=TI;x.lineWidth=q(.6);caja(.3,.3,94.4,135.4,4);x.stroke()}
-async function etsPdf(L){const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
- await Promise.all([pdfLoad(),document.fonts.load('900 40px "EP Stencil"'),document.fonts.load('700 20px "EP Texto"'),document.fonts.load('400 20px "EP Texto"')]);
- const im={ep:await img("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(EP_MARK.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" '))),lg:CFG.logo?await img(CFG.logo).catch(()=>null):null};
- const c=document.createElement("canvas");c.width=1122;c.height=1606;const d=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
- for(let i=0;i<L.length;i++){if(i&&i%4===0)d.addPage();etsDib(c,L[i],im);d.addImage(c.toDataURL("image/jpeg",.9),"JPEG",i%2?107:8,i%4>1?148:8,95,136);if(i%2)await new Promise(r=>setTimeout(r,0))}
- saveFile("Etiquetas_QR_"+fslug()+".pdf",d.output("blob"))}
+ let y=Y0+m*N+2.6;const marca=(z,v,mk)=>{letra(z,2);const wa=d.getTextWidth("ECO"),wb=d.getTextWidth("PUNTO"),k=mk?10:0,x=C-(wa+wb+k)/2;if(mk)d.addImage(im.ep,"PNG",x,v-6.2,8,8,"ets-ep");pon("ECO",x+k,v,[43,129,80],"left");pon("PUNTO",x+k+wa,v,TI,"left")};
+ if(nm){const s=nm.toUpperCase(),z=nm.length>22?17:nm.length>13?22:28;letra(z,2);const R=[""];s.split(/\s+/).forEach(p=>{const v=(R[R.length-1]+" "+p).trim();if(d.getTextWidth(v)<=85||!R[R.length-1])R[R.length-1]=v;else R.push(p)});
+  R.slice(0,2).forEach((r,i)=>{const e=i===1&&R.length>2?r+"…":r;cabe(e,z,85,2);y+=z*(i?.36:.272);pon(e,C,y)});marca(17.5,y+8.4,true)}else marca(35,y+9.4);
+ const pie=tr(b.n)+(b.z?" · "+tr(zonaL(b.z)):"");cabe(pie,12,85,1);pon(pie,C,Y+126.4);const s2=tr("Al vaciarlo, escanéalo con la cámara del móvil");cabe(s2,8.5,85,0);pon(s2,C,Y+131.2,[91,77,59]);
+ d.setDrawColor(...TI);d.setLineWidth(.6);d.roundedRect(X+.3,Y+.3,94.4,135.4,4,4,"S")}
+async function etsPdf(L){const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});await pdfLoad();
+ const ep=await img("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(EP_MARK.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" '))),c=document.createElement("canvas");c.width=c.height=400;c.getContext("2d").drawImage(ep,0,0,400,400);
+ const im={ep:c.toDataURL("image/png"),lg:CFG.logo?await img(CFG.logo).catch(()=>null):null},d=new window.jspdf.jsPDF({unit:"mm",format:"a4",compress:true});
+ L.forEach((b,i)=>{if(i&&i%4===0)d.addPage();etsDib(d,b,i%2?107:8,i%4>1?148:8,im)});saveFile("Etiquetas_QR_"+fslug()+".pdf",d.output("blob"))}
 
 /* ---------- 4. Dónde se abre ---------- */
 /* Al terminar el alta: primero los contenedores y luego el equipo */
