@@ -176,3 +176,23 @@ function piezas(L){
 
  return{L,Geo,Att,C,MT,Molde,rect,circ,osc,mat,tinta,som,bola,aro,lienzo,lamina,qr,pegatina,contenedor,camion,hoja,carpeta,movil,TINTA,BLANCO,HORMIGON,VIDRIO,KRAFT,KRAFT2}
 }})();
+
+/* Junta en pocas mallas todo lo que no se mueve por separado: con muchos modelos a la vez es lo que más se nota en un móvil.
+   posturas: funciones que ponen el modelo en cada una de sus posturas; lo que no cambia en ninguna se funde con el grupo del que cuelga.
+   Los colores lisos pasan a los vértices, así que el cuerpo entero es una sola malla, y el contorno, otra */
+function funde3(L,g,posturas){const K=P3(L),{Geo,Att,MT}=K,M4=g.matrix.constructor,M3N=g.normalMatrix.constructor,v=new L.Vector3(),TODO=[];g.traverse(o=>TODO.push(o));
+ const foto=()=>TODO.map(o=>{if(o.matrixAutoUpdate)o.updateMatrix();return o.matrix.elements.map(e=>Math.round(e*1e4)).join()+(o.visible?"":"x")});
+ const F=posturas.map(p=>{p();return foto()}),vivo=new Set(TODO.filter((o,i)=>o===g||F.some(f=>f[i]!==F[0][i])));posturas[0]();foto();
+ const une=l=>{const con=k=>l.every(([o])=>o.geometry.attributes[k]),liso=l[0][2]==="cuerpo",nor=con("normal"),uv=!liso&&con("uv"),P=[],N=[],C=[],U=[],I=[],n3=new M3N();
+  l.forEach(([o,m])=>{const a=o.geometry.attributes,b=P.length/3,x=o.geometry.index,n=a.position.count,c=o.material.color,cv=o.material.vertexColors&&a.color,gira=m.determinant()<0;n3.getNormalMatrix(m);
+   for(let i=0;i<n;i++){v.fromBufferAttribute(a.position,i).applyMatrix4(m);P.push(v.x,v.y,v.z);if(nor){v.fromBufferAttribute(a.normal,i).applyMatrix3(n3).normalize();N.push(v.x,v.y,v.z)}
+    if(liso)cv?C.push(a.color.getX(i),a.color.getY(i),a.color.getZ(i)):C.push(c.r,c.g,c.b);if(uv)U.push(a.uv.getX(i),a.uv.getY(i))}
+   const q=x?i=>x.getX(i):i=>i,t=x?x.count:n;if(o.isLineSegments||!gira)for(let i=0;i<t;i++)I.push(b+q(i));else for(let i=0;i<t;i+=3)I.push(b+q(i),b+q(i+2),b+q(i+1))});
+  const e=new Geo();e.setAttribute("position",new Att(P,3));if(nor)e.setAttribute("normal",new Att(N,3));if(liso)e.setAttribute("color",new Att(C,3));if(uv)e.setAttribute("uv",new Att(U,2));e.setIndex(I);return e};
+ const clase=o=>{const m=o.material;return m.isMeshLambertMaterial&&!m.map&&!m.transparent?"cuerpo":m===MT.borde?"borde":m.uuid};
+ const arma=A=>{const G=new Map(),H=[],baja=(o,M)=>o.children.forEach(c=>{if(vivo.has(c)||!(c.isGroup||c.isMesh||c.isLineSegments)){H.push([c,M]);return}if(!c.visible)return;const Q=new M4().multiplyMatrices(M,c.matrix);
+   if(c.geometry){const cl=clase(c),k=[cl,c.isMesh?1:0,c.castShadow,c.receiveShadow,c.renderOrder,c.name].join();(G.get(k)||G.set(k,[]).get(k)).push([c,Q,cl])}baja(c,Q)});
+  baja(A,new M4());while(A.children.length)A.remove(A.children[0]);
+  G.forEach(l=>{const o=l[0][0],m=new (o.isMesh?L.Mesh:L.LineSegments)(une(l),l[0][2]==="cuerpo"?MT.cuerpo:o.material);m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.name=o.name;A.add(m)});
+  H.forEach(([c,M])=>{if(M.elements.every((e,i)=>Math.abs(e-(i%5?0:1))<1e-9))A.add(c);else{const w=new L.Group();w.matrixAutoUpdate=false;w.matrix.copy(M);w.add(c);A.add(w)}if(vivo.has(c))arma(c)})};
+ arma(g);return g}

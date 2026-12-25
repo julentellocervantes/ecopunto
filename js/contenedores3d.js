@@ -187,6 +187,12 @@ function contenedor3(L,tipo,color,{peligro=false,objeto=null}={}){const b=B3(L),
  /* los que no traen su propio nivel: asoma un montón de lo suyo */
  if(x.nivel)g.nivel=x.nivel;else{const F=[],n=x.n||3,r=x.r??.15,e=(x.es||1)*.36,[bx,by,bz]=x.boca,mo=new L.Group(),ob=trozo3(b,q);for(let i=0;i<n;i++){const a=i/n*Math.PI*2+.6,o=ob();o.scale.setScalar(e*(i%2?.92:1));o.position.set(Math.cos(a)*r,(i%2)*.03,Math.sin(a)*r*.7);o.rotation.set(.25*Math.sin(a*2),(x.ry||0)+i*1.9,.3*Math.cos(a));mo.add(o);F.push(o)}
   mo.position.set(bx,by,bz);g.add(mo);g.nivel=v=>{mo.visible=v>.01;mo.position.y=by-(x.sube||.5)*(1-v)*.36-.07;F.forEach((o,i)=>o.visible=v>i/n*.8)}}
- g.nivel(0);g.abre(0);return g}
+ /* todo lo que se mueve cambia en alguna de estas posturas; lo demás se funde */
+ const pon=(a,n)=>()=>{g.abre(a);g.nivel(n)};funde3(L,g,[pon(0,0),pon(.3,.2),pon(.6,.4),pon(1,.6),pon(1,.8),pon(1,1)]);g.nivel(0);g.abre(0);return g}
+/* Copias para escenas con muchos: comparten las mallas y se abren igual. Van vacías */
+const copia3=(()=>{const M=new Map();return(L,tipo,color,o)=>{const k=tipo+color;let m=M.get(k);
+ if(!m){const g=contenedor3(L,tipo,color,o),A=[];g.nivel(0);g.traverse(q=>A.push(q));A.forEach(q=>{if(!q.visible&&q.parent)q.parent.remove(q)});const T=[];g.traverse(q=>T.push(q));
+  const f=v=>{g.abre(v);return T.map(q=>{q.updateMatrix();return q.matrix.elements.join()+q.visible})},a=f(0),b=f(.5),c=f(1);g.abre(0);M.set(k,m={g,T,mv:T.map((q,i)=>i).filter(i=>i&&T[i].matrixAutoUpdate&&(a[i]!==b[i]||a[i]!==c[i]))})}
+ const c=m.g.clone(),B=[];c.traverse(q=>B.push(q));c.boca=m.g.boca;c.tipo=tipo;let va=0;c.abre=v=>{if(v===va)return;va=v;m.g.abre(v);m.mv.forEach(i=>{const x=m.T[i],y=B[i];y.position.copy(x.position);y.quaternion.copy(x.quaternion);y.scale.copy(x.scale);y.visible=x.visible})};return c}})();
 /* Un objeto suelto de tamaño 1 (lo más grande de su caja), apoyado en el centro. Devuelve una función que da copias que comparten la malla */
-const trozo3=(()=>{const M=new Map();return(b,k)=>{let f=M.get(k);if(!f){const{L,o}=b,g=o[k](),B=new L.Box3().setFromObject(g),c=B.getCenter(new L.Vector3()),s=B.getSize(new L.Vector3()),e=1/Math.max(s.x,s.y,s.z),d=new L.Group();g.position.x-=c.x;g.position.y-=B.min.y;g.position.z-=c.z;const w=new L.Group();w.add(g);w.scale.setScalar(e);d.add(w);f=()=>d.clone();M.set(k,f)}return f}})();
+const trozo3=(()=>{const M=new Map();return(b,k)=>{let f=M.get(k);if(!f){const{L,o}=b,g=o[k](),B=new L.Box3().setFromObject(g),c=B.getCenter(new L.Vector3()),s=B.getSize(new L.Vector3()),e=1/Math.max(s.x,s.y,s.z),d=new L.Group();g.position.x-=c.x;g.position.y-=B.min.y;g.position.z-=c.z;const w=new L.Group();w.add(g);w.scale.setScalar(e);d.add(w);funde3(L,d,[()=>{}]);f=()=>d.clone();M.set(k,f)}return f}})();
