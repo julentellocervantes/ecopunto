@@ -121,7 +121,7 @@ const GIROV={
  movil:(t,o,p,q)=>{const s=Math.sin(Math.PI*q),m=t.movil(true),b=t.cubo("#F2C21F",.9,"envases");m.leido&&m.leido(q>.35&&q<.9?1:0);p(m,-.55*Math.sin(PI2*q),1.05+.28*s,.55+.3*s,{ry:-.1+.3*Math.sin(PI2*q),rz:-.12*s});b.abre&&b.abre(.9-.75*(paso(q,.5,.62)-paso(q,.72,.86)));p(b,-.1,0,-.55,{s:1.25})},
  bascula:(t,o,p,q)=>p(vive(t,"x-bascula",t.bascula("312","#1F5FAF","papel"),q),0,0,0,{s:1.1}),
  trofeo:(t,o,p,q,g)=>{g.rotation.y+=PI2*q;p(t.trofeo(),0,0,0);p(t.monton(4),1.0,.1+.5*Math.max(0,Math.sin(PI2*2*q)),.62);p(t.monton(2),-1.0,.1+.5*Math.max(0,-Math.sin(PI2*2*q)),.62)},
- uno:(t,o,p,q)=>{const g=K3cubo(t,"#2B8150"),s=Math.sin(Math.PI*q);g.abre(1-.12*Math.sin(PI2*3*q)*s);p(g,0,0,0);p(vive(t,"bottle",o.bottle(),q),0,.78+.42*s,0,{s:.62,ry:PI2*paso(q,.1,.9)})},
+ uno:(t,o,p,q)=>{const g=K3cubo(t,"vidrio","#2B8150"),s=Math.sin(Math.PI*q);g.abre(1-.12*Math.sin(PI2*3*q)*s);p(g,0,0,0);p(vive(t,"bottle",o.bottle(),q),-.04,.5+1.0*s,.02,{s:.4,ry:PI2*paso(q,.1,.9)})},
  tres:(t,o,p,q)=>[["#1F5FAF","papel"],["#F2C21F","envases"],["#7B4A26","organico"]].forEach(([c,k],i)=>{const a=(i/3+q)*PI2,b=t.cubo(c,.85,k);p(b,Math.sin(a)*.72,.32*Math.max(0,Math.sin(PI2*(q*3+i/3))),Math.cos(a)*.72,{ry:a})}),
  edificio:(t,o,p,q)=>{p(vive(t,"office",o.office(),q),0,0,0,{s:1.3});[["#2B8150","vidrio",.95,1.0],["#1F5FAF","papel",.2,1.1]].forEach(([c,k,x,z],i)=>{const b=t.cubo(c,.7,k);b.abre&&b.abre(.7-.6*Math.pow(Math.sin(Math.PI*(q+i*.5)),2));p(b,x,.3*Math.pow(Math.max(0,Math.sin(PI2*(q+i*.5))),2),z,{s:.6,ry:.2-.2*i})})},
  ciudad:(t,o,p,q)=>[["office",-.9,-.7,1.05],["shop",1.05,-.7,.8],["works",-.9,1.0,.8],["care",1.05,1.0,.8]].forEach(([k,x,z,s],i)=>p(vive(t,k,o[k](),(q+i*.25)%1),x,0,z,{s})),

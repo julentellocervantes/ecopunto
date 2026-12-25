@@ -96,7 +96,7 @@ function piezas(L){
   for(let i=0;i<21;i++)for(let j=0;j<21;j++){if((i<8&&j<8)||(i>12&&j<8)||(i<8&&j>12))continue;if(r()<.5)x.fillRect(o+i*u,o+j*u,u,u)}fin(0,0);fin(14,0);fin(0,14)};
  let QR=null;const qrMat=()=>QR||(QR=new L.MeshBasicMaterial({map:lienzo(125,125,x=>qr(x,10,5)),toneMapped:false}));
  /* la pegatina con el QR que lleva cada contenedor, de l de lado */
- const pegatina=(l=.34)=>new L.Mesh(new L.PlaneGeometry(l,l),qrMat());
+ const pegatina=(l=.34)=>Object.assign(new L.Mesh(new L.PlaneGeometry(l,l),qrMat()),{name:"qr"});
 
  /* Contenedor de ruedas con su QR. La tapa va aparte, con la bisagra detrás, para que se abra. Mide .84 de ancho y 1 de alto */
  const geoCont=new Map();

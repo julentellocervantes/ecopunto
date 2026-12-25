@@ -65,3 +65,23 @@ const aceCae=k=>!!ACE.a&&aceVe()&&!aceQuieta()&&(ACE.dat||[]).some(d=>d.k===k);
 {const m=$("#main");let h=0;m&&m.addEventListener("scroll",()=>{clearTimeout(h);h=setTimeout(()=>{if(ACE.a&&curTab===0)aceSync()},180)},{passive:true});
  new ResizeObserver(()=>{if(ACE.a&&ACE.cab.clientWidth&&ACE.an!==ACE.cab.clientWidth){ACE.an=ACE.cab.clientWidth;aceSync(true)}}).observe($("#p1"))}
 if(acePuede()){aceCab();try{aceSync()}catch(e){}const ya=()=>{ACE.listo=true;if(curTab===0)aceMonta()};if(document.readyState==="complete")setTimeout(ya,250);else addEventListener("load",()=>setTimeout(ya,250))}
+
+/* ---------- En el alta ---------- */
+/* El edificio sale al elegir a qué os dedicáis y el rótulo se escribe a la vez que el nombre. Los contenedores siguen en su lista, debajo */
+const ALE={a:null,h:0,carga:false};
+const aleDatos=()=>({neg:aceNeg(OB.neg,OB.sec),nombre:$("#obn").value.trim()||cpTr("Vuestro nombre")});
+function aceAlta(ya){const A=$('#onb [data-ob="0"]');if(!A||!OB)return;let h=A.querySelector(".alesc");
+ if(!h){A.insertAdjacentHTML("afterbegin",'<div class="alesc" aria-hidden="true"></div>');h=A.firstElementChild}A.classList.add("v3d");
+ const ho=aceOsc()?22:11;h.dataset.cielo=aceCielo(ho);
+ if(ALE.a){clearTimeout(ALE.h);ALE.h=setTimeout(async()=>{const a=ALE.a;if(!a||!OB)return;const logo=await aceLogo(OB.logo);if(ALE.a!==a||!OB)return;a.hora(ho);a.pon({...aleDatos(),logo});a.dale(7000)},ya?0:90);return}
+ if(ALE.carga)return;ALE.carga=true;
+ aceTrae().then(async L=>{const logo=await aceLogo(OB&&OB.logo);ALE.carga=false;if(!OB||ALE.a||!h.clientWidth)return;
+  ALE.a=acera3d(L,h,{...aleDatos(),logo,conts:[],modo:"frente",ex:.5,pie:0,farola:false,es:1.06,hora:ho,quieto:aceQuieta(),vivo:9000,pierde:aleFuera});h.classList.add("on")})
+ .catch(e=>{ALE.carga=false;console.warn("Sin 3D en el alta:",e.message);aleFuera()})}
+function aleFin(){clearTimeout(ALE.h);if(ALE.a){ALE.a.fin();ALE.a=null}const h=$("#onb .alesc");h&&h.classList.remove("on")}
+function aleFuera(){aleFin();const h=$("#onb .alesc");h&&h.remove();$('#onb [data-ob="0"]').classList.remove("v3d")}
+if(acePuede()){$("#obn").addEventListener("input",()=>aceAlta());
+ const c0=alCalle;alCalle=function(){const r=c0.apply(this,arguments);try{aceAlta(true)}catch(e){}return r};
+ const l0=obLogo;obLogo=function(){const r=l0.apply(this,arguments);try{aceAlta(true)}catch(e){}return r};
+ const g0=obGo;obGo=function(i){const r=g0.apply(this,arguments);try{if(i)aleFin();else aceAlta(true)}catch(e){}return r};
+ new MutationObserver(()=>{if($("#onb").hidden)aleFin()}).observe($("#onb"),{attributes:true,attributeFilter:["hidden"]})}

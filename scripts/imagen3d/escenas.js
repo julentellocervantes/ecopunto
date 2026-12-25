@@ -23,19 +23,19 @@ const ESCENAS={
  "doc-direccion":doc((t,p)=>{p(t.monitor(),-.05,0,-.35,{ry:.14,s:1.1});p(t.taza(),1.6,0,.55,{s:1.1});p(t.monton(4),-1.75,0,.45);p(t.monton(2),-1.2,0,.7)}),
  "doc-csrd":doc((t,p)=>{p(t.hoja("plan",M),1.25,1.22,-.9,{ry:-.2,rz:-.09,s:1.12});p(t.hoja("indice",V),.55,1.25,-.6,{ry:-.06,rz:-.02,s:1.12});p(t.carpeta(0),-.75,1.38,.0,{ry:.32,s:1.02});p(t.planta(),1.4,0,.5,{ry:.3,s:1.08});p(t.sello(true,.4),.2,.44,1.0,{ry:-.1})}),
  "doc-borrado":doc((t,p)=>{p(t.portatil(),-.35,0,-.4,{ry:.2,s:1.3});p(t.escudo(),1.4,0,.55,{ry:-.2,s:.82})}),
- "doc-carpeta":doc((t,p)=>{const c=t.carpeta(.62);["indice","tabla","albaran","permiso"].forEach((h,i)=>{const o=t.hoja(h,[V,Z,A,R][i],{lengua:[i,4]});c.dentro.add(t.pon(o,.02+i*.04,.12-i*.03,.02+(3-i)*.07))});p(c,.35,1.36,-.3,{ry:-.12,s:1.04});p(t.cubo(Z,.8,"papel"),1.98,0,.8,{ry:-.25});p(t.cubo(V,0),-1.9,0,.85,{ry:.3})}),
+ "doc-carpeta":doc((t,p)=>{const c=t.carpeta(.62);["indice","tabla","albaran","permiso"].forEach((h,i)=>{const o=t.hoja(h,[V,Z,A,R][i],{lengua:[i,4]});c.dentro.add(t.pon(o,.02+i*.04,.12-i*.03,.02+(3-i)*.07))});p(c,.35,1.36,-.3,{ry:-.12,s:1.04});p(t.cubo(Z,.8,"papel"),1.98,0,.8,{ry:-.25});p(t.cubo(V,0,"vidrio"),-1.9,0,.85,{ry:.3})}),
  "doc-comida":doc((t,p)=>{p(t.caja(),-.5,0,.0,{ry:.18,s:1.35});p(t.cubo(M,.9,"organico"),1.45,0,-.1,{ry:-.2,s:1.45});p(t.botella(V),-1.95,0,-.5,{s:2.4});p(t.manzana(),1.0,.17,.95,{s:1.15});p(t.lata(R),-1.35,0,-.8,{s:2.2})}),
  "doc-piloto":doc((t,p)=>{p(t.calendario(),-.55,.02,-.2,{ry:.2,s:1.15});p(t.movil(true),1.4,1.0,.4,{ry:-.26,rz:-.05});p(t.cubo(A,.8,"envases"),-1.95,0,.85,{ry:.25,s:.95})}),
  "doc-renovar":doc((t,p)=>{p(t.hoja("albaran",A),-1.25,1.2,-.8,{ry:.22,rz:.06,s:1.12});p(t.hoja("permiso",Z),0,1.24,-.2,{ry:.06,s:1.16});p(t.reloj(),1.4,.72,.5,{ry:-.22,s:1.12});p(t.cubo(V,.8,"vidrio"),-1.75,0,.8,{ry:.25,s:.95})}),
  "doc-tabla":doc((t,p)=>{p(t.hojaCalculo(),.05,0,-.35,{ry:.3,s:1.2});}),
 
  "cartel":{W:13.6,H:3.95,suelo:.25,px:2240,f(t,p){
-  p(t.camion(.62,Z),-3.95,0,-.55,{ry:Math.PI+.1,s:.9});
+  p(t.camion(.62,Z,"papel"),-3.95,0,-.55,{ry:Math.PI+.1,s:.9});
   [[V,"vidrio"],[A,"envases"],[Z,"papel"],[M,"organico"],[G,"resto"]].forEach(([c,q],i)=>p(t.cubo(c,.85,q),-.5+i*1.18,0,.42+(i%2)*.28,{ry:.2-i*.09,s:1.22}));
   p(t.movil(false),5.72,1.3,.4,{ry:-.3,rz:-.06,s:1.3})}},
- "paso-1":{W:3.7,H:2.2,papel:1,px:640,f(t,p){p(t.cubo(Z,0),-.7,0,-.1,{ry:.3,s:1.45});p(t.movil(false),.95,.93,.6,{ry:-.32,rz:-.07,s:.98})}},
+ "paso-1":{W:3.7,H:2.2,papel:1,px:640,f(t,p){p(t.cubo(Z,0,"papel"),-.7,0,-.1,{ry:.3,s:1.45});p(t.movil(false),.95,.93,.6,{ry:-.32,rz:-.07,s:.98})}},
  "paso-2":{W:3.7,H:2.2,papel:1,px:640,f(t,p){p(t.bascula("4,5 kg",A,"envases"),-.05,0,.1,{ry:.16,s:.76})}},
- "paso-3":{W:3.7,H:2.2,papel:1,px:640,f(t,p){p(t.movil(true),-.3,.86,.2,{ry:.24,s:.9});p(t.sello(true,.46),.72,.52,.75,{ry:-.12});p(t.cubo(V,0),1.35,0,-.8,{ry:-.2,s:.9});p(t.cubo(M,0),-1.35,0,-.7,{ry:.2,s:.9})}}
+ "paso-3":{W:3.7,H:2.2,papel:1,px:640,f(t,p){p(t.movil(true),-.3,.86,.2,{ry:.24,s:.9});p(t.sello(true,.46),.72,.52,.75,{ry:-.12});p(t.cubo(V,0,"vidrio"),1.35,0,-.8,{ry:-.2,s:.9});p(t.cubo(M,0,"organico"),-1.35,0,-.7,{ry:.2,s:.9})}}
 };
 
 async function escena(k,tipo){const E=ESCENAS[k],L=window.L3||(window.L3=await m3Lib()),t=window.T3||(window.T3=taller(L));

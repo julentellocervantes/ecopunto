@@ -11,8 +11,10 @@ const fs = require("fs"), path = require("path"), http = require("http"), os = r
 const RAIZ = path.join(__dirname, ".."), TIPO = { ".js": "text/javascript", ".woff2": "font/woff2" }, CEL = 128, COL = 10;
 /* icons/3d/vida: el lado de cada dibujo y cuántas veces es mayor que la casilla del objeto quieto */
 const LADO = 192, HUECO = 1.7;
+/* cada contenedor, visto un poco de lado y apoyado abajo, para que en fila estén todos en el mismo suelo */
+const CUBO = { yaw: -.34, el: .3, base: true };
 const HTML = `<!DOCTYPE html><meta charset="utf-8"><style>@font-face{font-family:Stencil;src:url(/fonts/bigshoulders-stencil.woff2);font-weight:100 900}@font-face{font-family:Atkinson;src:url(/fonts/atkinson-next.woff2);font-weight:200 800}</style>
-<script>const M3={};function m3Lib(){return import("/vendor/three-ep.min.js")}</script><script src="/js/piezas3d.js"></script><script src="/js/objetos3d.js"></script><script src="/scripts/imagen3d/escenas.js"></script><script src="/scripts/imagen3d/objetos.js"></script><script src="/scripts/imagen3d/vida.js"></script>`;
+<script>const M3={};function m3Lib(){return import("/vendor/three-ep.min.js")}</script><script src="/js/piezas3d.js"></script><script src="/js/objetos3d.js"></script><script src="/js/contenedores3d.js"></script><script src="/scripts/imagen3d/escenas.js"></script><script src="/scripts/imagen3d/objetos.js"></script><script src="/scripts/imagen3d/vida.js"></script>`;
 /* tipo → [color, icono], leído de la app para que nunca se separen */
 function tipos() {
   const em = Object.fromEntries([...fs.readFileSync(path.join(RAIZ, "js/02-iconos.js"), "utf8").match(/const EM=\{(.*?)\}/)[1].matchAll(/"([^"]+)":"([^"]+)"/g)].map(m => [m[1], m[2]]));
@@ -42,7 +44,7 @@ A.save(s,quality=q,method=6,alpha_quality=90)`, d, w, h, cols, sale, q]); fs.rmS
   if (va("objetos")) {
     const pg = await abre(), KS = await pg.evaluate(async () => Object.keys(objetos(taller(await m3Lib())))), T = tipos(), B = [], N = [];
     for (const k of KS) { N.push(k); B.push(await dib(pg, "obj", k, CEL, CEL, {})); }
-    for (const [k, [c, q]] of Object.entries(T)) if (KS.includes(q)) { N.push("c-" + k); B.push(await dib(pg, "cubo", k, CEL, CEL, { c, q, yaw: -.3 })); } else console.warn("Sin objeto:", k, q);
+    for (const [k, [c, q]] of Object.entries(T)) if (KS.includes(q)) { N.push("c-" + k); B.push(await dib(pg, "cubo", k, CEL, CEL, { c, q, ...CUBO })); } else console.warn("Sin objeto:", k, q);
     const filas = Math.ceil(N.length / COL); lamina(B, CEL, CEL, COL, path.join(RAIZ, "icons/3d/objetos.webp"), 82);
     fs.writeFileSync(path.join(RAIZ, "css/objetos3d.css"), `/* Hecho por scripts/objetos3d.js: no lo cambies a mano. Dónde está cada objeto en icons/3d/objetos.webp */
 :root{--o3c:${COL - 1};--o3f:${filas - 1}}
@@ -64,7 +66,7 @@ const O3=new Set(${JSON.stringify(N)});
   if (va("cab")) { const pg = await abre(); for (const k of await pg.evaluate(() => Object.keys(CAB))) if (cual("cab", k)) lamina([await dib(pg, "cab", k, 480, 300, { yaw: 0, el: .3, base: true })], 480, 300, 1, path.join(RAIZ, `icons/3d/cab-${k}.webp`), 84); await pg.close(); }
   if (va("vida")) {
     fs.mkdirSync(path.join(RAIZ, "icons/3d/vida"), { recursive: true }); const pgs = await Promise.all([abre(), abre(), abre()]), T = tipos(), KS = await pgs[0].evaluate(async () => Object.keys(objetos(taller(await m3Lib())))), F = [];
-    for (const k of KS) F.push([k, "obj", k, {}]); for (const [k, [c, q]] of Object.entries(T)) if (KS.includes(q)) F.push(["c-" + k, "cubo", k, { c, q, yaw: -.3 }]);
+    for (const k of KS) F.push([k, "obj", k, {}]); for (const [k, [c, q]] of Object.entries(T)) if (KS.includes(q)) F.push(["c-" + k, "cubo", k, { c, q, ...CUBO }]);
     const cola = F.filter(f => cual("vida", f[0])); await Promise.all(pgs.map(async pg => { let f; while (f = cola.shift()) lamina([await pg.evaluate(a => tira(...a), [f[1], f[2], LADO, HUECO, f[3]])], LADO * 6, LADO * 4, 1, path.join(RAIZ, `icons/3d/vida/${f[0]}.webp`), 74); await pg.close(); }));
   }
   if (va("giro")) {

@@ -10,8 +10,8 @@ function cuboMenu(t,k,ab){const{L,K,pon}=t,[c,d]=GLIFO[k],g=new L.Group(),b=K.co
 
 /* Escenas de cabecera y giratorias: todo cabe junto y se encuadra solo */
 const CAB={
- inicio:(t,o,p)=>{p(t.cubo(Z,.85,"papel"),-1.35,0,.1,{ry:.2});p(t.cubo(A,.95,"envases"),0,0,.25,{ry:.02,s:1.12});p(t.cubo(M,.85,"organico"),1.35,0,.1,{ry:-.2})},
- camion:(t,o,p)=>p(t.camion(.35,A),0,0,0),
+ inicio:(t,o,p)=>[["papel",Z,-1.75,.15],["envases",A,-.6,.05],["vidrio","#2B8150",.6,-.05],["organico",M,1.72,-.15]].forEach(([k,c,x,ry])=>p(K3cubo(t,k,c),x,0,0,{ry})),
+ camion:(t,o,p)=>p(t.camion(.35,A,"envases"),0,0,0),
  anotar:(t,o,p)=>{p(t.bascula("4,5",A,"envases"),0,0,0,{ry:.12,s:.82});p(t.movil(true),-1.75,.78,.5,{ry:.35,rz:.06,s:.86})},
  carpeta:(t,o,p)=>{const c=t.carpeta(.6);["indice","tabla","albaran","permiso"].forEach((h,i)=>{const q=t.hoja(h,[V,Z,A,R][i],{lengua:[i,4]});c.dentro.add(t.pon(q,.02+i*.05,.14-i*.03,.02+(3-i)*.09))});p(c,0,1.3,0,{ry:-.2});p(t.sello(true,.5),1.25,.5,.9,{ry:-.15})},
  balance:(t,o,p)=>{p(t.trofeo(),-.1,0,0,{ry:-.3,s:1.05});p(o.recycle(),1.75,.05,.5,{ry:-.3,s:.62})},
@@ -25,12 +25,11 @@ async function pinta(tipo,k,w,h,{yaw=-.5,el=.36,ab=0,marco=null,base=false,c=nul
   const S=new L.Scene();S.add(new L.HemisphereLight(0xffffff,0xb9b09a,2.15));const s=new L.DirectionalLight(0xffffff,2.35);s.position.set(-7,15,11);s.castShadow=true;s.shadow.mapSize.set(1024,1024);s.shadow.normalBias=.03;s.shadow.bias=-.0004;Object.assign(s.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.5,far:60});S.add(s,s.target);PIN={cv,Q,S}}
  const{cv,Q,S}=PIN,G0=new L.Group(),p=(ob,x,y,zz,qq)=>G0.add(t.pon(ob,x,y,zz,qq));
  if(tipo==="obj")G0.add(v===null?o[k]():vive(t,k,o[k](),v));else if(tipo==="menu")G0.add(cuboMenu(t,k,ab));else if(tipo==="cab")CAB[k](t,o,p);
- else if(tipo==="cubo"){const g=K3cubo(t,c);G0.add(g);const ob=o[q]();ob.updateWorldMatrix(true,true);const b=caja(L,ob),e=.78/Math.max(b.x1-b.x0,b.z1-b.z0,(b.y1-b.y0)*.9);const s=new L.Group();s.add(ob);t.pon(s,-(b.x0+b.x1)/2*e,1.2-(b.y0)*e-.42*(b.y1-b.y0)*e,0,{s:e,ry:.15});G0.add(s);
-  /* dentro del contenedor, el objeto se asoma y hace lo suyo; la tapa acompaña */
-  if(v!==null){s.remove(ob);s.add(vive(t,q,ob,v));s.position.y+=.42*Math.sin(Math.PI*v);g.abre(1+.09*Math.sin(PI2*2*v)*Math.sin(Math.PI*v))}}
+ else if(tipo==="cubo"){const g=K3cubo(t,k,c);G0.add(g);if(v!==null)vaCubo(t,g,k,q,v)}
  G0.rotation.y=yaw;if(tipo==="giro")GIROV[k](t,o,p,v,G0);S.add(G0);G0.updateWorldMatrix(true,true);
  const cam=new L.OrthographicCamera(-1,1,1,-1,.1,80);cam.position.set(0,Math.sin(el)*30,Math.cos(el)*30);cam.rotation.x=-el;cam.updateMatrixWorld();
- const m=marco||medida(L,G0,cam);PIN.marco=m;let W=(m.x1-m.x0),H=(m.y1-m.y0);const e=Math.max(W/w,H/h)*1.07/z,cx=(m.x0+m.x1)/2,W2=e*w/2,H2=e*h/2,cy=base?m.y0+H2-e*2:(m.y0+m.y1)/2;
+ const m=marco||medida(L,G0,cam);PIN.marco=m;let W=(m.x1-m.x0),H=(m.y1-m.y0);/* los contenedores guardan la proporción entre ellos: los pequeños no se agrandan más de la cuenta */
+ const e0=Math.max(W/w,H/h,tipo==="cubo"?1.32/h:0)*1.07,e=e0/z,cx=(m.x0+m.x1)/2,W2=e*w/2,H2=e*h/2,cy=base?m.y0+e0*h/2-e0*2:(m.y0+m.y1)/2;
  Object.assign(cam,{left:cx-W2,right:cx+W2,top:cy+H2,bottom:cy-H2});cam.updateProjectionMatrix();
  const ss=3;Q.setSize(w*ss,h*ss,false);Q.render(S,cam);S.remove(G0);
  const a=document.createElement("canvas");a.width=w;a.height=h;const x=a.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(cv,0,0,w,h);return a.toDataURL("image/png")}
@@ -39,7 +38,14 @@ async function pinta(tipo,k,w,h,{yaw=-.5,el=.36,ab=0,marco=null,base=false,c=nul
 async function tira(tipo,k,lado,z,o={}){await pinta(tipo,k,lado,lado,o);const marco=PIN.marco,a=document.createElement("canvas");a.width=lado*6;a.height=lado*4;const x=a.getContext("2d");
  for(let i=0;i<24;i++){const im=new Image();im.src=await pinta(tipo,k,lado,lado,{...o,marco,z:1/z,v:i/23});await im.decode();x.drawImage(im,i%6*lado,(i/6|0)*lado)}
  return a.toDataURL("image/png")}
-const K3cubo=(t,c)=>{const g=t.K.contenedor(c);g.children.filter(o=>o.material&&o.material.map).forEach(o=>g.remove(o));g.abre(1);return g};
+/* El contenedor de cada residuo (js/contenedores3d.js), abierto y con lo suyo dentro. Sin la pegatina del QR, que en pequeño es ruido */
+const K3cubo=(t,k,c)=>{const g=contenedor3(t.L,k,c),Q=[];g.traverse(o=>{if(o.name==="qr")Q.push(o)});Q.forEach(o=>o.parent.remove(o));g.abre(1);g.nivel(1);return g};
+/* a los que se ven por dentro no se les vacía nada a la vista */
+const TAPADOS=new Set("vidrio envases organico resto toner metal animal sanitario ler150202 ler150110 ler160601 ler080312".split(" "));
+/* En movimiento: se cierra a su manera, da un salto y, al abrirse, lo suyo sale por la boca y vuelve a caer dentro. Al final está como al principio */
+function vaCubo(t,g,k,q,v){const b=B3(t.L),[x,y,z]=g.boca,u=paso(v,.02,.2),w=paso(v,.4,.56),s=Math.min(1,Math.max(0,(v-.19)/.23)),j=Math.min(1,Math.max(0,(v-.47)/.4)),f=Math.sin(PI2*2*s)*(1-s);
+ g.abre(v<.3?1-u:w+.12*Math.sin(Math.PI*paso(v,.5,.7)));if(TAPADOS.has(k))g.nivel(v<.2?1:v<.87?.34:.34+.66*paso(v,.87,.96));g.position.y+=.17*Math.sin(Math.PI*s);g.rotation.z+=.09*f;g.scale.set(1+.05*f,1-.05*f,1+.05*f);
+ if(j>0&&j<1){const o=trozo3(b,q||CO3[k]||"recycle")();o.scale.setScalar(.52*Math.min(1,j*5,(1-j)*7));o.position.set(x,y-.1+2.5*j*(1-j),z+.04);o.rotation.set(0,PI2*j,.5*Math.sin(PI2*j));g.add(o)}}
 function puntos(G0,fn){G0.traverse(q=>{if(!q.isMesh||!q.geometry)return;const a=q.geometry.attributes.position;for(let i=0;i<a.count;i++)fn(a.getX(i),a.getY(i),a.getZ(i),q.matrixWorld)})}
 function caja(L,g){const v=new L.Vector3(),b={x0:9,x1:-9,y0:9,y1:-9,z0:9,z1:-9};puntos(g,(x,y,z,m)=>{v.set(x,y,z).applyMatrix4(m);b.x0=Math.min(b.x0,v.x);b.x1=Math.max(b.x1,v.x);b.y0=Math.min(b.y0,v.y);b.y1=Math.max(b.y1,v.y);b.z0=Math.min(b.z0,v.z);b.z1=Math.max(b.z1,v.z)});return b}
 function medida(L,g,cam){const v=new L.Vector3(),inv=cam.matrixWorld.clone().invert(),b={x0:99,x1:-99,y0:99,y1:-99};puntos(g,(x,y,z,m)=>{v.set(x,y,z).applyMatrix4(m).applyMatrix4(inv);b.x0=Math.min(b.x0,v.x);b.x1=Math.max(b.x1,v.x);b.y0=Math.min(b.y0,v.y);b.y1=Math.max(b.y1,v.y)});return b}

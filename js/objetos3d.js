@@ -23,13 +23,8 @@ function taller(L){const K=P3(L),{Molde,rect,lamina,lienzo}=K,RX=Math.PI/2;
  const lata=c=>mol(m=>{m.cil(.12,.3,c,0,0,0,{n:16,raya:false});m.cil(.1,.03,PL,0,.3,0,{n:16,borde:false})},.024);
  const manzana=(c=R)=>grupo(bola(.15,c,.024),mol(m=>{m.cil(.018,.1,"#5B3A20",0,.13,0,{n:6,borde:false});m.en({x:.07,y:.21,rz:.5},q=>q.caja(.13,.02,.07,V,0,0,0,{borde:false}))}));
  const papel=()=>mol(m=>m.caja(.4,.025,.52,PA,0,0,0,{raya:false}),.022);
- const LLENO={
-  papel:g=>[[-.14,.86,-.05,.3,-.25],[.12,.9,.05,-.25,.35],[.0,.93,-.16,.05,.05]].forEach(([x,y,z,rz,ry])=>g.add(pon(papel(),x,y+.08,z,{rx:1.35,ry,rz}))),
-  envases:g=>{[["#8FD3FF",-.2,0,.25],["#F6F6F2",.05,-.12,-.1],["#7CC79A",.24,.05,-.3]].forEach(([c,x,z,rz])=>g.add(pon(botella(c),x,.72,z,{rz})));g.add(pon(lata(R),0,.8,.17,{rz:.35}))},
-  vidrio:g=>[["#3F8F5B",-.2,0,.22],["#5B3A20",.04,-.1,-.12],["#8CC9A0",.24,.08,-.28]].forEach(([c,x,z,rz])=>g.add(pon(botella(c),x,.7,z,{rz}))),
-  organico:g=>{[[-.2,.05,R],[.02,-.1,"#8DB43A"],[.22,.06,O],[0,.18,R]].forEach(([x,z,c])=>g.add(pon(manzana(c),x,.97,z)))},
-  resto:g=>[[-.15,0,.23],[.15,.04,.2]].forEach(([x,z,r])=>g.add(pon(bola(r,"#2B2F33"),x,.98,z)))};
- const cubo=(c,ab=0,q)=>{const g=K.contenedor(c);g.abre(ab);if(q)LLENO[q](g);return g};
+ /* con q, el contenedor de ese residuo (js/contenedores3d.js); sin nada, el de ruedas de toda la vida */
+ const cubo=(c,ab=0,q)=>{const g=q?contenedor3(L,q,c):K.contenedor(c);g.abre(ab);if(q)g.nivel(ab>.05?1:0);return g};
 
  /* ---- Objetos ---- */
  const lin=(x,c,y,...w)=>{x.fillStyle=c;w.forEach((v,i)=>x.fillRect(60,y+i*62,v,26))};
@@ -71,7 +66,7 @@ function taller(L){const K=P3(L),{Molde,rect,lamina,lienzo}=K,RX=Math.PI/2;
    for(let f=1;f<5;f++)m.caja(3.0,.012,.02,"#B9AE98",0,.14,-.63+f*.316,{borde:false,raya:false});for(let c=0;c<6;c++)m.caja(.02,.012,1.58,"#B9AE98",-1.08+c*.43,.14,.16,{borde:false,raya:false});
    [[0,0,.55],[1,0,.85],[2,0,1.15],[3,0,1.5],[4,0,1.9],[0,2,.3],[1,2,.5],[2,2,.42],[3,2,.75],[4,2,.95]].forEach(([c,f,h],i)=>m.caja(.3,h,.24,C[c],-.865+c*.43,.15,-.47+f*.316))});return g}
  function trofeo(){return mol(m=>{[[Z,.7],[A,1.05],[V,1.5],[M,2.0]].forEach(([c,h],i)=>m.caja(.46,h,.5,c,-.84+i*.56,.1,0));m.caja(2.4,.1,.8,PL,0,0,0,{r:.06,n:3})})}
- const camion=(b=0,c=Z)=>{const g=K.camion();g.brazo(b);g.gancho.add(K.contenedor(c));return g};
+ const camion=(b=0,c=Z,q)=>{const g=K.camion();g.brazo(b);g.gancho.add(cubo(c,0,q));return g};
  const edificio=()=>mol(m=>{m.caja(2.6,2.5,1,PA,0,0,0);m.caja(2.74,.16,1.14,M,0,2.5,0);for(let f=0;f<3;f++)for(let c=0;c<4;c++)m.caja(.36,.42,.04,(f*3+c)%4?"#33475C":"#FFD66B",-.93+c*.62,.45+f*.68,.5,{borde:false})});
  const hoja=K.hoja,movil=(ok)=>{const g=K.movil();g.leido(ok);return g},carpeta=v=>{const g=K.carpeta();g.abre(v);return g};
  return{L,K,mol,pon,grupo,cubo,sello,sobre,candado,llave,escudo,bocadillo,datafono,monton,bascula,monitor,taza,planta,portatil,caja,calendario,reloj,hojaCalculo,trofeo,camion,edificio,hoja,movil,carpeta,manzana,botella,lata,bola}}
