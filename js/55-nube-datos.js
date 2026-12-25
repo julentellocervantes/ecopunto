@@ -37,7 +37,7 @@ async function itmPull(k){if(!itmPuede(k,false))return false;const code=ORG.code
  if(cambia){itmGuarda(k,nuevo);try{if(k==="ges")gesRender();else bizRender()}catch(e){}try{refreshViews()}catch(e){}}
  return true}
 async function itmPush(k){if(!itmPuede(k,true)||ITM.ok[k]!==true)return;const code=ORG.code,sy=S.get(itmKey(k),{}),loc=itmLocal(k),L=[];
- Object.keys(loc).forEach(id=>{const s=itmJ(loc[id]);if(sy[id]!==s)L.push({id,data:loc[id]})});
+ Object.keys(loc).forEach(id=>{const s=itmJ(loc[id]);if(sy[id]!==s)L.push({id,data:JSON.parse(s)/* tal como está ahora: si cambia mientras viaja, se vuelve a enviar */})});
  Object.keys(sy).forEach(id=>{if(!loc[id])L.push({id,deleted:true})});
  for(let i=0;i<L.length;i+=200){const P=L.slice(i,i+200),{error}=await sb.rpc("ep_items_put",{p_code:code,p_kind:k,p_items:P});
   if(error){if(isNet(error)){syncOff=true;try{relabel()}catch(e){}}return}

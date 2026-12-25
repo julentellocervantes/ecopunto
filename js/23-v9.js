@@ -188,15 +188,21 @@ async function v9Restore(file){let f;try{f=JSON.parse(await file.text())}catch(e
  xDlg("Restaurar la copia",`<p class="wsub">Se restaurarán ${ks.length} datos de la copia del ${esc(new Date(f.fecha).toLocaleString("es-ES"))} y sustituirán a los de este dispositivo.</p><div class="v9row"><button type="button" class="btn" id="v9rsok">Restaurar</button><button type="button" class="btn ghost" id="v9rsno">Cancelar</button></div>`,{focus:"#v9rsno"});
  $("#v9rsno").onclick=()=>xDlgClose();$("#v9rsok").onclick=()=>{ks.forEach(k=>{try{localStorage.setItem(k,String(f.datos[k]))}catch(e){}});xDlgClose(true);toast("✓ Copia restaurada");setTimeout(()=>location.reload(),600)}}
 /* CSV: fecha, grupo, zona, tipo, kg y opcionalmente segunda_vida y metodo (el mismo formato que exporta la app). */
-function v9CsvParse(txt){txt=txt.replace(/^﻿/,"");const sep=(txt.split("\n")[0].match(/;/g)||[]).length>(txt.split("\n")[0].match(/,/g)||[]).length?";":",";
+/* v56.0.1 · Excel en Windows guarda los CSV con otra codificación: las tildes llegaban rotas y no se reconocía ni el residuo ni la zona */
+function leeTexto(buf){const u=new Uint8Array(buf);if(u[0]===255&&u[1]===254)return new TextDecoder("utf-16le").decode(u);try{return new TextDecoder("utf-8",{fatal:true}).decode(u)}catch(e){return new TextDecoder("windows-1252").decode(u)}}
+/* AAAA-MM-DD, o vacío si ese día no existe (31/02, 31/13) */
+function diaIso(y,m,d){const x=new Date(Date.UTC(+y,m-1,+d));return x.getUTCMonth()===m-1&&x.getUTCDate()===+d?x.toISOString().slice(0,10):""}
+/* Kilos de una hoja de cálculo: con punto y coma a la vez, el último es el decimal («1.234,5»); con uno solo, es el decimal */
+function kgHoja(v){let s=String(v||"").replace(/[^\d.,\-]/g,"");const p=s.lastIndexOf("."),c=s.lastIndexOf(",");if(p>=0&&c>=0)s=p>c?s.replace(/,/g,""):s.replace(/\./g,"");else if(/([.,]).*\1/.test(s))s=s.replace(/[.,]/g,"");return parseFloat(s.replace(",","."))}
+function v9CsvParse(txt){txt=txt.replace(/^﻿/,"");const l1=txt.split(/[\r\n]/)[0],nS=c=>l1.split(c).length,sep=[",",";","\t"].reduce((a,b)=>nS(b)>nS(a)?b:a);
  const rows=[];let row=[],cur="",q=false;for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c==='"'){if(txt[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"')q=true;else if(c===sep){row.push(cur);cur=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&txt[i+1]==="\n")i++;row.push(cur);rows.push(row);row=[];cur=""}else cur+=c}
  if(cur||row.length){row.push(cur);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
 function v9CsvRecs(txt){const R=v9CsvParse(txt);if(R.length<2)return{ok:[],bad:["El archivo no tiene filas"]};const h=R[0].map(x=>norm(x));
  const col=(...n)=>h.findIndex(x=>n.some(y=>x===y||x.startsWith(y)));const ci={f:col("fecha","date"),g:col(norm(GL),"grupo","departamento","clase","group"),z:col("zona","zone"),t:col("tipo","residuo","type"),k:col("kg","kilos"),s:col("segunda vida"),m:col("metodo")};
  if(ci.f<0||ci.t<0||ci.k<0)return{ok:[],bad:["Faltan columnas: hacen falta al menos fecha, tipo y kg"]};
  const tipo=v=>{const n=norm(v),K=Object.keys(T);return n&&(K.find(k=>k===n||norm(T[k].n)===n)||LER[n.replace(/\D/g,"")]||K.find(k=>norm(T[k].n).startsWith(n))||lerDe(n)||K.find(k=>!LERD[k]&&n.startsWith(norm(T[k].n).split(" ")[0])))};
- const fecha=v=>{v=String(v).trim();let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],m[2]-1,+m[3],12).getTime();m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);if(m)return new Date(+m[3]<100?2000+ +m[3]:+m[3],m[2]-1,+m[1],12).getTime();return NaN};
- const ok=[],bad=[];R.slice(1).forEach((r,i)=>{const n=i+2,ts=fecha(r[ci.f]),t=tipo(r[ci.t]||""),kg=parseFloat(String(r[ci.k]||"").replace(",","."));
+ const fecha=v=>{v=String(v).trim();let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return diaIso(m[1],m[2],m[3])?new Date(+m[1],m[2]-1,+m[3],12).getTime():NaN;m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);if(m){const y=+m[3]<100?2000+ +m[3]:+m[3];return diaIso(y,m[2],m[1])?new Date(y,m[2]-1,+m[1],12).getTime():NaN}return NaN};
+ const ok=[],bad=[];R.slice(1).forEach((r,i)=>{const n=i+2,ts=fecha(r[ci.f]),t=tipo(r[ci.t]||""),kg=kgHoja(r[ci.k]);
   const g=ci.g>=0?String(r[ci.g]||"").trim():CLASES[0],z=ci.z>=0?String(r[ci.z]||"").trim():ZONAS[0];
   if(!(ts>0)||ts>Date.now()+DAY)return bad.push(`Fila ${n}: fecha no válida`);if(!t)return bad.push(`Fila ${n}: tipo «${r[ci.t]}» desconocido`);if(!(kg>0&&kg<=10000))return bad.push(`Fila ${n}: kilos no válidos`);
   if(cloud()&&!CLASES.includes(g))return bad.push(`Fila ${n}: «${g}» no está en la lista de ${GP.toLowerCase()}`);if(cloud()&&!ZONAS.includes(z))return bad.push(`Fila ${n}: zona «${z}» no está en la lista`);
@@ -212,7 +218,7 @@ function v9Data(){const d=xDlg("Copia de seguridad e importar",`<h4 class="v9h">
  $("#v9bk").onclick=v9Backup;$("#v9rs").onchange=e=>{const f=e.target.files[0];if(f)v9Restore(f)};
  if(!$("#v9csv"))return;/* v53 · sin plan no se importa: la copia, sí */
  $("#v9csvt").onclick=()=>saveFile("Plantilla_EcoPunto.csv","﻿fecha,"+GL.toLowerCase()+",zona,tipo,kg\n"+isoD()+","+(CLASES[0]||"")+","+(ZONAS[0]||"")+",Papel y cartón,3.5\n");
- $("#v9csv").onchange=async e=>{const f=e.target.files[0];if(!f)return;const R=v9CsvRecs(await f.text()),o=$("#v9csvo");
+ $("#v9csv").onchange=async e=>{const f=e.target.files[0];if(!f)return;const R=v9CsvRecs(leeTexto(await f.arrayBuffer())),o=$("#v9csvo");
   o.innerHTML=`<p class="${R.ok.length?"wok":"err"}">${R.ok.length} registros listos para importar (${fmt(v9kg(R.ok))} kg).</p>${R.bad.length?`<details class="sdet"><summary>${R.bad.length} filas con problemas</summary><ul class="v9bad">${R.bad.slice(0,30).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:""}${R.ok.length?`<button type="button" class="btn" id="v9csvgo">Importar ${R.ok.length} registros</button>`:""}`;
   const g=$("#v9csvgo");if(g)g.onclick=async()=>{g.disabled=true;await v9Import(R);xDlgClose()}}}
 

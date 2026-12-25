@@ -31,6 +31,15 @@ Ajustes → **Organización, contenedores y QR**:
 5. Contenedores con QR: los dais de alta e imprimís las etiquetas (4 por A4).
 6. Un QR o enlace copia la misma configuración en otros móviles.
 
+## v56.0.1 · Repaso de errores
+
+Cada fallo tiene su prueba en `tests/v56-errores.spec.js`.
+
+- **Enviar a la organización** (`js/09-nube.js`): `flush` sigue hasta vaciar la cola y quien anota mientras tanto espera a ese envío; `pull` se repite si se pidió con otro en marcha, y lo enviado entre medias se conserva (`ENVIADAS`). Solo se descarta lo que el servidor rechaza por su contenido o por permisos (`noVale`); con un fallo pasajero, la recogida espera en la cola. Los equipos y las cifras de la empresa que cambian mientras se envían también salen.
+- **Deshacer y corregir** lo que se está enviando se hace también en el servidor (`deCola`). Sin conexión, quien no es responsable ya puede deshacer lo que acaba de anotar.
+- **Permisos**: quien no puede anotar lo sabe antes de guardar desde cualquier sitio (`eqNo`, en `js/73-limites.js`): un QR, Inicio o el cierre del día decían «✓ Guardado» sin guardar nada. Al abrir sin cobertura vale el último papel que dijo el servidor.
+- **Archivos del gestor y del histórico**: los números de un Excel se leen como números (1,234 toneladas eran 1.234.000 kg), los CSV que guarda Excel en Windows conservan las tildes (`leeTexto`), «1.234,5» son 1.234,5 kg (`kgHoja`), se admiten tabuladores y no pasan fechas que no existen (`diaIso`).
+- **Panel de administración**: quien lleva varias organizaciones puede cambiar a otra si la abierta no tiene el plan Empresa.
 ## v56 · Objetos en 3D, en la app y en la web
 
 - **Un dibujo por cosa.** Unos 90 objetos modelados con las piezas de la web (`scripts/imagen3d/objetos.js`) y dibujados de antemano: se ven igual en cualquier móvil, sin tarjeta gráfica y sin conexión. `node scripts/objetos3d.js [objetos] [menu] [cab[:nombre]] [giro[:nombre]] [vuelta[:nombre]]` hace las láminas (`icons/3d/*.webp`, `web/giro/*.webp`), `css/objetos3d.css` y `js/01a-objetos3d.js`; esos dos no se tocan a mano.
