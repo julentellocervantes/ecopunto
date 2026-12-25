@@ -11,6 +11,8 @@ const acePuede=()=>{const n=navigator.connection;return !(n&&n.saveData)&&m3Ok()
 const aceQuieta=()=>typeof calm!=="undefined"&&calm||document.documentElement.hasAttribute("data-calm")||matchMedia("(prefers-reduced-motion:reduce)").matches;
 function aceTrae(){return ACE.lib||(ACE.lib=new Promise((ok,no)=>{if(typeof trae3==="function")return ok();const s=document.createElement("script");s.src=ACE.yo.replace("79-acera.js","piezas3d.js");s.onload=()=>ok();s.onerror=no;document.head.append(s)})
   .then(()=>trae3("objetos3d","contenedores3d","negocios3d","acera3d")).then(()=>listo3()).catch(e=>{ACE.lib=null;throw e}))}
+/* el mapa en 3D también los usa (js/25a-maqueta3d.js) */
+const m3Mas=()=>aceTrae();
 /* El cielo de la cabecera es el de la hora que es; con el tema oscuro, siempre de noche */
 const aceOsc=()=>{const m=/^#?([0-9a-f]{6})$/i.exec(getComputedStyle(document.documentElement).getPropertyValue("--paper").trim());if(!m)return false;const v=parseInt(m[1],16);return((v>>16&255)*.299+(v>>8&255)*.587+(v&255)*.114)<128};
 const aceHora=()=>{const d=new Date();return aceOsc()?22:d.getHours()+d.getMinutes()/60},aceCielo=h=>h<6.6||h>=20.6?"noche":h<9?"alba":h>=18?"tarde":"dia";

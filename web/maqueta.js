@@ -15,13 +15,15 @@ var MAP=(function(){let n=0;const id=()=>"w"+(n++),r=(x,y,w,h,nm,z)=>({id:id(),x
   it:[b(8,8,"papel","P1","ok","Zona de trabajo"),b(22,9,"envases","P2","soon","Zona de trabajo"),b(15,22,"papel","P3","ok","Zona de trabajo"),b(36,14,"organico","P4","due","Office"),b(42,14,"envases","P5","ok","Office"),b(43,21,"pilas","P6","ok","Almacén")]};
  return{v:1,pl:[p0,p1]}})();
 
+/* los contenedores de la maqueta, uno por residuo (js/contenedores3d.js) */
+var m3Mas=()=>trae3("objetos3d","contenedores3d");
 (function(){const host=document.getElementById("m3live");if(!host)return;
  const ST={ok:"Al día",soon:"Pronto",due:"Toca vaciar"},tr=s=>typeof i18nStr==="function"?i18nStr(s):s;
  const ok=(()=>{try{const c=document.createElement("canvas");return!!(window.WebGLRenderingContext&&(c.getContext("webgl2")||c.getContext("webgl")))}catch(e){return false}})();
  if(!ok)return;/* sin WebGL se queda la captura */
  let V=null,started=false;
  const start=()=>{if(started)return;started=true;host.classList.add("loading");
-  m3Lib().then(L=>{const stage=host.querySelector(".m3-stage");
+  m3Con().then(L=>{const stage=host.querySelector(".m3-stage");
    V=m3View(L,stage,{interactive:true,auto:true,onPick:(bn,fi)=>pick(bn,fi)});V.floor(0,true);if(!calm)V.anim();
    host.classList.remove("loading");host.classList.add("on");
    /* Rueda: amplía solo cuando la persona ya está usando la maqueta, para no secuestrar el scroll de la página */

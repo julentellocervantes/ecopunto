@@ -6,6 +6,8 @@
 const M3SRC=(document.currentScript&&document.currentScript.src)||new URL("js/25a-maqueta3d.js",document.baseURI).href;
 const M3={lib:null,p:null,ok:null,snap:{},sr:null,tv:null,view:null};
 function m3Lib(){if(M3.lib)return Promise.resolve(M3.lib);if(!M3.p)M3.p=import(new URL("../vendor/three-ep.min.js",M3SRC).href).then(m=>(M3.lib=m)).catch(e=>{M3.p=null;throw e});return M3.p}
+/* v58 · three.js y, si se pueden traer, los contenedores de verdad (js/contenedores3d.js); m3Mas la ponen la app y la web */
+const m3Con=()=>m3Lib().then(L=>(typeof m3Mas==="function"?m3Mas():Promise.resolve()).then(()=>L,()=>L));
 /* Sin tarjeta gráfica (WebGL por software) la maqueta iría a trompicones: entonces se queda en 2D */
 function m3Ok(){if(M3.ok!==null)return M3.ok;try{const c=document.createElement("canvas"),g=window.WebGLRenderingContext&&(c.getContext("webgl2")||c.getContext("webgl"));M3.ok=!!g;
  if(g){const d=g.getExtension("WEBGL_debug_renderer_info"),n=String(d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)||"");if(/swiftshader|llvmpipe|softpipe|software/i.test(n)&&!S.get("ep_m3soft",false))M3.ok=false;const l=g.getExtension("WEBGL_lose_context");l&&l.loseContext()}}catch(e){M3.ok=false}return M3.ok}
@@ -57,9 +59,10 @@ function m3Model(L,C){const root=new L.Group(),floors=[],bins=[],labels=[];const
    const sp=m3Text(L,r.n.length>26?r.n.slice(0,25)+"…":r.n,C);const hgt=Math.max(.9,Math.max(W,Hh)*.03);sp.scale.set(hgt*sp.userData.ar,hgt,1);sp.position.set(ox+big.x+big.w/2,M3WH+.9,oz+big.y+big.h/2);sp.userData.fi=i;mats.push(sp.material);g.add(sp);labels.push(sp)});
   /* contenedores */
   p.it.forEach(b=>{const s=binSt(b),t=T[b.t]||T.resto,bg=new L.Group();bg.position.set(ox+b.x,0,oz+b.y);bg.userData={b,fi:i,s:s.s,pick:true};
+   if(typeof copia3==="function"){const cu=copia3(L,b.t,t.c);cu.scale.setScalar(1.75);cu.rotation.y=.35;bg.add(cu);(g.userData.cus=g.userData.cus||[]).push(cu)}else{
    const col=new L.Color(t.c),body=new L.Mesh(new L.CylinderGeometry(.52,.42,1.25,28),mk({color:col,roughness:.55}));body.position.y=.64;body.castShadow=true;bg.add(body);
    const lid=new L.Mesh(new L.CylinderGeometry(.6,.6,.14,28),mk({color:col.clone().multiplyScalar(.72),roughness:.5}));lid.position.y=1.33;lid.castShadow=true;bg.add(lid);
-   const be=new L.LineSegments(new L.EdgesGeometry(body.geometry,30),edgeM.clone());be.position.copy(body.position);mats.push(be.material);bg.add(be);
+   const be=new L.LineSegments(new L.EdgesGeometry(body.geometry,30),edgeM.clone());be.position.copy(body.position);mats.push(be.material);bg.add(be)}
    const rm=new L.MeshBasicMaterial({color:C.st[s.s],transparent:true});mats.push(rm);const ring=new L.Mesh(new L.TorusGeometry(.92,.1,10,40),rm);ring.rotation.x=-Math.PI/2;ring.position.y=.06;bg.add(ring);bg.userData.ring=ring;
    if(s.s==="due"){const bm=new L.MeshBasicMaterial({color:C.st.due,transparent:true,opacity:.28,depthWrite:false});mats.push(bm);const beam=new L.Mesh(new L.CylinderGeometry(.16,.34,6,16,1,true),bm);beam.position.y=4.4;bg.add(beam);bg.userData.beam=beam}
    /* zona de toque más grande que el contenedor */
@@ -127,5 +130,5 @@ function m3View(L,host,o){o=o||{};const C=m3Col(o.dark),V={L,host,o,C,tw:[],sel:
  if(host&&window.ResizeObserver){V.ro=new ResizeObserver(()=>{V.size();V.frame()});V.ro.observe(host)}
  V.size();V.build();if(!o.snap)V.loop();return V}
 function m3Bounce(k){const n=7.5625,d=2.75;if(k<1/d)return n*k*k;if(k<2/d)return n*(k-=1.5/d)*k+.75;if(k<2.5/d)return n*(k-=2.25/d)*k+.9375;return n*(k-=2.625/d)*k+.984375}
-function m3Apply(f){const u=f.userData,op=Math.max(0,Math.min(1,u.fade));f.position.y=u.base+u.lift;f.visible=op>.02;
+function m3Apply(f){const u=f.userData,op=Math.max(0,Math.min(1,u.fade));f.position.y=u.base+u.lift;f.visible=op>.02;u.cus&&u.cus.forEach(c=>c.visible=op>.5);
  u.mats.forEach(m=>{if(m.userData.o0===undefined)m.userData.o0=m.opacity;m.opacity=m.userData.o0*op;m.depthWrite=op>.98&&m.userData.o0>.9})}
