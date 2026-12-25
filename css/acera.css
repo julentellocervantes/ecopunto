@@ -184,6 +184,8 @@ html[data-th="contraste"] .ets3{--cie:#fff}
 /* ---------- Balance: cada contenedor, encima de sus kilos ---------- */
 .gr3{height:180px;margin:0 0 6px;border-bottom:2px solid var(--ink)}
 .con3 #bt .bar{margin:0;padding:8px 0;border-bottom:1px solid var(--hair)}.con3 #bt .bar:last-child{border:0}
-@media (min-width:900px){.dash .con3~#bzbox:not([hidden]){display:flex;flex-direction:column}.dash .con3~#bzbox #bz{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}}
+@media (min-width:900px){#p4[data-v="res"] .con3~#bzbox:not([hidden]){display:flex;flex-direction:column}.con3~#bzbox #bz{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}}
+/* la liga reparte sus filas por toda la tarjeta cuando la de al lado es más alta */
+@media (min-width:900px){#p4[data-v="cla"] .box:has(>#lg){display:flex;flex-direction:column}#p4[data-v="cla"] #lg:has(>.rec:nth-child(3)){flex:1;display:grid}}
 .con3 #bt .bar>div:first-child{align-items:center;margin:0;font-size:.95rem}.con3 #bt .bar .t{display:none}
 @media print{.gr3,#bas,.basm,.ets3{display:none}}

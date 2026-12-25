@@ -110,6 +110,7 @@ test.describe("La app, en vivo", () => {
     await page.evaluate(() => tab(1)); const bas = page.locator(movil ? "#p3 .basm" : "#bas .bas3"); await expect(bas.locator("canvas")).toBeVisible({ timeout: 30000 });
     await page.fill("#rk", "25"); if (!movil) await expect(page.locator("#bas b")).not.toBeEmpty();
     await page.evaluate(() => tab(3)); await expect(page.locator(".gr3.on canvas")).toBeVisible({ timeout: 30000 }); await expect(page.locator("#p3 canvas")).toHaveCount(0);
+    for (const v of ["dir", "cla", "sed", "carp", "inf", "res"]) expect(await page.evaluate(v => { setView(v); return [...document.querySelectorAll("#p4 .dash [data-s]")].filter(e => e.offsetWidth && !e.dataset.s.split(" ").includes(v)).map(e => e.id || e.textContent.slice(0, 30)); }, v), "en «" + v + "» solo lo suyo").toEqual([]);
     await page.evaluate(() => tab(0)); await expect(page.locator(".gr3 canvas")).toHaveCount(0); await sinErrores(err);
   });
 
