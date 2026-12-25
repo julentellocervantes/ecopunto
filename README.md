@@ -40,14 +40,22 @@ Cada fallo tiene su prueba en `tests/v56-errores.spec.js`.
 - **Permisos**: quien no puede anotar lo sabe antes de guardar desde cualquier sitio (`eqNo`, en `js/73-limites.js`): un QR, Inicio o el cierre del día decían «✓ Guardado» sin guardar nada. Al abrir sin cobertura vale el último papel que dijo el servidor.
 - **Archivos del gestor y del histórico**: los números de un Excel se leen como números (1,234 toneladas eran 1.234.000 kg), los CSV que guarda Excel en Windows conservan las tildes (`leeTexto`), «1.234,5» son 1.234,5 kg (`kgHoja`), se admiten tabuladores y no pasan fechas que no existen (`diaIso`).
 - **Panel de administración**: quien lleva varias organizaciones puede cambiar a otra si la abierta no tiene el plan Empresa.
+## v57 · Cada cosa con su propia animación
+
+- **Un movimiento por objeto** (`scripts/imagen3d/vida.js`): 91 funciones, una por objeto y ninguna repetida. La impresora imprime, la bombilla se enciende, el portátil se cierra, el camión levanta el contenedor… `node scripts/objetos3d.js vida[:nombre]` las dibuja en `icons/3d/vida/*.webp` (24 dibujos, 6 × 4). Empiezan y acaban como el dibujo quieto. Los contenedores llenos (`c-*`) usan el movimiento de lo que llevan dentro.
+- **Quién las pone en marcha**: `js/vida3d.js` (`VIDA3.da(elemento)`), que cargan la app y la web. En la app, lo elegido lo repite cada cuatro segundos (la animación `elige3` de `css/relieve.css` solo marca el compás) y se ve también al señalarlo; en la web, al aparecer, al señalarlo o al tocarlo. Las tiras se piden la primera vez que hacen falta y quedan guardadas; sin red, el objeto se queda quieto.
+- **También es distinto** cada contenedor del menú, la entrada de cada sección, cada grupo de opciones sin objeto y la caída de cada residuo al guardar (según su nombre y lo que pesa).
+- **En la web**, los doce objetos grandes (`GIROV` en `vida.js`) ya no dan vueltas: el móvil escanea, la báscula pesa, el calendario pasa de hoja.
+- Un objeto nuevo en `objetos.js` necesita su función en `VIDA`; si falta, el dibujo se para con un aviso y `tests/v56.spec.js` falla.
+- Con «reducir movimiento» o el modo tranquilo no se mueve nada.
+
 ## v56 · Objetos en 3D, en la app y en la web
 
-- **Un dibujo por cosa.** Unos 90 objetos modelados con las piezas de la web (`scripts/imagen3d/objetos.js`) y dibujados de antemano: se ven igual en cualquier móvil, sin tarjeta gráfica y sin conexión. `node scripts/objetos3d.js [objetos] [menu] [cab[:nombre]] [giro[:nombre]] [vuelta[:nombre]]` hace las láminas (`icons/3d/*.webp`, `web/giro/*.webp`), `css/objetos3d.css` y `js/01a-objetos3d.js`; esos dos no se tocan a mano.
+- **Un dibujo por cosa.** Unos 90 objetos modelados con las piezas de la web (`scripts/imagen3d/objetos.js`) y dibujados de antemano: se ven igual en cualquier móvil, sin tarjeta gráfica y sin conexión. `node scripts/objetos3d.js [objetos] [menu] [cab[:nombre]] [giro[:nombre]] [vida[:nombre]]` hace las láminas (`icons/3d/*.webp`, `web/giro/*.webp`), `css/objetos3d.css` y `js/01a-objetos3d.js`; esos dos no se tocan a mano.
 - **En la app** (`css/relieve.css`, `js/78-relieve.js`): los iconos de residuos, equipos y negocios; un contenedor abierto y lleno por cada tipo de residuo; los contenedores del menú, que se abren; una escena en la tapa de cada sección; barras y medidor con volumen; y, al guardar, el objeto cae en su contenedor.
-- **En la web** (`web/relieve.css`, `web/giro.js`): doce objetos que giran al bajar por la página y dan una vuelta al tocarlos, el contenedor de cada residuo en las tablas por sector y un camión que recorre el pie. Cada lámina se pide cuando falta poco para verla.
-- **Lo elegido se mueve** (v56.1). El residuo, aparato o negocio elegido salta, da una vuelta entera y se balancea mientras siga elegido; el contenedor del menú abre y cierra la tapa. Las vueltas son `icons/3d/vuelta/*.webp` (`node scripts/objetos3d.js vuelta`) y se piden al elegir; sin red, el objeto salta igual pero no gira.
-- Para poner uno: `<i class="o3 o3-bottle" aria-hidden="true"></i>`, o `<i class="gi" data-g="movil" aria-hidden="true"></i>` si tiene que girar. Un tipo de residuo nuevo necesita volver a dibujar la lámina.
-- Con «reducir movimiento» nada gira ni cae. Los vídeos de la web están grabados otra vez con esta versión.
+- **En la web** (`web/relieve.css`, `web/giro.js`): doce objetos grandes, el contenedor de cada residuo en las tablas por sector y un camión que recorre el pie. Cada lámina se pide cuando falta poco para verla.
+- Para poner uno: `<i class="o3 o3-bottle" aria-hidden="true"></i>`, o `<i class="gi" data-g="movil" aria-hidden="true"></i>` si es de los grandes. Un tipo de residuo nuevo necesita volver a dibujar la lámina.
+- Con «reducir movimiento» nada se mueve ni cae.
 
 ## v55 · La app y la web, con la misma cara
 

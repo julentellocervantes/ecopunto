@@ -123,6 +123,7 @@ test("el tutorial cabe en un móvil pequeño, se aparta si se toca el menú y al
   await expect(page.locator("#p4")).toBeVisible();
   // la carpeta, a mano en el menú, y ninguna pestaña con el nombre cortado
   expect(await page.evaluate(() => v9Acts().slice(0, 2).map(a => a[0]))).toEqual(["Resumen para dirección", "Carpeta de auditoría"]);
+  await expect(page.locator(".tabbar .splash")).toHaveCount(0); // la onda del toque sobresale del botón mientras se abre
   if (movil) expect(await page.locator(".tabbar button").evaluateAll(B => B.filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent))).toEqual([]);
   await sinErrores(err);
 });

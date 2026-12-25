@@ -1,6 +1,9 @@
 /* Hecho por scripts/objetos3d.js: no lo cambies a mano. Dónde está cada objeto en icons/3d/objetos.webp */
 :root{--o3c:9;--o3f:12}
 .o3{display:inline-block;width:1.6em;height:1.6em;flex:none;background:url(../icons/3d/objetos.webp) calc(var(--x)*100%/9) calc(var(--y)*100%/12)/1000% 1300% no-repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* los dibujos en movimiento (js/vida3d.js): cada uno es 1,7 veces la casilla, para lo que salta o sale volando */
+.vu3{position:absolute;inset:-35%;background:0 0/600% 400% no-repeat;pointer-events:none}
+.gira{background-image:none!important}
 .o3-paper{--x:0;--y:0}
 .o3-can{--x:1;--y:0}
 .o3-bottle{--x:2;--y:0}
