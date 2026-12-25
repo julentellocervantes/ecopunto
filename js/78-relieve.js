@@ -4,7 +4,7 @@
    con «reducir movimiento» ni al importar o subir muchas de golpe.
    ===================================================================== */
 {let ult=0;const PESA=/^(brick|carbat|drum|tyre|bolt|battery|oil|desktop|server|wood|chair)$/,VUELA=/^(paper|shirt|rag|filter|cup|sprout|apple)$/;
- const cae=k=>{if(typeof aceCae==="function"&&aceCae(k))return;/* con la acera a la vista, cae allí */const q=(T[k]||{}).e,n=O3E(q);if(!O3.has("c-"+k)||!n||document.hidden)return;const t=Date.now();if(t-ult<900)return;ult=t;
+ const cae=k=>{if(typeof aceCae==="function"&&aceCae(k)||typeof basCae==="function"&&basCae(k))return;/* con la acera o la báscula a la vista, cae allí */const q=(T[k]||{}).e,n=O3E(q);if(!O3.has("c-"+k)||!n||document.hidden)return;const t=Date.now();if(t-ult<900)return;ult=t;
   $$(".cae3").forEach(x=>x.remove());const d=document.createElement("div");d.className="cae3";d.setAttribute("aria-hidden","true");d.innerHTML=`<i class="o3 o3-c-${k} cu"></i><i class="o3 o3-${n} ob"></i>`;
   /* cada residuo cae a su manera: el lado, las vueltas y el arco salen de su nombre, y el golpe, de lo que pesa */
   let h=7;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;const p=PESA.test(n)?1.5:VUELA.test(n)?.45:1,l=h%2?1:-1;

@@ -149,3 +149,24 @@ html[data-th="contraste"] .ets3{--cie:#fff}
  .kio.k3 .kgrid{left:calc(var(--u)*3);top:calc(var(--u)*14);width:calc(100% - var(--u)*6)}
 }
 :root[data-calm] .kio.k3 .kc.ve{animation:none}
+/* ---------- Anotar: el contenedor se llena con los kilos (js/82-anotar-balance.js) ---------- */
+.bas3 canvas,.basm canvas,.gr3 canvas{display:block}
+#bas{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.bas3{height:196px;overflow:hidden}
+#bas b{display:block;font:900 1.5rem/1.05 var(--disp)}
+#bas span{display:block;margin-top:2px;color:var(--dim);font-weight:650}
+#bas p{margin:8px 0 0;line-height:1.4}
+@media (max-width:899px){
+ #bas{display:none}
+ .bas3d .basf{display:grid;grid-template-columns:minmax(0,1fr) 104px;column-gap:10px}
+ .basf>*{grid-column:1;min-width:0}.basf>.basm{grid-column:2;grid-row:1/4;align-self:stretch;min-height:128px}
+ .bas3d .basf .kgrow{gap:6px}.bas3d .basf .kgrow .kb{flex:0 0 46px;width:46px}.bas3d .basf .kgrow input{min-width:0;padding-inline:4px}.bas3d .basf .kgrow input::placeholder{font-size:.86rem;font-weight:600}
+ .bas3d .basf #rqp{gap:4px}.bas3d .basf #rqp button{padding-inline:2px}
+}
+@media (min-width:900px){.basm{display:none}}
+/* ---------- Balance: cada contenedor, encima de sus kilos ---------- */
+.gr3{height:180px;margin:0 0 6px;border-bottom:2px solid var(--ink)}
+.con3 #bt .bar{margin:0;padding:8px 0;border-bottom:1px solid var(--hair)}.con3 #bt .bar:last-child{border:0}
+@media (min-width:900px){.dash .con3~#bzbox:not([hidden]){display:flex;flex-direction:column}.dash .con3~#bzbox #bz{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}}
+.con3 #bt .bar>div:first-child{align-items:center;margin:0;font-size:.95rem}.con3 #bt .bar .t{display:none}
+@media print{.gr3,#bas,.basm,.ets3{display:none}}
