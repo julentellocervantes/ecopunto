@@ -60,6 +60,18 @@ test.describe("Alta: contenedores y etiquetas", () => {
     await sinErrores(err);
   });
 
+  test("en el alta, vuestros contenedores salen al elegir a qué os dedicáis: en la calle, con su nombre, o en su lista", async ({ page, isMobile }) => {
+    const err = vigilar(page); await page.addInitScript(() => { try { sessionStorage.setItem("ep_intro", "1"); localStorage.setItem("ep_tour", "1"); localStorage.setItem("ep_m3soft", "true"); } catch (e) {} });
+    await page.goto("/index.html"); await page.click("#enter2"); await page.fill("#obn", "Bar Lolita"); await expect(page.locator(".alesc.on canvas")).toBeVisible({ timeout: 30000 });
+    await page.click('#obsec [data-k="hosteleria"]'); await page.click('#alneg [data-n="restaurante"]'); const li = page.locator("#alcub li"); await expect(li.filter({ hasText: "Aceite" })).toBeVisible();
+    const n = await li.count(); await expect.poll(() => page.evaluate(() => ALE.a ? ALE.a.conts.length : -1)).toBe(isMobile ? 0 : n);
+    if (isMobile) await expect(li.first().locator(".alb")).toBeVisible();
+    else { await expect(li.first().locator(".alb")).toBeHidden(); expect(await page.evaluate(() => { const R = ALE.a.rects(), e = document.querySelector(".alesc").getBoundingClientRect(); return [...document.querySelectorAll("#alcub li small")].every((s, i) => { const b = s.getBoundingClientRect(); return Math.abs((b.left + b.right) / 2 - e.left - R[i].x) < 4 && b.bottom <= e.bottom && b.top > e.top; }); })).toBe(true);
+      await page.click('#obsec [data-k="taller"]'); await page.click('#alneg [data-n="coches"]'); await expect(page.locator("#alcub.dos li").filter({ hasText: "Neumáticos" })).toBeVisible(); }
+    await page.setViewportSize(isMobile ? { width: 1200, height: 800 } : { width: 390, height: 844 }); await expect.poll(() => page.evaluate(() => ALE.a.conts.length > 0)).toBe(!!isMobile);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0); await sinErrores(err);
+  });
+
   test("las etiquetas se guardan en un PDF ligero, cuatro por hoja, y con la lista vacía no se puede", async ({ page }) => {
     const err = vigilar(page); await abrirEmpresa(page, { extra: { ep_cfg: HOTEL, ep_biz: { pers: 45 } } });
     await page.evaluate(() => { etsAbre(); }); const d = page.locator(".etsd"), n = await d.locator(".x").count(); expect(n).toBeGreaterThan(6);

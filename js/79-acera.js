@@ -72,19 +72,23 @@ const aceCae=k=>!!ACE.a&&aceVe()&&!aceQuieta()&&(ACE.dat||[]).some(d=>d.k===k);
 if(acePuede()){aceCab();try{aceSync()}catch(e){}const ya=()=>{ACE.listo=true;if(curTab===0)aceMonta()};if(document.readyState==="complete")setTimeout(ya,250);else addEventListener("load",()=>setTimeout(ya,250))}
 
 /* ---------- En el alta ---------- */
-/* El edificio sale al elegir a qué os dedicáis y el rótulo se escribe a la vez que el nombre. Los contenedores siguen en su lista, debajo */
-const ALE={a:null,h:0,carga:false};
-const aleDatos=()=>({neg:aceNeg(OB.neg,OB.sec),nombre:$("#obn").value.trim()||cpTr("Vuestro nombre")});
+/* El edificio sale al elegir a qué os dedicáis y el rótulo se escribe a la vez que el nombre. En el móvil, los contenedores siguen en su
+   lista, debajo; en pantallas anchas están en la calle, y la lista (#alcub) pone el nombre de cada uno a sus pies */
+const ALE={a:null,h:0,carga:false},ALE_PC=matchMedia("(min-width:900px)");
+const aleConts=()=>{const c=obCfg();return OB.sec?Object.keys(T).filter(k=>tipoOn(c,k)).map(k=>({k,c:T[k].c,p:!!(LERD[k]&&LERD[k].p),v:.7,ab:1})):[]};
+const aleDatos=()=>({neg:aceNeg(OB.neg,OB.sec),nombre:$("#obn").value.trim()||cpTr("Vuestro nombre"),...(ALE_PC.matches?{ex:.85,libre:"izq",pie:38,min:12,caben:40,conts:aleConts()}:{ex:.5,libre:"",pie:0,min:0,caben:0,conts:[]})});
+function aleNoms(R){const u=$("#alcub"),pc=ALE_PC.matches,p=R.length>1?R[1].x-R[0].x-4:90,dos=p<68,w=dos?p*2:p;u.classList.toggle("dos",pc&&dos);[...u.children].forEach((li,i)=>{const r=pc&&R[i];li.style.left=r?(r.x-w/2).toFixed(1)+"px":"";li.style.width=r?w.toFixed(1)+"px":""})}
+ALE_PC.addEventListener("change",()=>{if(OB&&!$("#onb").hidden)try{aceAlta(true)}catch(e){}});
 function aceAlta(ya){const A=$('#onb [data-ob="0"]');if(!A||!OB)return;let h=A.querySelector(".alesc");
  if(!h){A.insertAdjacentHTML("afterbegin",'<div class="alesc" aria-hidden="true"></div>');h=A.firstElementChild}A.classList.add("v3d");
  const ho=aceOsc()?22:11;h.dataset.cielo=aceCielo(ho);
  if(ALE.a){clearTimeout(ALE.h);ALE.h=setTimeout(async()=>{const a=ALE.a;if(!a||!OB)return;const logo=await aceLogo(OB.logo);if(ALE.a!==a||!OB)return;a.hora(ho);a.pon({...aleDatos(),logo});a.dale(7000)},ya?0:90);return}
  if(ALE.carga)return;ALE.carga=true;
  aceTrae().then(async L=>{const logo=await aceLogo(OB&&OB.logo);ALE.carga=false;if(!OB||ALE.a||!h.clientWidth)return;
-  ALE.a=acera3d(L,h,{...aleDatos(),logo,conts:[],modo:"frente",ex:.5,pie:0,farola:false,es:.97,hora:ho,quieto:aceQuieta(),vivo:9000,pierde:aleFuera});h.classList.add("on")})
+  ALE.a=acera3d(L,h,{...aleDatos(),logo,modo:"frente",farola:false,es:.97,hora:ho,quieto:aceQuieta(),vivo:9000,cambia:aleNoms,pierde:aleFuera});h.classList.add("on")})
  .catch(e=>{ALE.carga=false;console.warn("Sin 3D en el alta:",e.message);aleFuera()})}
 function aleFin(){clearTimeout(ALE.h);if(ALE.a){ALE.a.fin();ALE.a=null}const h=$("#onb .alesc");h&&h.classList.remove("on")}
-function aleFuera(){aleFin();const h=$("#onb .alesc");h&&h.remove();$('#onb [data-ob="0"]').classList.remove("v3d")}
+function aleFuera(){aleFin();aleNoms([]);const h=$("#onb .alesc");h&&h.remove();$('#onb [data-ob="0"]').classList.remove("v3d")}
 if(acePuede()){$("#obn").addEventListener("input",()=>aceAlta());
  const c0=alCalle;alCalle=function(){const r=c0.apply(this,arguments);try{aceAlta(true)}catch(e){}return r};
  const l0=obLogo;obLogo=function(){const r=l0.apply(this,arguments);try{aceAlta(true)}catch(e){}return r};
