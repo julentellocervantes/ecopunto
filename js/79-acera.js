@@ -46,7 +46,7 @@ const aceCaben=()=>{const w=ACE.cab.clientWidth;return ACE_MV.matches?(w<340?5:6
 const aceVista=()=>ACE_MV.matches?{modo:"frente",ex:.755,libre:"izq",pie:21,margen:0}:{modo:"lado",margen:Math.min(290,Math.round(ACE.cab.clientWidth*.33)),pie:23,libre:""};
 function aceTags(R){const h=ACE.cab,b=h&&h.querySelector(".acb");if(!b)return;const D=new Map((ACE.dat||[]).map(d=>[d.k,d]));
  if(b.dataset.k!==R.map(r=>r.k).join()){b.dataset.k=R.map(r=>r.k).join();b.innerHTML=R.map(r=>`<button type="button" data-k="${r.k}"><b></b></button>`).join("")}
- R.forEach((r,i)=>{const x=b.children[i],d=D.get(r.k)||{kg:0},t=d.kg?fmt(d.kg)+" kg":"+",n=tipoC(r.k);Object.assign(x.style,{left:(r.x-r.w/2).toFixed(1)+"px",width:r.w.toFixed(1)+"px",top:Math.max(0,r.arriba-4).toFixed(1)+"px"});
+ R.forEach((r,i)=>{const x=b.children[i],d=D.get(r.k)||{kg:0},t=d.kg?fmt(d.kg)+" kg":"+",n=T[r.k].n;Object.assign(x.style,{left:(r.x-r.w/2).toFixed(1)+"px",width:r.w.toFixed(1)+"px",top:Math.max(0,r.arriba-4).toFixed(1)+"px"});
   const e=x.firstChild;if(e.textContent!==t){e.textContent=t;e.classList.toggle("va",!d.kg)}const a=d.kg?`Anotar ${n}: hoy, ${fmt(d.kg)} kg`:`Anotar ${n}`;if(x.getAttribute("aria-label")!==a)x.setAttribute("aria-label",a)})}
 const aceVe=()=>{const h=ACE.cab;if(!h||document.hidden||curTab!==0)return false;const r=h.getBoundingClientRect(),m=$("#main").getBoundingClientRect();return r.height>0&&r.bottom>m.top+60&&r.top<m.bottom-40};
 /* Lo que ha cambiado desde la última vez (v.kg y v.ent guardan cómo estaba) se cuenta con movimiento: cae dentro o viene el camión.
