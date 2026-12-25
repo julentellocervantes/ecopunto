@@ -22,7 +22,7 @@ const isNet=e=>!e||!e.code||/fetch|network|Failed/i.test(e.message||"");
 function sbInit(){const c=sbCfg();sb=null;try{if(c.url&&c.key&&window.supabase)sb=supabase.createClient(c.url,c.key,{auth:{persistSession:true,storageKey:"ep_auth"}})}catch(e){sb=null}
  /* v50 · Al abrir la app y cada vez que se vuelve a ella, el servidor avisa de la sesión varias veces: solo se conecta de nuevo si la
     persona ha cambiado o si no había conexión. Antes se pedía todo tres veces, y en un móvil con mala cobertura se notaba */
- let ses=null;if(sb)sb.auth.onAuthStateChange((ev,s)=>{const u=s&&s.user?s.user.id:"",ya=ses===null||u===ses;/* el primer aviso es el del arranque, que ya conecta por su cuenta */ses=u;setTimeout(()=>{if(ORG&&(!ya||syncOff))conecta(ORG.code,true);else orgUI()},0)})}
+ let ses=null;if(sb)sb.auth.onAuthStateChange((ev,s)=>{const u=s&&s.user?s.user.id:"",ya=ses===null||u===ses;/* el primer aviso es el del arranque, que ya conecta por su cuenta */ses=u;if(!ya&&ORG){ORG.acc=null;ORG.role=null;S.set("ep_acc_"+ORG.code,null)}setTimeout(()=>{if(ORG&&(!ya||syncOff))conecta(ORG.code,true);else orgUI()},0)})}
 function brandUI(){const nm=(cloud()?ORG.name:CFG.nombre)||"",t=CFG.tag||nm;$$(".brand .tg").forEach(e=>{e.textContent=t;e.title=nm;e.style.display=t?"":"none"});$$(".brand .olg").forEach(e=>e.remove());if(CFG.logo)$$(".brand").forEach(b=>{const i=new Image();i.className="olg";i.src=CFG.logo;i.alt=nm?"Logo de "+nm:"Logo";b.insertBefore(i,b.querySelector(".tg"))})}
 function relabel(){brandUI();$("#rcl").textContent="3. "+GL;$("#igrL").textContent=GL;$("#invn").textContent=INV.length?"("+INV.length+")":"";$("#lgh").textContent="Liga de "+GP.toLowerCase();$("#stcl").textContent=GP;;
  $("#rfoot").textContent=cloud()?"Los registros se comparten con "+ORG.name+" (código "+ORG.code+"). No se recogen datos personales.":"Los registros se guardan en este dispositivo. No se recogen datos personales.";
@@ -46,32 +46,54 @@ async function connect(code,quiet){code=String(code||"").trim().toUpperCase();if
  if(n<=CNXFIN||error&&n<CNXOK)return;if(!error)CNXOK=Math.max(CNXOK,n);
  if(error){/* solo se sale de la organización si el servidor dice que ya no existe, no por un fallo suyo */if(isNet(error)||!/^P000[12]$/.test(error.code)){const c=S.get("ep_orgc_"+code,null);if(c){syncOff=true;applyOrg(c);recs=S.get("ep_cache_"+code,[]);refreshViews();orgUI()}if(!quiet)toast("Sin conexión con el servidor")}else{if(!quiet)toast(errMsg(error));if(ORG&&ORG.code===code)leaveOrg()}return}
  const first=!ORG||ORG.code!==code;applyOrg(data);if(wl.isConnected&&accOk())enter(true);if(first){recs=S.get("ep_cache_"+code,[]).filter(r=>!r.pend);invAdopt(code)}orgUI();await flush();await Promise.all([pull(),invSync()]);if(!quiet&&first)toast("✓ Conectado a "+data.name)}
-async function pull(){if(!cloud())return;if(pulling)return pulling;pulling=(async()=>{const code=ORG.code,{data,error}=await sb.rpc("ep_records",{p_code:code});
+/* v56.0.1 · Una petición que ya iba de camino trae la lista de antes de lo último que se ha guardado: se vuelve a pedir al terminar.
+   Con ella, lo recién anotado desaparecía de la pantalla hasta la siguiente actualización, un minuto después */
+let pullMas=null;
+async function pull(){if(!cloud())return;if(pulling){if(!pullMas){const f=()=>{pullMas=null;return pull()};pullMas=pulling.then(f,f)}return pullMas}
+ const n=++PULLN;pulling=(async()=>{const code=ORG.code,{data,error}=await sb.rpc("ep_records",{p_code:code});
  if(!ORG||ORG.code!==code)return;
  if(error){syncOff=isNet(error);relabel();return}syncOff=false;
- const have=new Set(data.map(r=>r.client_id)),pend=Q().filter(q=>q.code===code&&!have.has(q.cid)).map(toRec);
+ const have=new Set(data.map(r=>r.client_id)),pend=Q().concat(ENVIADAS.filter(e=>e.n>=n)).filter(q=>q.code===code&&!have.has(q.cid)).map(toRec);ENVIADAS=ENVIADAS.filter(e=>e.n>=n);
  recs=pend.concat(data.filter(r=>T[r.tipo]).map(r=>({id:r.id,cid:r.client_id,ts:Date.parse(r.ts),clase:r.grp,zona:r.zona,tipo:r.tipo,kg:Number(r.kg),reuse:!!r.reuse,est:!!r.est})));
  S.set("ep_cache_"+code,recs);refreshViews()})();try{await pulling}finally{pulling=null}}
-let flushing=false;
-async function flush(){if(!sb||flushing)return;flushing=true;try{for(const it of Q()){
+/* v56.0.1 · Solo se descarta lo que el servidor rechaza por lo que lleva dentro (una zona que ya no existe, sin permiso…). Antes
+   también se tiraba la recogida cuando el servidor fallaba un momento */
+const noVale=e=>!!e&&/^(22|23|42501$|P000)/.test(e.code||"");
+/* Lo que se envía mientras llega la lista no viene en ella: se conserva hasta la siguiente */
+let PULLN=0,ENVIADAS=[],RECHAZA=new Set(),ENVIA="";
+let flushing=null;
+/* v56.0.1 · Quien anota mientras ya se está enviando espera a ese envío, que sigue hasta vaciar la cola. Antes la segunda recogida
+   se quedaba sin enviar un minuto y decía que no había conexión */
+function flush(){if(!sb)return Promise.resolve();if(flushing)return flushing;
+ return flushing=(async()=>{await null;const vistas=new Set();let it,mal=0;try{while(it=Q().find(x=>!vistas.has(x.cid))){vistas.add(it.cid);ENVIA=it.cid;
  const {error}=await sb.rpc("ep_add",{p_code:it.code,p_client_id:it.cid,p_ts:new Date(it.ts).toISOString(),p_grp:it.clase,p_zona:it.zona,p_tipo:it.tipo,p_kg:it.kg,p_reuse:!!it.reuse,p_est:!!it.est});
  if(error&&isNet(error)){syncOff=true;relabel();break}
  /* v54 · sin plan no se guarda, pero tampoco se tira: se queda en la cola por si lo contratan */
  if(error&&error.code==="PT402"){if(!flush.av){flush.av=1;toast(errMsg(error))}continue}
  /* v54.2 · demasiadas en una hora: esperan en el móvil y salen solas, no se pierden */
  if(error&&error.code==="54000"){if(!flush.mu){flush.mu=1;toast("Hay muchas recogidas seguidas: las que faltan se enviarán solas dentro de un rato")}break}
- if(error)toast("No se pudo guardar un registro: "+errMsg(error));
- setQ(Q().filter(x=>x.cid!==it.cid))}}finally{flushing=false}}
+ if(error&&!noVale(error)){if(++mal>2)break;continue}
+ if(error){RECHAZA.add(it.cid);toast("No se pudo guardar un registro: "+errMsg(error))}else ENVIADAS.push(Object.assign({},it,{n:PULLN}));
+ setQ(Q().filter(x=>x.cid!==it.cid))}}finally{flushing=null;ENVIA=""}})()}
+/* Una recogida que aún no tiene número del servidor puede estar en la cola, saliendo ahora mismo o ya enviada. Si no ha salido, la
+   quita de la cola y devuelve null; si ha salido, devuelve el registro ya guardado para que se borre allí */
+async function deCola(cid){while(ENVIA===cid)await new Promise(o=>setTimeout(o,50));
+ if(Q().some(x=>x.cid===cid)){setQ(Q().filter(x=>x.cid!==cid));return null}
+ if(ENVIADAS.some(x=>x.cid===cid))await pull();return recs.find(r=>r.cid===cid&&String(r.id)[0]!=="q")||null}
 async function cloudAdd(it){const cid="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),q=Object.assign({},it,{cid,code:ORG.code});
  setQ(Q().concat([q]));recs.unshift(toRec(q));rsum();
  await flush();const sent=!Q().some(x=>x.cid===cid);
- if(!(typeof enfNube==="function"&&enfNube(sent)))toast(sent?"✓ Guardado para todos: "+fmt(it.kg)+" kg de "+T[it.tipo].n.toLowerCase():"Guardado en el dispositivo; se enviará al volver la conexión");pull()}
+ /* si el servidor no la admite, ya se ha dicho por qué */
+ if(RECHAZA.delete(cid)){if(typeof enfHide==="function")enfHide()}
+ else if(!(typeof enfNube==="function"&&enfNube(sent)))toast(sent?"✓ Guardado para todos: "+fmt(it.kg)+" kg de "+T[it.tipo].n.toLowerCase():"Guardado en el dispositivo; se enviará al volver la conexión");pull()}
 function addRec(it){if(cloud()){cloudAdd(it);return}recs.unshift(it);saveLocal()}
 async function delRec(id){if(!cloud()){if(!(await askPin("Escribe el PIN para borrar el registro.")))return;recs=recs.filter(r=>String(r.id)!==id);saveLocal();panel();toast("Registro borrado");return}
+ /* v56.0.1 · lo que no ha salido del móvil lo quita cualquiera (el botón «Deshacer» se ofrecía y no hacía nada); y si se estaba
+    enviando, se borra también en el servidor: antes volvía a aparecer */
+ let n=id;if(id[0]==="q"){const r=await deCola(id.slice(1));if(!r){recs=recs.filter(x=>x.id!==id);panel();toast("Registro borrado");return}n=r.id}
  if(!ORG.is_admin){toast("Solo un responsable puede borrar registros");return}
- if(id[0]==="q"){setQ(Q().filter(x=>"q"+x.cid!==id));recs=recs.filter(r=>r.id!==id);panel();toast("Registro borrado");return}
- const {error}=await sb.rpc("ep_delete",{p_id:id});if(error){toast(errMsg(error));return}
- recs=recs.filter(r=>r.id!==id);panel();toast("Registro borrado");pull()}
+ const {error}=await sb.rpc("ep_delete",{p_id:n});if(error){toast(errMsg(error));return}
+ recs=recs.filter(r=>r.id!==id&&r.id!==n);panel();toast("Registro borrado");pull()}
 const OPRE={centro:["Clase","Clases",CLASES0,ZONAS0],empresa:["Departamento","Departamentos",["Dirección","Administración","Informática","Comercial","Producción","Recepción"],["Oficinas","Sala de reuniones","Office y cocina","Recepción","Almacén","Zona de impresoras"]],oficina:["Equipo","Equipos",["Equipo 1","Equipo 2","Equipo 3","Recepción"],["Planta baja","Primera planta","Sala de reuniones","Office y cocina","Zona de impresoras"]],otro:["Grupo","Grupos",["Grupo 1","Grupo 2","Grupo 3"],["Zona 1","Zona 2","Zona 3"]]};
 let OK="centro";
 const olines=t=>t.split("\n").map(x=>x.trim()).filter(Boolean);
@@ -121,13 +143,16 @@ function invAdopt(code){INV=S.get("ep_invc_"+code,[]);if(!Array.isArray(INV))INV
  if(!up[code]&&Array.isArray(loc)&&loc.length){const have=new Set(INV.map(i=>i.id));const add=loc.filter(i=>i&&i.id&&!have.has(i.id));
   setIQ(IQ().concat(add.map(i=>({code,cid:i.id,op:"put",data:i}))));INV=add.concat(INV);up[code]=1;S.set("ep_inv_up",up);if(add.length)toast("Subiendo "+add.length+" equipo"+(add.length===1?"":"s")+" de este dispositivo al inventario compartido")}
  else if(!up[code]){up[code]=1;S.set("ep_inv_up",up)}}
-let invFlushing=false;
-async function invFlush(){if(!sb||invFlushing||INVOLD)return;invFlushing=true;try{for(const q of IQ()){
+let invFlushing=null;
+/* v56.0.1 · Igual que las recogidas: si el equipo vuelve a cambiar mientras se envía, ese cambio también sale, y un fallo pasajero no lo tira */
+function invFlush(){if(!sb||INVOLD)return Promise.resolve();if(invFlushing)return invFlushing;
+ return invFlushing=(async()=>{await null;const vistas=new Set(),cl=x=>JSON.stringify([x.code,x.cid,x.op,x.data]);let q,mal=0;try{while(q=IQ().find(x=>!vistas.has(cl(x)))){const k=cl(q);vistas.add(k);
  const {error}=q.op==="del"?await sb.rpc("ep_inv_del",{p_code:q.code,p_client_id:q.cid}):await sb.rpc("ep_inv_put",{p_code:q.code,p_client_id:q.cid,p_data:q.data});
  if(error&&(isNet(error)||oldSrv(error)))break;
  if(error&&error.code==="PT402")continue;
+ if(error&&!noVale(error)){if(++mal>2)break;continue}
  if(error)toast("Inventario: "+errMsg(error));
- setIQ(IQ().filter(x=>!(x.code===q.code&&x.cid===q.cid&&x.op===q.op)))}}finally{invFlushing=false}}
+ setIQ(IQ().filter(x=>cl(x)!==k))}}finally{invFlushing=null}})()}
 async function invPull(){if(!cloud())return;const code=ORG.code,{data,error}=await sb.rpc("ep_inv_list",{p_code:code});if(!ORG||ORG.code!==code)return;
  if(error&&oldSrv(error)){INVOLD=true;{const up=S.get("ep_inv_up",{})||{};delete up[code];S.set("ep_inv_up",up);setIQ(IQ().filter(q=>q.code!==code))}INVNO="";INV=S.get("ep_inv",[]);if(!Array.isArray(INV))INV=[];invRefresh();return}
  if(error){if(!isNet(error)){INV=[];INVNO=errMsg(error);const r=(ORG.perms&&ORG.perms.inventario)==="responsables";if(error.code==="42501"&&!r&&!ORG.is_admin){const{data:u}=await sb.auth.getSession();INVNO=u&&u.session?EQ_ESPERA:INVCTA}}invRefresh();return}

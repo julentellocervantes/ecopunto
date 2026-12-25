@@ -47,7 +47,9 @@ function enfShow(rec){let b=ENF.bar;
  b.classList.add("on");clearTimeout(ENF.h);ENF.h=setTimeout(enfHide,m!==null?14000:8000)}
 /* v50 · En la organización compartida, la barra «✓ Guardado» ya lo dice: no se tapa con otro aviso igual. Devuelve si está a la vista */
 function enfNube(ok){const b=ENF.bar;if(!b||!b.classList.contains("on"))return false;
- if(!ok&&!b.querySelector(".eusin"))b.querySelector(".eut").insertAdjacentHTML("beforeend",'<small class="eusin">Sin conexión: se enviará al volver.</small>');return true}
+ if(!ok&&!b.querySelector(".eusin"))b.querySelector(".eut").insertAdjacentHTML("beforeend",'<small class="eusin">Sin conexión: se enviará al volver.</small>');
+ /* v56.0.1 · ya enviada, solo la borra un responsable: el botón no se queda sin hacer nada */
+ const u=b.querySelector(".euu");if(ok&&u&&!(ORG&&ORG.is_admin)){u.remove();b.querySelector(".eut").insertAdjacentHTML("beforeend","<small>Si es un error, pide a quien lleva la organización que lo borre.</small>")}return true}
 function enfHide(){clearTimeout(ENF.h);if(ENF.bar)ENF.bar.classList.remove("on");ENF.cur=null}
 
 async function enfUndo(){const rec=ENF.cur;enfHide();if(!rec)return;

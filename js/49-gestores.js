@@ -32,7 +32,8 @@ async function gImpXlsx(buf){const z=await gImpUnzip(buf),P=new DOMParser();
  const colN=r=>{const m=String(r||"").match(/^([A-Z]+)/);if(!m)return-1;let n=0;for(const ch of m[1])n=n*26+ch.charCodeAt(0)-64;return n-1};
  [...doc.getElementsByTagName("row")].forEach(rw=>{const row=[];[...rw.getElementsByTagName("c")].forEach((c,j)=>{const i=colN(c.getAttribute("r"));const t=c.getAttribute("t"),vv=c.getElementsByTagName("v")[0],is=c.getElementsByTagName("is")[0];
   let val=t==="s"?(ss[+(vv&&vv.textContent)]||""):t==="inlineStr"?(is?is.textContent:""):(vv?vv.textContent:"");
-  row[i>=0?i:j]=val});rows.push([...row].map(x=>x==null?"":String(x)))});
+  /* v56.0.1 · un número de Excel llega con punto decimal: 1.234 toneladas se leían como 1.234.000 kg */if((!t||t==="n")&&val!==""&&isFinite(val))val=+val;
+  row[i>=0?i:j]=val});rows.push([...row].map(x=>x==null?"":x))});
  return rows.filter(r=>r.some(x=>String(x).trim()))}
 /* PDF: el texto de cada página, por líneas */
 async function gImpPdf(buf){const lib=await import(new URL("vendor/pdfjs/pdf.min.mjs",document.baseURI).href);
@@ -48,9 +49,9 @@ const GIMP_COL={f:/^(fecha|date|dia)(\s|$)/,ler:/((^|\s)(ler|ewc)(\s|$)|cod(igo)
  kg:/(kg|kilo|peso|cantidad|neto|quantity)/,tn:/(tonelada|(^|\s)(t|tn|tm)$)/,n:/(documento|albaran|(^|\s)di(\s|$)|(^|\s)n(o|um)?(\s|$)|numero|referencia|^ref|certificado)/,g:/(gestor|transportista|razon social|empresa|destinatario|planta)/};
 function gImpDate(v){v=String(v==null?"":v).trim();if(!v)return"";
  if(/^\d{5}(\.\d+)?$/.test(v)){const d=new Date(Date.UTC(1899,11,30)+Math.floor(+v)*864e5);return d.toISOString().slice(0,10)}
- let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return`${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
- m=v.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);if(m){const y=+m[3]<100?2000+ +m[3]:+m[3];return`${y}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`}return""}
-function gImpNum(v){const s=String(v==null?"":v).replace(/[^\d.,\-]/g,"");if(!s)return NaN;return typeof numES==="function"?numES(s):parseFloat(s.replace(",","."))}
+ let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return diaIso(m[1],m[2],m[3]);
+ m=v.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);if(m){const y=+m[3]<100?2000+ +m[3]:+m[3];return diaIso(y,m[2],m[1])}return""}
+function gImpNum(v){if(typeof v==="number")return v;const s=String(v==null?"":v).replace(/[^\d.,\-]/g,"");if(!s)return NaN;return typeof numES==="function"?numES(s):parseFloat(s.replace(",","."))}
 function gImpTipo(ler,desc){const c=String(ler||"").replace(/\D/g,"");if(c.length===6&&typeof LER!=="undefined"&&LER[c]&&GTON().includes(LER[c]))return LER[c];
  const d=norm(desc||"");if(!d)return"";
  const q=lerDe(d);if(q)return q;
@@ -62,9 +63,9 @@ function gtOpts(sel){const o=k=>`<option value="${k}"${k===sel?" selected":""}>$
  return `<optgroup label="Los que anotáis">${TON.map(o).join("")}</optgroup>`+(otros.length?`<optgroup label="Otros residuos">${otros.map(o).join("")}</optgroup>`:"")}
 function gImpRows(R,origen){if(!R.length)return[];
  /* La cabecera es la primera fila (de las 8 primeras) con fecha y kilos */
- let hi=R.slice(0,8).findIndex(r=>{const h=r.map(x=>norm(x));return h.some(x=>GIMP_COL.f.test(x))&&h.some(x=>GIMP_COL.kg.test(x)||GIMP_COL.tn.test(x))});
+ let hi=R.slice(0,8).findIndex(r=>{const h=r.map(x=>norm(String(x)));return h.some(x=>GIMP_COL.f.test(x))&&h.some(x=>GIMP_COL.kg.test(x)||GIMP_COL.tn.test(x))});
  if(hi<0)throw new Error("No se encuentran las columnas de fecha y kilos. La primera fila debe tener los títulos (Fecha, Residuo o LER, Kg…)");
- const h=R[hi].map(x=>norm(x)),col=k=>h.findIndex(x=>GIMP_COL[k].test(x));
+ const h=R[hi].map(x=>norm(String(x))),col=k=>h.findIndex(x=>GIMP_COL[k].test(x));
  const ci={f:col("f"),ler:col("ler"),t:col("t"),kg:h.findIndex(x=>GIMP_COL.kg.test(x)&&!GIMP_COL.tn.test(x)),tn:col("tn"),n:col("n"),g:col("g")};
  if(ci.t===ci.ler)ci.t=h.findIndex((x,i)=>i!==ci.ler&&GIMP_COL.t.test(x));
  const gg=S.get("ep_gg","");
@@ -80,7 +81,7 @@ async function gImpLeer(file){const buf=await file.arrayBuffer(),nm=file.name||"
  if(ext==="pdf"||file.type==="application/pdf")return gImpPdfRows(await gImpPdf(buf),origen);
  if(ext==="xlsx"||/spreadsheetml/.test(file.type))return gImpRows(await gImpXlsx(buf),origen);
  if(ext==="xls")throw new Error("Los Excel antiguos (.xls) no se pueden leer: guárdalo como .xlsx o CSV");
- return gImpRows(v9CsvParse(new TextDecoder().decode(buf)),origen)}
+ return gImpRows(v9CsvParse(leeTexto(buf)),origen)}
 
 /* ---------- Diálogo de importación ---------- */
 let GIMP=[];
