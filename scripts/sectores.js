@@ -197,7 +197,7 @@ function pagina(s) {
 <meta name="description" content="${s.desc}">
 <meta property="og:title" content="${s.h1} · EcoPunto">
 <meta property="og:description" content="${s.desc}">
-<meta property="og:image" content="${URL_WEB}img/og.jpg?v=50">
+<meta property="og:image" content="${URL_WEB}img/og.jpg?v=58">
 <meta property="og:url" content="${u}">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
