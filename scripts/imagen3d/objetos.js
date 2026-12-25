@@ -152,5 +152,5 @@ function medida(L,g,cam){const v=new L.Vector3(),inv=cam.matrixWorld.clone().inv
 /* El marco común a todas las posturas, para que al girar o abrirse no baile */
 async function marcoDe(tipo,k,posturas,el=.36){const L=window.L3||(window.L3=await m3Lib()),t=window.T3||(window.T3=taller(L)),o=window.OB3||(window.OB3=objetos(t)),B={x0:99,x1:-99,y0:99,y1:-99};
  const cam=new L.OrthographicCamera(-1,1,1,-1,.1,80);cam.position.set(0,Math.sin(el)*30,Math.cos(el)*30);cam.rotation.x=-el;cam.updateMatrixWorld();
- for(const {yaw=-.5,ab=0} of posturas){const g=new L.Group();if(tipo==="menu")g.add(cuboMenu(t,k,ab));else GIRO[k](t,o,(ob,x,y,z,q)=>g.add(t.pon(ob,x,y,z,q)));g.rotation.y=yaw;g.updateWorldMatrix(true,true);const b=medida(L,g,cam);B.x0=Math.min(B.x0,b.x0);B.x1=Math.max(B.x1,b.x1);B.y0=Math.min(B.y0,b.y0);B.y1=Math.max(B.y1,b.y1)}
+ for(const {yaw=-.5,ab=0} of posturas){const g=new L.Group();if(tipo==="menu")g.add(cuboMenu(t,k,ab));else if(tipo==="obj")g.add(o[k]());else GIRO[k](t,o,(ob,x,y,z,q)=>g.add(t.pon(ob,x,y,z,q)));g.rotation.y=yaw;g.updateWorldMatrix(true,true);const b=medida(L,g,cam);B.x0=Math.min(B.x0,b.x0);B.x1=Math.max(B.x1,b.x1);B.y0=Math.min(B.y0,b.y0);B.y1=Math.max(B.y1,b.y1)}
  return B}

@@ -52,3 +52,7 @@
 .via b{position:absolute;z-index:1;bottom:4px;left:0;width:clamp(170px,18vw,262px);aspect-ratio:2;background:url(../icons/3d/cab-camion.webp) center bottom/contain no-repeat;transform:translateX(calc(var(--q)*(100vw + 100%) - 100%))}
 @media (prefers-reduced-motion:reduce){.via b{transform:translateX(8vw)}}
 @media (min-width:561px){.stab:has(.o3r) tbody :is(th,td){vertical-align:middle}}
+
+/* Lo que se elige (forma de pago, comprobador de la ley, comparador) da un golpecito, como en la app */
+@media (prefers-reduced-motion:no-preference){:is(.bill,.cmp-tabs,.m3-ui) button:is([aria-checked="true"],[aria-pressed="true"]),.lform label:has(input:checked){animation:toque3 .38s cubic-bezier(.3,1.5,.5,1)}}
+@keyframes toque3{0%{scale:.93}60%{scale:1.03}100%{scale:1}}
