@@ -81,7 +81,7 @@ function aceAlta(ya){const A=$('#onb [data-ob="0"]');if(!A||!OB)return;let h=A.q
  if(ALE.a){clearTimeout(ALE.h);ALE.h=setTimeout(async()=>{const a=ALE.a;if(!a||!OB)return;const logo=await aceLogo(OB.logo);if(ALE.a!==a||!OB)return;a.hora(ho);a.pon({...aleDatos(),logo});a.dale(7000)},ya?0:90);return}
  if(ALE.carga)return;ALE.carga=true;
  aceTrae().then(async L=>{const logo=await aceLogo(OB&&OB.logo);ALE.carga=false;if(!OB||ALE.a||!h.clientWidth)return;
-  ALE.a=acera3d(L,h,{...aleDatos(),logo,conts:[],modo:"frente",ex:.5,pie:0,farola:false,es:1.06,hora:ho,quieto:aceQuieta(),vivo:9000,pierde:aleFuera});h.classList.add("on")})
+  ALE.a=acera3d(L,h,{...aleDatos(),logo,conts:[],modo:"frente",ex:.5,pie:0,farola:false,es:.97,hora:ho,quieto:aceQuieta(),vivo:9000,pierde:aleFuera});h.classList.add("on")})
  .catch(e=>{ALE.carga=false;console.warn("Sin 3D en el alta:",e.message);aleFuera()})}
 function aleFin(){clearTimeout(ALE.h);if(ALE.a){ALE.a.fin();ALE.a=null}const h=$("#onb .alesc");h&&h.classList.remove("on")}
 function aleFuera(){aleFin();const h=$("#onb .alesc");h&&h.remove();$('#onb [data-ob="0"]').classList.remove("v3d")}

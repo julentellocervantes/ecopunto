@@ -4,13 +4,13 @@
    y baja la resolución ella sola si el aparato no llega. Sin tarjeta gráfica no se monta nada y queda la página de siempre. */
 
 /* ---------- La vitrina: un lienzo que se prepara antes de llegar, dibuja solo si se ve y se adapta al aparato ---------- */
-function vitrina3(host,monta,antes="600px"){if(!host||!gl3())return null;
+function vitrina3(host,monta,antes="600px",mas=[]){if(!host||!gl3())return null;
  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches,tac=matchMedia("(pointer:coarse)").matches;
  let E=null,R=null,raf=0,ve=false,ini=false,ult=0,t=0,W=0,H=0,ritmo=null;
  const talla=()=>{if(!E)return;W=host.clientWidth;H=host.clientHeight;if(!W||!H)return;R.setSize(W,H,false);E.talla(W,H);dale()};
  const pinta=ya=>{raf=0;const ms=ya-ult,dt=cl3(ms/1000,0,.05);ult=ya;t+=dt;E.dibuja(RM?99:t,RM?0:dt,RM);R.render(E.S,E.cam);if(ritmo&&ms>0)ritmo(ms);if(ve&&!document.hidden&&!RM)raf=requestAnimationFrame(pinta)};
  function dale(){if(!raf&&E&&ve){ult=performance.now();raf=requestAnimationFrame(pinta)}}
- const empieza=()=>{if(ini)return;ini=true;listo3().then(L=>{
+ const empieza=()=>{if(ini)return;ini=true;Promise.all([listo3(),trae3(...mas)]).then(([L])=>{
    R=new L.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});R.setPixelRatio(Math.min(devicePixelRatio||1,tac?1.75:2));
    R.outputColorSpace=L.SRGBColorSpace;R.toneMapping=L.NeutralToneMapping;R.shadowMap.enabled=true;R.setClearColor(0,0);
    E=monta(P3(L),L,{host,RM,dale});host.appendChild(R.domElement);talla();ritmo=ritmo3(R,talla);
@@ -57,7 +57,7 @@ function luz3(L,S,w,h,d,tam=2048){S.add(new L.HemisphereLight(0xffffff,0xb9b09a,
 (function(){const caja=document.getElementById("calcula"),host=caja&&caja.querySelector(".v3");if(!host||!gl3())return;
  const P=document.getElementById("cp"),Sd=document.getElementById("cs"),num=(x,m)=>Math.min(m,Math.max(1,Math.round(+x.value||1)));
  caja.classList.add("tres");host.addEventListener("sin3d",()=>caja.classList.remove("tres"));
- const COL=["#1F5FAF","#2B8150","#7B4A26","#C23A2C","#5E6366","#F2C21F"],PASO=3.1,MAX=14;
+ const COL=["#1F5FAF","#2B8150","#7B4A26","#C23A2C","#5E6366","#F2C21F"],CUB=["papel","vidrio","organico","pilas","resto","envases"],PASO=3.1,MAX=14;
  vitrina3(host,(K,L,{RM,dale})=>{const S=new L.Scene(),cam=new L.PerspectiveCamera(20,1,1,400),luz=luz3(L,S,20,12,90),AZ=17*Math.PI/180,EL=13*Math.PI/180;
   const suelo=new L.Mesh(new L.PlaneGeometry(300,60),new L.ShadowMaterial({opacity:.2,depthWrite:false}));suelo.rotation.x=-Math.PI/2;suelo.receiveShadow=true;S.add(suelo);
   /* la calle, larga para que siga por los dos lados, y un árbol en cada hueco */
@@ -72,7 +72,7 @@ function luz3(L,S,w,h,d,tam=2048){S.add(new L.HemisphereLight(0xffffff,0xb9b09a,
    m.caja(.36,.5,.04,K.VIDRIO,0,0,d/2,{borde:false});m.caja(.62,.07,.34,c,0,.54,d/2+.17,{t:.03});
    if(v===0)m.caja(.5,.24,.4,"#C9CFC7",-.4,H+.15,-.2);if(v===1)m.cil(.26,.34,"#C9CFC7",.3,H+.15,-.15,{n:14});if(v===2)m.caja(w*.7,.34,.08,c,0,H+.15,d/2-.1);if(v===3){m.caja(.05,.62,.05,K.TINTA,.45,H+.15,-.2,{borde:false});m.caja(.32,.05,.05,K.TINTA,.45,H+.5,-.2,{borde:false})}
    moldes.set(id,m);return m.malla()};
-  const E=Array.from({length:MAX},(_,i)=>{const g=new L.Group(),cu=K.contenedor(COL[i%6]);g.position.set(0,0,-.75);cu.scale.setScalar(.52);cu.position.set(.62,0,1.15);g.add(cu);S.add(g);return{g,cu,i,k:0,n:0,m:null,x:0,bote:0,ab:0}});
+  const E=Array.from({length:MAX},(_,i)=>{const g=new L.Group(),cu=contenedor3(L,CUB[i%6],COL[i%6]);cu.nivel(.7);g.position.set(0,0,-.75);cu.scale.setScalar(.52);cu.position.set(.62,0,1.15);g.add(cu);S.add(g);return{g,cu,i,k:0,n:0,m:null,x:0,bote:0,ab:0}});
   const ca=K.camion();ca.scale.setScalar(.4);S.add(ca);
   let W=1,H=1,N=0,alto=1,ax=0,vW=9,vH=4,tw=9,th=4,x=-9,ya=false;
   const mide=()=>{const s=num(Sd,500),p=num(P,1e5),n=Math.min(MAX,s),por=p/s,pis=Math.min(8,Math.max(1,Math.round(1.1+Math.log2(Math.max(1,por/6)))));
@@ -91,4 +91,4 @@ function luz3(L,S,w,h,d,tam=2048){S.add(new L.HemisphereLight(0xffffff,0xb9b09a,
      e.x+=(e.tx-e.x)*f;const s=e.vivo?back3(e.k,1.9):e.k;e.bote=Math.max(0,e.bote-dt*2.6);const b=Math.sin(e.bote*Math.PI)*.12*e.bote;
      e.g.position.x=e.x;if(e.m)e.m.scale.set(Math.max(.001,Math.min(1,s*1.1)+b*.6),Math.max(.001,s-b),Math.max(.001,Math.min(1,s*1.1)+b*.6));e.cu.scale.setScalar(Math.max(.001,.52*s));
      /* al pasar el camión, el contenedor de cada sede abre la tapa */
-     const ce=Math.abs(x-.9-e.x)<1.1;e.ab+=((ce?1:0)-e.ab)*(q?1:1-Math.exp(-dt*9));e.cu.abre(e.ab*.8);e.cu.position.y=e.ab*.1})}}},"500px")})();
+     const ce=Math.abs(x-.9-e.x)<1.1;e.ab+=((ce?1:0)-e.ab)*(q?1:1-Math.exp(-dt*9));e.cu.abre(e.ab*.8);e.cu.position.y=e.ab*.1})}}},"500px",["objetos3d","contenedores3d"])})();
