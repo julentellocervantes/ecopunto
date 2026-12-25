@@ -13,7 +13,8 @@
      rects()         dónde queda cada contenedor en píxeles, para poner encima botones o etiquetas
      dale(ms)        sigue moviéndose ese rato (luego se para y no gasta batería)
      talla(), fin()
-   conts: [{k:tipo,c:color,v:nivel,ab:tapa,p:peligroso}] · modo: "frente" (delante del edificio) o "lado" (a continuación)
+   conts: [{k:tipo,c:color,v:nivel,ab:tapa,p:peligroso}] · modo: "frente" (delante del edificio), "lado" (a continuación)
+   o "solo" (un contenedor, sin calle ni edificio)
    ex: en «frente», dónde cae el centro del edificio, de 0 a 1 · margen: en «lado», píxeles libres a la izquierda, para un texto
    pie: píxeles de acera libres debajo de los contenedores, para sus etiquetas · quieto: sin animaciones, una sola imagen */
 function acera3d(L,host,o={}){
@@ -44,7 +45,7 @@ function acera3d(L,host,o={}){
   m.caja(LG,.14,5.4,A,0,-.14,ZC+2.05,{raya:false});for(let i=-LG/2;i<LG/2;i+=1.15)m.caja(.025,.004,5.4,"#C3C9BF",i,0,ZC+2.05,{borde:false,raya:false});
   m.caja(LG,.06,1.3,"#4B5358",0,-.16,-1.3,{raya:false,borde:false});for(let i=-LG/2;i<LG/2;i+=1.6)m.caja(.8,.006,.07,"#F4F6F2",i,-.1,-1.3,{borde:false,raya:false});
   m.caja(LG,.1,2.5,A,0,-.14,-3.2,{raya:false});return m.malla({sombra:false})};
- mundo.add(calle());
+ const solo=o.modo==="solo";if(solo){const m=new L.Mesh(new L.PlaneGeometry(9,9),new L.ShadowMaterial({opacity:.16,depthWrite:false}));m.rotation.x=-Math.PI/2;m.receiveShadow=true;mundo.add(m)}else mundo.add(calle());
  /* árboles, farola y, si se pide, la silueta de la ciudad */
  const arbol=(x,z,s,c="#3A9A63")=>{const g=new L.Group(),co=new L.Group(),m=new Molde(.04);m.cil(.09,.9,"#7B4A26",0,0,0,{n:9,raya:false});m.caja(.62,.1,.62,"#C9CFC7",0,-.04,0,{raya:false});g.add(m.malla(),co);
   [[0,.36,0,.5],[-.26,.06,.12,.35],[.28,.12,-.06,.36]].forEach(([a,y,q,r],i)=>{const e=K.bola(r,i?c:"#2B8150",.045,14,9);e.position.set(a,y,q);co.add(e)});co.position.y=1.05;g.position.set(x,-.04,z);g.scale.setScalar(s);g.copa=co;return g};
@@ -79,14 +80,14 @@ function acera3d(L,host,o={}){
  /* ---------- Encuadre: todo cabe, y el suelo queda en el borde de abajo ---------- */
  let W=1,H=1,U=50,Hv=4,cy=1.5,paso=1.14,CX=0,CZ=1,Wv=8;
  function talla(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;W=w;H=h;R.setSize(W,H,false);cv.style.width=W+"px";cv.style.height=H+"px";reparte(false);sucio=true;pide()}
- function reparte(anima=true){const n=Math.max(1,C.length),lado=o.modo==="lado",pie=o.pie||0,alto=3.5*CE*.93+3*SE*.93+.62*SE+.12,an=lado?3.3*ES+.25+n*1.1:Math.max(n*1.1+.3,3.6);
+ function reparte(anima=true){const n=Math.max(1,C.length),lado=o.modo==="lado",pie=o.pie||0,alto=solo?1.74*CE+.62*SE+.1:3.5*CE*.93+3*SE*.93+.62*SE+.12,an=solo?1.36:lado?3.3*ES+.25+n*1.1:Math.max(n*1.1+.3,3.6);
   U=Math.min((W-(lado?o.margen||0:0))/an,(H-pie)/alto);Wv=W/U;Hv=H/U;const ma=lado?(o.margen||0)/U:0;paso=lado?Math.min(1.3,(Wv-ma-3.3*ES-.35)/n):Math.min(1.5,(Wv-.3)/n);
   /* el borde de abajo del lienzo queda justo delante de los contenedores (o de sus etiquetas) */
   cy=(Hv/2-pie/U)/CE-.62*SE/CE;const x0=lado?-Wv/2+ma+3.35*ES+.2+paso/2:-(n-1)/2*paso;
   C.forEach((e,i)=>{const x=x0+i*paso;if(!anima||quieto||e.nace){e.x=x;e.g.position.x=x;e.nace=false}else if(Math.abs(e.x-x)>.01){const a=e.x;e.x=x;va(.5,u=>{e.g.position.x=mix3(a,x,ss3(0,1,u))})}e.g.position.z=ZC});
   /* a lo lejos se ve más ancho: el edificio se corrige para que caiga donde se pide */
   const lej=1-ZE/(Hv/2/Math.tan(FOV*Math.PI/360));E.position.x=lado?(-Wv/2+ma+1.72*ES)*lej*.97:((o.ex??.5)-.5)*Wv*lej;
-  const L0=Wv/2+3;Object.assign(sol.shadow.camera,{left:-L0,right:L0,top:5.5,bottom:-3.5,near:.5,far:60});sol.shadow.camera.updateProjectionMatrix();jardin(lado,x0,ma)}
+  const L0=Wv/2+3;Object.assign(sol.shadow.camera,{left:-L0,right:L0,top:5.5,bottom:-3.5,near:.5,far:60});sol.shadow.camera.updateProjectionMatrix();if(!solo)jardin(lado,x0,ma)}
  let jar="";function jardin(lado,x0,ma){const cl=[lado,Wv.toFixed(1),E.position.x.toFixed(1),o.libre||"",ES.toFixed(2)].join();if(cl===jar)return;jar=cl;while(verde.children.length)verde.remove(verde.children[0]);
   const bx=E.position.x,b=Wv/2*1.24,P=[];if(o.libre!=="izq")for(let x=bx-2.45*ES;x>-b+ma*1.2;x-=2.1)P.push(x);if(o.libre!=="der")for(let x=bx+2.45*ES;x<b;x+=2.1)P.push(x);
   verde.arb=P.map((x,i)=>{const a=arbol(x+(i*7%3-1)*.18,-3.0-(i%2)*.55,.86+(i*5%3)*.13,i%2?"#4DA56F":"#3A9A63");verde.add(a);return a});
@@ -130,7 +131,7 @@ function acera3d(L,host,o={}){
  function fin(){muerta=true;cancelAnimationFrame(raf);io&&io.disconnect();ro&&ro.disconnect();document.removeEventListener("visibilitychange",vuelve);suelta(S);R.dispose();cv.remove()}
  const ro="ResizeObserver" in window?new ResizeObserver(()=>{if(muerta||(host.clientWidth===W&&host.clientHeight===H))return;talla();pinta();o.cambia&&o.cambia(rects())}):null;ro&&ro.observe(host);
  cv.addEventListener("webglcontextlost",e=>{e.preventDefault();muerta=true;o.pierde&&o.pierde()});
- {const d=o.conts||[];o.conts=null;W=host.clientWidth||1;H=host.clientHeight||1;R.setSize(W,H,false);cv.style.width=W+"px";cv.style.height=H+"px";edificio(o);contenedores(d);reparte(false);luces();pinta();o.cambia&&o.cambia(rects());if(!quieto)dale(o.vivo||16000)}
+ {const d=o.conts||[];o.conts=null;W=host.clientWidth||1;H=host.clientHeight||1;R.setSize(W,H,false);cv.style.width=W+"px";cv.style.height=H+"px";if(!solo)edificio(o);contenedores(d,{entra:o.entra!==false});reparte(false);luces();pinta();o.cambia&&o.cambia(rects());if(!quieto)dale(o.vivo||16000)}
  return{pon,cae,camion,toca,hora,mira,rects,dale,talla,fin,get conts(){return C.map(e=>({k:e.k,v:e.v,ab:e.ab}))},get vivo(){return!!raf},
   /* para dibujos fijos y pruebas: avanza s segundos sin esperar */
   avanza(s,dt=1/30){for(let q=0;q<s;q+=dt){t+=dt;for(const p of [...PASOS]){const u=(t-p.t0)/p.d;if(u<0)continue;p.fn(Math.min(1,u));if(u>=1){PASOS.delete(p);p.fin&&p.fin()}}}pinta()},cv}}

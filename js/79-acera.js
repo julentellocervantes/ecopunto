@@ -85,3 +85,14 @@ if(acePuede()){$("#obn").addEventListener("input",()=>aceAlta());
  const l0=obLogo;obLogo=function(){const r=l0.apply(this,arguments);try{aceAlta(true)}catch(e){}return r};
  const g0=obGo;obGo=function(i){const r=g0.apply(this,arguments);try{if(i)aleFin();else aceAlta(true)}catch(e){}return r};
  new MutationObserver(()=>{if($("#onb").hidden)aleFin()}).observe($("#onb"),{attributes:true,attributeFilter:["hidden"]})}
+
+/* ---------- El registro rápido: el contenedor que se ha tocado o escaneado, y se llena según lo que se marca ---------- */
+const QL3={a:null,k:"",n:0};
+const qlConts=()=>[{k:QB.t,c:T[QB.t].c,p:!!(LERD[QB.t]&&LERD[QB.t].p),v:QK?.6:QF,ab:QK||QF?1:0}];
+function qlPon(){const c=$("#qhd");let h=c.querySelector(".ql3");if(!QB||!O3.has("c-"+QB.t)){h&&h.remove();return c.classList.remove("con3")}
+ if(!h){c.insertAdjacentHTML("beforeend",'<div class="ql3" aria-hidden="true"></div>');h=c.lastElementChild}c.classList.add("con3");qlFin();h.innerHTML=`<i class="o3 o3-c-${QB.t}"></i>`;
+ if(!acePuede())return;const n=++QL3.n;aceTrae().then(L=>{if(n!==QL3.n||!QB||$("#ql").hidden||!h.clientWidth)return;QL3.a=acera3d(L,h,{modo:"solo",pie:9,conts:qlConts(),entra:false,ocio:false,hora:11,quieto:aceQuieta(),vivo:900,pierde:()=>qlFin()});h.classList.add("on");QL3.a.toca(QB.t)}).catch(()=>{})}
+function qlFin(){QL3.n++;if(QL3.a){QL3.a.fin();QL3.a=null}const h=$("#qhd .ql3");h&&h.classList.remove("on")}
+{const o0=openQL;openQL=function(){const r=o0.apply(this,arguments);if(QB&&!$("#ql").hidden)qlPon();return r};
+ const c0=qcalc;qcalc=function(){const r=c0.apply(this,arguments);if(QL3.a&&QB)QL3.a.pon({conts:qlConts()});return r};
+ new MutationObserver(()=>{if($("#ql").hidden)qlFin()}).observe($("#ql"),{attributes:true,attributeFilter:["hidden"]})}
