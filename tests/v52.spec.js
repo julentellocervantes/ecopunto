@@ -65,8 +65,8 @@ test("sin tarjeta gráfica la web no deja huecos: vídeos en el recorrido y la p
   await expect(page.locator(".sects")).not.toHaveClass(/\btres\b/);
   await expect(page.locator(".calc > .v3")).toBeHidden();
   await page.goto("/web/hoteles.html");
-  await expect(page.locator(".szon-h h2")).toBeVisible();
-  await expect(page.locator(".szon-h .v3")).toBeHidden();
+  await expect(page.locator(".sdia h2")).toBeVisible(); await expect(page.locator(".sdia li").first()).toBeVisible();
+  await expect(page.locator(".sdia .sd3")).toBeHidden();
 });
 
 test("cada contenedor se abre con la maqueta de su negocio, y tocar la maqueta lleva a su página", async ({ page }) => {
@@ -139,11 +139,11 @@ test("la calculadora se maneja con más y menos y dibuja un edificio por sede", 
 });
 
 for (const s of ["hoteles", "restaurantes", "comercios", "oficinas", "industria", "consultoras"]) {
-  test(`la página de ${s} lleva la maqueta de ese negocio`, async ({ page }) => {
+  test(`la página de ${s} lleva ese negocio en 3D, en «Un día cualquiera»`, async ({ page }) => {
     await page.setViewportSize(MOVIL); await page.emulateMedia({ reducedMotion: "reduce" }); await con3d(page);
     const err = vigilar(page);
-    await page.goto(`/web/${s}.html`); await aLaZona(page, ".szon-h", -120);
-    const v = page.locator(".szon-h .v3.on"); await expect(v).toBeVisible({ timeout: 30000 });
+    await page.goto(`/web/${s}.html`); await aLaZona(page, ".sdia", -90);
+    const v = page.locator(".sdia .sd3.on"); await expect(v).toBeVisible({ timeout: 30000 });
     await expect.poll(async () => colores(page, await v.boundingBox()), { timeout: 15000 }).toBeGreaterThan(12);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     await sinErrores(err);
