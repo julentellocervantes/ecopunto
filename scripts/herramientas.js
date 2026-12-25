@@ -139,7 +139,9 @@ function pagina(s, { cab, pie, URL_WEB, V }) {
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="web.css">
-<link rel="stylesheet" href="../css/marca.css">${s.f === ETQ.f ? "\n<style>@page{size:A4;margin:8mm 10mm}</style>" : ""}
+<link rel="stylesheet" href="../css/marca.css">
+<link rel="stylesheet" href="../css/objetos3d.css">
+<link rel="stylesheet" href="relieve.css">${s.f === ETQ.f ? "\n<style>@page{size:A4;margin:8mm 10mm}</style>" : ""}
 </head>
 <body class="sector herr" style="--c:${s.c};--t:${s.t}">
 <!-- Generada con «node scripts/sectores.js». No la edites a mano. -->
@@ -158,7 +160,7 @@ ${cab.replace('href="../index.html?alta=1"', `href="${app}"`)}
 ${junto(s.cuerpo())}
 
 <section class="faq" id="preguntas" aria-labelledby="h-faq">
- <h2 id="h-faq">Lo que suelen preguntarnos</h2>
+ <div class="faq-h"><h2 id="h-faq">Lo que suelen preguntarnos</h2><i class="gi" data-g="bocadillo" aria-hidden="true"></i></div>
  <div class="faq-list">
 ${junto(s.faq.map(([q, a]) => `  <details><summary>${q}</summary><p>${a}</p></details>`).join("\n"))}
  </div>
@@ -168,12 +170,14 @@ ${junto(s.faq.map(([q, a]) => `  <details><summary>${q}</summary><p>${a}</p></de
  <h2 id="h-fin">${s.fin[0]}</h2>
  <p>${s.fin[1]}</p>
  <div class="btns"><a class="btn pri" href="${app}" data-app>Pedir el piloto gratis</a>${s.fin[2]}</div>
+ <i class="gi" data-g="${s.f === ETQ.f ? "calendario" : "portatil"}" aria-hidden="true"></i>
 </section>
 </main>
 
 ${pie}
 ${s.f === ETQ.f ? '<div id="printv" class="rps"></div>\n' : ""}<script src="../js/00-errores.js"></script>
 <script src="web.js"></script>
+<script src="giro.js"></script>
 ${s.js.split(",").map(f => `<script src="../js/${f}"></script>`).join("\n")}
 <script src="herramientas.js"></script>
 </body>
