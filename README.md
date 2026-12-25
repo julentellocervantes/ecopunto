@@ -88,7 +88,7 @@ Cada fallo tiene su prueba en `tests/v56-errores.spec.js`.
 
 ## v54.3 · Los dibujos, en 3D
 
-- `node scripts/imagen3d.js [cuáles…]` dibuja con las piezas de la web (`web/piezas3d.js`) las escenas de `scripts/imagen3d/escenas.js` y las guarda en `icons/correo-*.png` (correos) e `icons/3d/*.jpg` (documentos y cartel). Un correo o un PDF no pueden llevar 3D de verdad: llevan la foto.
+- `node scripts/imagen3d.js [cuáles…]` dibuja con las piezas de la web (`js/piezas3d.js`) las escenas de `scripts/imagen3d/escenas.js` y las guarda en `icons/correo-*.png` (correos) e `icons/3d/*.jpg` (documentos y cartel). Un correo o un PDF no pueden llevar 3D de verdad: llevan la foto.
 - Se cargan con el generador de PDF (`ilu3`, js/76). Si no llegan, el documento y el cartel salen con los dibujos planos. La proporción y la altura del suelo (`ILU3_R`, `ILU3_S`) tienen que ser las mismas que en las escenas.
 
 ## v54.2 · Seguridad
@@ -157,7 +157,7 @@ La web de presentación (`web/`) cuenta con maquetas lo que antes contaba con di
 - **Sin tarjeta gráfica** no se carga nada de esto y queda la página de siempre, con los vídeos. Con «reducir movimiento», las maquetas se ven quietas. Una escena se prepara cuando falta poco para verla, solo dibuja mientras se ve y baja la resolución ella sola si el aparato no llega.
 - **App**: al leer la foto de un albarán, los campos que rellena la app vuelven a verse en verde para revisarlos.
 
-Las piezas (contenedor, camión, carpeta, hojas, móvil) están en `web/piezas3d.js`. Las máquinas sin tarjeta gráfica apagan el 3D; para probarlo ahí, `con3d` en `tests/ayuda.js`. Pruebas en `tests/v52.spec.js`. Todo lleva la versión 52.0.0.
+Las piezas (contenedor, camión, carpeta, hojas, móvil) están en `js/piezas3d.js`. Las máquinas sin tarjeta gráfica apagan el 3D; para probarlo ahí, `con3d` en `tests/ayuda.js`. Pruebas en `tests/v52.spec.js`. Todo lleva la versión 52.0.0.
 
 ## v51 · Más clara y más vuestra, para empresas y comercios
 

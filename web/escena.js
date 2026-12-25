@@ -2,7 +2,7 @@
    Un edificio de maqueta que se monta al cargar y, al bajar, cuenta el camino del contenedor a la carpeta:
    0 portada · 1 se anota al vaciar (el móvil lee el QR) · 2 se ve en el mapa · 3 se lo lleva el gestor (el camión y su
    albarán) · 4 se mide solo (los kilos, en fardos) · 5 y se demuestra (las hojas entran en la carpeta).
-   Las piezas salen de piezas3d.js; MAP, T y zoneHue, de maqueta.js. Sin WebGL (o con WebGL por software) se queda
+   Las piezas salen de js/piezas3d.js; MAP, T y zoneHue, de maqueta.js. Sin WebGL (o con WebGL por software) se queda
    la imagen y cada paso enseña su vídeo. */
 (function(){
 const sec=document.getElementById("recorrido");if(!sec||!sec.classList.contains("x3"))return;

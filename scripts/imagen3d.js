@@ -1,10 +1,10 @@
 /* Los dibujos en 3D de los correos, los documentos y el cartel del QR: node scripts/imagen3d.js [cuáles…]
-   Usa las mismas piezas que la web (web/piezas3d.js) y las guarda ya dibujadas, porque ni un correo ni un PDF pueden llevar 3D de verdad.
+   Usa las mismas piezas que la web (js/piezas3d.js) y las guarda ya dibujadas, porque ni un correo ni un PDF pueden llevar 3D de verdad.
    Escribe icons/correo-*.png e icons/3d/*.jpg. Las escenas están en scripts/imagen3d/escenas.js. */
 const fs = require("fs"), path = require("path"), http = require("http"), { execFileSync } = require("child_process");
 const RAIZ = path.join(__dirname, ".."), TIPO = { ".js": "text/javascript", ".woff2": "font/woff2" };
 const HTML = `<!DOCTYPE html><meta charset="utf-8"><style>@font-face{font-family:Stencil;src:url(/fonts/bigshoulders-stencil.woff2);font-weight:100 900}@font-face{font-family:Atkinson;src:url(/fonts/atkinson-next.woff2);font-weight:200 800}</style>
-<script>const M3={};function m3Lib(){return import("/vendor/three-ep.min.js")}</script><script src="/web/piezas3d.js"></script><script src="/scripts/imagen3d/escenas.js"></script>`;
+<script>const M3={};function m3Lib(){return import("/vendor/three-ep.min.js")}</script><script src="/js/piezas3d.js"></script><script src="/js/objetos3d.js"></script><script src="/scripts/imagen3d/escenas.js"></script>`;
 (async () => {
   const srv = http.createServer((q, r) => {
     if (q.url === "/") { r.setHeader("content-type", "text/html"); return r.end(HTML); }

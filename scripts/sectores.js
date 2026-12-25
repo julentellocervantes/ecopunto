@@ -270,7 +270,8 @@ ${pie}
 <script src="../js/vida3d.js"></script>
 <script src="giro.js"></script>
 <script src="../js/25a-maqueta3d.js"></script>
-<script src="piezas3d.js"></script>
+<script src="../js/piezas3d.js"></script>
+<script src="../js/negocios3d.js"></script>
 <script src="vitrinas.js"></script>
 </body>
 </html>

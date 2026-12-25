@@ -1,6 +1,6 @@
 /* Los objetos en 3D de la app y de la web: node scripts/objetos3d.js [objetos] [menu] [cab] [giro] [vida[:nombres]]
-   Se modelan con las piezas de la web (web/piezas3d.js) y se guardan ya dibujados, con fondo transparente: se ven igual en
-   cualquier móvil, sin tarjeta gráfica y sin conexión. Los modelos están en scripts/imagen3d/objetos.js. Escribe:
+   Se modelan con las piezas de la web (js/piezas3d.js) y se guardan ya dibujados, con fondo transparente: se ven igual en
+   cualquier móvil, sin tarjeta gráfica y sin conexión. Los modelos están en js/objetos3d.js. Escribe:
    icons/3d/objetos.webp   una lámina con todos los residuos, aparatos y contenedores llenos   → css/objetos3d.css y js/01a-objetos3d.js
    icons/3d/menu.webp      los contenedores del menú, abriéndose
    icons/3d/cab-*.webp     la escena de cada sección
@@ -12,7 +12,7 @@ const RAIZ = path.join(__dirname, ".."), TIPO = { ".js": "text/javascript", ".wo
 /* icons/3d/vida: el lado de cada dibujo y cuántas veces es mayor que la casilla del objeto quieto */
 const LADO = 192, HUECO = 1.7;
 const HTML = `<!DOCTYPE html><meta charset="utf-8"><style>@font-face{font-family:Stencil;src:url(/fonts/bigshoulders-stencil.woff2);font-weight:100 900}@font-face{font-family:Atkinson;src:url(/fonts/atkinson-next.woff2);font-weight:200 800}</style>
-<script>const M3={};function m3Lib(){return import("/vendor/three-ep.min.js")}</script><script src="/web/piezas3d.js"></script><script src="/scripts/imagen3d/escenas.js"></script><script src="/scripts/imagen3d/objetos.js"></script><script src="/scripts/imagen3d/vida.js"></script>`;
+<script>const M3={};function m3Lib(){return import("/vendor/three-ep.min.js")}</script><script src="/js/piezas3d.js"></script><script src="/js/objetos3d.js"></script><script src="/scripts/imagen3d/escenas.js"></script><script src="/scripts/imagen3d/objetos.js"></script><script src="/scripts/imagen3d/vida.js"></script>`;
 /* tipo → [color, icono], leído de la app para que nunca se separen */
 function tipos() {
   const em = Object.fromEntries([...fs.readFileSync(path.join(RAIZ, "js/02-iconos.js"), "utf8").match(/const EM=\{(.*?)\}/)[1].matchAll(/"([^"]+)":"([^"]+)"/g)].map(m => [m[1], m[2]]));

@@ -1,8 +1,14 @@
-/* EcoPunto · web: las piezas de las maquetas en 3D.
-   P3(L) devuelve lo que comparten la portada (escena.js) y las vitrinas (vitrinas.js). Todo se modela aquí con
+/* EcoPunto · las piezas de las maquetas en 3D, para la web y para la app.
+   P3(L) devuelve lo que comparten la portada (web/escena.js), las vitrinas (web/vitrinas.js), los contenedores
+   (contenedores3d.js), los negocios (negocios3d.js) y la acera (acera3d.js). Todo se modela aquí con
    prismas: un Molde junta muchas piezas en una sola malla con el color en cada vértice, así que una maqueta entera
    se pinta de una vez y va suave también en un móvil. El contorno grueso en tinta es el mismo de las tarjetas.
    L es el three.js recortado de la app (vendor/three-ep.min.js). No hace falta ninguna imagen ni modelo externo. */
+
+/* Lo demás del 3D (objetos, contenedores, negocios, acera) se pide cuando hace falta: trae3("objetos3d","acera3d"). Llegan a la vez y se
+   ejecutan en orden, con la misma versión que este archivo */
+const trae3=(()=>{const M={},yo=(document.currentScript&&document.currentScript.src)||new URL("js/piezas3d.js",document.baseURI).href;
+ return(...F)=>Promise.all(F.map(f=>M[f]||(M[f]=new Promise((ok,no)=>{const s=document.createElement("script");s.async=false;s.src=yo.replace("piezas3d.js",f+".js");s.onload=()=>ok();s.onerror=()=>{delete M[f];s.remove();no(new Error("No se pudo cargar "+f))};document.head.appendChild(s)}))))})();
 
 /* ¿Hay tarjeta gráfica de verdad? Con WebGL por software la maqueta iría a trompicones: mejor sin ella */
 const gl3=(()=>{let r=null;return()=>{if(r!==null)return r;try{const c=document.createElement("canvas"),g=c.getContext("webgl2");r=!!g;
@@ -74,6 +80,13 @@ function piezas(L){
    const M=new L.Mesh(geo(this.p,this.q,this.n,this.c),MT.cuerpo);M.castShadow=sombra;M.receiveShadow=recibe;G.add(M);G.cuerpo=M;
    if(this.l.length)G.add(new L.LineSegments(geo(this.l),MT.raya));if(this.h.length)G.add(new L.Mesh(geo(this.h,this.hq),MT.borde));return G}
  }
+ /* Bolas y aros con su contorno */
+ const mat=c=>new L.MeshLambertMaterial({color:c,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),tinta=()=>MT.borde,junta=(...o)=>{const g=new L.Group();g.add(...o);return g};
+ const som=o=>{o.traverse(q=>{if(q.isMesh&&!q.material.isMeshBasicMaterial){q.castShadow=q.receiveShadow=true}});return o};
+ const bola=(r,c,t=.03,N=18,M=12)=>{const g=(r,a=N,b=M)=>{const p=[],q=[];for(let j=0;j<=b;j++)for(let i=0;i<=a;i++){const u=i/a*Math.PI*2,v=j/b*Math.PI;p.push(r*Math.sin(v)*Math.cos(u),r*Math.cos(v),r*Math.sin(v)*Math.sin(u))}
+   for(let j=0;j<b;j++)for(let i=0;i<a;i++){const k=j*(a+1)+i;q.push(k,k+1,k+a+1,k+1,k+a+2,k+a+1)}const e=new Geo();e.setAttribute("position",new Att(p,3));e.setAttribute("normal",new Att(p.map(v=>v/r),3));e.setIndex(q);return e};
+  return som(junta(new L.Mesh(g(r),mat(c)),new L.Mesh(g(r+t),tinta())))};
+ const aro=(r,g,c,esq=.055,arco=Math.PI*2)=>junta(new L.Mesh(new L.TorusGeometry(r,g,14,36,arco),new L.MeshLambertMaterial({color:c})),new L.Mesh(new L.TorusGeometry(r,g+esq,14,36,arco),tinta()));
  /* Dibujo en un lienzo para una pegatina, un rótulo o una pantalla */
  const lienzo=(w,h,fn)=>{const c=document.createElement("canvas");c.width=w;c.height=h;fn(c.getContext("2d"),w,h);const t=new L.CanvasTexture(c);t.colorSpace=L.SRGBColorSpace;t.anisotropy=4;return t};
  const lamina=(w,h,mapa,o={})=>new L.Mesh(new L.PlaneGeometry(w,h),new L.MeshBasicMaterial(Object.assign({map:mapa,toneMapped:false},o)));
@@ -82,6 +95,8 @@ function piezas(L){
   const fin=(a,b)=>{x.fillStyle=tinta;x.fillRect(o+a*u,o+b*u,7*u,7*u);x.fillStyle=papel;x.fillRect(o+(a+1)*u,o+(b+1)*u,5*u,5*u);x.fillStyle=tinta;x.fillRect(o+(a+2)*u,o+(b+2)*u,3*u,3*u)};
   for(let i=0;i<21;i++)for(let j=0;j<21;j++){if((i<8&&j<8)||(i>12&&j<8)||(i<8&&j>12))continue;if(r()<.5)x.fillRect(o+i*u,o+j*u,u,u)}fin(0,0);fin(14,0);fin(0,14)};
  let QR=null;const qrMat=()=>QR||(QR=new L.MeshBasicMaterial({map:lienzo(125,125,x=>qr(x,10,5)),toneMapped:false}));
+ /* la pegatina con el QR que lleva cada contenedor, de l de lado */
+ const pegatina=(l=.34)=>new L.Mesh(new L.PlaneGeometry(l,l),qrMat());
 
  /* Contenedor de ruedas con su QR. La tapa va aparte, con la bisagra detrás, para que se abra. Mide .84 de ancho y 1 de alto */
  const geoCont=new Map();
@@ -92,7 +107,7 @@ function piezas(L){
    b.caja(.86,.07,.84,osc(color,.72),0,0,.39,{r:.09,n:3});b.caja(.56,.05,.5,osc(color,.82),0,.07,.39,{r:.06,n:3,raya:false});b.caja(.3,.05,.07,TINTA,0,.0,.84,{borde:false});
    M=[a,b];geoCont.set(color,M)}
   const g=new L.Group(),tapa=new L.Group();g.add(M[0].malla(),tapa);tapa.position.set(0,.94,-.39);tapa.add(M[1].malla());
-  const q=new L.Mesh(new L.PlaneGeometry(.34,.34),qrMat());q.position.set(0,.5,.336);q.rotation.x=.07;g.add(q);g.tapa=tapa;
+  const q=pegatina();q.position.set(0,.5,.336);q.rotation.x=.07;g.add(q);g.tapa=tapa;
   /* 0 cerrada, 1 abierta del todo */
   g.abre=v=>{tapa.rotation.x=-1.85*v};return g}
 
@@ -159,5 +174,5 @@ function piezas(L){
   const ok=lienzo(352,744,(x,w,h)=>{fondo(x,w,h,"#2B8150");x.fillStyle="#fff";x.beginPath();x.arc(w/2,240,104,0,7);x.fill();x.strokeStyle="#2B8150";x.lineWidth=26;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(126,244);x.lineTo(164,284);x.lineTo(230,200);x.stroke();x.fillStyle="#fff";x.textAlign="center";x.font='900 108px Stencil,sans-serif';x.fillText("4,5 kg",w/2,490);x.fillStyle="#ffffffa0";[560,602].forEach((y,i)=>x.fillRect(w/2-[110,74][i],y,[220,148][i],20))});
   const p=lamina(.82,1.74,lee,{transparent:true});p.position.z=.006;g.add(p);let e=0;g.leido=v=>{const n=v?1:0;if(n===e)return;e=n;p.material.map=n?ok:lee};return g}
 
- return{L,Geo,Att,C,MT,Molde,rect,circ,osc,lienzo,lamina,qr,contenedor,camion,hoja,carpeta,movil,TINTA,BLANCO,HORMIGON,VIDRIO,KRAFT,KRAFT2}
+ return{L,Geo,Att,C,MT,Molde,rect,circ,osc,mat,tinta,som,bola,aro,lienzo,lamina,qr,pegatina,contenedor,camion,hoja,carpeta,movil,TINTA,BLANCO,HORMIGON,VIDRIO,KRAFT,KRAFT2}
 }})();
