@@ -25,7 +25,7 @@
    o "solo" (un contenedor, sin calle ni edificio)
    ex: en «frente», dónde cae el centro del edificio, de 0 a 1 · margen: en «lado», píxeles libres a la izquierda, para un texto
    nubes: pasan por el cielo · pie: píxeles de acera libres debajo de los contenedores, para sus etiquetas · quieto: sin animaciones, una sola imagen
-   caben: en «frente», cuántos se ven a la vez; si hay más, la cámara pasea por delante de todos */
+   caben: en «frente», cuántos se ven a la vez; si hay más, la cámara pasea por delante de todos · sinqr: sin las etiquetas QR hasta pega() */
 /* El color del cielo a cada hora, de 0 a 24, para pintarlo detrás del lienzo */
 const cielo3=h=>{const N=["#14203B","#33476F"],C=["#6F6C9E","#E9B3A2"],A=["#FAD3B4","#FFF1DE"],D=["#BFE0F2","#EAF4EE"],T=["#FFBE80","#FFE9CC"],P=[[0,N],[5.6,N],[6.5,C],[7.4,A],[8.8,D],[16.6,D],[17.6,A],[19,T],[20.1,C],[21.1,N],[24,N]],i=Math.max(1,P.findIndex(p=>p[0]>=h)),a=P[i-1],b=P[i],u=cl3((h-a[0])/(b[0]-a[0]||1));
  const m=(x,y)=>"rgb("+[1,3,5].map(j=>Math.round(mix3(parseInt(x.slice(j,j+2),16),parseInt(y.slice(j,j+2),16),u))).join()+")";return`linear-gradient(${m(a[1][0],b[1][0])},${m(a[1][1],b[1][1])} 78%)`};
@@ -84,7 +84,7 @@ function acera3d(L,host,o={}){
 
  /* ---------- Los contenedores ---------- */
  let C=[];
- const nuevo=(d,i)=>{const g=new L.Group(),c=contenedor3(L,d.k,d.c,{peligro:d.p});g.add(c);fila.add(g);const e={k:d.k,cc:d.c,g,c,v:0,ab:0,x:0,y0:0,s:1,gi:((i*37%7)-3)*.022};c.rotation.y=e.gi;return e};
+ const nuevo=(d,i)=>{const g=new L.Group(),c=contenedor3(L,d.k,d.c,{peligro:d.p});g.add(c);fila.add(g);const e={k:d.k,cc:d.c,g,c,v:0,ab:0,x:0,y0:0,s:1,gi:((i*37%7)-3)*.022};c.rotation.y=e.gi;if(o.sinqr)c.traverse(q=>{if(q.name==="qr")q.visible=false});return e};
  const fija=(e,v,a)=>{if(v!==undefined){e.v=v;e.c.nivel(v)}if(a!==undefined){e.ab=a;e.c.abre(a)}};
  const lleva=(e,v,a,d=.6,esp=0)=>{const v0=e.v,a0=e.ab;va(d,u=>{const s=ss3(0,1,u);fija(e,mix3(v0,v,s),mix3(a0,a,s))},{e:esp})};
  const pisa=(e,f=.16)=>va(.42,u=>{const k=Math.sin(u*Math.PI*2.2)*(1-u)*f;e.g.scale.set(e.s*(1+k*.6),e.s*(1-k),e.s*(1+k*.6))});
@@ -164,7 +164,7 @@ function acera3d(L,host,o={}){
    if(!e.pal){const m=new Molde(.035);m.caja(.94,1.9,.68,K.osc(e.cc,.78),0,-1.9,0);e.pal=m.malla();e.pal.position.set(e.x,a,ZC);fila.add(e.pal)}
    return pasa(V?.75:.4,u=>{e.y0=mix3(a,h,V?back3(u,1.3):ss3(0,1,u));e.g.position.y=e.pal.position.y=e.y0},V?i*.09:0).then(()=>{e.y0=h;if(!h&&e.pal){fila.remove(e.pal);e.pal=null}})}))}
  /* las etiquetas QR llegan de frente y se pegan, una a una */
- function pega(){const p=[];C.forEach((e,i)=>e.c.traverse(q=>{if(q.name!=="qr")return;if(!q.userData.c){q.geometry.computeBoundingBox();q.userData.c=q.geometry.boundingBox.getCenter(new L.Vector3())}const c=q.userData.c;
+ function pega(){o.sinqr=false;const p=[];C.forEach((e,i)=>e.c.traverse(q=>{if(q.name!=="qr")return;if(!q.userData.c){q.geometry.computeBoundingBox();q.userData.c=q.geometry.boundingBox.getCenter(new L.Vector3())}const c=q.userData.c;
    p.push(pasa(.5,u=>{const k=back3(u,1.6),f=1+(1-Math.min(1,u*1.2))*1.6;q.visible=u>0;q.scale.setScalar(Math.max(.001,Math.min(1,u*4)*f));q.position.set(c.x*(1-q.scale.x),c.y*(1-q.scale.x)+(1-k)*.5,c.z*(1-q.scale.x)+(1-k)*1.3)},i*.26).then(()=>{q.scale.setScalar(1);q.position.set(0,0,0);pisa(e,.12)}))}));return Promise.all(p)}
  /* como el primer día: el edificio vuelve a crecer y los contenedores vuelven a caer del cielo */
  function renace(){crece();C.forEach((e,i)=>va(.55,u=>{e.g.position.y=u<1?6*(1-u*u):0},{e:.35+i*.085,fin:()=>pisa(e,.2)}));C.forEach(e=>{e.g.position.y=quieto?0:6});return espera(1.4+C.length*.085)}
