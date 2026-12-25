@@ -49,15 +49,18 @@ function aceTags(R){const h=ACE.cab,b=h&&h.querySelector(".acb");if(!b)return;co
  R.forEach((r,i)=>{const x=b.children[i],d=D.get(r.k)||{kg:0},t=d.kg?fmt(d.kg)+" kg":"+",n=tipoC(r.k);Object.assign(x.style,{left:(r.x-r.w/2).toFixed(1)+"px",width:r.w.toFixed(1)+"px",top:Math.max(0,r.arriba-4).toFixed(1)+"px"});
   const e=x.firstChild;if(e.textContent!==t){e.textContent=t;e.classList.toggle("va",!d.kg)}const a=d.kg?`Anotar ${n}: hoy, ${fmt(d.kg)} kg`:`Anotar ${n}`;if(x.getAttribute("aria-label")!==a)x.setAttribute("aria-label",a)})}
 const aceVe=()=>{const h=ACE.cab;if(!h||document.hidden||curTab!==0)return false;const r=h.getBoundingClientRect(),m=$("#main").getBoundingClientRect();return r.height>0&&r.bottom>m.top+60&&r.top<m.bottom-40};
-/* Al día: lo que ha cambiado desde la última vez se cuenta con movimiento (cae dentro o viene el camión), si se está mirando */
+/* Lo que ha cambiado desde la última vez (v.kg y v.ent guardan cómo estaba) se cuenta con movimiento: cae dentro o viene el camión.
+   La usan Inicio y el modo pantalla (js/81-tele.js) */
+const aceDif=(D,v)=>({sube:v.kg?D.filter(d=>d.kg>(v.kg[d.k]||0)+.01).map(d=>d.k):[],nue:v.ent?GES.filter(g=>!v.ent.has(g.id)&&Date.now()-Date.parse(g.f)<3*DAY).map(g=>g.t).filter(k=>D.some(d=>d.k===k)):[]});
+function aceHaz(a,D,v,{sube,nue},mueve,mas){v.kg=Object.fromEntries(D.map(d=>[d.k,d.kg]));v.ent=new Set(GES.map(g=>g.id));
+ return aceLogo(CFG.logo).then(logo=>{if(v.a!==a)return;const an=new Map(a.conts.map(c=>[c.k,c]));
+  a.pon({neg:aceNeg(CFG.neg,CFG.sec),nombre:CFG.nombre,logo,...mas,conts:D.map(d=>{const q=an.get(d.k);return mueve&&q&&(sube.includes(d.k)||nue.includes(d.k))?{...d,v:q.v,ab:q.ab}:d})});
+  if(!mueve)return;const cae=sube.slice(0,4).reduce((p,k)=>p.then(()=>{const d=D.find(x=>x.k===k);return nue.includes(k)?a.cae(k):a.cae(k,{v:d.v,ab:d.ab})}),Promise.resolve());if(nue.length)cae.then(()=>a.camion([...new Set(nue)]))})}
+/* Al día, si se está mirando */
 function aceSync(todo){const h=ACE.cab;if(!h||!h.classList.contains("ace"))return;const ho=aceHora(),ci=aceCielo(ho);if(h.dataset.cielo!==ci)h.dataset.cielo=ci;h.classList.toggle("largo",($("#h0").textContent||"").length>30);
  const D=conSede(sdFija(),()=>aceDatos(aceCaben()));ACE.dat=D;const a=ACE.a;if(!a)return;
- const kg0=ACE.kg||{},ent0=ACE.ent||new Set(),sube=D.filter(d=>d.kg>(kg0[d.k]||0)+.01&&ACE.kg).map(d=>d.k),nue=ACE.ent?GES.filter(g=>!ent0.has(g.id)&&Date.now()-Date.parse(g.f)<3*DAY).map(g=>g.t).filter(k=>D.some(d=>d.k===k)):[];
- if((sube.length||nue.length)&&!todo&&!aceVe())return;/* se queda para cuando se vuelva a ver */
- ACE.kg=Object.fromEntries(D.map(d=>[d.k,d.kg]));ACE.ent=new Set(GES.map(g=>g.id));
- aceLogo(CFG.logo).then(logo=>{if(ACE.a!==a)return;const an=new Map(a.conts.map(c=>[c.k,c])),mueve=!todo&&!aceQuieta();
-  a.pon({neg:aceNeg(CFG.neg,CFG.sec),nombre:CFG.nombre,logo,...aceVista(),conts:D.map(d=>{const q=an.get(d.k);return mueve&&q&&(sube.includes(d.k)||nue.includes(d.k))?{...d,v:q.v,ab:q.ab}:d})});a.hora(ho);
-  if(!mueve)return;const cae=sube.slice(0,4).reduce((p,k)=>p.then(()=>{const d=D.find(x=>x.k===k);return nue.includes(k)?a.cae(k):a.cae(k,{v:d.v,ab:d.ab})}),Promise.resolve());if(nue.length)cae.then(()=>a.camion([...new Set(nue)]))})}
+ const q=aceDif(D,ACE);if((q.sube.length||q.nue.length)&&!todo&&!aceVe())return;/* se queda para cuando se vuelva a ver */
+ a.hora(ho);aceHaz(a,D,ACE,q,!todo&&!aceQuieta(),aceVista())}
 async function aceMonta(){const h=ACE.cab;if(!h||ACE.a)return;try{const L=await aceTrae();if(ACE.a||!h.isConnected)return;const l=h.querySelector(".acel");if(!l.clientWidth)return;/* Inicio no se ve: se monta al volver */
   aceSync(true);const logo=await aceLogo(CFG.logo);ACE.a=acera3d(L,l,{neg:aceNeg(CFG.neg,CFG.sec),nombre:CFG.nombre,logo,...aceVista(),conts:ACE.dat,hora:aceHora(),quieto:aceQuieta(),cambia:aceTags,pierde:aceFuera});
   l.classList.add("on");aceSync(true)}catch(e){console.warn("Sin 3D en Inicio:",e.message);aceFuera()}}

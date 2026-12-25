@@ -58,5 +58,5 @@ async function m3Snap(fi){const key=m3Sig()+"|"+fi;if(M3.snap[key])return M3.sna
  const put=()=>{const V=M3.tv;if(!V||!KIO)return;const vv=KIO.querySelector(".kmpv");if(!vv)return;const sv=vv.querySelector("svg");if(sv)sv.remove();if(V.r.domElement.parentElement!==vv){vv.appendChild(V.r.domElement);if(V.ro){V.ro.disconnect();V.ro.observe(vv)}V.host=vv;V.size()}
   if(V.sig!==m3Sig())V.build();if(V.fi!==fi)V.floor(fi);V.frame()};
  if(M3.tv&&!M3.tv.dead){put();return}
- m3Con().then(L3=>{if(!KIO||M3.tv)return;const vv=KIO.querySelector(".kmpv");if(!vv)return;M3.tv=m3View(L3,vv,{auto:true,dark:true});M3.tv.floor(fi,true);M3.tv.anim();put()}).catch(()=>{})}catch(e){}}}
+ m3Con().then(L3=>{if(!KIO||M3.tv)return;const vv=KIO.querySelector(".kmpv");if(!vv)return;M3.tv=m3View(L3,vv,{auto:true,dark:!(typeof TLE!=="undefined"&&TLE.si)});M3.tv.floor(fi,true);M3.tv.anim();put()}).catch(()=>{})}catch(e){}}}
 {const kc0=kioClose;kioClose=function(){if(M3.tv){M3.tv.dispose();M3.tv=null}kc0.apply(this,arguments)}}
