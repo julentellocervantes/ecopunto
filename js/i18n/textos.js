@@ -1,6 +1,17 @@
 /* Textos de EcoPunto en castellano, inglés, catalán y euskera: [es, en, ca, eu].
    Se carga solo si el idioma elegido no es el castellano (js/22-idiomas.js). */
 window.I18N_TEXTOS=[
+["Ropa", "Clothing", "Roba", "Arropa"],
+["Muebles", "Furniture", "Mobles", "Altzariak"],
+["Carne y pescado", "Meat and fish", "Carn i peix", "Haragia eta arraina"],
+["Neumáticos", "Tyres", "Pneumàtics", "Pneumatikoak"],
+["Sanitarios", "Medical waste", "Sanitaris", "Osasun-hondakinak"],
+["Escombros", "Rubble", "Runa", "Obra-hondakinak"],
+["Envases con restos", "Used containers", "Envasos amb restes", "Hondarrak dituzten ontziak"],
+["Baterías", "Car batteries", "Bateries", "Bateriak"],
+["Químicos", "Chemicals", "Químics", "Kimikoak"],
+["Parar la escena", "Pause the scene", "Atura l'escena", "Gelditu eszena"],
+["Seguir con la escena", "Resume the scene", "Continua l'escena", "Jarraitu eszenarekin"],
 ["Vuestros contenedores, listos", "Your bins are ready", "Els vostres contenidors, a punt", "Zuen edukiontziak, prest"],
 ["Hay uno por cada residuo, con su código QR.", "There's one for each type of waste, with its own QR code.", "N'hi ha un per a cada residu, amb el seu codi QR.", "Hondakin bakoitzeko bat dago, bere QR kodearekin."],
 ["Quien vacía uno escanea su etiqueta y lo anota en dos toques.", "Whoever empties one scans its label and logs it in two taps.", "Qui en buida un n'escaneja l'etiqueta i ho anota en dos tocs.", "Bat husten duenak etiketa eskaneatu eta bi ukituz apuntatzen du."],

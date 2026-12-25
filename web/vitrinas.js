@@ -8,7 +8,7 @@ function vitrina3(host,monta,antes="600px",mas=[]){if(!host||!gl3())return null;
  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches,tac=matchMedia("(pointer:coarse)").matches;
  let E=null,R=null,raf=0,ve=false,ini=false,ult=0,t=0,W=0,H=0,ritmo=null;
  const talla=()=>{if(!E)return;W=host.clientWidth;H=host.clientHeight;if(!W||!H)return;R.setSize(W,H,false);E.talla(W,H);dale()};
- const pinta=ya=>{raf=0;const ms=ya-ult,dt=cl3(ms/1000,0,.05);ult=ya;t+=dt;E.dibuja(RM?99:t,RM?0:dt,RM);R.render(E.S,E.cam);if(ritmo&&ms>0)ritmo(ms);if(ve&&!document.hidden&&!RM)raf=requestAnimationFrame(pinta)};
+ const pinta=ya=>{raf=0;const ms=ya-ult,dt=cl3(ms/1000,0,.05);ult=ya;t+=dt;if(ritmo&&ms>0)ritmo(ms);E.dibuja(RM?99:t,RM?0:dt,RM);R.render(E.S,E.cam);if(ve&&!document.hidden&&!RM&&!raf)raf=requestAnimationFrame(pinta)};
  function dale(){if(!raf&&E&&ve){ult=performance.now();raf=requestAnimationFrame(pinta)}}
  const empieza=()=>{if(ini)return;ini=true;Promise.all([listo3(),trae3(...mas)]).then(([L])=>{
    R=new L.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});R.setPixelRatio(Math.min(devicePixelRatio||1,tac?1.75:2));

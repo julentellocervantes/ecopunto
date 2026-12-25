@@ -33,17 +33,17 @@ function aceBin(k){const B=[...MAP.pl.flatMap(p=>p.it),...CFG.bins].filter(b=>b.
  return{t:k,z:ZONAS.includes(z)?z:ZONAS[0]||"",l:[30,60,120,240,360,800,1100].find(l=>binKg({t:k,l})>=q&&(q||l===120))||1100,n:"",k:0}}
 
 /* ---------- La cabecera de Inicio ---------- */
-const ACE_MV=matchMedia("(max-width:899px)");
+const ACE_MV=matchMedia("(max-width:899px)"),aceEst=()=>ACE_MV.matches||(ACE.cab.clientWidth||999)<640;/* estrecha: el móvil o una ventana pequeña */
 function aceCab(){const h=$("#p1 .hhead");if(!h)return;ACE.cab=h;h.classList.add("ace");
  if(!h.querySelector(".acel"))h.insertAdjacentHTML("beforeend",`<div class="acel" aria-hidden="true"></div><div class="acb" role="group" aria-label="Vuestros contenedores, hoy"></div>`);
  h.querySelector(".acb").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;vib(8);if(ACE.a){ACE.a.toca(b.dataset.k);ACE.a.dale(9000)}openQL(aceBin(b.dataset.k))};
  aceSitio()}
 /* En el móvil, «Personalizar» baja al final de Inicio: arriba está vuestra calle */
-function aceSitio(){const w=$("#wedit"),h=ACE.cab;if(!w||!h)return;const v=ACE_MV.matches&&h.classList.contains("ace");w.classList.toggle("abajo",v);if(v){if(w.previousElementSibling!==$("#wg"))$("#wg").after(w)}else if(w.parentNode!==h)h.querySelector(".hh1").after(w)}
+function aceSitio(){const w=$("#wedit"),h=ACE.cab;if(!w||!h)return;const v=h.classList.contains("ace")&&aceEst();w.classList.toggle("abajo",v);if(v){if(w.previousElementSibling!==$("#wg"))$("#wg").after(w)}else if(w.parentNode!==h)h.querySelector(".hh1").after(w)}
 ACE_MV.addEventListener("change",()=>{aceSitio();aceSync(true)});
 function aceFuera(){const h=ACE.cab;if(!h)return;if(ACE.a){ACE.a.fin();ACE.a=null}h.classList.remove("ace");["acel","acb"].forEach(c=>{const x=h.querySelector("."+c);x&&x.remove()});aceSitio()}
-const aceCaben=()=>{const w=ACE.cab.clientWidth;return ACE_MV.matches?(w<340?5:6):Math.max(4,Math.min(10,Math.floor((w-290-165)/61)))};
-const aceVista=()=>ACE_MV.matches?{modo:"frente",ex:.755,libre:"izq",pie:21,margen:0}:{modo:"lado",margen:Math.min(290,Math.round(ACE.cab.clientWidth*.33)),pie:23,libre:""};
+const aceCaben=()=>{const w=ACE.cab.clientWidth;return aceEst()?(w<340?5:6):Math.max(4,Math.min(10,Math.floor((w-290-165)/61)))};
+const aceVista=()=>aceEst()?{modo:"frente",ex:.755,libre:"izq",pie:21,margen:0}:{modo:"lado",margen:Math.min(290,Math.round(ACE.cab.clientWidth*.33)),pie:23,libre:""};
 function aceTags(R){const h=ACE.cab,b=h&&h.querySelector(".acb");if(!b)return;const D=new Map((ACE.dat||[]).map(d=>[d.k,d]));
  if(b.dataset.k!==R.map(r=>r.k).join()){b.dataset.k=R.map(r=>r.k).join();b.innerHTML=R.map(r=>`<button type="button" data-k="${r.k}"><b></b></button>`).join("")}
  R.forEach((r,i)=>{const x=b.children[i],d=D.get(r.k)||{kg:0},t=d.kg?fmt(d.kg)+" kg":"+",n=T[r.k].n;Object.assign(x.style,{left:(r.x-r.w/2).toFixed(1)+"px",width:r.w.toFixed(1)+"px",top:Math.max(0,r.arriba-4).toFixed(1)+"px"});
@@ -57,7 +57,7 @@ function aceHaz(a,D,v,{sube,nue},mueve,mas){v.kg=Object.fromEntries(D.map(d=>[d.
   a.pon({neg:aceNeg(CFG.neg,CFG.sec),nombre:CFG.nombre,logo,...mas,conts:D.map(d=>{const q=an.get(d.k);return mueve&&q&&(sube.includes(d.k)||nue.includes(d.k))?{...d,v:q.v,ab:q.ab}:d})});
   if(!mueve)return;const cae=sube.slice(0,4).reduce((p,k)=>p.then(()=>{const d=D.find(x=>x.k===k);return nue.includes(k)?a.cae(k):a.cae(k,{v:d.v,ab:d.ab})}),Promise.resolve());if(nue.length)cae.then(()=>a.camion([...new Set(nue)]))})}
 /* Al día, si se está mirando */
-function aceSync(todo){const h=ACE.cab;if(!h||!h.classList.contains("ace"))return;const ho=aceHora(),ci=aceCielo(ho);if(h.dataset.cielo!==ci)h.dataset.cielo=ci;h.classList.toggle("largo",($("#h0").textContent||"").length>30);
+function aceSync(todo){const h=ACE.cab;if(!h||!h.classList.contains("ace"))return;const ho=aceHora(),ci=aceCielo(ho);if(h.dataset.cielo!==ci)h.dataset.cielo=ci;h.classList.toggle("largo",($("#h0").textContent||"").length>30);const es=aceEst();if(h.classList.contains("estrecha")!==es){h.classList.toggle("estrecha",es);aceSitio()}
  const D=conSede(sdFija(),()=>aceDatos(aceCaben()));ACE.dat=D;const a=ACE.a;if(!a)return;
  const q=aceDif(D,ACE);if((q.sube.length||q.nue.length)&&!todo&&!aceVe())return;/* se queda para cuando se vuelva a ver */
  a.hora(ho);aceHaz(a,D,ACE,q,!todo&&!aceQuieta(),aceVista())}

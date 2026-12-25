@@ -48,10 +48,10 @@ function acera3d(L,host,o={}){
  const quita=p=>PASOS.delete(p),pasa=(d,fn,e=0)=>new Promise(ok=>va(d,fn,{e,fin:()=>ok(true)})),espera=s=>quieto?new Promise(ok=>setTimeout(()=>ok(true),s*1e3)):pasa(s,()=>{});
  const pide=()=>{if(!raf&&!muerta&&ve&&!document.hidden)raf=requestAnimationFrame(cuadro)};
  const dale=(ms=16000)=>{hasta=Math.max(hasta,performance.now()+ms);sucio=true;pide()};
- const ritmo=ritmo3(R,()=>{R.setSize(W,H,false);sucio=true});
+ const ritmo=ritmo3(R,()=>{R.setSize(W,H,false);sucio=true});/* antes de dibujar: al cambiar de tamaño el lienzo se borra */
  function cuadro(ah){raf=0;if(muerta)return;const ms=ult?ah-ult:16,dt=Math.min(.05,ms/1000);ult=ah;const vivo=!quieto&&ah<hasta;
   if(!quieto)t+=dt;for(const p of [...PASOS]){const u=(t-p.t0)/p.d;if(u<0)continue;p.fn(Math.min(1,u));if(u>=1){PASOS.delete(p);p.fin&&p.fin()}}
-  if(vivo){ocio(dt);if(PA>.05)pasea(dt)}if(vivo||PASOS.size||sucio){sucio=false;pinta();if(PA>.05&&o.cambia)o.cambia(rects());if(vivo)ritmo(ms)}
+  if(vivo){ocio(dt);if(PA>.05)pasea(dt)}if(vivo||PASOS.size||sucio){sucio=false;if(vivo)ritmo(ms);pinta();if(PA>.05&&o.cambia)o.cambia(rects())}
   if(vivo||PASOS.size||sucio)pide();else ult=0}
  const io="IntersectionObserver" in window?new IntersectionObserver(e=>{const v=e[e.length-1].isIntersecting;if(v&&!ve){ve=true;ult=0;dale(9000)}else ve=v}):null;io&&io.observe(host);
  const vuelve=()=>{if(!document.hidden){ult=0;pide()}};document.addEventListener("visibilitychange",vuelve);

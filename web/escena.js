@@ -188,7 +188,7 @@ function build(L,G3){
   const k=Math.min(N-1,Math.floor(P)),u=P-k,tt=ss(.12,.88,u),A=TO[k],B=TO[k+1],sway=RM?0:Math.sin(t*.13)*.24*(1-ss(0,.6,P))+Math.sin(t*.09)*.05;
   const az=mix(A.az,B.az,tt)+sway+MX*.22,el=mix(A.el,B.el,tt)+MY*.1,d=Math.exp(mix(Math.log(A.d),Math.log(B.d),tt)),ot=W<900&&k===0?ss(0,.62,u):tt;
   Q.set(mix(A.c[0],B.c[0],tt),mix(A.c[1],B.c[1],tt),mix(A.c[2],B.c[2],tt));cam.position.set(Q.x+Math.sin(az)*Math.cos(el)*d,Q.y+Math.sin(el)*d,Q.z+Math.cos(az)*Math.cos(el)*d);cam.lookAt(Q);
-  S.fog.near=d+18;S.fog.far=d+95;cam.setViewOffset(W,H,mix(A.ox,B.ox,tt),mix(A.oy,B.oy,ot),W,H);cam.updateMatrixWorld();R.render(S,cam);if(ritmo&&ms>0&&P===p)ritmo(ms);
+  S.fog.near=d+18;S.fog.far=d+95;cam.setViewOffset(W,H,mix(A.ox,B.ox,tt),mix(A.oy,B.oy,ot),W,H);cam.updateMatrixWorld();if(ritmo&&ms>0&&P===p)ritmo(ms);R.render(S,cam);
   /* Fichas HTML pegadas a la maqueta */
   focus.G.getWorldPosition(anchor.c1).y+=.8;alert.G.getWorldPosition(anchor.c7).y+=.8;anchor.doc.copy(alb.position);anchor.doc.y+=1.1;anchor.bars.set(-3.72,3.5,0);
   carp.tapa.updateWorldMatrix(true,false);anchor.ring.set(.95,.1,.05).applyMatrix4(carp.tapa.matrixWorld);

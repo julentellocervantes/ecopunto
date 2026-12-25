@@ -301,7 +301,7 @@ function deLaApp() {
   const T = lee("01-base.js", "const T="), LER = lee("01-base.js", "const LERT="), SECT = lee("57-arreglos.js", "const SECT="), NEG = lee("58-comercios.js", "const NEG=", { SECT });
   const EXTRA = lee("01-base.js", "const EXTRA="); for (const c in LER) { T["ler" + c] = { ...LER[c], p: 1 }; EXTRA.push("ler" + c); }
   /* primero lo propio de ese negocio y después lo de todos, de lo que más se tira a lo que menos */
-  const DE = ["organico", "papel", "envases", "vidrio", "resto"], corto = t => ({ "Baterías de plomo": "Baterías", "Envases contaminados": "Envases con restos", "Residuos sanitarios": "Sanitarios", "Restos de carne y pescado": "Carne y pescado" })[t.n] || t.n.split(/ y | \(| de cocina| usad|, /)[0], base = Object.keys(T).filter(k => !EXTRA.includes(k)), orden = [...DE, ...base.filter(k => !DE.includes(k))];
+  const DE = ["organico", "papel", "envases", "vidrio", "resto"], corto = t => ({ "Baterías de plomo": "Baterías", "Envases contaminados": "Envases con restos", "Residuos sanitarios": "Sanitarios", "Restos de carne y pescado": "Carne y pescado", "Productos químicos": "Químicos" })[t.n] || t.n.split(/ y | \(| de cocina| usad|, /)[0], base = Object.keys(T).filter(k => !EXTRA.includes(k)), orden = [...DE, ...base.filter(k => !DE.includes(k))];
   const de = n => [...n.ex, ...orden.filter(k => !(n.off || []).includes(k))];
   const N = { ...Object.fromEntries(Object.entries(NEG).map(([k, n]) => [k, de(n)])), oficina: de(SECT.oficina), otro: de(SECT.otro) }, usa = new Set(Object.values(N).flat());
   return `/* Hecho por scripts/sectores.js con lo que hay en la app (js/01-base.js, js/57-arreglos.js y js/58-comercios.js): no lo cambies a mano.
