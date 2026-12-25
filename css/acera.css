@@ -1,0 +1,43 @@
+/* =====================================================================
+   v58 · Vuestra acera (js/79-acera.js)
+   La cabecera de Inicio conserva la tapa de contenedor, pero por debajo se ve la calle: el cielo de la hora que es, vuestro negocio y
+   vuestros contenedores. El texto va en el cielo y los kilos de hoy, en una etiqueta delante de cada uno.
+   ===================================================================== */
+html[data-pro] #main .hhead.tapa.ace{--cie:linear-gradient(#BFE0F2,#EAF4EE 78%);--act:#16181A;--rib:none;--tt:var(--act);height:234px;align-items:flex-start!important;padding:28px 20px 0!important;background:var(--cie)!important;color:var(--act)!important;overflow:visible}
+.ace[data-cielo="alba"]{--cie:linear-gradient(#F7CDB0,#FBEFDC 78%)!important}
+.ace[data-cielo="tarde"]{--cie:linear-gradient(#FFC68E,#FFECD2 78%)!important}
+.ace[data-cielo="noche"]{--cie:linear-gradient(#14203B,#33476F 78%)!important;--act:#fff!important}
+html[data-th="contraste"] #main .hhead.tapa.ace{--cie:#fff!important;--act:#000!important}
+html[data-pro] #main .hhead.tapa.ace::after{display:none!important}
+.ace .hh1{position:relative;z-index:2;flex:0 1 auto!important;width:min(310px,33%);pointer-events:none}
+html[data-pro] #p1 .hhead.ace h1{font-size:clamp(2rem,1.2rem + 1.7vw,2.7rem)!important}
+html[data-pro] #p1 .hhead.ace.largo h1{font-size:1.5rem!important;line-height:1.02!important}
+.ace .h0s{margin-top:5px!important;line-height:1.28!important}
+.ace .wedit{position:relative;z-index:3;margin-left:auto!important}
+.acel,.acb{position:absolute;inset:13px 0 0}
+.acel{z-index:0;border-radius:0 0 var(--m-r) var(--m-r);overflow:hidden}
+.acel canvas{display:block;opacity:0}
+.acel.on canvas{opacity:1}
+/* mientras llega el 3D, la calle ya está */
+.acel::before{content:"";position:absolute;inset:auto 0 0;height:56px;background:linear-gradient(#E3E6DF 0 18px,#4B5358 18px 27px,#E3E6DF 27px);transition:opacity .25s}
+.acel.on::before{opacity:0}
+.ace[data-cielo="noche"] .acel::before{filter:brightness(.55) saturate(1.6) hue-rotate(20deg)}
+.acb{z-index:2;pointer-events:none}
+.acb button{position:absolute;bottom:0;display:flex;align-items:flex-end;justify-content:center;margin:0;padding:0 0 4px;border:0;border-radius:10px;background:none;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.acb b{padding:3px 5px 2px;border:1.5px solid #16181A;border-radius:6px;background:#fff;color:#16181A;font:750 .74rem/1.05 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;transition:translate .15s,background .15s}
+.acb b.va{min-width:21px;padding-inline:4px;font-size:.9rem;line-height:.95;text-align:center}
+@media (hover:hover){.acb button:hover b{translate:0 -2px;background:#F2C21F}}
+.acb button:active b{translate:0 1px;background:#F2C21F}
+.acb button:focus-visible{outline:3px solid var(--act);outline-offset:-3px}
+.wedit.abajo{margin:4px auto 10px!important;width:auto!important;padding:11px 18px!important;border-radius:var(--m-rb)!important}
+.wedit.abajo span{position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important;overflow:visible!important;display:inline!important;margin:0!important}
+@media (max-width:899px){
+ html[data-pro] #main div.hhead.tapa.ace{height:226px;margin-top:0!important;padding:24px 14px 0!important}
+ .ace .hh1{width:48%}
+ .ace #hg{font-size:.86rem!important;line-height:1.2!important;white-space:nowrap}
+ html[data-pro] #p1 .hhead.ace h1{font-size:1.78rem!important}
+ html[data-pro] #p1 .hhead.ace.largo h1{font-size:1.28rem!important}
+ .ace .h0s{font-size:.86rem!important}
+ .acb b{font-size:.7rem;padding:3px 4px 2px}
+}
+@media print{.acel,.acb{display:none}}

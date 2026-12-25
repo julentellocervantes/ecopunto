@@ -24,7 +24,7 @@ const CONT3=(()=>{
  /* cristal: se ve lo de dentro. Pared de detrás clara, para que el contorno no se vea a través */
  const vidriera=(b,geo,geoG,c="#E9F2F5",op=.3)=>{const L=b.L;return b.t.grupo(new L.Mesh(geoG,new L.MeshBasicMaterial({color:b.K.TINTA,side:1})),new L.Mesh(geo,new L.MeshBasicMaterial({color:c,side:1})),(()=>{const f=new L.Mesh(geo,new L.MeshLambertMaterial({color:"#FFFFFF",transparent:true,opacity:op,depthWrite:false}));f.renderOrder=3;return f})())};
  const qr=(b,g,x,y,z,l=.26,rx=0)=>{const q=b.K.pegatina(l);q.position.set(x,y,z);q.rotation.x=rx;g.add(q);return q};
- const rombo=(b,g,x,y,z,s,k="!")=>{const d=b.K.lamina(s,s,(rombo.t[k]||(rombo.t[k]=b.K.lienzo(128,128,(q,w)=>{q.translate(64,64);q.rotate(Math.PI/4);q.fillStyle="#fff";q.fillRect(-42,-42,84,84);q.strokeStyle="#C23A2C";q.lineWidth=11;q.strokeRect(-40,-40,80,80);q.rotate(-Math.PI/4);q.fillStyle=TI;q.font="900 66px Stencil,sans-serif";q.textAlign="center";q.textBaseline="middle";q.fillText(k,0,5)}))),{transparent:true});d.position.set(x,y,z);g.add(d)};rombo.t={};
+ const rombo=(b,g,x,y,z,s,k="!")=>{const d=b.K.lamina(s,s,(rombo.t[k]||(rombo.t[k]=b.K.lienzo(128,128,(q,w)=>{q.translate(64,64);q.rotate(Math.PI/4);q.fillStyle="#fff";q.fillRect(-42,-42,84,84);q.strokeStyle="#C23A2C";q.lineWidth=11;q.strokeRect(-40,-40,80,80);q.rotate(-Math.PI/4);q.fillStyle=TI;q.font='900 66px "EP Stencil",Stencil,sans-serif';q.textAlign="center";q.textBaseline="middle";q.fillText(k,0,5)}))),{transparent:true});d.position.set(x,y,z);g.add(d)};rombo.t={};
  const C={
  /* ---- los de cada día ---- */
  papel(b,c){const{h,K,t}=b,os=K.osc(c,.66),g=new b.L.Group();

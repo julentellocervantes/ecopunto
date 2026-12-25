@@ -7,10 +7,10 @@
 function letrero3(K,w,h,txt,c,x,y,z,logo){const R=250,W=Math.round(w*R),H=Math.round(h*R),d=K.lamina(w,h,K.lienzo(W,H,q=>{let x0=0,A=W;
   if(logo&&logo.width){const l=H*.96,e=Math.min(l/logo.width,l/logo.height),a=logo.width*e,b=logo.height*e;q.fillStyle="#fff";q.fillRect(0,(H-l)/2,l,l);q.drawImage(logo,(l-a)/2,(H-b)/2,a,b);x0=l+H*.14;A=W-x0}
   /* se mide lo que ocupan las letras de verdad: así caben también la Ñ y las tildes */
-  q.fillStyle=c;q.textAlign="center";q.textBaseline="alphabetic";const T=String(txt||"").trim().replace(/\s+/g," ").toUpperCase(),P=T.split(" ");q.font="900 100px Stencil,sans-serif";
+  q.fillStyle=c;q.textAlign="center";q.textBaseline="alphabetic";const T=String(txt||"").trim().replace(/\s+/g," ").toUpperCase(),P=T.split(" ");q.font='900 100px "EP Stencil",Stencil,sans-serif';
   const mide=F=>{const M=F.map(l=>{const m=q.measureText(l);return{l,w:m.width,a:m.actualBoundingBoxAscent||72,b:m.actualBoundingBoxDescent||0}}),n=M.length,alto=M.reduce((s,m)=>s+m.a+m.b,0)+(n-1)*9;return{M,s:Math.min(H*(n>1?.98:.8)/alto,A*.97/Math.max(...M.map(m=>m.w))),alto}};
   let F=mide([T]);for(let i=1;i<P.length;i++){const G=mide([P.slice(0,i).join(" "),P.slice(i).join(" ")]);if(G.s>F.s*1.12)F=G}
-  q.font=`900 ${100*F.s}px Stencil,sans-serif`;let yy=(H-F.alto*F.s)/2;F.M.forEach(m=>{yy+=m.a*F.s;q.fillText(m.l,x0+A/2,yy);yy+=(m.b+9)*F.s})}),{transparent:true});d.position.set(x,y,z);return d}
+  q.font=`900 ${100*F.s}px "EP Stencil",Stencil,sans-serif`;let yy=(H-F.alto*F.s)/2;F.M.forEach(m=>{yy+=m.a*F.s;q.fillText(m.l,x0+A/2,yy);yy+=(m.b+9)*F.s})}),{transparent:true});d.position.set(x,y,z);return d}
 
 const NEG3=(()=>{
  const S={borde:false},P0={borde:false,raya:false},R0={raya:false},RX=Math.PI/2;

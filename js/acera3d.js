@@ -8,6 +8,7 @@
      cae(k,{v,ab})   un objeto de ese residuo cae dentro; queda con nivel v (0 a 1) y la tapa ab (0 cerrada, 1 abierta)
      camion([k…])    el gestor pasa, vuelca esos contenedores y se va
      hora(h)         de 0 a 24: mueve el sol y, de noche, enciende la farola y las ventanas
+     toca(k)         ese contenedor da un salto
      mira(k)         acerca la cámara a un contenedor; sin nada, vuelve
      rects()         dónde queda cada contenedor en píxeles, para poner encima botones o etiquetas
      dale(ms)        sigue moviéndose ese rato (luego se para y no gasta batería)
@@ -95,7 +96,7 @@ function acera3d(L,host,o={}){
  /* ---------- El sol y la noche ---------- */
  let hh=o.hora??11,NO=0;const cDia=new L.Color("#ffffff"),cTar=new L.Color("#FFC98A"),cNoc=new L.Color("#8FB0E8"),sDia=new L.Color("#b9b09a"),sNoc=new L.Color("#38456B"),fa0=new L.Color("#D8DDD6"),fa1=new L.Color("#FFD978");
  function luces(){const n=NO=Math.max(1-ss3(5.8,7.6,hh),ss3(19.4,21.4,hh)),ta=Math.max(1-Math.min(1,Math.abs(hh-8)/2.2),1-Math.min(1,Math.abs(hh-19)/2.4)),u=cl3((hh-7)/13);
-  sol.position.set(mix3(-11,11,u),mix3(8,15,Math.sin(u*Math.PI)),11);sol.color.copy(cDia).lerp(cTar,ta*.6).lerp(cNoc,n);sol.intensity=mix3(2.35,.95,n);hemi.color.copy(cDia).lerp(cNoc,n*.85);hemi.groundColor.copy(sDia).lerp(sNoc,n);hemi.intensity=mix3(2.15,1.4,n);
+  sol.position.set(mix3(-11,11,u),mix3(8,15,Math.sin(u*Math.PI)),11);sol.color.copy(cDia).lerp(cTar,ta*.6).lerp(cNoc,n*.75);sol.intensity=mix3(2.35,1.5,n);hemi.color.copy(cDia).lerp(cNoc,n*.62);hemi.groundColor.copy(sDia).lerp(sNoc,n*.7);hemi.intensity=mix3(2.15,1.85,n);
   if(F){F.luz.color.copy(fa0).lerp(fa1,n);HA.material.opacity=n*.62;HV.material.opacity=n*.8}sucio=true}
  function hora(h){hh=((h%24)+24)%24;luces();pide()}
 
@@ -124,11 +125,12 @@ function acera3d(L,host,o={}){
   vida&&vida(quieto?3.3:t,quieto?1:ss3(.35,1,A));if(verde.arb)verde.arb.forEach((a,i)=>a.copa.rotation.z=Math.sin(t*.9+i)*.035);if(CA&&CA.visible)CA.luz.material.color.set(Math.sin(t*9)>0?"#FFB02E":"#8A5A10");R.render(S,cam)}
  const V=new L.Vector3();
  function rects(){cam.updateMatrixWorld();const y=v=>(1-v)/2*H,p=(a,b,c)=>{V.set(a,b,c).project(cam);return[(V.x+1)/2*W,y(V.y)]};return C.map(e=>{const a=p(e.x-.5,0,ZC+.42),b=p(e.x+.5,0,ZC+.42),c=p(e.x,1.15,ZC);return{k:e.k,x:(a[0]+b[0])/2,w:b[0]-a[0],arriba:c[1],abajo:a[1]}})}
- function pon(d,op){if(d.modo)o.modo=d.modo;if("ex" in d)o.ex=d.ex;if("neg" in d||"nombre" in d||"logo" in d){Object.assign(o,{neg:d.neg??o.neg,nombre:d.nombre??o.nombre,logo:"logo" in d?d.logo:o.logo});edificio(o)}if(d.conts){contenedores(d.conts,op);reparte()}sucio=true;pinta();o.cambia&&o.cambia(rects());pide()}
+ function toca(k){const e=C.find(x=>x.k===k);if(!e||quieto)return;va(.34,u=>{e.g.position.y=Math.abs(Math.sin(u*Math.PI))*.26},{fin:()=>{e.g.position.y=0;pisa(e,.18)}})}
+ function pon(d,op){let vi=false;["modo","ex","margen","pie","libre"].forEach(q=>{if(q in d&&o[q]!==d[q]){o[q]=d[q];vi=true}});if(vi&&!d.conts)reparte(false);if("neg" in d||"nombre" in d||"logo" in d){Object.assign(o,{neg:d.neg??o.neg,nombre:d.nombre??o.nombre,logo:"logo" in d?d.logo:o.logo});edificio(o)}if(d.conts){contenedores(d.conts,op);reparte(!vi)}sucio=true;pinta();o.cambia&&o.cambia(rects());pide()}
  function fin(){muerta=true;cancelAnimationFrame(raf);io&&io.disconnect();ro&&ro.disconnect();document.removeEventListener("visibilitychange",vuelve);suelta(S);R.dispose();cv.remove()}
  const ro="ResizeObserver" in window?new ResizeObserver(()=>{if(muerta||(host.clientWidth===W&&host.clientHeight===H))return;talla();pinta();o.cambia&&o.cambia(rects())}):null;ro&&ro.observe(host);
  cv.addEventListener("webglcontextlost",e=>{e.preventDefault();muerta=true;o.pierde&&o.pierde()});
  {const d=o.conts||[];o.conts=null;W=host.clientWidth||1;H=host.clientHeight||1;R.setSize(W,H,false);cv.style.width=W+"px";cv.style.height=H+"px";edificio(o);contenedores(d);reparte(false);luces();pinta();o.cambia&&o.cambia(rects());if(!quieto)dale(o.vivo||16000)}
- return{pon,cae,camion,hora,mira,rects,dale,talla,fin,get conts(){return C.map(e=>({k:e.k,v:e.v,ab:e.ab}))},get vivo(){return!!raf},
+ return{pon,cae,camion,toca,hora,mira,rects,dale,talla,fin,get conts(){return C.map(e=>({k:e.k,v:e.v,ab:e.ab}))},get vivo(){return!!raf},
   /* para dibujos fijos y pruebas: avanza s segundos sin esperar */
   avanza(s,dt=1/30){for(let q=0;q<s;q+=dt){t+=dt;for(const p of [...PASOS]){const u=(t-p.t0)/p.d;if(u<0)continue;p.fn(Math.min(1,u));if(u>=1){PASOS.delete(p);p.fin&&p.fin()}}}pinta()},cv}}

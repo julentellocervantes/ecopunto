@@ -1,0 +1,67 @@
+/* =====================================================================
+   v58 · Vuestra acera
+   La cabecera de Inicio es vuestro negocio en 3D, con vuestro nombre en el rótulo, y delante vuestros contenedores: uno distinto para cada
+   residuo, abierto y con algo dentro si hoy se ha echado. Se toca uno y se anota ahí; al guardar, cae dentro. Al apuntar una entrega
+   viene el camión y lo vacía. En el alta, el edificio sale al elegir a qué os dedicáis y el rótulo se escribe a la vez que el nombre.
+   Los modelos están en js/contenedores3d.js y js/negocios3d.js y la escena, en js/acera3d.js: se piden aquí, cuando la página ya está
+   lista, y solo si hay tarjeta gráfica. Sin ella, o con el ahorro de datos, la cabecera se queda con su dibujo.
+   ===================================================================== */
+const ACE={a:null,lib:null,kg:null,ent:null,pend:[],alta:null,cab:null,yo:(document.currentScript&&document.currentScript.src)||""};
+const acePuede=()=>{const n=navigator.connection;return !(n&&n.saveData)&&m3Ok()};
+const aceQuieta=()=>typeof calm!=="undefined"&&calm||document.documentElement.hasAttribute("data-calm")||matchMedia("(prefers-reduced-motion:reduce)").matches;
+function aceTrae(){return ACE.lib||(ACE.lib=new Promise((ok,no)=>{if(typeof trae3==="function")return ok();const s=document.createElement("script");s.src=ACE.yo.replace("79-acera.js","piezas3d.js");s.onload=()=>ok();s.onerror=no;document.head.append(s)})
+  .then(()=>trae3("objetos3d","contenedores3d","negocios3d","acera3d")).then(()=>listo3()).catch(e=>{ACE.lib=null;throw e}))}
+/* El cielo de la cabecera es el de la hora que es; con el tema oscuro, siempre de noche */
+const aceOsc=()=>{const m=/^#?([0-9a-f]{6})$/i.exec(getComputedStyle(document.documentElement).getPropertyValue("--paper").trim());if(!m)return false;const v=parseInt(m[1],16);return((v>>16&255)*.299+(v>>8&255)*.587+(v&255)*.114)<128};
+const aceHora=()=>{const d=new Date();return aceOsc()?22:d.getHours()+d.getMinutes()/60},aceCielo=h=>h<6.6||h>=20.6?"noche":h<9?"alba":h>=18?"tarde":"dia";
+const aceNeg=(n,s)=>n||s||"otro";
+/* El logo se dibuja en el rótulo: tiene que estar cargado */
+let aceLg={src:"",img:null};const aceLogo=src=>!src?Promise.resolve(null):aceLg.src===src?Promise.resolve(aceLg.img):new Promise(ok=>{const i=new Image();i.onload=()=>{aceLg={src,img:i};ok(i)};i.onerror=()=>ok(null);i.src=src});
+
+/* ---------- Qué contenedores hay y cómo están hoy ---------- */
+/* Lleno del todo es un día fuerte: cerca del doble de lo que se suele echar de ese residuo */
+function aceDatos(n){const d0=new Date();d0.setHours(0,0,0,0);const h0=d0.getTime(),K={},D={},hoy=new Date(h0-d0.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ for(const r of recs){if(r.ts>=h0){K[r.tipo]=(K[r.tipo]||0)+r.kg;continue}if(r.ts<h0-60*DAY)continue;const d=new Date(r.ts).setHours(0,0,0,0),q=D[r.tipo]||(D[r.tipo]={});q[d]=(q[d]||0)+r.kg}
+ const fue=new Set(GES.filter(g=>g.f===hoy).map(g=>g.t));
+ return iniTipos().filter(k=>T[k]).slice(0,n).map(k=>{const h=K[k]||0,L=Object.values(D[k]||{}).sort((a,b)=>a-b),m=L[L.length>>1]||h,ab=h>0&&!fue.has(k);
+  return{k,c:T[k].c,p:!!(LERD[k]&&LERD[k].p),kg:h>0?r1(h):0,v:ab?Math.min(1,.42+.34*h/m):0,ab:ab?1:0}})}
+/* Dónde se vacía y cuánto cabe: lo que diga el plano o la lista de contenedores; si no, lo que se suele anotar */
+function aceBin(k){const B=[...MAP.pl.flatMap(p=>p.it),...CFG.bins].filter(b=>b.t===k);if(B.length)return{t:k,z:B[0].z||ZONAS[0]||"",l:B[0].l||30,n:B.length===1?B[0].n||"":"",k:B[0].k||0};
+ const Z={},L=[];for(const r of recs)if(r.tipo===k){Z[r.zona]=(Z[r.zona]||0)+1;L.push(r.kg);if(L.length>=40)break}const z=Object.keys(Z).sort((a,b)=>Z[b]-Z[a])[0],q=L.sort((a,b)=>a-b)[Math.floor(L.length*.8)]||0;
+ return{t:k,z:ZONAS.includes(z)?z:ZONAS[0]||"",l:[30,60,120,240,360,800,1100].find(l=>binKg({t:k,l})>=q&&(q||l===120))||1100,n:"",k:0}}
+
+/* ---------- La cabecera de Inicio ---------- */
+const ACE_MV=matchMedia("(max-width:899px)");
+function aceCab(){const h=$("#p1 .hhead");if(!h)return;ACE.cab=h;h.classList.add("ace");
+ if(!h.querySelector(".acel"))h.insertAdjacentHTML("beforeend",`<div class="acel" aria-hidden="true"></div><div class="acb" role="group" aria-label="Vuestros contenedores, hoy"></div>`);
+ h.querySelector(".acb").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;vib(8);if(ACE.a){ACE.a.toca(b.dataset.k);ACE.a.dale(9000)}openQL(aceBin(b.dataset.k))};
+ aceSitio()}
+/* En el móvil, «Personalizar» baja al final de Inicio: arriba está vuestra calle */
+function aceSitio(){const w=$("#wedit"),h=ACE.cab;if(!w||!h)return;const v=ACE_MV.matches&&h.classList.contains("ace");w.classList.toggle("abajo",v);if(v){if(w.previousElementSibling!==$("#wg"))$("#wg").after(w)}else if(w.parentNode!==h)h.querySelector(".hh1").after(w)}
+ACE_MV.addEventListener("change",()=>{aceSitio();aceSync(true)});
+function aceFuera(){const h=ACE.cab;if(!h)return;if(ACE.a){ACE.a.fin();ACE.a=null}h.classList.remove("ace");["acel","acb"].forEach(c=>{const x=h.querySelector("."+c);x&&x.remove()});aceSitio()}
+const aceCaben=()=>{const w=ACE.cab.clientWidth;return ACE_MV.matches?(w<340?5:6):Math.max(4,Math.min(10,Math.floor((w-290-165)/61)))};
+const aceVista=()=>ACE_MV.matches?{modo:"frente",ex:.755,libre:"izq",pie:21,margen:0}:{modo:"lado",margen:Math.min(290,Math.round(ACE.cab.clientWidth*.33)),pie:23,libre:""};
+function aceTags(R){const h=ACE.cab,b=h&&h.querySelector(".acb");if(!b)return;const D=new Map((ACE.dat||[]).map(d=>[d.k,d]));
+ if(b.dataset.k!==R.map(r=>r.k).join()){b.dataset.k=R.map(r=>r.k).join();b.innerHTML=R.map(r=>`<button type="button" data-k="${r.k}"><b></b></button>`).join("")}
+ R.forEach((r,i)=>{const x=b.children[i],d=D.get(r.k)||{kg:0},t=d.kg?fmt(d.kg)+" kg":"+",n=tipoC(r.k);Object.assign(x.style,{left:(r.x-r.w/2).toFixed(1)+"px",width:r.w.toFixed(1)+"px",top:Math.max(0,r.arriba-4).toFixed(1)+"px"});
+  const e=x.firstChild;if(e.textContent!==t){e.textContent=t;e.classList.toggle("va",!d.kg)}const a=d.kg?`Anotar ${n}: hoy, ${fmt(d.kg)} kg`:`Anotar ${n}`;if(x.getAttribute("aria-label")!==a)x.setAttribute("aria-label",a)})}
+const aceVe=()=>{const h=ACE.cab;if(!h||document.hidden||curTab!==0)return false;const r=h.getBoundingClientRect(),m=$("#main").getBoundingClientRect();return r.height>0&&r.bottom>m.top+60&&r.top<m.bottom-40};
+/* Al día: lo que ha cambiado desde la última vez se cuenta con movimiento (cae dentro o viene el camión), si se está mirando */
+function aceSync(todo){const h=ACE.cab;if(!h||!h.classList.contains("ace"))return;const ho=aceHora(),ci=aceCielo(ho);if(h.dataset.cielo!==ci)h.dataset.cielo=ci;h.classList.toggle("largo",($("#h0").textContent||"").length>30);
+ const D=conSede(sdFija(),()=>aceDatos(aceCaben()));ACE.dat=D;const a=ACE.a;if(!a)return;
+ const kg0=ACE.kg||{},ent0=ACE.ent||new Set(),sube=D.filter(d=>d.kg>(kg0[d.k]||0)+.01&&ACE.kg).map(d=>d.k),nue=ACE.ent?GES.filter(g=>!ent0.has(g.id)&&Date.now()-Date.parse(g.f)<3*DAY).map(g=>g.t).filter(k=>D.some(d=>d.k===k)):[];
+ if((sube.length||nue.length)&&!todo&&!aceVe())return;/* se queda para cuando se vuelva a ver */
+ ACE.kg=Object.fromEntries(D.map(d=>[d.k,d.kg]));ACE.ent=new Set(GES.map(g=>g.id));
+ aceLogo(CFG.logo).then(logo=>{if(ACE.a!==a)return;const an=new Map(a.conts.map(c=>[c.k,c])),mueve=!todo&&!aceQuieta();
+  a.pon({neg:aceNeg(CFG.neg,CFG.sec),nombre:CFG.nombre,logo,...aceVista(),conts:D.map(d=>{const q=an.get(d.k);return mueve&&q&&(sube.includes(d.k)||nue.includes(d.k))?{...d,v:q.v,ab:q.ab}:d})});a.hora(ho);
+  if(!mueve)return;const cae=sube.slice(0,4).reduce((p,k)=>p.then(()=>{const d=D.find(x=>x.k===k);return nue.includes(k)?a.cae(k):a.cae(k,{v:d.v,ab:d.ab})}),Promise.resolve());if(nue.length)cae.then(()=>a.camion([...new Set(nue)]))})}
+async function aceMonta(){const h=ACE.cab;if(!h||ACE.a)return;try{const L=await aceTrae();if(ACE.a||!h.isConnected)return;const l=h.querySelector(".acel");if(!l.clientWidth)return;/* Inicio no se ve: se monta al volver */
+  aceSync(true);const logo=await aceLogo(CFG.logo);ACE.a=acera3d(L,l,{neg:aceNeg(CFG.neg,CFG.sec),nombre:CFG.nombre,logo,...aceVista(),conts:ACE.dat,hora:aceHora(),quieto:aceQuieta(),cambia:aceTags,pierde:aceFuera});
+  l.classList.add("on");aceSync(true)}catch(e){console.warn("Sin 3D en Inicio:",e.message);aceFuera()}}
+/* Una recogida que se guarda con la acera a la vista cae ahí, no en el centro de la pantalla (js/78-relieve.js pregunta) */
+const aceCae=k=>!!ACE.a&&aceVe()&&!aceQuieta()&&(ACE.dat||[]).some(d=>d.k===k);
+{const h0=home;home=function(){const r=h0.apply(this,arguments);try{aceSync();if(ACE.cab&&ACE.listo&&!ACE.a)aceMonta()}catch(e){}return r}}
+{const m=$("#main");let h=0;m&&m.addEventListener("scroll",()=>{clearTimeout(h);h=setTimeout(()=>{if(ACE.a&&curTab===0)aceSync()},180)},{passive:true});
+ new ResizeObserver(()=>{if(ACE.a&&ACE.cab.clientWidth&&ACE.an!==ACE.cab.clientWidth){ACE.an=ACE.cab.clientWidth;aceSync(true)}}).observe($("#p1"))}
+if(acePuede()){aceCab();try{aceSync()}catch(e){}const ya=()=>{ACE.listo=true;if(curTab===0)aceMonta()};if(document.readyState==="complete")setTimeout(ya,250);else addEventListener("load",()=>setTimeout(ya,250))}
