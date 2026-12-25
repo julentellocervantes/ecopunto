@@ -16,6 +16,7 @@ function objetos(t){const{L,K,mol,pon,grupo}=t,{rect,circ}=K;
  const medalla=(c,c2,n)=>()=>{const g=O(m=>{ba(m,-.5,2.0,-.12,1.15,.34,.1,Z,-.08);ba(m,.5,2.0,.12,1.15,.34,.1,R,-.04);di(m,.72,.2,c,0,.72,0);di(m,.54,.05,c2,0,.72,.11,S)});const d=K.lamina(.9,.9,K.lienzo(160,160,(x,w)=>{x.fillStyle=TI;x.font="900 130px Stencil,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(n,w/2,w/2+8)}),{transparent:true});g.add(pon(d,0,.72,.15));return g};
  const tele=(w,h,pie,fn,c=ME)=>{const g=O(m=>{pl(m,w,h,.16,c,0,h/2+.42,0,{r:.08});if(pie){m.caja(.22,.42,.14,G,0,.05,-.04,R0);m.caja(.95,.09,.5,G,0,0,0,{r:.08,n:3,raya:false})}else [-.5,.5].forEach(x=>ba(m,x*1.5,.0,x*1.1,.46,.1,.12,G,0))});g.add(pon(pant(w-.18,h-.18,fn),0,h/2+.42,.09));return g};
  const apar=(w,h,c,fn,boton)=>{const g=O(m=>{pl(m,w,h,.2,c,0,h/2,0,{r:.13,n:5});if(boton)di(m,.06,.02,"#8A918B",0,.12,.11,S)});g.add(pon(pant(w-.16,h-.36,fn),0,h/2+.02,.106));return g};
+ t.h={O,pl,di,ba,aro,gota,pant,visto,S,R0};
  const OBJ={
  paper:()=>{const g=O(m=>{m.caja(1.7,.95,1.2,"#D9AE74",0,0,0);m.caja(.3,.96,1.22,"#F0DDB9",0,0,0,S)});[[0,.98,.05,.06],[.04,1.06,-.0,-.16],[-.03,1.14,.02,.12]].forEach(([x,y,z,ry],i)=>g.add(pon(O(m=>m.caja(1.32,.05,.98,i===1?"#BBD3F2":PA,0,0,0,R0),.05),x,y,z,{ry})));g.add(pon(O(m=>{for(let i=0;i<3;i++)m.caja([.8,.62,.4][i],.02,.07,Z,[0,-.09,-.2][i],0,-.25+i*.22,S)},0),-.05,1.2,.0,{ry:.12}));return g},
  can:()=>grupo(pon(O(m=>{m.cil(.42,1.12,A,0,0,0,{n:24,raya:false});m.cil(.44,.2,R,0,.45,0,{n:24,...S});m.cil(.36,.06,PL,0,1.12,0,{n:24,raya:false})}),-.42,0,.28),pon(O(m=>{m.caja(.78,1.25,.62,BL,0,0,0);m.perfil([[-.39,1.25],[.39,1.25],[.0,1.62]],.62,"#DDE8F5",0,0,0);m.caja(.79,.42,.63,Z,0,.25,0,S);m.cil(.11,.12,R,.2,1.42,0,{n:12})}),.5,0,-.28,{ry:-.2})),
@@ -91,7 +92,7 @@ function objetos(t){const{L,K,mol,pon,grupo}=t,{rect,circ}=K;
  search:()=>grupo(pon(aro(.6,.12,A,.06),0,1.35,0),O(m=>{di(m,.52,.05,"#D8ECFB",0,1.35,0,S);ba(m,.44,.9,1.0,.24,.26,.26,TI,0);ba(m,-.25,1.4,.02,1.66,.1,.03,BL,.05,S)})),
  scale:()=>{const g=O(m=>{m.caja(1.9,.28,1.5,ME,0,0,0,{r:.14,n:4});m.caja(1.66,.1,1.26,PL,0,.28,0,{r:.12,n:4});m.en({y:.14,z:.76},q=>{pl(q,.74,.2,.06,"#D7F2DF",0,0,0,S)})});g.add(pon(t.cubo(Z,.0),0,.38,0,{s:1.1}));return g},
  school:()=>O(m=>{m.caja(2.0,1.0,.9,BL,0,0,0);m.perfil([[-1.1,1.0],[1.1,1.0],[0,1.6]],1.0,R);pl(m,.4,.6,.04,CR,0,.3,.46,S);[-.65,.65].forEach(x=>pl(m,.36,.36,.04,"#FFD66B",x,.52,.46,S))}),
- cloche:()=>grupo(O(m=>{m.cil(1.05,.14,PL,0,0,0,{n:32,raya:false});m.cil(.86,.4,A,0,.14,0,{n:32,k:.92,raya:false});m.cil(.79,.32,A,0,.54,0,{n:32,k:.68,raya:false});m.cil(.54,.16,A,0,.86,0,{n:32,k:.4,raya:false});m.cil(.12,.2,TI,0,1.02,0,{n:14})}),pon(t.bola(.1,BL,0),-.42,.66,.6)),
+ cloche:()=>grupo(O(m=>{m.cil(1.05,.14,PL,0,0,0,{n:32,raya:false})}),O(m=>{m.cil(.86,.4,A,0,.14,0,{n:32,k:.92,raya:false});m.cil(.79,.32,A,0,.54,0,{n:32,k:.68,raya:false});m.cil(.54,.16,A,0,.86,0,{n:32,k:.4,raya:false});m.cil(.12,.2,TI,0,1.02,0,{n:14})}),pon(t.bola(.1,BL,0),-.42,.66,.6)),
  shop:()=>O(m=>{m.caja(1.9,1.35,1.1,BL,0,0,0);pl(m,.95,.7,.04,"#BFD8EE",-.35,.6,.56,S);pl(m,.45,.95,.04,CR,.58,.48,.56,S);for(let i=0;i<6;i++)m.en({x:-.8+i*.32,y:1.2,z:.5,rx:.5},q=>q.caja(.32,.08,.6,i%2?BL:V,0,0,.25,{t:.05,raya:false}));m.caja(2.0,.24,1.2,V,0,1.35,0)}),
  works:()=>O(m=>{m.caja(2.0,.8,1.2,BL,0,0,0);[-1,-.333,.333].forEach(x=>m.perfil([[0,0],[.667,0],[.667,.5]],1.2,O2,x,.8,0));pl(m,.6,.55,.04,G,-.5,.28,.61,S);[.25,.68].forEach(x=>pl(m,.28,.26,.04,"#FFD66B",x,.42,.61,S));m.cil(.17,2.0,BL,.72,0,-.42,{n:16,k:.82});m.cil(.155,.18,R,.72,1.7,-.42,{n:16,...S})}),
  office:()=>O(m=>{m.caja(1.15,2.2,1.0,"#5B8FD0",-.3,0,0,R0);m.caja(1.25,.12,1.1,BL,-.3,2.2,0);for(let f=0;f<4;f++){for(let c=0;c<3;c++)pl(m,.22,.26,.04,(f*2+c)%3?BL:"#FFD66B",-.64+c*.34,.55+f*.46,.51,S)}m.caja(.8,1.2,.85,Z,.7,0,.0);for(let f=0;f<2;f++)pl(m,.5,.2,.04,BL,.7,.42+f*.42,.44,S)}),
@@ -114,37 +115,28 @@ const CAB={
  balance:(t,o,p)=>{p(t.trofeo(),-.1,0,0,{ry:-.3,s:1.05});p(o.recycle(),1.75,.05,.5,{ry:-.3,s:.62})},
  equipos:(t,o,p)=>{p(o.desktop(),-1.3,0,-.3,{ry:.25,s:.95});p(t.portatil(),.85,0,.35,{ry:-.22,s:.72});p(o.phone(),2.05,0,.75,{ry:-.35,s:.55})}
 };
-/* Para la web: cada una da una vuelta entera en 24 dibujos */
-const GIRO={
- movil:(t,o,p)=>{p(t.movil(true),.0,1.05,.5,{ry:-.1});p(t.cubo(A,.9,"envases"),-.1,0,-.55,{s:1.25})},
- bascula:(t,o,p)=>p(t.bascula("312",Z,"papel"),0,0,0,{s:1.1}),
- trofeo:(t,o,p)=>{p(t.trofeo(),0,0,0);p(t.monton(4),1.0,.1,.62);p(t.monton(2),-1.0,.1,.62)},
- uno:(t,o,p)=>p(t.cubo(V,.85,"vidrio"),0,0,0),
- tres:(t,o,p)=>{[[Z,"papel"],[A,"envases"],[M,"organico"]].forEach(([c,q],i)=>{const a=i*Math.PI*2/3;p(t.cubo(c,.85,q),Math.sin(a)*.72,0,Math.cos(a)*.72,{ry:a})})},
- edificio:(t,o,p)=>{p(o.office(),0,0,0,{s:1.3});p(t.cubo(V,.7,"vidrio"),.95,0,1.0,{s:.6,ry:.2});p(t.cubo(Z,.7,"papel"),.2,0,1.1,{s:.6})},
- ciudad:(t,o,p)=>{p(o.office(),-.9,0,-.7,{s:1.05});p(o.shop(),1.05,0,-.7,{s:.8});p(o.works(),-.9,0,1.0,{s:.8});p(o.care(),1.05,0,1.0,{s:.8})},
- escudo:(t,o,p)=>p(t.escudo(),0,0,0),
- portatil:(t,o,p)=>{p(t.portatil(),0,0,0);p(o.lock(),1.25,.0,.95,{s:.36,ry:-.2})},
- planta:(t,o,p)=>{p(o.sprout(),0,0,0)},
- bocadillo:(t,o,p)=>{p(t.bocadillo(PA,2.2,1.2,[[V,1.7],[Z,1.5],[A,1.0]]),-.3,1.9,-.2);p(t.bocadillo(A,1.5,.78,[[TI,1.05],[TI,.7]],true),.7,.86,.35)},
- calendario:(t,o,p)=>p(t.calendario(),0,0,0)
-};
-
 /* ---------- Dibujar uno: se mide lo que ocupa en pantalla y la cámara se ajusta a eso ---------- */
 let PIN=null;
-async function pinta(tipo,k,w,h,{yaw=-.5,el=.36,ab=0,marco=null,base=false,c=null,q=null,z=1}={}){const L=window.L3||(window.L3=await m3Lib()),t=window.T3||(window.T3=taller(L)),o=window.OB3||(window.OB3=objetos(t));
+async function pinta(tipo,k,w,h,{yaw=-.5,el=.36,ab=0,marco=null,base=false,c=null,q=null,z=1,v=null}={}){const L=window.L3||(window.L3=await m3Lib()),t=window.T3||(window.T3=taller(L)),o=window.OB3||(window.OB3=objetos(t));
  await Promise.all(['900 40px Stencil','700 40px Atkinson'].map(f=>document.fonts.load(f)));
  if(!PIN){const cv=document.createElement("canvas"),Q=new L.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});Q.setPixelRatio(1);Q.outputColorSpace=L.SRGBColorSpace;Q.toneMapping=L.NeutralToneMapping;Q.shadowMap.enabled=true;Q.shadowMap.type=L.PCFSoftShadowMap;Q.setClearColor(0,0);
   const S=new L.Scene();S.add(new L.HemisphereLight(0xffffff,0xb9b09a,2.15));const s=new L.DirectionalLight(0xffffff,2.35);s.position.set(-7,15,11);s.castShadow=true;s.shadow.mapSize.set(1024,1024);s.shadow.normalBias=.03;s.shadow.bias=-.0004;Object.assign(s.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.5,far:60});S.add(s,s.target);PIN={cv,Q,S}}
  const{cv,Q,S}=PIN,G0=new L.Group(),p=(ob,x,y,zz,qq)=>G0.add(t.pon(ob,x,y,zz,qq));
- if(tipo==="obj")G0.add(o[k]());else if(tipo==="menu")G0.add(cuboMenu(t,k,ab));else if(tipo==="cab")CAB[k](t,o,p);else if(tipo==="giro")GIRO[k](t,o,p);
- else if(tipo==="cubo"){const g=K3cubo(t,c);G0.add(g);const ob=o[q]();ob.updateWorldMatrix(true,true);const b=caja(L,ob),e=.78/Math.max(b.x1-b.x0,b.z1-b.z0,(b.y1-b.y0)*.9);const s=new L.Group();s.add(ob);t.pon(s,-(b.x0+b.x1)/2*e,1.2-(b.y0)*e-.42*(b.y1-b.y0)*e,0,{s:e,ry:.15});G0.add(s)}
- G0.rotation.y=yaw;S.add(G0);G0.updateWorldMatrix(true,true);
+ if(tipo==="obj")G0.add(v===null?o[k]():vive(t,k,o[k](),v));else if(tipo==="menu")G0.add(cuboMenu(t,k,ab));else if(tipo==="cab")CAB[k](t,o,p);
+ else if(tipo==="cubo"){const g=K3cubo(t,c);G0.add(g);const ob=o[q]();ob.updateWorldMatrix(true,true);const b=caja(L,ob),e=.78/Math.max(b.x1-b.x0,b.z1-b.z0,(b.y1-b.y0)*.9);const s=new L.Group();s.add(ob);t.pon(s,-(b.x0+b.x1)/2*e,1.2-(b.y0)*e-.42*(b.y1-b.y0)*e,0,{s:e,ry:.15});G0.add(s);
+  /* dentro del contenedor, el objeto se asoma y hace lo suyo; la tapa acompaña */
+  if(v!==null){s.remove(ob);s.add(vive(t,q,ob,v));s.position.y+=.42*Math.sin(Math.PI*v);g.abre(1+.09*Math.sin(PI2*2*v)*Math.sin(Math.PI*v))}}
+ G0.rotation.y=yaw;if(tipo==="giro")GIROV[k](t,o,p,v,G0);S.add(G0);G0.updateWorldMatrix(true,true);
  const cam=new L.OrthographicCamera(-1,1,1,-1,.1,80);cam.position.set(0,Math.sin(el)*30,Math.cos(el)*30);cam.rotation.x=-el;cam.updateMatrixWorld();
- const m=marco||medida(L,G0,cam);let W=(m.x1-m.x0),H=(m.y1-m.y0);const e=Math.max(W/w,H/h)*1.07/z,cx=(m.x0+m.x1)/2,W2=e*w/2,H2=e*h/2,cy=base?m.y0+H2-e*2:(m.y0+m.y1)/2;
+ const m=marco||medida(L,G0,cam);PIN.marco=m;let W=(m.x1-m.x0),H=(m.y1-m.y0);const e=Math.max(W/w,H/h)*1.07/z,cx=(m.x0+m.x1)/2,W2=e*w/2,H2=e*h/2,cy=base?m.y0+H2-e*2:(m.y0+m.y1)/2;
  Object.assign(cam,{left:cx-W2,right:cx+W2,top:cy+H2,bottom:cy-H2});cam.updateProjectionMatrix();
  const ss=3;Q.setSize(w*ss,h*ss,false);Q.render(S,cam);S.remove(G0);
  const a=document.createElement("canvas");a.width=w;a.height=h;const x=a.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(cv,0,0,w,h);return a.toDataURL("image/png")}
+/* La tira de un objeto en movimiento: 24 dibujos en 6 × 4. Empieza y acaba igual que el dibujo quieto, y cada casilla es z veces la
+   suya, para que quepa lo que salta o sale volando */
+async function tira(tipo,k,lado,z,o={}){await pinta(tipo,k,lado,lado,o);const marco=PIN.marco,a=document.createElement("canvas");a.width=lado*6;a.height=lado*4;const x=a.getContext("2d");
+ for(let i=0;i<24;i++){const im=new Image();im.src=await pinta(tipo,k,lado,lado,{...o,marco,z:1/z,v:i/23});await im.decode();x.drawImage(im,i%6*lado,(i/6|0)*lado)}
+ return a.toDataURL("image/png")}
 const K3cubo=(t,c)=>{const g=t.K.contenedor(c);g.children.filter(o=>o.material&&o.material.map).forEach(o=>g.remove(o));g.abre(1);return g};
 function puntos(G0,fn){G0.traverse(q=>{if(!q.isMesh||!q.geometry)return;const a=q.geometry.attributes.position;for(let i=0;i<a.count;i++)fn(a.getX(i),a.getY(i),a.getZ(i),q.matrixWorld)})}
 function caja(L,g){const v=new L.Vector3(),b={x0:9,x1:-9,y0:9,y1:-9,z0:9,z1:-9};puntos(g,(x,y,z,m)=>{v.set(x,y,z).applyMatrix4(m);b.x0=Math.min(b.x0,v.x);b.x1=Math.max(b.x1,v.x);b.y0=Math.min(b.y0,v.y);b.y1=Math.max(b.y1,v.y);b.z0=Math.min(b.z0,v.z);b.z1=Math.max(b.z1,v.z)});return b}
@@ -152,5 +144,5 @@ function medida(L,g,cam){const v=new L.Vector3(),inv=cam.matrixWorld.clone().inv
 /* El marco común a todas las posturas, para que al girar o abrirse no baile */
 async function marcoDe(tipo,k,posturas,el=.36){const L=window.L3||(window.L3=await m3Lib()),t=window.T3||(window.T3=taller(L)),o=window.OB3||(window.OB3=objetos(t)),B={x0:99,x1:-99,y0:99,y1:-99};
  const cam=new L.OrthographicCamera(-1,1,1,-1,.1,80);cam.position.set(0,Math.sin(el)*30,Math.cos(el)*30);cam.rotation.x=-el;cam.updateMatrixWorld();
- for(const {yaw=-.5,ab=0} of posturas){const g=new L.Group();if(tipo==="menu")g.add(cuboMenu(t,k,ab));else if(tipo==="obj")g.add(o[k]());else GIRO[k](t,o,(ob,x,y,z,q)=>g.add(t.pon(ob,x,y,z,q)));g.rotation.y=yaw;g.updateWorldMatrix(true,true);const b=medida(L,g,cam);B.x0=Math.min(B.x0,b.x0);B.x1=Math.max(B.x1,b.x1);B.y0=Math.min(B.y0,b.y0);B.y1=Math.max(B.y1,b.y1)}
+ for(const {yaw=-.5,ab=0,v=0} of posturas){const g=new L.Group();if(tipo==="menu")g.add(cuboMenu(t,k,ab));else if(tipo==="obj")g.add(o[k]());g.rotation.y=yaw;if(tipo==="giro")GIROV[k](t,o,(ob,x,y,z,q)=>g.add(t.pon(ob,x,y,z,q)),v,g);g.updateWorldMatrix(true,true);const b=medida(L,g,cam);B.x0=Math.min(B.x0,b.x0);B.x1=Math.max(B.x1,b.x1);B.y0=Math.min(B.y0,b.y0);B.y1=Math.max(B.y1,b.y1)}
  return B}

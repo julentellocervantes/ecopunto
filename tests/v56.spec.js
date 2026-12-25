@@ -36,14 +36,20 @@ test("con «reducir movimiento» no cae nada", async ({ page }) => {
   await expect(page.locator(".cae3")).toHaveCount(0);
 });
 
-test("en la web los objetos giran al bajar y se quedan quietos con «reducir movimiento»", async ({ page }) => {
-  const err = vigilar(page), g = page.locator('.role .gi[data-g="bascula"]'), pos = () => g.evaluate(e => getComputedStyle(e).backgroundPosition);
-  const ver = d => page.evaluate(d => { const e = document.querySelector('.role .gi[data-g="bascula"]'); scrollTo({ top: e.getBoundingClientRect().top + scrollY - d, behavior: "instant" }) }, d);
+test("en la web cada objeto grande hace lo suyo al aparecer y vuelve a su sitio; con «reducir movimiento», quieto", async ({ page }) => {
+  const err = vigilar(page), g = page.locator('.role .gi[data-g="bascula"]');
   for (const quieto of [false, true]) {
-    await page.emulateMedia({ reducedMotion: quieto ? "reduce" : "no-preference" }); await page.goto("/web/index.html"); await ver(600); await expect(g).toHaveClass(/ya/); await page.waitForTimeout(300);
-    const a = await pos(); await ver(250); await page.waitForTimeout(300); const b = await pos(); expect(a === b, quieto ? "quieto" : "gira").toBe(quieto);
+    await page.emulateMedia({ reducedMotion: quieto ? "reduce" : "no-preference" }); await page.goto("/web/index.html");
+    await page.evaluate(() => { const e = document.querySelector('.role .gi[data-g="bascula"]'); window.F = new Set(); new MutationObserver(() => F.add(e.style.backgroundPosition)).observe(e, { attributes: true, attributeFilter: ["style"] }); scrollTo({ top: e.getBoundingClientRect().top + scrollY - 300, behavior: "instant" }) });
+    await expect(g).toHaveClass(/ya/); if (quieto) await page.waitForTimeout(700); else await expect.poll(() => page.evaluate(() => F.size)).toBeGreaterThan(5);
+    if (quieto) expect(await page.evaluate(() => [...F].filter(x => x && !/^0(%|px)? 0/.test(x)).length)).toBe(0); else await expect.poll(() => g.evaluate(e => e.style.backgroundPosition), { timeout: 6000 }).toMatch(/^0% 0%/);
   }
   expect(err).toEqual([]);
+});
+
+test("en la web los objetos pequeños se mueven al verse", async ({ page }) => {
+  const err = vigilar(page); await page.goto("/web/hoteles.html"); await page.locator(".sdia li").nth(1).scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollBy(0, 250)); await expect(page.locator(".sdia .vu3, .stab .vu3").first()).toBeAttached(); expect(err).toEqual([]);
 });
 
 test("las tablas y tarjetas con objetos caben en un móvil de 360", async ({ page }) => {
@@ -55,22 +61,37 @@ test("las tablas y tarjetas con objetos caben en un móvil de 360", async ({ pag
   }
 });
 
-test("lo elegido da una vuelta en 3D y sigue moviéndose; al elegir otro, el anterior se para", async ({ page }) => {
+test("lo elegido hace lo suyo y sigue moviéndose; al elegir otro, el anterior se para", async ({ page }) => {
   const err = vigilar(page); await abrirEmpresa(page); await page.evaluate(() => tab(0));
   const b = k => page.locator(`.qt button[data-k="${k}"]`).first(), anima = k => b(k).locator(".ic.o3").evaluate(e => getComputedStyle(e).animationName);
   await b("vidrio").click(); await expect(b("vidrio").locator(".vu3")).toHaveCount(1); expect(await anima("vidrio")).toBe("elige3");
-  await expect(b("vidrio").locator(".vu3")).toHaveCount(0, { timeout: 3000 }); // acaba la vuelta y vuelve a su dibujo
+  expect(await b("vidrio").locator(".vu3").evaluate(e => e.style.backgroundImage)).toContain("vida/bottle.webp");
+  await expect(b("vidrio").locator(".vu3")).toHaveCount(0, { timeout: 4000 }); // acaba y vuelve a su dibujo
   await b("papel").click(); expect(await anima("papel")).toBe("elige3"); expect(await anima("vidrio")).not.toBe("elige3");
-  await expect(b("papel").locator(".vu3")).toHaveCount(1); expect(err).toEqual([]);
+  await expect(b("papel").locator(".vu3")).toHaveCount(1); expect(await b("papel").locator(".vu3").evaluate(e => e.style.backgroundImage)).toContain("vida/paper.webp"); expect(err).toEqual([]);
 });
 
 test("con «reducir movimiento» o el modo tranquilo, lo elegido no se mueve", async ({ page }) => {
   await abrirEmpresa(page); const anima = () => page.locator(".qt button.on .ic.o3").first().evaluate(e => getComputedStyle(e).animationName);
-  await page.evaluate(() => { tab(0); setCalm(true) }); expect(await anima()).toBe("none");
-  await page.evaluate(() => setCalm(false)); await page.emulateMedia({ reducedMotion: "reduce" }); expect(await anima()).toBe("none");
+  const da = () => page.evaluate(() => VIDA3.da(document.querySelector(".qt button.on .ic.o3")));
+  await page.evaluate(() => { tab(0); setCalm(true) }); expect(await anima()).toBe("none"); await expect(page.locator(".vu3")).toHaveCount(0); expect(await da()).toBe(false);
+  await page.evaluate(() => setCalm(false)); await page.emulateMedia({ reducedMotion: "reduce" }); expect(await anima()).toBe("none"); expect(await da()).toBe(false);
 });
 
-test("todo lo que se elige tiene dibujada su vuelta entera", async ({ page }) => {
-  await abrirEmpresa(page); const usa = await page.evaluate(() => [...new Set([...O3V, ...[...document.querySelectorAll(":is(.qt,#rt,#dtipo,#obsec) .o3")].flatMap(e => [...e.classList].filter(c => c.startsWith("o3-")).map(c => c.slice(3)))])]);
-  expect(usa.length).toBeGreaterThan(20); for (const k of usa) expect(fs.existsSync(path.join(RAIZ, `icons/3d/vuelta/${k}.webp`)), k).toBe(true);
+test("cada objeto tiene su propio movimiento y su tira dibujada", async ({}, info) => {
+  test.skip(info.project.name !== "escritorio", "solo mira archivos");
+  const O3 = JSON.parse(fs.readFileSync(path.join(RAIZ, "js/01a-objetos3d.js"), "utf8").match(/new Set\((\[.*\])\)/)[1]); expect(O3.length).toBeGreaterThan(100);
+  const vistos = new Map(); for (const k of O3) {
+    const f = path.join(RAIZ, `icons/3d/vida/${k}.webp`); expect(fs.existsSync(f), k).toBe(true); if (k.startsWith("c-")) continue;
+    const h = require("crypto").createHash("md5").update(fs.readFileSync(f)).digest("hex"); expect(vistos.get(h), `${k} se mueve igual que otro`).toBeUndefined(); vistos.set(h, k);
+  }
+  const src = fs.readFileSync(path.join(RAIZ, "scripts/imagen3d/vida.js"), "utf8").split("const VIDA={")[1].split("\n};")[0], F = [...src.matchAll(/^ "?([\w-]+)"?:a=>(.*?),?$/gm)];
+  expect(new Set(F.map(m => m[2])).size).toBe(F.length); expect(F.length).toBe(vistos.size);
+});
+
+test("cada contenedor del menú y cada sección tiene su animación", async ({ page }) => {
+  await abrirEmpresa(page); const M = new Set(), E = new Set(); let n = 0;
+  for (const b of await page.locator(".nv button:has(.bin)").all()) { if (!await b.isVisible()) continue; n++; M.add(await b.evaluate(e => { const o = e.classList.contains("on"); e.classList.add("on"); const a = getComputedStyle(e.querySelector(".bin")).animationName; if (!o) e.classList.remove("on"); return a })); }
+  expect(n).toBeGreaterThan(3); expect(M.size).toBe(n);
+  for (const p of ["p1", "p2", "p3", "p4"]) E.add(await page.evaluate(p => getComputedStyle(document.querySelector(`#${p} .tapa`), "::after").animationName, p)); expect(E.size).toBe(4);
 });

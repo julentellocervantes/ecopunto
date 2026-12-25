@@ -267,6 +267,7 @@ ${pie}
 <script src="../js/00-errores.js"></script>
 <script src="web.js"></script>
 <script src="ley.js"></script>
+<script src="../js/vida3d.js"></script>
 <script src="giro.js"></script>
 <script src="../js/25a-maqueta3d.js"></script>
 <script src="piezas3d.js"></script>

@@ -63,7 +63,7 @@ html[data-pro] #main .hhead.tapa::after{right:78px}
  /* en Inicio el título ocupa todo el ancho: los contenedores asoman por detrás de la tapa */
  html[data-pro] #main div.hhead.tapa{margin-top:38px!important}
  html[data-pro] #main div.hhead.tapa::after{right:16px;top:-49px;bottom:auto;height:86px!important;--ew:138px;clip-path:inset(0 0 36px 0);z-index:0}}
-:root[data-calm] #main .tapa::after{animation:none!important}
+:root[data-calm] #main .tapa::after,:root[data-calm] #dout .d3o{animation:none!important}
 
 /* ---------- Gráficas con volumen ---------- */
 .bmb i{position:relative;border-radius:0;margin-right:9px;background:linear-gradient(90deg,rgba(255,255,255,.16),transparent 45%),var(--verde);box-shadow:inset 0 0 0 1.5px var(--ink)}
@@ -84,32 +84,82 @@ html[data-pro] .bar .t>.f{border-radius:5px;box-shadow:inset 0 3px 0 rgba(255,25
 
 /* ---------- Al guardar una recogida, lo recogido cae en su contenedor ---------- */
 .cae3{position:fixed;z-index:9990;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));width:132px;height:132px;margin-left:-66px;pointer-events:none}
-.cae3 i{position:absolute;inset:0;width:100%;height:100%}
-.cae3 .cu{transform-origin:50% 100%;animation:caeCu 1.5s both}
-.cae3 .ob{width:58px;height:58px;inset:34px auto auto 34px;animation:caeOb .62s cubic-bezier(.55,0,.9,.6) .12s both}
-@keyframes caeCu{0%{transform:translateY(60px) scale(.5);opacity:0}16%{transform:none;opacity:1}44%{transform:none}52%{transform:scale(1.12,.86)}64%{transform:scale(.95,1.07)}74%,86%{transform:none;opacity:1}100%{transform:translateY(24px) scale(.8);opacity:0}}
-@keyframes caeOb{0%{transform:translate(-70px,-150px) rotate(-200deg) scale(1.15);opacity:0}18%{opacity:1}88%{opacity:1}100%{transform:none;opacity:0}}
+.cae3>i{position:absolute;inset:0;width:100%;height:100%}
+.cae3 .cu{transform-origin:50% 100%;animation:caeCu 2.9s both}
+.cae3 .ob{width:58px;height:58px;inset:34px auto auto 34px;animation:caeOb var(--dt,.62s) cubic-bezier(.55,0,.9,.6) .12s both}
+@keyframes caeCu{0%{transform:translateY(60px) scale(.5);opacity:0}8%{transform:none;opacity:1}23%{transform:none}28%{transform:scale(var(--gx,1.1),var(--gy,.88))}34%{transform:scale(.96,1.05)}39%,90%{transform:none;opacity:1}100%{transform:translateY(24px) scale(.8);opacity:0}}
+@keyframes caeOb{0%{transform:translate(var(--dx,-70px),-150px) rotate(var(--dr,-200deg)) scale(1.15);opacity:0}18%{opacity:1}55%{transform:translate(calc(var(--dx,-70px)*.45 + var(--vx,0px)),-80px) rotate(calc(var(--dr,-200deg)*.45)) scale(1.08)}88%{opacity:1}100%{transform:none;opacity:0}}
 @media (min-width:900px){.cae3{bottom:96px}}
 @media (prefers-reduced-motion:reduce){.cae3{display:none}html[data-pro] #main .tapa::after,#dout .d3o{animation:none!important}.nv .bin{transition:none!important}}
 :root[data-calm] .cae3{display:none}
 html:is([data-th="noche"],[data-th="lima"])[data-pro] .demob{color:var(--ink)!important}
 
-/* ---------- v56.1 · Lo que está elegido se mueve ----------
-   Un residuo, un aparato o un negocio elegido salta, da una vuelta entera (js/78-relieve.js) y se queda balanceándose; cada
-   cuatro segundos lo repite, mientras siga elegido. Se mueve el objeto, nunca el botón: así no se escapa al tocarlo.
-   Las opciones sin objeto dan solo un golpecito al elegirlas. */
-.o3.gira{background-image:none!important}
-.o3 .vu3{position:absolute;inset:-25%;background:0 0/1600% 100% no-repeat;pointer-events:none}
-.ic.o3{position:relative}
-:is(.qform .qt,#rt) button:is(.on,.sel){overflow:visible;z-index:1}
+/* ---------- v57 · Cada cosa con su propio movimiento ----------
+   Un residuo, un aparato o un negocio elegido hace lo suyo (js/vida3d.js pasa sus dibujos) y lo repite cada cuatro segundos,
+   mientras siga elegido: «elige3» solo marca el compás. Se mueve el objeto, nunca el botón: así no se escapa al tocarlo.
+   Los contenedores del menú, las escenas de cada sección y las opciones sin objeto tienen cada uno su animación. */
+.ic.o3,.alb.a3,.v3o .o3{position:relative}
+.alb.a3{overflow:visible}
+:is(.qform .qt,#rt) button:is(.on,.sel),html[data-pro] #p3 #rt button:is(.on,.sel){overflow:visible!important;z-index:1}
 @media (max-width:899px){html[data-pro] .qform .qt .qti .ic.o3{width:48px;height:48px;margin:-6px 0 -2px}}
+@keyframes elige3{0%,100%{transform:scale(1.12)}}
+@keyframes asoma3{0%,100%{visibility:visible}}
 @media (prefers-reduced-motion:no-preference){
- html:not([data-calm])[data-pro] :is(button,.opt):is(.on,.sel,[aria-checked="true"],[aria-pressed="true"]) .ic.o3{animation:elige3 4s infinite!important;transform-origin:50% 88%}
- html:not([data-calm])[data-pro] label:has(input:checked) .ic.o3{animation:elige3 4s 1!important;transform-origin:50% 88%}
- html:not([data-calm])[data-pro] .nv button.on .bin{animation:tapa3 5s 1.2s infinite,abre3 5s 1.2s infinite;transform-origin:50% 100%}
- html:not([data-calm])[data-pro] #main :is(.chips,.seg,.subtabs,.spc,.sst,#rc,#rz,#rdt,#erc) button:is(.on,.sel,[aria-checked="true"],[aria-pressed="true"]):not(:has(.o3)){animation:toque3 .38s cubic-bezier(.3,1.5,.5,1)}
+ html:not([data-calm])[data-pro] :is(button,.opt):is(.on,.sel,[aria-checked="true"],[aria-pressed="true"]) .ic.o3{animation:elige3 4s infinite!important}
+ html:not([data-calm])[data-pro] label:has(input:checked) .ic.o3{animation:elige3 4s 1!important}
+ html:not([data-calm]) :is(.v3o .o3,.alb.a3 .bin){animation:asoma3 6s 2}
+ html:not([data-calm]) #dout .d3o{animation:sale3 .5s cubic-bezier(.3,1.5,.5,1) both,asoma3 6s .5s 3}
+
+ /* el menú: Inicio saluda con la tapa, Anotar recibe algo que cae, Carpeta se hojea, Balance se inclina a un lado y a otro como una
+    balanza, Equipos vibra como un aparato encendido y Más da un giro */
+ html:not([data-calm])[data-pro] .nv button.on .bin{transform-origin:50% 100%;animation:var(--mv,nvIni) var(--mt,5s) 1s infinite,var(--ma,tpIni) var(--mt,5s) 1s infinite}
+ .nv [data-t="1"] .bin{--mv:nvAno;--ma:tpAno;--mt:4.6s}
+ .nv [data-cp] .bin{--mv:nvCar;--ma:tpCar;--mt:5.4s}
+ .nv [data-t="3"]:not([data-cp]) .bin{--mv:nvBal;--ma:tpBal;--mt:5.8s}
+ .nv [data-t="2"] .bin{--mv:nvEqu;--ma:tpEqu;--mt:5.2s}
+ .nv .tbmas .bin{--mv:nvMas;--ma:tpMas;--mt:6s}
+
+ /* la escena de cada sección entra a su manera */
+ html[data-pro]:not([data-calm]) #p1 .tapa::after{animation:escIni .8s cubic-bezier(.3,1.4,.5,1) both!important}
+ html[data-pro]:not([data-calm]) #p3 .tapa::after{animation:escAno .75s both!important}
+ html[data-pro]:not([data-calm]) #p2 .tapa::after{animation:escEqu .7s cubic-bezier(.2,1.2,.4,1) both!important}
+ html[data-pro]:not([data-calm]) #p4 .tapa::after{animation:escBal .8s cubic-bezier(.2,.9,.3,1) both!important}
+ html[data-pro]:not([data-calm]) #p4:is([data-v="carp"],[data-v="ges"],[data-v="inf"],[data-v="esg"]) .tapa::after{animation:escCar .85s cubic-bezier(.3,1.2,.5,1) both!important}
+
+ /* las opciones sin objeto: cada grupo, con el gesto de lo que se elige */
+ html:not([data-calm])[data-pro] #main :is(.chips,.seg,.subtabs,.spc,.sst,#rc,#rz,#rdt,#erc) button:is(.on,.sel,[aria-checked="true"],[aria-pressed="true"]):not(:has(.o3)){animation:var(--op,opFicha) var(--ot,.4s) cubic-bezier(.3,1.5,.5,1)}
+ #main .chips{--op:opFicha}#main .subtabs{--op:opPestana}#main #rz{--op:opChincheta;--ot:.5s}#main #rdt{--op:opHoja;--ot:.55s}
+ #main #rc{--op:opFila}#main #rseg{--op:opReparte;--ot:.5s}#main #don{--op:opEnciende;--ot:.6s}#main #ddano{--op:opGolpe;--ot:.45s}#main .spc{--op:opPeso}#main .sst{--op:opAbre}#main #erc{--op:opGira;--ot:.5s}#main .seg3{--op:opEmpuja}
 }
-@keyframes elige3{0%{transform:scale(1.12)}3%{transform:scale(1.22,.98)}9%{transform:translateY(-7px) scale(1.1,1.2)}17%{transform:scale(1.2,1.02)}22%,100%{transform:scale(1.12)}40%{transform:scale(1.12) rotate(-5deg)}60%{transform:translateY(-2px) scale(1.14) rotate(4deg)}80%{transform:scale(1.12) rotate(-3deg)}}
-@keyframes tapa3{0%,88%,100%{transform:none}91%{transform:rotate(-6deg)}94%{transform:rotate(5deg) translateY(-2px)}97%{transform:rotate(-2deg)}}
-@keyframes abre3{0%,88%,94%,100%{background-position-x:100%;animation-timing-function:step-end}89%,93%{background-position-x:71.43%;animation-timing-function:step-end}91%{background-position-x:42.86%;animation-timing-function:step-end}}
-@keyframes toque3{0%{scale:.93}60%{scale:1.03}100%{scale:1}}
+@keyframes nvIni{0%,80%,100%{transform:none}84%{transform:rotate(-9deg)}88%{transform:rotate(7deg)}92%{transform:rotate(-5deg)}96%{transform:rotate(2deg)}}
+@keyframes tpIni{0%,80%,88%,96%,100%{background-position-x:100%;animation-timing-function:step-end}84%,92%{background-position-x:42.86%;animation-timing-function:step-end}}
+@keyframes nvAno{0%,82%,100%{transform:none}86%{transform:scale(1.18,.78)}90%{transform:translateY(-7px) scale(.92,1.12)}95%{transform:scale(1.06,.95)}}
+@keyframes tpAno{0%,87%,100%{background-position-x:100%;animation-timing-function:step-end}88%{background-position-x:57.14%;animation-timing-function:step-end}90%{background-position-x:0%;animation-timing-function:step-end}94%{background-position-x:42.86%;animation-timing-function:step-end}97%{background-position-x:71.43%;animation-timing-function:step-end}}
+@keyframes nvCar{0%,80%,100%{transform:none}85%{transform:translateX(-4px) skewX(9deg)}91%{transform:translateX(4px) skewX(-9deg)}96%{transform:skewX(3deg)}}
+@keyframes tpCar{0%,80%,100%{background-position-x:100%;animation-timing-function:step-end}82%,96%{background-position-x:85.71%;animation-timing-function:step-end}84%,94%{background-position-x:57.14%;animation-timing-function:step-end}87%{background-position-x:28.57%;animation-timing-function:step-end}}
+@keyframes nvBal{0%,74%,100%{transform:none;transform-origin:50% 100%}80%{transform:rotate(-13deg);transform-origin:0 100%}85%{transform:none;transform-origin:0 100%}86%{transform:none;transform-origin:100% 100%}92%{transform:rotate(13deg);transform-origin:100% 100%}97%{transform:none;transform-origin:100% 100%}}
+@keyframes tpBal{0%,100%{background-position-x:100%}}
+@keyframes nvEqu{0%,82%,100%{transform:none}84%,88%,92%,96%{transform:translate(-2px,-1px) rotate(-2deg)}86%,90%,94%,98%{transform:translate(2px,1px) rotate(2deg)}}
+@keyframes tpEqu{0%,82%,100%{background-position-x:100%;animation-timing-function:step-end}84%,90%,96%{background-position-x:85.71%;animation-timing-function:step-end}87%,93%{background-position-x:71.43%;animation-timing-function:step-end}}
+@keyframes nvMas{0%,82%,100%{transform:none}88%{transform:translateY(-6px) scaleX(-.2)}91%{transform:translateY(-8px) scaleX(-1)}95%{transform:translateY(-4px) scaleX(.1)}}
+@keyframes tpMas{0%,100%{background-position-x:100%}}
+@keyframes escIni{0%{transform:translateY(46%) scale(.6,.4);opacity:0}45%{transform:scale(1.04,1.12);opacity:1}65%{transform:rotate(-2.5deg)}82%{transform:rotate(1.5deg)}100%{transform:none}}
+@keyframes escAno{0%{transform:translateY(-90%);opacity:0;animation-timing-function:cubic-bezier(.6,0,1,.7)}45%{transform:none;opacity:1}58%{transform:scale(1.12,.8)}76%{transform:scale(.96,1.06)}100%{transform:none}}
+@keyframes escEqu{0%{transform:perspective(500px) rotateX(-85deg);opacity:0}30%{opacity:1}100%{transform:perspective(500px) rotateX(0)}}
+@keyframes escBal{0%{transform:scaleY(.04)}100%{transform:none}}
+@keyframes escCar{0%{transform:translateX(70%) rotate(16deg);opacity:0}40%{opacity:1}60%{transform:translateX(-4%) rotate(-4deg)}100%{transform:none}}
+@keyframes opFicha{0%{scale:.9}60%{scale:1.05}100%{scale:1}}
+@keyframes opPestana{0%{translate:0 7px}55%{translate:0 -3px}100%{translate:0}}
+@keyframes opChincheta{0%{translate:0 -12px;scale:.96 1.06}50%{translate:0;scale:1.05 .88}100%{translate:0;scale:1}}
+@keyframes opHoja{0%{transform:perspective(320px) rotateX(-80deg);transform-origin:50% 0}60%{transform:perspective(320px) rotateX(16deg);transform-origin:50% 0}100%{transform:perspective(320px) rotateX(0);transform-origin:50% 0}}
+@keyframes opFila{0%{translate:-9px 0}60%{translate:3px 0}100%{translate:0}}
+@keyframes opReparte{0%{rotate:-7deg;scale:.94}50%{rotate:4deg}100%{rotate:0deg;scale:1}}
+@keyframes opEnciende{0%,30%,55%{filter:brightness(.55)}15%,42%{filter:brightness(1.5)}100%{filter:none}}
+@keyframes opGolpe{0%,100%{translate:0}20%{translate:-6px 0}40%{translate:5px 0}60%{translate:-3px 0}80%{translate:2px 0}}
+@keyframes opPeso{0%{scale:1.1 .8}55%{scale:.97 1.07}100%{scale:1}}
+@keyframes opAbre{0%{scale:.75 1}65%{scale:1.05 1}100%{scale:1}}
+@keyframes opGira{0%{transform:perspective(320px) rotateY(70deg)}60%{transform:perspective(320px) rotateY(-14deg)}100%{transform:perspective(320px) rotateY(0)}}
+@keyframes opEmpuja{0%{translate:0 5px;scale:1 .9}60%{translate:0 -2px;scale:1 1.04}100%{translate:0;scale:1}}
+/* mientras se mueve, lo que sale volando no se corta con el borde de la casilla */
+:is(.qform .qt,#rt,#dtipo,#obsec) button:has(.vu3),html[data-pro] #p3 #rt button:has(.vu3){overflow:visible!important;z-index:1}
+:is(.qform .qt,#p3 #rt) button:is(.on,.sel,:has(.vu3))::after{inset:0!important;height:auto!important;border-radius:calc(var(--r3) - 2px);background:linear-gradient(0deg,var(--c) 4px,transparent 0)!important;pointer-events:none}

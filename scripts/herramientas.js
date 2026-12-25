@@ -177,6 +177,7 @@ ${junto(s.faq.map(([q, a]) => `  <details><summary>${q}</summary><p>${a}</p></de
 ${pie}
 ${s.f === ETQ.f ? '<div id="printv" class="rps"></div>\n' : ""}<script src="../js/00-errores.js"></script>
 <script src="web.js"></script>
+<script src="../js/vida3d.js"></script>
 <script src="giro.js"></script>
 ${s.js.split(",").map(f => `<script src="../js/${f}"></script>`).join("\n")}
 <script src="herramientas.js"></script>
