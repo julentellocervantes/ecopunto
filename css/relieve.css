@@ -93,3 +93,23 @@ html[data-pro] .bar .t>.f{border-radius:5px;box-shadow:inset 0 3px 0 rgba(255,25
 @media (prefers-reduced-motion:reduce){.cae3{display:none}html[data-pro] #main .tapa::after,#dout .d3o{animation:none!important}.nv .bin{transition:none!important}}
 :root[data-calm] .cae3{display:none}
 html:is([data-th="noche"],[data-th="lima"])[data-pro] .demob{color:var(--ink)!important}
+
+/* ---------- v56.1 · Lo que está elegido se mueve ----------
+   Un residuo, un aparato o un negocio elegido salta, da una vuelta entera (js/78-relieve.js) y se queda balanceándose; cada
+   cuatro segundos lo repite, mientras siga elegido. Se mueve el objeto, nunca el botón: así no se escapa al tocarlo.
+   Las opciones sin objeto dan solo un golpecito al elegirlas. */
+.o3.gira{background-image:none!important}
+.o3 .vu3{position:absolute;inset:-25%;background:0 0/1600% 100% no-repeat;pointer-events:none}
+.ic.o3{position:relative}
+:is(.qform .qt,#rt) button:is(.on,.sel){overflow:visible;z-index:1}
+@media (max-width:899px){html[data-pro] .qform .qt .qti .ic.o3{width:48px;height:48px;margin:-6px 0 -2px}}
+@media (prefers-reduced-motion:no-preference){
+ html:not([data-calm])[data-pro] :is(button,.opt):is(.on,.sel,[aria-checked="true"],[aria-pressed="true"]) .ic.o3{animation:elige3 4s infinite!important;transform-origin:50% 88%}
+ html:not([data-calm])[data-pro] label:has(input:checked) .ic.o3{animation:elige3 4s 1!important;transform-origin:50% 88%}
+ html:not([data-calm])[data-pro] .nv button.on .bin{animation:tapa3 5s 1.2s infinite,abre3 5s 1.2s infinite;transform-origin:50% 100%}
+ html:not([data-calm])[data-pro] #main :is(.chips,.seg,.subtabs,.spc,.sst,#rc,#rz,#rdt,#erc) button:is(.on,.sel,[aria-checked="true"],[aria-pressed="true"]):not(:has(.o3)){animation:toque3 .38s cubic-bezier(.3,1.5,.5,1)}
+}
+@keyframes elige3{0%{transform:scale(1.12)}3%{transform:scale(1.22,.98)}9%{transform:translateY(-7px) scale(1.1,1.2)}17%{transform:scale(1.2,1.02)}22%,100%{transform:scale(1.12)}40%{transform:scale(1.12) rotate(-5deg)}60%{transform:translateY(-2px) scale(1.14) rotate(4deg)}80%{transform:scale(1.12) rotate(-3deg)}}
+@keyframes tapa3{0%,88%,100%{transform:none}91%{transform:rotate(-6deg)}94%{transform:rotate(5deg) translateY(-2px)}97%{transform:rotate(-2deg)}}
+@keyframes abre3{0%,88%,94%,100%{background-position-x:100%;animation-timing-function:step-end}89%,93%{background-position-x:71.43%;animation-timing-function:step-end}91%{background-position-x:42.86%;animation-timing-function:step-end}}
+@keyframes toque3{0%{scale:.93}60%{scale:1.03}100%{scale:1}}

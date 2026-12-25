@@ -54,3 +54,23 @@ test("las tablas y tarjetas con objetos caben en un móvil de 360", async ({ pag
     for (const d of await page.locator(".stab").evaluateAll(t => t.map(e => e.firstElementChild.offsetWidth - e.clientWidth))) expect(d, u).toBeLessThanOrEqual(1);
   }
 });
+
+test("lo elegido da una vuelta en 3D y sigue moviéndose; al elegir otro, el anterior se para", async ({ page }) => {
+  const err = vigilar(page); await abrirEmpresa(page); await page.evaluate(() => tab(0));
+  const b = k => page.locator(`.qt button[data-k="${k}"]`).first(), anima = k => b(k).locator(".ic.o3").evaluate(e => getComputedStyle(e).animationName);
+  await b("vidrio").click(); await expect(b("vidrio").locator(".vu3")).toHaveCount(1); expect(await anima("vidrio")).toBe("elige3");
+  await expect(b("vidrio").locator(".vu3")).toHaveCount(0, { timeout: 3000 }); // acaba la vuelta y vuelve a su dibujo
+  await b("papel").click(); expect(await anima("papel")).toBe("elige3"); expect(await anima("vidrio")).not.toBe("elige3");
+  await expect(b("papel").locator(".vu3")).toHaveCount(1); expect(err).toEqual([]);
+});
+
+test("con «reducir movimiento» o el modo tranquilo, lo elegido no se mueve", async ({ page }) => {
+  await abrirEmpresa(page); const anima = () => page.locator(".qt button.on .ic.o3").first().evaluate(e => getComputedStyle(e).animationName);
+  await page.evaluate(() => { tab(0); setCalm(true) }); expect(await anima()).toBe("none");
+  await page.evaluate(() => setCalm(false)); await page.emulateMedia({ reducedMotion: "reduce" }); expect(await anima()).toBe("none");
+});
+
+test("todo lo que se elige tiene dibujada su vuelta entera", async ({ page }) => {
+  await abrirEmpresa(page); const usa = await page.evaluate(() => [...new Set([...O3V, ...[...document.querySelectorAll(":is(.qt,#rt,#dtipo,#obsec) .o3")].flatMap(e => [...e.classList].filter(c => c.startsWith("o3-")).map(c => c.slice(3)))])]);
+  expect(usa.length).toBeGreaterThan(20); for (const k of usa) expect(fs.existsSync(path.join(RAIZ, `icons/3d/vuelta/${k}.webp`)), k).toBe(true);
+});

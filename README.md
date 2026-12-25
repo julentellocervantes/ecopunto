@@ -42,9 +42,10 @@ Cada fallo tiene su prueba en `tests/v56-errores.spec.js`.
 - **Panel de administración**: quien lleva varias organizaciones puede cambiar a otra si la abierta no tiene el plan Empresa.
 ## v56 · Objetos en 3D, en la app y en la web
 
-- **Un dibujo por cosa.** Unos 90 objetos modelados con las piezas de la web (`scripts/imagen3d/objetos.js`) y dibujados de antemano: se ven igual en cualquier móvil, sin tarjeta gráfica y sin conexión. `node scripts/objetos3d.js [objetos] [menu] [cab[:nombre]] [giro[:nombre]]` hace las láminas (`icons/3d/*.webp`, `web/giro/*.webp`), `css/objetos3d.css` y `js/01a-objetos3d.js`; esos dos no se tocan a mano.
+- **Un dibujo por cosa.** Unos 90 objetos modelados con las piezas de la web (`scripts/imagen3d/objetos.js`) y dibujados de antemano: se ven igual en cualquier móvil, sin tarjeta gráfica y sin conexión. `node scripts/objetos3d.js [objetos] [menu] [cab[:nombre]] [giro[:nombre]] [vuelta[:nombre]]` hace las láminas (`icons/3d/*.webp`, `web/giro/*.webp`), `css/objetos3d.css` y `js/01a-objetos3d.js`; esos dos no se tocan a mano.
 - **En la app** (`css/relieve.css`, `js/78-relieve.js`): los iconos de residuos, equipos y negocios; un contenedor abierto y lleno por cada tipo de residuo; los contenedores del menú, que se abren; una escena en la tapa de cada sección; barras y medidor con volumen; y, al guardar, el objeto cae en su contenedor.
 - **En la web** (`web/relieve.css`, `web/giro.js`): doce objetos que giran al bajar por la página y dan una vuelta al tocarlos, el contenedor de cada residuo en las tablas por sector y un camión que recorre el pie. Cada lámina se pide cuando falta poco para verla.
+- **Lo elegido se mueve** (v56.1). El residuo, aparato o negocio elegido salta, da una vuelta entera y se balancea mientras siga elegido; el contenedor del menú abre y cierra la tapa. Las vueltas son `icons/3d/vuelta/*.webp` (`node scripts/objetos3d.js vuelta`) y se piden al elegir; sin red, el objeto salta igual pero no gira.
 - Para poner uno: `<i class="o3 o3-bottle" aria-hidden="true"></i>`, o `<i class="gi" data-g="movil" aria-hidden="true"></i>` si tiene que girar. Un tipo de residuo nuevo necesita volver a dibujar la lámina.
 - Con «reducir movimiento» nada gira ni cae. Los vídeos de la web están grabados otra vez con esta versión.
 
