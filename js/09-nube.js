@@ -46,7 +46,7 @@ async function connect(code,quiet){code=String(code||"").trim().toUpperCase();if
  if(n<=CNXFIN||error&&n<CNXOK)return;if(!error)CNXOK=Math.max(CNXOK,n);
  if(error){/* solo se sale de la organización si el servidor dice que ya no existe, no por un fallo suyo */if(isNet(error)||!/^P000[12]$/.test(error.code)){const c=S.get("ep_orgc_"+code,null);if(c){syncOff=true;applyOrg(c);recs=S.get("ep_cache_"+code,[]);refreshViews();orgUI()}if(!quiet)toast("Sin conexión con el servidor")}else{if(!quiet)toast(errMsg(error));if(ORG&&ORG.code===code)leaveOrg()}return}
  const first=!ORG||ORG.code!==code;applyOrg(data);if(wl.isConnected&&accOk())enter(true);if(first){recs=S.get("ep_cache_"+code,[]).filter(r=>!r.pend);invAdopt(code)}orgUI();await flush();await Promise.all([pull(),invSync()]);if(!quiet&&first)toast("✓ Conectado a "+data.name)}
-/* v55.0.1 · Una petición que ya iba de camino trae la lista de antes de lo último que se ha guardado: se vuelve a pedir al terminar.
+/* v56.0.1 · Una petición que ya iba de camino trae la lista de antes de lo último que se ha guardado: se vuelve a pedir al terminar.
    Con ella, lo recién anotado desaparecía de la pantalla hasta la siguiente actualización, un minuto después */
 let pullMas=null;
 async function pull(){if(!cloud())return;if(pulling){if(!pullMas){const f=()=>{pullMas=null;return pull()};pullMas=pulling.then(f,f)}return pullMas}
@@ -56,13 +56,13 @@ async function pull(){if(!cloud())return;if(pulling){if(!pullMas){const f=()=>{p
  const have=new Set(data.map(r=>r.client_id)),pend=Q().concat(ENVIADAS.filter(e=>e.n>=n)).filter(q=>q.code===code&&!have.has(q.cid)).map(toRec);ENVIADAS=ENVIADAS.filter(e=>e.n>=n);
  recs=pend.concat(data.filter(r=>T[r.tipo]).map(r=>({id:r.id,cid:r.client_id,ts:Date.parse(r.ts),clase:r.grp,zona:r.zona,tipo:r.tipo,kg:Number(r.kg),reuse:!!r.reuse,est:!!r.est})));
  S.set("ep_cache_"+code,recs);refreshViews()})();try{await pulling}finally{pulling=null}}
-/* v55.0.1 · Solo se descarta lo que el servidor rechaza por lo que lleva dentro (una zona que ya no existe, sin permiso…). Antes
+/* v56.0.1 · Solo se descarta lo que el servidor rechaza por lo que lleva dentro (una zona que ya no existe, sin permiso…). Antes
    también se tiraba la recogida cuando el servidor fallaba un momento */
 const noVale=e=>!!e&&/^(22|23|42501$|P000)/.test(e.code||"");
 /* Lo que se envía mientras llega la lista no viene en ella: se conserva hasta la siguiente */
 let PULLN=0,ENVIADAS=[],RECHAZA=new Set(),ENVIA="";
 let flushing=null;
-/* v55.0.1 · Quien anota mientras ya se está enviando espera a ese envío, que sigue hasta vaciar la cola. Antes la segunda recogida
+/* v56.0.1 · Quien anota mientras ya se está enviando espera a ese envío, que sigue hasta vaciar la cola. Antes la segunda recogida
    se quedaba sin enviar un minuto y decía que no había conexión */
 function flush(){if(!sb)return Promise.resolve();if(flushing)return flushing;
  return flushing=(async()=>{await null;const vistas=new Set();let it,mal=0;try{while(it=Q().find(x=>!vistas.has(x.cid))){vistas.add(it.cid);ENVIA=it.cid;
@@ -88,7 +88,7 @@ async function cloudAdd(it){const cid="c"+Date.now().toString(36)+Math.random().
  else if(!(typeof enfNube==="function"&&enfNube(sent)))toast(sent?"✓ Guardado para todos: "+fmt(it.kg)+" kg de "+T[it.tipo].n.toLowerCase():"Guardado en el dispositivo; se enviará al volver la conexión");pull()}
 function addRec(it){if(cloud()){cloudAdd(it);return}recs.unshift(it);saveLocal()}
 async function delRec(id){if(!cloud()){if(!(await askPin("Escribe el PIN para borrar el registro.")))return;recs=recs.filter(r=>String(r.id)!==id);saveLocal();panel();toast("Registro borrado");return}
- /* v55.0.1 · lo que no ha salido del móvil lo quita cualquiera (el botón «Deshacer» se ofrecía y no hacía nada); y si se estaba
+ /* v56.0.1 · lo que no ha salido del móvil lo quita cualquiera (el botón «Deshacer» se ofrecía y no hacía nada); y si se estaba
     enviando, se borra también en el servidor: antes volvía a aparecer */
  let n=id;if(id[0]==="q"){const r=await deCola(id.slice(1));if(!r){recs=recs.filter(x=>x.id!==id);panel();toast("Registro borrado");return}n=r.id}
  if(!ORG.is_admin){toast("Solo un responsable puede borrar registros");return}
@@ -144,7 +144,7 @@ function invAdopt(code){INV=S.get("ep_invc_"+code,[]);if(!Array.isArray(INV))INV
   setIQ(IQ().concat(add.map(i=>({code,cid:i.id,op:"put",data:i}))));INV=add.concat(INV);up[code]=1;S.set("ep_inv_up",up);if(add.length)toast("Subiendo "+add.length+" equipo"+(add.length===1?"":"s")+" de este dispositivo al inventario compartido")}
  else if(!up[code]){up[code]=1;S.set("ep_inv_up",up)}}
 let invFlushing=null;
-/* v55.0.1 · Igual que las recogidas: si el equipo vuelve a cambiar mientras se envía, ese cambio también sale, y un fallo pasajero no lo tira */
+/* v56.0.1 · Igual que las recogidas: si el equipo vuelve a cambiar mientras se envía, ese cambio también sale, y un fallo pasajero no lo tira */
 function invFlush(){if(!sb||INVOLD)return Promise.resolve();if(invFlushing)return invFlushing;
  return invFlushing=(async()=>{await null;const vistas=new Set(),cl=x=>JSON.stringify([x.code,x.cid,x.op,x.data]);let q,mal=0;try{while(q=IQ().find(x=>!vistas.has(cl(x)))){const k=cl(q);vistas.add(k);
  const {error}=q.op==="del"?await sb.rpc("ep_inv_del",{p_code:q.code,p_client_id:q.cid}):await sb.rpc("ep_inv_put",{p_code:q.code,p_client_id:q.cid,p_data:q.data});

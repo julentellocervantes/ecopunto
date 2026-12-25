@@ -51,7 +51,7 @@ async function load(){localStorage.setItem("ep_admin_org",CODE);
  ACC=ac.error?null:ac.data;MEM=mb.error?null:mb.data||[];
  /* v54 · el panel entra con el plan Empresa, y eso lo dice el servidor */
  if(ov.error&&ov.error.code==="PT402"){show("noorg");$("#noorg h1").textContent=ov.error.message;$("#noorg .hint").textContent="En la app podéis ver los planes, invitar al equipo y descargar todos vuestros datos.";
-  /* v55.0.1 · quien lleva varias se quedaba aquí encerrado, sin poder abrir las que sí tienen el plan */
+  /* v56.0.1 · quien lleva varias se quedaba aquí encerrado, sin poder abrir las que sí tienen el plan */
   let b=$("#otras");if(!b){b=document.createElement("div");b.id="otras";b.className="codes";$("#noorg").appendChild(b)}
   const L=ORGS.filter(o=>o.code!==CODE);b.hidden=!L.length;b.innerHTML=L.map(o=>`<button type="button" class="btn ghost sm" data-otra="${esc(o.code)}" data-noi18n>${esc(o.name)}</button>`).join("");
   b.onclick=e=>{const x=e.target.closest("[data-otra]");if(!x)return;CODE=x.dataset.otra;$("#org").value=CODE;show("panel");load()};return}

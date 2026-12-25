@@ -85,7 +85,7 @@ async function hisGuarda(r,nv){
  if(!cloud()){if(!(await askPin("Escribe el PIN para corregir el registro.")))return false;Object.assign(r,nv);recs.sort((a,b)=>b.ts-a.ts);saveLocal();panel();toast("✓ Registro corregido");return true}
  if(String(r.id)[0]==="q"){const cid=String(r.id).slice(1);while(ENVIA===cid)await new Promise(o=>setTimeout(o,50));
   if(Q().some(x=>x.cid===cid)){setQ(Q().map(x=>x.cid===cid?Object.assign({},x,nv):x));Object.assign(r,nv);panel();flush();toast("✓ Registro corregido");return true}
-  /* v55.0.1 · ya se había enviado: se corrige en el servidor */
+  /* v56.0.1 · ya se había enviado: se corrige en el servidor */
   r=await deCola(cid);if(!r||!ORG.is_admin){toast("Solo un responsable puede corregir registros");return false}}
  if(!navigator.onLine){toast("Para corregir un registro compartido hace falta conexión");return false}
  const cid="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);

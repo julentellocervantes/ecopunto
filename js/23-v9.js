@@ -188,7 +188,7 @@ async function v9Restore(file){let f;try{f=JSON.parse(await file.text())}catch(e
  xDlg("Restaurar la copia",`<p class="wsub">Se restaurarán ${ks.length} datos de la copia del ${esc(new Date(f.fecha).toLocaleString("es-ES"))} y sustituirán a los de este dispositivo.</p><div class="v9row"><button type="button" class="btn" id="v9rsok">Restaurar</button><button type="button" class="btn ghost" id="v9rsno">Cancelar</button></div>`,{focus:"#v9rsno"});
  $("#v9rsno").onclick=()=>xDlgClose();$("#v9rsok").onclick=()=>{ks.forEach(k=>{try{localStorage.setItem(k,String(f.datos[k]))}catch(e){}});xDlgClose(true);toast("✓ Copia restaurada");setTimeout(()=>location.reload(),600)}}
 /* CSV: fecha, grupo, zona, tipo, kg y opcionalmente segunda_vida y metodo (el mismo formato que exporta la app). */
-/* v55.0.1 · Excel en Windows guarda los CSV con otra codificación: las tildes llegaban rotas y no se reconocía ni el residuo ni la zona */
+/* v56.0.1 · Excel en Windows guarda los CSV con otra codificación: las tildes llegaban rotas y no se reconocía ni el residuo ni la zona */
 function leeTexto(buf){const u=new Uint8Array(buf);if(u[0]===255&&u[1]===254)return new TextDecoder("utf-16le").decode(u);try{return new TextDecoder("utf-8",{fatal:true}).decode(u)}catch(e){return new TextDecoder("windows-1252").decode(u)}}
 /* AAAA-MM-DD, o vacío si ese día no existe (31/02, 31/13) */
 function diaIso(y,m,d){const x=new Date(Date.UTC(+y,m-1,+d));return x.getUTCMonth()===m-1&&x.getUTCDate()===+d?x.toISOString().slice(0,10):""}

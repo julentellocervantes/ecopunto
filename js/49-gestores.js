@@ -32,7 +32,7 @@ async function gImpXlsx(buf){const z=await gImpUnzip(buf),P=new DOMParser();
  const colN=r=>{const m=String(r||"").match(/^([A-Z]+)/);if(!m)return-1;let n=0;for(const ch of m[1])n=n*26+ch.charCodeAt(0)-64;return n-1};
  [...doc.getElementsByTagName("row")].forEach(rw=>{const row=[];[...rw.getElementsByTagName("c")].forEach((c,j)=>{const i=colN(c.getAttribute("r"));const t=c.getAttribute("t"),vv=c.getElementsByTagName("v")[0],is=c.getElementsByTagName("is")[0];
   let val=t==="s"?(ss[+(vv&&vv.textContent)]||""):t==="inlineStr"?(is?is.textContent:""):(vv?vv.textContent:"");
-  /* v55.0.1 · un número de Excel llega con punto decimal: 1.234 toneladas se leían como 1.234.000 kg */if((!t||t==="n")&&val!==""&&isFinite(val))val=+val;
+  /* v56.0.1 · un número de Excel llega con punto decimal: 1.234 toneladas se leían como 1.234.000 kg */if((!t||t==="n")&&val!==""&&isFinite(val))val=+val;
   row[i>=0?i:j]=val});rows.push([...row].map(x=>x==null?"":x))});
  return rows.filter(r=>r.some(x=>String(x).trim()))}
 /* PDF: el texto de cada página, por líneas */

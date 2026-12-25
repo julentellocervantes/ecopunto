@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script src="politica.js?v=55.0.1"></script>
+<script src="politica.js?v=56.0.1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gestión de residuos para empresas, lista para auditoría · EcoPunto</title>
 <meta name="description" content="Anotad cada recogida en dos toques, guardad las entregas al gestor y tened la carpeta lista para la inspección o la ISO 14001. Un mes gratis; después, desde 29 € al mes.">
@@ -21,8 +21,10 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Cuánto se tarda en empezar?","acceptedAnswer":{"@type":"Answer","text":"Unos minutos: decís qué sois, cuántas personas y qué separáis, y ya podéis anotar. Las etiquetas QR se imprimen en hojas A4 y se pegan en cada contenedor."}},{"@type":"Question","name":"¿Qué hace falta para pedir el piloto?","acceptedAnswer":{"@type":"Answer","text":"El nombre y el NIF de la empresa o del autónomo, vuestro nombre, un teléfono y un correo de trabajo que tenéis que confirmar. Hay un piloto por empresa. No pedimos tarjeta."}},{"@type":"Question","name":"¿Hay que instalar algo?","acceptedAnswer":{"@type":"Answer","text":"No. EcoPunto se abre en el navegador del móvil o del ordenador y se puede añadir a la pantalla de inicio. Funciona sin conexión y se sincroniza al volver la red."}},{"@type":"Question","name":"Nuestro gestor ya nos da los papeles. ¿Qué añade EcoPunto?","acceptedAnswer":{"@type":"Answer","text":"El gestor os da un documento por recogida. EcoPunto los junta, dice cuál falta y avisa de lo que caduca. Y añade lo que el gestor no ve: lo que separáis cada día, por zona y por local."}},{"@type":"Question","name":"¿Nos ayuda a cumplir la Ley 7/2022?","acceptedAnswer":{"@type":"Answer","text":"Os ayuda a demostrarlo: cada fracción separada queda anotada, cada entrega al gestor con su código LER y su documento, y la carpeta de auditoría dice lo que falta. La responsabilidad legal sigue siendo vuestra y de vuestro gestor."}},{"@type":"Question","name":"¿Sirve para la ISO 14001?","acceptedAnswer":{"@type":"Answer","text":"Para la parte de residuos, sí: registros con fecha, gestores autorizados, entregas con su documento y evolución por meses. El agua, la energía y el ruido van aparte."}},{"@type":"Question","name":"¿Y si no tenemos báscula?","acceptedAnswer":{"@type":"Answer","text":"Se calcula por bolsas o cubos según el tamaño del contenedor. El registro queda marcado como estimado, así el informe distingue lo pesado de lo calculado."}},{"@type":"Question","name":"¿Sirve para varias sedes?","acceptedAnswer":{"@type":"Answer","text":"Sí. Cada sede tiene sus zonas, su enlace para anotar y su carpeta de auditoría, y el Balance dice cuál separa mejor y cuál va atrasada. El plan Empresa incluye hasta cinco."}},{"@type":"Question","name":"¿Puede llevarlo una consultora para varias empresas?","acceptedAnswer":{"@type":"Answer","text":"Sí. Empezáis con una y, en cuanto tenga un plan contratado, añadís las demás con la misma cuenta, cada una con su NIF y su mes gratis. Se pasa de una a otra desde el logo, viendo cómo va la carpeta de auditoría de cada una."}},{"@type":"Question","name":"¿Qué pasa cuando acaba el piloto?","acceptedAnswer":{"@type":"Answer","text":"Todo lo anotado se puede ver y descargar, y tenéis un informe con vuestros resultados. Para seguir anotando, elegís plan. Si no, no pagáis nada."}},{"@type":"Question","name":"¿Hay permanencia? ¿Cómo se paga?","acceptedAnswer":{"@type":"Answer","text":"No hay permanencia. Se paga cada mes o una vez al año (con dos meses gratis), con factura a nombre de la empresa. Podéis cambiar de plan cuando queráis."}},{"@type":"Question","name":"¿Dónde se guardan los datos?","acceptedAnswer":{"@type":"Answer","text":"En servidores de la Unión Europea. Para anotar una recogida no hace falta el nombre ni el correo de quien vacía el contenedor. El contrato de encargo de tratamiento (RGPD) va con todos los planes."}}]}</script>
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="../vendor/three-ep.min.js">
-<link rel="stylesheet" href="web.css?v=55.0.1">
-<link rel="stylesheet" href="../css/marca.css?v=55.0.1">
+<link rel="stylesheet" href="web.css?v=56.0.1">
+<link rel="stylesheet" href="../css/marca.css?v=56.0.1">
+<link rel="stylesheet" href="../css/objetos3d.css?v=56.0.1">
+<link rel="stylesheet" href="relieve.css?v=56.0.1">
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -128,7 +130,7 @@
 </section>
 
 <section class="ley" id="ley" aria-labelledby="h-ley">
- <div class="ley-hd"><h2 id="h-ley">¿Qué os pide la ley?</h2>
+ <div class="ley-hd"><i class="gi" data-g="escudo" aria-hidden="true"></i><h2 id="h-ley">¿Qué os pide la ley?</h2>
   <p>Cuatro respuestas y os decimos qué tenéis que poder enseñar en una inspección o una auditoría, con su artículo delante.</p></div>
  <div class="lwrap">
   <form id="lf" class="lform" novalidate>
@@ -206,29 +208,32 @@
  <h2 id="h-fun">Una herramienta para cada persona del edificio</h2>
  <div class="role-grid">
   <div class="role d3" data-3d="7" data-3d-in="0" style="--c:#F2C21F;--t:#16181A">
+   <i class="gi" data-g="movil" aria-hidden="true"></i>
    <h3 class="z1">Quien vacía el contenedor</h3>
    <ul class="z1">
-    <li><svg><use href="#i-qr"/></svg><div><b>QR en cada contenedor</b><span>Escanear y anotar en dos toques, también sin conexión.</span></div></li>
-    <li><svg><use href="#i-codigo"/></svg><div><b>¿Dónde va?</b><span>Busca un residuo, hazle una foto o escanea su código de barras.</span></div></li>
-    <li><svg><use href="#i-aviso"/></svg><div><b>Avisos desde el QR</b><span>Contenedor lleno, roto o mal separado, avisado desde el propio contenedor.</span></div></li>
+    <li><i class="o3 o3-x-qr" aria-hidden="true"></i><div><b>QR en cada contenedor</b><span>Escanear y anotar en dos toques, también sin conexión.</span></div></li>
+    <li><i class="o3 o3-search" aria-hidden="true"></i><div><b>¿Dónde va?</b><span>Busca un residuo, hazle una foto o escanea su código de barras.</span></div></li>
+    <li><i class="o3 o3-x-campana" aria-hidden="true"></i><div><b>Avisos desde el QR</b><span>Contenedor lleno, roto o mal separado, avisado desde el propio contenedor.</span></div></li>
    </ul>
   </div>
   <div class="role d3" data-3d="7" data-3d-in="1" style="--c:#1F5FAF;--t:#fff">
+   <i class="gi" data-g="bascula" aria-hidden="true"></i>
    <h3 class="z1">Quien lo gestiona</h3>
    <ul class="z1">
-    <li><svg><use href="#i-mapa"/></svg><div><b>Mapa del edificio</b><span>Plantas, salas y contenedores, dibujados a mano o desde una foto del plano.</span></div></li>
-    <li><svg><use href="#i-albaran"/></svg><div><b>Gestores y albaranes</b><span>Foto del albarán y la entrega se rellena sola: fecha, kilos y código LER.</span></div></li>
-    <li><svg><use href="#i-equipo"/></svg><div><b>Equipos y RAEE</b><span>Inventario con reparar, reutilizar o reciclar y certificado de borrado de datos.</span></div></li>
-    <li><svg><use href="#i-sedes"/></svg><div><b>Varias sedes</b><span>Cada local con sus zonas y una comparación entre todos.</span></div></li>
+    <li><i class="o3 o3-x-plano" aria-hidden="true"></i><div><b>Mapa del edificio</b><span>Plantas, salas y contenedores, dibujados a mano o desde una foto del plano.</span></div></li>
+    <li><i class="o3 o3-x-hoja" aria-hidden="true"></i><div><b>Gestores y albaranes</b><span>Foto del albarán y la entrega se rellena sola: fecha, kilos y código LER.</span></div></li>
+    <li><i class="o3 o3-laptop" aria-hidden="true"></i><div><b>Equipos y RAEE</b><span>Inventario con reparar, reutilizar o reciclar y certificado de borrado de datos.</span></div></li>
+    <li><i class="o3 o3-shop" aria-hidden="true"></i><div><b>Varias sedes</b><span>Cada local con sus zonas y una comparación entre todos.</span></div></li>
    </ul>
   </div>
   <div class="role d3" data-3d="7" data-3d-in="2" style="--c:#2B8150;--t:#fff">
+   <i class="gi" data-g="trofeo" aria-hidden="true"></i>
    <h3 class="z1">Quien decide</h3>
    <ul class="z1">
-    <li><svg><use href="#i-albaran"/></svg><div><b>Carpeta de auditoría</b><span>Qué tenéis, qué falta y qué caduca, y todo en una descarga.</span></div></li>
-    <li><svg><use href="#i-informe"/></svg><div><b>Informe anual</b><span>PDF y Excel para la memoria de sostenibilidad, con vista ESG según GRI 306.</span></div></li>
-    <li><svg><use href="#i-tv"/></svg><div><b>Modo pantalla</b><span>La meta del mes, la liga y el edificio en la tele de la oficina o del office.</span></div></li>
-    <li><svg><use href="#i-reto"/></svg><div><b>Retos entre departamentos</b><span>La empresa pone el reto y el premio; la clasificación se actualiza sola.</span></div></li>
+    <li><i class="o3 o3-x-carpeta" aria-hidden="true"></i><div><b>Carpeta de auditoría</b><span>Qué tenéis, qué falta y qué caduca, y todo en una descarga.</span></div></li>
+    <li><i class="o3 o3-x-trofeo" aria-hidden="true"></i><div><b>Informe anual</b><span>PDF y Excel para la memoria de sostenibilidad, con vista ESG según GRI 306.</span></div></li>
+    <li><i class="o3 o3-tv" aria-hidden="true"></i><div><b>Modo pantalla</b><span>La meta del mes, la liga y el edificio en la tele de la oficina o del office.</span></div></li>
+    <li><i class="o3 o3-award" aria-hidden="true"></i><div><b>Retos entre departamentos</b><span>La empresa pone el reto y el premio; la clasificación se actualiza sola.</span></div></li>
    </ul>
   </div>
  </div>
@@ -267,12 +272,14 @@
  </div>
  <div class="plans">
   <article class="plan hi d3" data-3d="7" data-3d-in="0">
+   <i class="gi" data-g="uno" aria-hidden="true"></i>
    <div class="plan-top z1"><p class="ptag">Para empezar</p><h3>Piloto gratuito</h3><p class="price">0 €<small>1 mes</small></p></div>
    <p class="win z1">Probadlo con vuestro edificio y vuestro equipo antes de pagar nada.</p>
    <ul><li>Una sede y hasta 100 personas</li><li>Anotar, mapa, balance, liga y resumen para dirección</li><li>La carpeta de auditoría os dice qué falta</li><li>Os ayudamos a montarlo si queréis</li><li>Informe del piloto para decidir con números</li><li>Uno por empresa, sin tarjeta y sin compromiso</li></ul>
    <a class="btn pri z1" href="../index.html?alta=1" data-app>Pedir el piloto gratis</a>
   </article>
   <article class="plan d3" data-3d="7" data-3d-in="1">
+   <i class="gi" data-g="tres" aria-hidden="true"></i>
    <div class="plan-top z1"><p class="ptag">Una oficina o un local</p><h3>Esencial</h3><p class="price"><span data-pr="esencial">29 €</span><small data-per>al mes</small></p><p class="save" data-save="esencial"></p></div>
    <p class="win z1">Dejáis la hoja de cálculo: cada recogida queda anotada y el informe sale en PDF.</p>
    <ul><li>Una sede y hasta 100 personas</li><li>Anotar recogidas, contenedores con QR y mapa</li><li>Balance, meta del mes e informe en PDF</li><li>Funciona sin conexión y en 4 idiomas</li><li>Soporte por email</li></ul>
@@ -280,6 +287,7 @@
    <a class="paylnk z1" data-pay="esencial" href="#" target="_blank" rel="noopener" hidden>Contratar ya con tarjeta</a>
   </article>
   <article class="plan rec d3" data-3d="7" data-3d-in="2">
+   <i class="gi" data-g="edificio" aria-hidden="true"></i>
    <div class="plan-top z1"><p class="ptag">Si tenéis que demostrarlo</p><h3>Empresa</h3><p class="price"><span data-pr="empresa">79 €</span><small data-per>al mes</small></p><p class="save" data-save="empresa"></p></div>
    <p class="win z1">La carpeta para la inspección o la ISO 14001 y el informe del año, con todas las sedes.</p>
    <p class="plus">Todo lo del plan Esencial, y además:</p>
@@ -288,6 +296,7 @@
    <a class="paylnk z1" data-pay="empresa" href="#" target="_blank" rel="noopener" hidden>Contratar ya con tarjeta</a>
   </article>
   <article class="plan d3" data-3d="7" data-3d-in="3">
+   <i class="gi" data-g="ciudad" aria-hidden="true"></i>
    <div class="plan-top z1"><p class="ptag">Grupos y cadenas</p><h3>Corporativo</h3><p class="price price-s">A medida</p></div>
    <p class="win z1">Toda la red de centros con una herramienta, un contrato y formación en cada sede.</p>
    <p class="plus">Todo lo del plan Empresa, y además:</p>
@@ -345,7 +354,7 @@
 </section>
 
 <section class="faq" id="preguntas" aria-labelledby="h-faq">
- <h2 id="h-faq">Lo que suelen preguntarnos</h2>
+ <div class="faq-h"><h2 id="h-faq">Lo que suelen preguntarnos</h2><i class="gi" data-g="bocadillo" aria-hidden="true"></i></div>
  <div class="faq-list">
   <details><summary>¿Cuánto se tarda en empezar?</summary><p>Unos minutos: decís qué sois, cuántas personas y qué separáis, y ya podéis anotar. Las etiquetas QR se imprimen en hojas A4 y se pegan en cada contenedor.</p></details>
   <details><summary>¿Qué hace falta para pedir el piloto?</summary><p>El nombre y el NIF de la empresa o del autónomo, vuestro nombre, un teléfono y un correo de trabajo que tenéis que confirmar. Hay un piloto por empresa. No pedimos tarjeta.</p></details>
@@ -364,7 +373,7 @@
 
 <section id="contacto" class="demo" aria-labelledby="h-demo">
  <div class="demo-txt">
-  <h2 id="h-demo">¿Preferís que os lo enseñemos?</h2>
+  <div class="faq-h"><h2 id="h-demo">¿Preferís que os lo enseñemos?</h2><i class="gi" data-g="calendario" aria-hidden="true"></i></div>
   <p>Contadnos quiénes sois y os enseñamos EcoPunto con vuestros datos: vuestras plantas, vuestros contenedores y vuestros departamentos.</p>
   <ol class="next">
    <li><b>Os escribimos</b><span>En menos de 2 días laborables, para conocer el edificio y lo que queréis medir.</span></li>
@@ -394,6 +403,7 @@
 </main>
 
 <footer class="foot">
+ <div class="via" aria-hidden="true"><i class="o3 o3-c-papel" style="left:6%"></i><i class="o3 o3-c-envases" style="left:21%"></i><i class="o3 o3-c-vidrio" style="left:36%"></i><i class="o3 o3-c-organico" style="left:51%"></i><i class="o3 o3-c-resto" style="left:66%"></i><i class="o3 o3-c-pilas" style="left:81%"></i><i class="o3 o3-c-textil" style="left:94%"></i><b></b></div>
  <div class="foot-brand">
   <p class="foot-name"><span class="e">Eco</span>Punto</p>
   <p>Creada por Rostyslav Dariichuk y Julen Tello.</p>
@@ -404,16 +414,17 @@
  <nav aria-label="EcoPunto"><p>EcoPunto</p><a href="../index.html?entrar=1">Entrar</a><a href="#planes">Precios</a><a href="#preguntas">Preguntas</a><a href="#contacto">Contacto</a></nav>
  <nav aria-label="Legal"><p>Legal</p><a href="../legal/privacidad.html">Privacidad</a><a href="../legal/condiciones.html">Condiciones de uso</a><a href="../legal/encargo-tratamiento.html">Encargo de tratamiento (RGPD)</a><a href="../legal/accesibilidad.html">Accesibilidad</a></nav>
 </footer>
-<script src="../js/00-errores.js?v=55.0.1"></script>
-<script src="../js/22-idiomas.js?v=55.0.1"></script>
-<script src="web.js?v=55.0.1"></script>
-<script src="ley.js?v=55.0.1"></script>
-<script src="profundidad.js?v=55.0.1"></script>
-<script src="../js/25a-maqueta3d.js?v=55.0.1"></script>
-<script src="piezas3d.js?v=55.0.1"></script>
-<script src="maqueta.js?v=55.0.1"></script>
-<script src="escena.js?v=55.0.1"></script>
-<script src="vitrinas.js?v=55.0.1"></script>
-<script src="carpeta3d.js?v=55.0.1"></script>
+<script src="../js/00-errores.js?v=56.0.1"></script>
+<script src="../js/22-idiomas.js?v=56.0.1"></script>
+<script src="web.js?v=56.0.1"></script>
+<script src="ley.js?v=56.0.1"></script>
+<script src="profundidad.js?v=56.0.1"></script>
+<script src="giro.js?v=56.0.1"></script>
+<script src="../js/25a-maqueta3d.js?v=56.0.1"></script>
+<script src="piezas3d.js?v=56.0.1"></script>
+<script src="maqueta.js?v=56.0.1"></script>
+<script src="escena.js?v=56.0.1"></script>
+<script src="vitrinas.js?v=56.0.1"></script>
+<script src="carpeta3d.js?v=56.0.1"></script>
 </body>
 </html>

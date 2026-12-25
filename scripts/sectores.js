@@ -155,6 +155,16 @@ const video = s => s.f === "comercios.html"
   ? `<video class="sh-v mov" src="video/movil.mp4" poster="video/movil.jpg" width="390" height="844" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el móvil de una frutería se cierra el día con lo de siempre ya puesto, y al preguntar dónde va un brik de leche sale el contenedor amarillo"></video>`
   : `<video class="sh-v" src="video/carpeta.mp4" poster="video/carpeta.jpg" width="1280" height="800" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: la carpeta de auditoría con lo que está listo y lo que falta; se añade la autorización del gestor y queda completa"></video>`;
 
+/* Los objetos en 3D (css/objetos3d.css y web/giro.js): el contenedor de cada residuo según su código LER, y uno por cada momento del día */
+const o3 = k => `<i class="o3 o3-${k}" aria-hidden="true"></i>`, gi = k => `<i class="gi" data-g="${k}" aria-hidden="true"></i>`;
+const CONT = { "20 01 08": "organico", "20 01 25": "aceite", "15 01 07": "vidrio", "15 01 06": "envases", "15 01 02": "envases", "20 01 01": "papel", "15 01 01": "papel", "20 01 11": "textil", "20 01 10": "textil", "20 01 21*": "bombillas",
+  "20 01 42*": "pilas", "20 01 35*": "electronica", "20 03 07": "voluminosos", "15 01 04": "metal", "16 01 17": "metal", "20 03 01": "resto", "20 01 29*": "quimicos", "15 01 03": "madera", "02 02 02": "animal", "08 03 18": "toner", "16 01 03": "neumaticos",
+  "13 02 08*": "ler130208", "16 01 07*": "ler160107", "16 06 01*": "ler160601", "14 06 03*": "ler140603", "15 01 10*": "ler150110", "15 02 02*": "ler150202" };
+const PASOS = ["x-qr", "x-hoja", "x-carpeta", "x-escudo", "x-trofeo"];
+const DIA = { "hoteles.html": ["bulb", "x-qr", "c-organico", "x-camion", "x-trofeo"], "restaurantes.html": ["c-papel", "c-organico", "oil", "c-vidrio", "x-calendario"], "comercios.html": ["box", "x-campana", "x-reloj", "x-carpeta"],
+  "oficinas.html": ["x-qr", "laptop", "x-carpeta", "x-hoja"], "industria.html": ["drum", "rag", "x-camion", "solvent"], "consultoras.html": ["x-edificio", "x-qr", "x-carpeta", "x-hoja"] };
+const objeto = (s, i) => { const k = s.cols ? PASOS[i] : CONT[s.zonas[i][2]] && "c-" + CONT[s.zonas[i][2]]; if (!k) throw new Error("Sin contenedor en 3D: " + s.zonas[i]); return o3(k) };
+
 function comprobador(s) {
   let h = comp.replace(/ selected(?=>)/g, "").replace(`value="${s.neg}"`, `value="${s.neg}" selected`)
     .replace(/(id="lfp"[^>]*value=")\d+/, "$1" + s.pers).replace(/(id="lfs"[^>]*value=")\d+/, "$1" + s.sedes)
@@ -189,6 +199,8 @@ function pagina(s) {
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="web.css">
 <link rel="stylesheet" href="../css/marca.css">
+<link rel="stylesheet" href="../css/objetos3d.css">
+<link rel="stylesheet" href="relieve.css">
 </head>
 <body class="sector" style="--c:${s.c};--t:${s.t}">
 <!-- Generada con «node scripts/sectores.js». No la edites a mano. -->
@@ -212,13 +224,13 @@ ${cab.replace('href="../index.html?alta=1"', `href="${app}"`)}
  <div class="stab"><table>
   <thead><tr>${cols.map(c => `<th scope="col">${c}</th>`).join("")}</tr></thead>
   <tbody>
-${s.zonas.map((z, i) => `   <tr${i && z[0] === s.zonas[i - 1][0] ? ' class="ig"' : ""}><th scope="row">${z[0]}</th><td>${z[1]}</td><td>${z[2]}</td></tr>`).join("\n")}
+${s.zonas.map((z, i) => `   <tr${i && z[0] === s.zonas[i - 1][0] ? ' class="ig"' : ""}><th scope="row">${z[0]}</th><td><div class="o3r">${objeto(s, i)}<span>${z[1]}</span></div></td><td>${z[2]}</td></tr>`).join("\n")}
   </tbody></table></div>${s.cols ? "" : `
  <p class="szon-n">Los códigos con asterisco son residuos peligrosos. El código que vale es el que ponga vuestro gestor en su documento. ¿Os falta alguno? Está en el <a href="codigos-ler.html">buscador de códigos LER</a>.</p>`}
 </section>
 
 <section class="ley" id="ley" aria-labelledby="h-ley">
- <div class="ley-hd"><h2 id="h-ley">¿Qué os pide la ley?</h2>
+ <div class="ley-hd">${gi("escudo")}<h2 id="h-ley">¿Qué os pide la ley?</h2>
   <p>${s.f === "consultoras.html" ? "Poned los datos de un cliente y sale lo que tiene que poder enseñar, con su artículo delante. La lista se copia para mandársela." : "Cambiad las respuestas por las vuestras y os decimos qué tenéis que poder enseñar, con su artículo delante."}</p></div>
  ${comprobador(s)}
  ${nota}
@@ -227,7 +239,7 @@ ${s.zonas.map((z, i) => `   <tr${i && z[0] === s.zonas[i - 1][0] ? ' class="ig"'
 <section class="sdia" aria-labelledby="h-dia">
  <h2 id="h-dia">${s.hd}</h2>
  <ol>
-${s.dia.map(d => `  <li><b>${d[0]}</b><div><h3>${d[1]}</h3><p>${d[2]}</p></div></li>`).join("\n")}
+${s.dia.map((d, i) => `  <li>${o3(DIA[s.f][i])}<b>${d[0]}</b><div><h3>${d[1]}</h3><p>${d[2]}</p></div></li>`).join("\n")}
  </ol>
 </section>
 
@@ -237,7 +249,7 @@ ${s.dia.map(d => `  <li><b>${d[0]}</b><div><h3>${d[1]}</h3><p>${d[2]}</p></div><
 </section>
 
 <section class="faq" id="preguntas" aria-labelledby="h-faq">
- <h2 id="h-faq">Lo que suelen preguntarnos</h2>
+ <div class="faq-h"><h2 id="h-faq">Lo que suelen preguntarnos</h2>${gi("bocadillo")}</div>
  <div class="faq-list">
 ${s.faq.map(([q, a]) => `  <details><summary>${q}</summary><p>${a}</p></details>`).join("\n")}
  </div>
@@ -247,6 +259,7 @@ ${s.faq.map(([q, a]) => `  <details><summary>${q}</summary><p>${a}</p></details>
  <h2 id="h-fin">Un mes para comprobarlo</h2>
  <p>Empezáis hoy, con vuestros residuos y vuestro equipo. Al terminar tenéis un informe para decidir.</p>
  <div class="btns"><a class="btn pri" href="${app}" data-app>Pedir el piloto gratis</a><a class="btn alt" href="./#contacto">Pedir una presentación</a></div>
+ ${gi("movil")}
 </section>
 </main>
 
@@ -254,6 +267,7 @@ ${pie}
 <script src="../js/00-errores.js"></script>
 <script src="web.js"></script>
 <script src="ley.js"></script>
+<script src="giro.js"></script>
 <script src="../js/25a-maqueta3d.js"></script>
 <script src="piezas3d.js"></script>
 <script src="vitrinas.js"></script>

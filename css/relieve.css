@@ -1,0 +1,95 @@
+/* =====================================================================
+   v56 · Relieve: los objetos en 3D de la app
+   Las imágenes salen de scripts/objetos3d.js (los mismos modelos que la web). Aquí solo se dice dónde van, a qué tamaño y
+   cómo se mueven. Cada objeto es una casilla de icons/3d/objetos.webp: ver css/objetos3d.css.
+   ===================================================================== */
+
+/* ---------- Iconos: residuos, aparatos y premios ---------- */
+.ic.o3{display:inline-block;width:1.7em;height:1.7em;vertical-align:-.48em;margin-right:.15em}
+.sel>.o3,.on>.o3{filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+.qt button .o3,#rt button .o3{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+#p3 #rt button .ic.o3{width:44px;height:44px;margin:-8px 0 -6px}
+.qform .qt .qti .ic.o3{width:44px;height:44px;margin:-7px 0 -6px}
+@media (max-width:899px){#p3 #rt button .ic.o3{width:42px;height:42px}.qform .qt .qti .ic.o3{width:40px;height:40px}}
+@media (min-width:900px) and (max-height:820px){#p3 #rt button .ic.o3{width:34px;height:34px;margin:-5px 0 -4px}}
+@media (hover:hover){:is(.qt,#rt,#dtipo,#obsec) button:hover .o3{transform:translateY(-3px) rotate(-5deg) scale(1.08)}}
+:is(.qt,#rt) button:is(.on,.sel) .o3{transform:scale(1.12)}
+#dtipo button .ic.o3{width:32px;height:32px;margin:-6px .25em -6px 0;vertical-align:middle}
+html[data-pro] #obsec button .ic.o3{width:58px;height:58px}
+.rec>.ic.o3,.rec>span>.ic.o3{width:30px;height:30px;vertical-align:middle}
+.bar .ic.o3{width:24px;height:24px;margin-block:-4px}
+.inv .ivi .ic.o3{width:2.2rem;height:2.2rem}
+:is(.anq,.albh)>.qa .ic.o3{width:36px!important;height:36px!important}
+.tkn>.o3{width:26px;height:26px;margin:-5px -3px -5px -5px;vertical-align:middle}
+@media (min-width:900px){.tkn>.o3{width:22px;height:22px;margin:-4px -4px -4px -6px}.tks button{width:30px}}
+.tkl li:not(.on)>.tkn>.o3{filter:grayscale(1);opacity:.55}
+.tkya .o3,.tkf .o3{filter:none!important;opacity:1!important}
+
+/* de noche, los objetos oscuros llevan un filo claro */
+html:is([data-th="noche"],[data-th="lima"]) .ic.o3{filter:drop-shadow(0 0 1px rgba(255,255,255,.6))}
+
+/* ---------- Contenedor abierto con lo que lleva dentro ---------- */
+.alb.a3{border-bottom-color:transparent}
+.alb.a3 .bin{width:74px;height:74px;margin:0 auto -4px;background:url(../icons/3d/objetos.webp) calc(var(--x)*100%/var(--o3c)) calc(var(--y)*100%/var(--o3f))/calc(var(--o3c)*100% + 100%) calc(var(--o3f)*100% + 100%) no-repeat}
+.alb.a3 .bin *,.nv .bin *{opacity:0!important}
+.alb.a3>span{display:none}
+.rcab .alb.a3{width:104px;flex:none}.rcab .alb.a3 .bin{width:104px;height:104px;margin:-14px auto -6px}
+@media (max-width:560px){.rcab .alb.a3{width:84px}.rcab .alb.a3 .bin{width:84px;height:84px}}
+.kdv .alb.a3{width:clamp(76px,7.4vw,148px)}.kdv .alb.a3 .bin{width:clamp(76px,7.4vw,148px);height:clamp(76px,7.4vw,148px)}
+@media (min-width:821px) and (max-height:900px){.kdv .alb.a3,.kdv .alb.a3 .bin{width:104px;height:104px}}
+
+/* ---------- El menú: contenedores que se abren ---------- */
+.nv .bin{--f:0;--r:0;background:url(../icons/3d/menu.webp) calc(var(--f)*100%/7) calc(var(--r)*20%)/800% 600% no-repeat}
+.nv [data-t="1"] .bin{--r:1}.nv [data-cp] .bin{--r:2}.nv [data-t="3"]:not([data-cp]) .bin{--r:3}.nv [data-t="2"] .bin{--r:4}.nv .tbmas .bin{--r:5}
+html[data-pro] .nv button .bin{opacity:1;transition:background-position .32s steps(7),transform .3s!important}
+html[data-pro] .nv button.on .bin{--f:7}
+.nv button{overflow:visible!important}
+.side .bin{width:42px;height:49px;margin:-9px -5px -3px -7px}
+@media (max-width:899px){.tabbar .bin{width:42px;height:49px;margin:-15px 0 -3px}}
+:root[data-calm] .nv .bin{transition:none!important}
+
+/* ---------- Cabecera de sección: la escena sale por encima de la tapa ---------- */
+html[data-pro] #main :is(h1,div).tapa{--rib:repeating-linear-gradient(90deg,transparent 0 25px,rgba(0,0,0,.13) 25px 28px,rgba(255,255,255,.1) 28px 29px);
+ background:linear-gradient(90deg,var(--tc) 40%,transparent 85%),var(--rib),var(--tc)!important}
+html[data-pro] #main :is(h1,div).tapa::after{content:""!important;display:block!important;z-index:2;inset:auto 14px 0 auto;width:var(--ew,178px)!important;height:calc(100% + 13px)!important;max-height:none;border-radius:0;-webkit-mask:none;mask:none;
+ background:var(--esc) right bottom/contain no-repeat!important;transform-origin:50% 100%;animation:sale3 .6s cubic-bezier(.3,1.5,.5,1) both!important}
+html[data-pro] #main .hhead.tapa::after{right:78px}
+#p1{--esc:url(../icons/3d/cab-inicio.webp)}#p3{--esc:url(../icons/3d/cab-anotar.webp)}#p2{--esc:url(../icons/3d/cab-equipos.webp)}
+#p4{--esc:url(../icons/3d/cab-balance.webp)}#p4:is([data-v="carp"],[data-v="ges"],[data-v="inf"],[data-v="esg"]){--esc:url(../icons/3d/cab-carpeta.webp)}
+/* sitio para que asome sin que el panel la corte */
+#p1,#p2,#p3,#p4{padding-top:14px;margin-top:-14px}
+@keyframes sale3{from{transform:translateY(46%) scale(.6,.4);opacity:0}}
+@media (max-width:899px){html[data-pro] #main :is(h1,div).tapa::after{right:8px;--ew:122px}
+ /* en Inicio el título ocupa todo el ancho: los contenedores asoman por detrás de la tapa */
+ html[data-pro] #main div.hhead.tapa{margin-top:38px!important}
+ html[data-pro] #main div.hhead.tapa::after{right:16px;top:-49px;bottom:auto;height:86px!important;--ew:138px;clip-path:inset(0 0 36px 0);z-index:0}}
+:root[data-calm] #main .tapa::after{animation:none!important}
+
+/* ---------- Gráficas con volumen ---------- */
+.bmb i{position:relative;border-radius:0;margin-right:9px;background:linear-gradient(90deg,rgba(255,255,255,.16),transparent 45%),var(--verde);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.bmb.en i{background:repeating-linear-gradient(135deg,var(--verde) 0 5px,color-mix(in srgb,var(--verde) 72%,var(--paper)) 5px 9px)}
+.bmb i::before,.bmb i::after{content:"";position:absolute;background:color-mix(in srgb,var(--verde) 70%,#fff);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.bmb i::before{left:0;right:0;bottom:calc(100% - 1.5px);height:8px;transform:skewX(-45deg);transform-origin:0 100%}
+.bmb i::after{top:0;bottom:0;left:calc(100% - 1.5px);width:8px;background:color-mix(in srgb,var(--verde) 68%,#000);transform:skewY(-45deg);transform-origin:0 0}
+.bmb b{margin-bottom:14px}
+html[data-pro] .bar .t{height:14px!important;border-radius:5px!important;box-shadow:inset 0 2px 0 color-mix(in srgb,var(--ink) 12%,transparent)}
+html[data-pro] .bar .t>.f{border-radius:5px;box-shadow:inset 0 3px 0 rgba(255,255,255,.28),inset 0 -4px 0 rgba(0,0,0,.24)}
+
+/* ---------- Pantallas que aún no tienen nada, y las recomendaciones ---------- */
+.v3o{display:flex;justify-content:center;gap:4px;margin:2px auto 8px}.v3o .o3{flex:0 1 84px;height:auto;aspect-ratio:1;min-width:0}
+.empty .v3o{line-height:0}
+#dout>.box.res{position:relative}#dout .d3o{position:absolute;top:10px;right:14px;width:92px;height:92px;animation:sale3 .5s cubic-bezier(.3,1.5,.5,1) both}
+#dout h2:has(+*){padding-right:104px}
+.plnh{position:relative}
+
+/* ---------- Al guardar una recogida, lo recogido cae en su contenedor ---------- */
+.cae3{position:fixed;z-index:9990;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));width:132px;height:132px;margin-left:-66px;pointer-events:none}
+.cae3 i{position:absolute;inset:0;width:100%;height:100%}
+.cae3 .cu{transform-origin:50% 100%;animation:caeCu 1.5s both}
+.cae3 .ob{width:58px;height:58px;inset:34px auto auto 34px;animation:caeOb .62s cubic-bezier(.55,0,.9,.6) .12s both}
+@keyframes caeCu{0%{transform:translateY(60px) scale(.5);opacity:0}16%{transform:none;opacity:1}44%{transform:none}52%{transform:scale(1.12,.86)}64%{transform:scale(.95,1.07)}74%,86%{transform:none;opacity:1}100%{transform:translateY(24px) scale(.8);opacity:0}}
+@keyframes caeOb{0%{transform:translate(-70px,-150px) rotate(-200deg) scale(1.15);opacity:0}18%{opacity:1}88%{opacity:1}100%{transform:none;opacity:0}}
+@media (min-width:900px){.cae3{bottom:96px}}
+@media (prefers-reduced-motion:reduce){.cae3{display:none}html[data-pro] #main .tapa::after,#dout .d3o{animation:none!important}.nv .bin{transition:none!important}}
+:root[data-calm] .cae3{display:none}
+html:is([data-th="noche"],[data-th="lima"])[data-pro] .demob{color:var(--ink)!important}

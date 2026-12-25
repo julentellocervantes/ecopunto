@@ -1,4 +1,4 @@
-// v55.0.1: fallos encontrados al repasar la app entera: datos que se perdían al enviarse, permisos y archivos del gestor.
+// v56.0.1: fallos encontrados al repasar la app entera: datos que se perdían al enviarse, permisos y archivos del gestor.
 const { test, expect } = require("@playwright/test");
 const { nubeFalsa } = require("./nube"), { abrirEmpresa, vigilar, sinErrores } = require("./ayuda");
 const JEFA = { email: "marta@hotel.es", password: "clave-larga-1" }, LEO = { email: "leo@correo.es", password: "clave-larga-2" };
