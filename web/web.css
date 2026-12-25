@@ -523,7 +523,7 @@ html{touch-action:manipulation}
 .lq2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end}
 .lq label,.lq legend{font-weight:800;font-size:1.06rem;padding:0;line-height:1.3}
 .lq legend{margin-bottom:8px}
-.lq select,.lq input[type=number]{font:700 1.15rem/1.2 Atkinson,sans-serif;color:var(--ink);background-color:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px 14px;min-height:54px;width:100%;min-width:0}
+.lq select,.lq input:is([type=number],[type=text]){font:700 1.15rem/1.2 Atkinson,sans-serif;color:var(--ink);background-color:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px 14px;min-height:54px;width:100%;min-width:0}
 .lrads{display:flex;flex-wrap:wrap;gap:8px}
 .lq .lrad{position:relative;font-weight:700;font-size:1rem;cursor:pointer}
 .lrad input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -702,12 +702,6 @@ html{touch-action:manipulation}
 .szon>*{max-width:var(--max);margin-left:auto;margin-right:auto}
 .szon h2,.sdia h2{font-size:clamp(2.2rem,4.4vw,3.8rem);max-width:18ch}
 .szon h2{max-width:var(--max)}
-/* El negocio de la página, de pie encima de la tabla (solo con tarjeta gráfica) */
-.szon-h .v3{display:none}
-.szon-h.tres{display:flex;justify-content:space-between;align-items:center;gap:12px 24px}
-.szon-h.tres h2{flex:1;min-width:0}
-.szon-h.tres .v3{display:block;position:relative;flex:none;pointer-events:auto;width:clamp(150px,23vw,290px);height:clamp(150px,22vw,276px);align-self:flex-end;margin:0 clamp(0px,2vw,30px) -3px 0}
-.szon-h.tres+.stab{margin-top:0}
 .stab{margin-top:clamp(26px,3vw,42px);border:2px solid var(--ink);border-radius:14px;background:#fff;overflow:hidden}
 .stab table{width:100%;border-collapse:collapse;font-size:1.06rem}
 .stab th,.stab td{text-align:left;padding:13px clamp(12px,1.8vw,24px);vertical-align:top}

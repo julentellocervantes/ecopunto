@@ -131,9 +131,10 @@
 
 <section class="ley" id="ley" aria-labelledby="h-ley">
  <div class="ley-hd"><i class="gi" data-g="escudo" aria-hidden="true"></i><h2 id="h-ley">¿Qué os pide la ley?</h2>
-  <p>Cuatro respuestas y os decimos qué tenéis que poder enseñar en una inspección o una auditoría, con su artículo delante.</p></div>
+  <p>Escribid vuestro nombre y qué sois. Salen los contenedores que os tocan y lo que tenéis que poder enseñar en una inspección, con su artículo delante.</p></div>
  <div class="lwrap">
   <form id="lf" class="lform" novalidate>
+   <div class="lq"><label for="lfno">Cómo os llamáis</label><input id="lfno" type="text" maxlength="40" autocomplete="organization" spellcheck="false" placeholder="Por ejemplo, Hotel Miramar"></div>
    <div class="lq"><label for="lfn">Qué sois</label><select id="lfn"><optgroup label="Hostelería"><option value="hotel" selected>Hotel o alojamiento</option><option value="restaurante">Bar o restaurante</option><option value="cafeteria">Cafetería o heladería</option></optgroup><optgroup label="Comercio"><option value="alimentacion">Supermercado o alimentación</option><option value="fruteria">Frutería</option><option value="carniceria">Carnicería o pescadería</option><option value="panaderia">Panadería o pastelería</option><option value="ropa">Ropa, calzado o complementos</option><option value="ferreteria">Ferretería o bricolaje</option><option value="informatica">Informática o telefonía</option><option value="hogar">Muebles o decoración</option><option value="floristeria">Floristería</option></optgroup><optgroup label="Salud y servicios"><option value="farmacia">Farmacia o parafarmacia</option><option value="clinica">Clínica, dentista o veterinaria</option><option value="peluqueria">Peluquería o estética</option><option value="lavanderia">Lavandería o tintorería</option><option value="gimnasio">Gimnasio</option><option value="residencia">Residencia o centro de día</option></optgroup><optgroup label="Oficinas"><option value="oficina">Oficina o despacho</option><option value="academia">Academia, autoescuela o guardería</option><option value="asociacion">Asociación o entidad social</option></optgroup><optgroup label="Talleres e industria"><option value="coches">Taller de coches o motos</option><option value="industria">Industria o fabricación</option><option value="imprenta">Imprenta o artes gráficas</option><option value="reformas">Reformas, obra o instalaciones</option><option value="almacen">Almacén o transporte</option></optgroup><optgroup label="Otros"><option value="otro">Otro negocio</option></optgroup></select></div>
    <div class="lq2">
     <div class="lq"><label for="lfp">Personas</label><input id="lfp" type="number" inputmode="numeric" min="1" max="99999" value="45"></div>
@@ -143,7 +144,7 @@
    <fieldset class="lq" id="lfm2"><legend>¿Vuestras zonas de comida suman más de 1.300&nbsp;m²?</legend><div class="lrads"><label class="lrad"><input type="radio" name="lfm" value="no"><span>No</span></label><label class="lrad"><input type="radio" name="lfm" value="si"><span>Sí</span></label><label class="lrad"><input type="radio" name="lfm" value="ns" checked><span>No lo sé</span></label></div></fieldset>
   </form>
   <div class="lcarp">
-   <p class="lcarp-t">Vuestra carpeta</p>
+   <p class="lcarp-t" id="lft">Vuestra carpeta</p>
    <div class="lhoja">
     <p class="vh" id="lfv" role="status"></p>
     <div class="lfl" id="lfl"></div>
@@ -424,6 +425,8 @@
 <script src="../js/25a-maqueta3d.js?v=57.0.0"></script>
 <script src="../js/piezas3d.js?v=57.0.0"></script>
 <script src="../js/negocios3d.js?v=57.0.0"></script>
+<script src="residuos.js?v=57.0.0"></script>
+<script src="acera.js?v=57.0.0"></script>
 <script src="maqueta.js?v=57.0.0"></script>
 <script src="escena.js?v=57.0.0"></script>
 <script src="vitrinas.js?v=57.0.0"></script>

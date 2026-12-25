@@ -92,11 +92,3 @@ function luz3(L,S,w,h,d,tam=2048){S.add(new L.HemisphereLight(0xffffff,0xb9b09a,
      e.g.position.x=e.x;if(e.m)e.m.scale.set(Math.max(.001,Math.min(1,s*1.1)+b*.6),Math.max(.001,s-b),Math.max(.001,Math.min(1,s*1.1)+b*.6));e.cu.scale.setScalar(Math.max(.001,.52*s));
      /* al pasar el camión, el contenedor de cada sede abre la tapa */
      const ce=Math.abs(x-.9-e.x)<1.1;e.ab+=((ce?1:0)-e.ab)*(q?1:1-Math.exp(-dt*9));e.cu.abre(e.ab*.8);e.cu.position.y=e.ab*.1})}}},"500px")})();
-
-/* ---------- Páginas por sector: el negocio de esa página, de pie encima de su tabla ---------- */
-document.querySelectorAll(".v3[data-neg]").forEach(host=>{const pon=NEG3[host.dataset.neg];if(!pon||!gl3())return;const s=host.parentNode;s.classList.add("tres");host.addEventListener("sin3d",()=>s.classList.remove("tres"));
- vitrina3(host,(K,L,{RM})=>{const S=new L.Scene(),cam=new L.PerspectiveCamera(20,1,1,200),EL=15*Math.PI/180;luz3(L,S,5,5,60,1024);const n=pon(K,L);S.add(n.g);let W=1,H=1,k=RM?1:0,gi=0,gv=0,sa=0;
-  host.addEventListener("pointerenter",()=>{gv+=Math.PI*2;sa=1});host.addEventListener("click",()=>{gv+=Math.PI*2;sa=1});
-  return{S,cam,talla(w,h){W=w;H=h;const u=Math.min(W/4.5,H/4.35),d=H/(u*2*Math.tan(10*Math.PI/180)),cy=H/u/2-.62;cam.aspect=W/H;cam.position.set(0,cy+Math.sin(EL)*d,Math.cos(EL)*d);cam.lookAt(0,cy,0);cam.updateProjectionMatrix()},
-   dibuja(t,dt,q){if(!q)k=Math.min(1,k+dt/1.1);gi+=(gv-gi)*(1-Math.exp(-dt*5));sa=Math.max(0,sa-dt*1.9);const c=cl3(k/.62),e=back3(cl3((k-.55)/.45),2.4);
-    n.g.position.y=(1-c*c)*4.4+Math.sin(sa*Math.PI)*.4;n.g.scale.set(1+(1-e)*.05*(k>.55),1-(1-e)*.1*(k>.55),1+(1-e)*.05*(k>.55));n.g.rotation.y=-.6+gi+(1-c)*-1.4+(q?0:Math.sin(t*.45)*.2);n.vive(t,cl3((k-.4)/.6))}}},"300px")});

@@ -49,7 +49,7 @@
 </section>
 
 <section class="szon" aria-labelledby="h-zon">
- <div class="szon-h"><h2 id="h-zon">Qué se tira en un restaurante y dónde</h2><div class="v3" data-neg="restaurante" aria-hidden="true"></div></div>
+ <h2 id="h-zon">Qué se tira en un restaurante y dónde</h2>
  <div class="stab"><table>
   <thead><tr><th scope="col">Dónde</th><th scope="col">Qué</th><th scope="col">Código LER</th></tr></thead>
   <tbody>
@@ -70,6 +70,7 @@
   <p>Cambiad las respuestas por las vuestras y os decimos qué tenéis que poder enseñar, con su artículo delante.</p></div>
  <div class="lwrap">
   <form id="lf" class="lform" novalidate>
+   <div class="lq"><label for="lfno">Cómo os llamáis</label><input id="lfno" type="text" maxlength="40" autocomplete="organization" spellcheck="false" placeholder="Por ejemplo, Hotel Miramar"></div>
    <div class="lq"><label for="lfn">Qué sois</label><select id="lfn"><optgroup label="Hostelería"><option value="hotel">Hotel o alojamiento</option><option value="restaurante" selected>Bar o restaurante</option><option value="cafeteria">Cafetería o heladería</option></optgroup><optgroup label="Comercio"><option value="alimentacion">Supermercado o alimentación</option><option value="fruteria">Frutería</option><option value="carniceria">Carnicería o pescadería</option><option value="panaderia">Panadería o pastelería</option><option value="ropa">Ropa, calzado o complementos</option><option value="ferreteria">Ferretería o bricolaje</option><option value="informatica">Informática o telefonía</option><option value="hogar">Muebles o decoración</option><option value="floristeria">Floristería</option></optgroup><optgroup label="Salud y servicios"><option value="farmacia">Farmacia o parafarmacia</option><option value="clinica">Clínica, dentista o veterinaria</option><option value="peluqueria">Peluquería o estética</option><option value="lavanderia">Lavandería o tintorería</option><option value="gimnasio">Gimnasio</option><option value="residencia">Residencia o centro de día</option></optgroup><optgroup label="Oficinas"><option value="oficina">Oficina o despacho</option><option value="academia">Academia, autoescuela o guardería</option><option value="asociacion">Asociación o entidad social</option></optgroup><optgroup label="Talleres e industria"><option value="coches">Taller de coches o motos</option><option value="industria">Industria o fabricación</option><option value="imprenta">Imprenta o artes gráficas</option><option value="reformas">Reformas, obra o instalaciones</option><option value="almacen">Almacén o transporte</option></optgroup><optgroup label="Otros"><option value="otro">Otro negocio</option></optgroup></select></div>
    <div class="lq2">
     <div class="lq"><label for="lfp">Personas</label><input id="lfp" type="number" inputmode="numeric" min="1" max="99999" value="14"></div>
@@ -79,7 +80,7 @@
    <fieldset class="lq" id="lfm2"><legend>¿Vuestras zonas de comida suman más de 1.300&nbsp;m²?</legend><div class="lrads"><label class="lrad"><input type="radio" name="lfm" value="no"><span>No</span></label><label class="lrad"><input type="radio" name="lfm" value="si"><span>Sí</span></label><label class="lrad"><input type="radio" name="lfm" value="ns" checked><span>No lo sé</span></label></div></fieldset>
   </form>
   <div class="lcarp">
-   <p class="lcarp-t">Vuestra carpeta</p>
+   <p class="lcarp-t" id="lft">Vuestra carpeta</p>
    <div class="lhoja">
     <p class="vh" id="lfv" role="status"></p>
     <div class="lfl" id="lfl"></div>
@@ -93,13 +94,16 @@
 
 <section class="sdia" aria-labelledby="h-dia">
  <h2 id="h-dia">Un turno cualquiera</h2>
+ <div class="sd">
+ <div class="sd3" data-neg="restaurante" data-c="papel:.2 envases:.4 organico:.25 aceite:.85 vidrio:.2 resto:.3"></div>
  <ol>
-  <li><i class="o3 o3-c-papel" aria-hidden="true"></i><b>12:30</b><div><h3>Llega el pedido y sobran cajas.</h3><p>El cartón se anota por bolsas o por cubos. No hace falta pesarlo.</p></div></li>
-  <li><i class="o3 o3-c-organico" aria-hidden="true"></i><b>16:45</b><div><h3>Cocina cierra el servicio del mediodía.</h3><p>Se vacía el orgánico y se apunta en dos toques. Queda con su hora y su zona.</p></div></li>
-  <li><i class="o3 o3-oil" aria-hidden="true"></i><b>17:15</b><div><h3>Viene la empresa del aceite.</h3><p>Foto al justificante: kilos, fecha y documento entran solos en la carpeta.</p></div></li>
-  <li><i class="o3 o3-c-vidrio" aria-hidden="true"></i><b>00:40</b><div><h3>La barra saca el vidrio.</h3><p>Se anota aunque no haya cobertura en el sótano. Se envía al volver la red.</p></div></li>
-  <li><i class="o3 o3-x-calendario" aria-hidden="true"></i><b>Lunes</b><div><h3>Se mira la semana.</h3><p>Qué día se tiró más comida, en qué local y cuánto cuesta. De ahí sale qué cambiar en la carta.</p></div></li>
+  <li data-v="12.5 cae=papel*3"><i class="o3 o3-c-papel" aria-hidden="true"></i><b>12:30</b><div><h3>Llega el pedido y sobran cajas.</h3><p>El cartón se anota por bolsas o por cubos. No hace falta pesarlo.</p></div></li>
+  <li data-v="16.75 cae=organico*3"><i class="o3 o3-c-organico" aria-hidden="true"></i><b>16:45</b><div><h3>Cocina cierra el servicio del mediodía.</h3><p>Se vacía el orgánico y se apunta en dos toques. Queda con su hora y su zona.</p></div></li>
+  <li data-v="17.6 camion=aceite"><i class="o3 o3-oil" aria-hidden="true"></i><b>17:15</b><div><h3>Viene la empresa del aceite.</h3><p>Foto al justificante: kilos, fecha y documento entran solos en la carpeta.</p></div></li>
+  <li data-v="0.7 cae=vidrio*4"><i class="o3 o3-c-vidrio" aria-hidden="true"></i><b>00:40</b><div><h3>La barra saca el vidrio.</h3><p>Se anota aunque no haya cobertura en el sótano. Se envía al volver la red.</p></div></li>
+  <li data-v="10.5 barras"><i class="o3 o3-x-calendario" aria-hidden="true"></i><b>Lunes</b><div><h3>Se mira la semana.</h3><p>Qué día se tiró más comida, en qué local y cuánto cuesta. De ahí sale qué cambiar en la carta.</p></div></li>
  </ol>
+ </div>
 </section>
 
 <section class="sdat" aria-label="Cifras y precio">
@@ -146,6 +150,7 @@
 <script src="../js/25a-maqueta3d.js?v=57.0.0"></script>
 <script src="../js/piezas3d.js?v=57.0.0"></script>
 <script src="../js/negocios3d.js?v=57.0.0"></script>
-<script src="vitrinas.js?v=57.0.0"></script>
+<script src="residuos.js?v=57.0.0"></script>
+<script src="acera.js?v=57.0.0"></script>
 </body>
 </html>

@@ -114,7 +114,10 @@ function obPonSec(k){const b=$(`#obsec [data-k="${k}"]`)||$$("#obsec button")[Ob
 function altaWeb(P){const reales=recs.some(r=>String(r.id)[0]!=="s")||(S.get("ep_cfg",null)&&!/\(demo\)$/.test(CFG.nombre)&&CFG.nombre);
  enter();if(cloud()||reales){toast("Ya tenéis una organización en este dispositivo");return}
  const k=NEG[P.get("neg")]?P.get("neg"):"",sec=k?NEG[k].s:SECT[P.get("sec")]?P.get("sec"):"",pers=Math.round(+P.get("pers")),sed=Math.round(+P.get("sedes")),rec=P.get("rec");
- setTimeout(()=>{openOnb();OB.web={q:CP_Q.some(x=>x[0]===rec)?rec:""};if(sed>1&&sed<1000)$("#obns").value=sed;
+ setTimeout(()=>{openOnb();OB.web={q:CP_Q.some(x=>x[0]===rec)?rec:""};
+  /* el nombre que se ha escrito en la web espera en esta pestaña (web/ley.js): no va en la dirección */
+  try{const n=(sessionStorage.getItem("ep_alta_nombre")||"").trim().slice(0,80);if(n&&!$("#obn").value.trim()){$("#obn").value=n;$("#obn").dispatchEvent(new Event("input",{bubbles:true}))}}catch(e){}
+  if(sed>1&&sed<1000)$("#obns").value=sed;
   if(pers>0&&pers<1e5){$("#obpe").value=pers;$("#obpe").dispatchEvent(new Event("input",{bubbles:true}))}
   if(sec)obPonSec(sec);
   if(k){$("#obneg").value=k;$("#obneg").dispatchEvent(new Event("change",{bubbles:true}))}},calm?0:320)}
