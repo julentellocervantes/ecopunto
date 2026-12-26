@@ -123,6 +123,15 @@ test.describe("La app, en vivo", () => {
     await quita(); await expect(page.locator(".acel,.acb")).toHaveCount(0, { timeout: 12000 }); await page.evaluate(() => home()); await expect(page.locator("#p1 .hhead")).toBeVisible(); await sinErrores(err);
   });
 
+  test("el titular de Inicio se queda en el cielo: en ningún idioma llega a la calle ni a los contenedores", async ({ page }) => {
+    const err = vigilar(page); await abre(page, { ep_recs: [rec("organico", 12, 1)] });
+    for (const l of ["en", "eu", "ca", "es"]) {
+      await page.evaluate(l => localStorage.setItem("ep_lang", l), l); await page.reload(); await expect(page.locator("#p1 .acel.on canvas")).toBeVisible({ timeout: 30000 });
+      const sobra = await page.evaluate(() => { const q = document.createRange(); q.selectNodeContents(document.querySelector("#p1 .hh1")); const t = q.getBoundingClientRect(), c = document.querySelector("#p1 .acel").getBoundingClientRect(); return Math.min(ACE.a.suelo(), ...ACE.a.rects().filter(r => r.x - r.w / 2 < t.right - c.left && r.x + r.w / 2 > t.left - c.left).map(r => r.arriba)) - (t.bottom - c.top); });
+      expect(sobra, l).toBeGreaterThanOrEqual(0);
+    } await sinErrores(err);
+  });
+
   test("Anotar y Balance montan su escena al entrar y la sueltan al salir", async ({ page }) => {
     const err = vigilar(page); await abre(page); const movil = await page.evaluate(() => ACE_MV.matches);
     await page.evaluate(() => tab(1)); const bas = page.locator(movil ? "#p3 .basm" : "#bas .bas3"); await expect(bas.locator("canvas")).toBeVisible({ timeout: 30000 });

@@ -19,6 +19,7 @@
      espera(s)       pasa ese rato, contado con el reloj de la escena (fuera de la pantalla, se para)
      corta()         deja lo que estuviera pasando y pone todo en su sitio
      rects()         dónde queda cada contenedor en píxeles, para poner encima botones o etiquetas
+     suelo()         a qué altura del lienzo, en píxeles, empieza la calle; por encima, el cielo
      dale(ms)        sigue moviéndose ese rato (luego se para y no gasta batería)
      talla(), fin()
    conts: [{k:tipo,c:color,v:nivel,ab:tapa,p:peligroso}] · modo: "frente" (delante del edificio), "lado" (a continuación)
@@ -187,6 +188,6 @@ function acera3d(L,host,o={}){
  function fin(){muerta=true;clearTimeout(caido);cancelAnimationFrame(raf);io&&io.disconnect();ro&&ro.disconnect();document.removeEventListener("visibilitychange",vuelve);suelta(S);R.dispose();R.forceContextLoss();cv.remove()}
  const ro="ResizeObserver" in window?new ResizeObserver(()=>{if(muerta||(host.clientWidth===W&&host.clientHeight===H))return;talla();pinta();o.cambia&&o.cambia(rects())}):null;ro&&ro.observe(host);
  {const d=o.conts||[];o.conts=null;W=host.clientWidth||1;H=host.clientHeight||1;R.setSize(W,H,false);cv.style.width=W+"px";cv.style.height=H+"px";if(!liso)edificio(o);contenedores(d,{entra:o.entra!==false});reparte(false);luces();if(BA)pesa(o.bascula===true?"":o.bascula);pinta();o.cambia&&o.cambia(rects());if(!quieto)dale(o.vivo||16000)}
- return{pon,pesa,cae,camion,toca,ola,hora,viaja,mira,sale,visto,limpia,barras,pega,epoca,espera,renace,corta,centra,rects,dale,talla,fin,get hh(){return hh},get conts(){return C.map(e=>({k:e.k,v:e.v,ab:e.ab}))},get vivo(){return!!raf},
+ return{pon,pesa,cae,camion,toca,ola,hora,viaja,mira,sale,visto,limpia,barras,pega,epoca,espera,renace,corta,centra,rects,dale,talla,fin,suelo(){cam.updateMatrixWorld();V.set(CX+PX,-.04,-4.45).project(cam);return(1-V.y)/2*H},get hh(){return hh},get conts(){return C.map(e=>({k:e.k,v:e.v,ab:e.ab}))},get vivo(){return!!raf},
   /* para dibujos fijos y pruebas: avanza s segundos sin esperar */
   avanza(s,dt=1/30){for(let q=0;q<s;q+=dt){t+=dt;for(const p of [...PASOS]){const u=(t-p.t0)/p.d;if(u<0)continue;p.fn(Math.min(1,u));if(u>=1){PASOS.delete(p);p.fin&&p.fin()}}}pinta()},cv}}

@@ -43,11 +43,16 @@ function aceSitio(){const w=$("#wedit"),h=ACE.cab;if(!w||!h)return;const v=h.cla
 ACE_MV.addEventListener("change",()=>{aceSitio();aceSync(true)});
 function aceFuera(){const h=ACE.cab;if(!h)return;if(ACE.a){ACE.a.fin();ACE.a=null}h.classList.remove("ace");["acel","acb"].forEach(c=>{const x=h.querySelector("."+c);x&&x.remove()});aceSitio()}
 const aceCaben=()=>{const w=ACE.cab.clientWidth;return aceEst()?(w<340?5:6):Math.max(4,Math.min(10,Math.floor((w-290-165)/61)))};
-const aceVista=()=>aceEst()?{modo:"frente",ex:.755,libre:"izq",pie:21,margen:0}:{modo:"lado",margen:Math.min(290,Math.round(ACE.cab.clientWidth*.33)),pie:23,libre:""};
+const aceVista=()=>aceEst()?{modo:"frente",ex:.755,libre:"izq",pie:21,margen:0}:{modo:"lado",margen:Math.min(290,Math.round(ACE.cab.clientWidth*.33)),pie:23,libre:"izq"};
 function aceTags(R){const h=ACE.cab,b=h&&h.querySelector(".acb");if(!b)return;const D=new Map((ACE.dat||[]).map(d=>[d.k,d]));
  if(b.dataset.k!==R.map(r=>r.k).join()){b.dataset.k=R.map(r=>r.k).join();b.innerHTML=R.map(r=>`<button type="button" data-k="${r.k}"><b></b></button>`).join("")}
  R.forEach((r,i)=>{const x=b.children[i],d=D.get(r.k)||{kg:0},t=d.kg?fmt(d.kg)+" kg":"+",n=T[r.k].n;Object.assign(x.style,{left:(r.x-r.w/2).toFixed(1)+"px",width:r.w.toFixed(1)+"px",top:Math.max(0,r.arriba-4).toFixed(1)+"px"});
-  const e=x.firstChild;if(e.textContent!==t){e.textContent=t;e.classList.toggle("va",!d.kg)}const a=d.kg?`Anotar ${n}: hoy, ${fmt(d.kg)} kg`:`Anotar ${n}`;if(x.getAttribute("aria-label")!==a)x.setAttribute("aria-label",a)})}
+  const e=x.firstChild;if(e.textContent!==t){e.textContent=t;e.classList.toggle("va",!d.kg)}const a=d.kg?`Anotar ${n}: hoy, ${fmt(d.kg)} kg`:`Anotar ${n}`;if(x.getAttribute("aria-label")!==a)x.setAttribute("aria-label",a)});aceCabe(R)}
+/* El titular va en el cielo. Si a su tamaño el texto llegaría a la calle o a los contenedores, baja un punto, y si no basta, otro: depende
+   del idioma, del ancho y de lo que diga */
+function aceCabe(R){const h=ACE.cab,q=document.createRange(),c=h.querySelector(".acel").getBoundingClientRect();q.selectNodeContents(h.querySelector(".hh1"));
+ for(const m of["","medio","largo"]){h.classList.toggle("medio",m==="medio");h.classList.toggle("largo",m==="largo");const t=q.getBoundingClientRect();
+  if(t.bottom-c.top<=Math.min(ACE.a?ACE.a.suelo():c.height*.6,...R.filter(r=>r.x-r.w/2<t.right-c.left&&r.x+r.w/2>t.left-c.left).map(r=>r.arriba-2)))return}}
 const aceVe=()=>{const h=ACE.cab;if(!h||document.hidden||curTab!==0)return false;const r=h.getBoundingClientRect(),m=$("#main").getBoundingClientRect();return r.height>0&&r.bottom>m.top+60&&r.top<m.bottom-40};
 /* Lo que ha cambiado desde la última vez (v.kg y v.ent guardan cómo estaba) se cuenta con movimiento: cae dentro o viene el camión.
    La usan Inicio y el modo pantalla (js/81-tele.js) */
@@ -57,7 +62,7 @@ function aceHaz(a,D,v,{sube,nue},mueve,mas){v.kg=Object.fromEntries(D.map(d=>[d.
   a.pon({neg:aceNeg(CFG.neg,CFG.sec),nombre:CFG.nombre,logo,...mas,conts:D.map(d=>{const q=an.get(d.k);return mueve&&q&&(sube.includes(d.k)||nue.includes(d.k))?{...d,v:q.v,ab:q.ab}:d})});
   if(!mueve)return;const cae=sube.slice(0,4).reduce((p,k)=>p.then(()=>{const d=D.find(x=>x.k===k);return nue.includes(k)?a.cae(k):a.cae(k,{v:d.v,ab:d.ab})}),Promise.resolve());if(nue.length)cae.then(()=>a.camion([...new Set(nue)]))})}
 /* Al día, si se está mirando */
-function aceSync(todo){const h=ACE.cab;if(!h||!h.classList.contains("ace"))return;const ho=aceHora(),ci=aceCielo(ho);if(h.dataset.cielo!==ci)h.dataset.cielo=ci;h.classList.toggle("largo",($("#h0").textContent||"").length>30);const es=aceEst();if(h.classList.contains("estrecha")!==es){h.classList.toggle("estrecha",es);aceSitio()}
+function aceSync(todo){const h=ACE.cab;if(!h||!h.classList.contains("ace"))return;const ho=aceHora(),ci=aceCielo(ho);if(h.dataset.cielo!==ci)h.dataset.cielo=ci;const es=aceEst();if(h.classList.contains("estrecha")!==es){h.classList.toggle("estrecha",es);aceSitio()}
  const D=conSede(sdFija(),()=>aceDatos(aceCaben()));ACE.dat=D;const a=ACE.a;if(!a)return;
  const q=aceDif(D,ACE);if((q.sube.length||q.nue.length)&&!todo&&!aceVe())return;/* se queda para cuando se vuelva a ver */
  a.hora(ho);aceHaz(a,D,ACE,q,!todo&&!aceQuieta(),aceVista())}
