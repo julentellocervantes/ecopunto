@@ -128,7 +128,7 @@ function m3View(L,host,o){o=o||{};const C=m3Col(o.dark);if(o.rot)C.rot=o.rot;con
   const m=V.m;if(!m)return;const now=performance.now();V.cur.po=.04;V.cur.d=V.goal.d*1.15;V.cur.az=V.goal.az-.5;
   m.floors.forEach((f,k)=>{f.userData.walls.forEach((w,i)=>{w.scale.y=.001;V.tw.push({t0:now+260+k*380+Math.min(500,i*18),d:620,f:e=>w.scale.y=Math.max(.001,m3Back(e))})});
    f.children.filter(x=>x.userData&&x.userData.pick).forEach((b,i)=>{const y0=b.position.y;b.position.y=y0+7;b.visible=false;V.tw.push({t0:now+900+k*380+i*60,d:700,f:e=>{b.visible=true;b.position.y=y0+7*(1-m3Bounce(e))}})})})};
- V.loop=()=>{if(V.dead)return;V.raf=requestAnimationFrame(V.loop);if(document.hidden||V.pausa)return;const now=performance.now(),dt=Math.min(.05,(now-V.last)/1000);V.last=now;
+ V.loop=()=>{if(V.dead)return;V.raf=requestAnimationFrame(V.loop);if(document.hidden||V.pausa||V.lejos)return;const now=performance.now(),dt=Math.min(.05,(now-V.last)/1000);V.last=now;
   V.tw=V.tw.filter(t=>{const e=Math.max(0,Math.min(1,(now-t.t0)/t.d));if(now>=t.t0)t.f(m3Ease(e)>1?1:e);return e<1});
   if(V.m){V.m.floors.forEach(f=>{const u=f.userData,a=1-Math.pow(.0015,dt);u.fade+=(u.tf-u.fade)*a;u.lift+=(u.tl-u.lift)*a;m3Apply(f)});
    const tt=now/1000;V.m.bins.forEach(b=>{const u=b.userData;if(u.pin){const o=calm?0:Math.sin(tt*3.2);u.ring.scale.setScalar(1+.12*o);u.pin.position.y=3.6+.3*Math.abs(o)}const s=u.on?1.22:1;b.scale.x+=(s-b.scale.x)*.2;b.scale.z=b.scale.x;b.scale.y+=(s-b.scale.y)*.2})}
@@ -152,7 +152,9 @@ function m3View(L,host,o){o=o||{};const C=m3Col(o.dark);if(o.rot)C.rot=o.rot;con
    const hs=ray.intersectObjects(V.m.bins.filter(x=>x.visible&&(V.all||x.userData.fi===V.fi)),true).find(h=>h.object.userData.hit||h.object.parent&&h.object.parent.userData.pick);if(!hs)return null;return hs.object.userData.hit||hs.object.parent};
   V.hover=e=>{if(e.pointerType!=="mouse")return;el.style.cursor=V.hit(e)?"pointer":"grab"};
   V.click=e=>{const g=V.hit(e);if(o.onPick)o.onPick(g?g.userData.b:null,g?g.userData.fi:null)}}
- V.dispose=()=>{V.dead=true;cancelAnimationFrame(V.raf);if(V.ro)V.ro.disconnect();try{V.m&&V.m.root.traverse(x=>{if(x.geometry)x.geometry.dispose()});r.dispose();r.forceContextLoss&&r.forceContextLoss()}catch(e){}r.domElement.remove()};
+ V.dispose=()=>{V.dead=true;cancelAnimationFrame(V.raf);if(V.ro)V.ro.disconnect();if(V.vo)V.vo.disconnect();try{V.m&&V.m.root.traverse(x=>{if(x.geometry)x.geometry.dispose()});r.dispose();r.forceContextLoss&&r.forceContextLoss()}catch(e){}r.domElement.remove()};
+ /* v58.2 · fuera de la pantalla no se dibuja: frenaba el resto de la página */
+ if(host&&window.IntersectionObserver&&!o.snap){V.vo=new IntersectionObserver(es=>{V.lejos=!es[es.length-1].isIntersecting});V.vo.observe(host)}
  if(host&&window.ResizeObserver){V.ro=new ResizeObserver(()=>{V.size();V.frame()});V.ro.observe(host)}
  V.size();V.build();if(!o.snap)V.loop();return V}
 function m3Bounce(k){const n=7.5625,d=2.75;if(k<1/d)return n*k*k;if(k<2/d)return n*(k-=1.5/d)*k+.75;if(k<2.5/d)return n*(k-=2.25/d)*k+.9375;return n*(k-=2.625/d)*k+.984375}
