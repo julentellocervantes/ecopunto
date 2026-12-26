@@ -35,7 +35,7 @@ test("en el modo pantalla la maqueta sigue nítida al pasar a otra planta", asyn
     MAP.pl = [a, b]; mapSave(); document.documentElement.requestFullscreen = () => Promise.resolve(); kioOpen();
   });
   await expect.poll(() => page.evaluate(() => !!(M3.tv && M3.tv.r.domElement.isConnected)), { timeout: 20000 }).toBe(true);
-  await page.evaluate(() => { TIPI = 1; kioRender(); });
+  await page.evaluate(() => { TIPI += 3; kioRender(); });  // v58.2 · el edificio sale cada tres turnos, con otra planta
   const t = await page.evaluate(() => { const c = M3.tv.r.domElement; return { fi: M3.tv.fi, w: c.width, hw: c.parentElement.clientWidth }; });
   expect(t.fi).toBe(1);
   expect(t.w).toBeGreaterThanOrEqual(t.hw);  // el lienzo a tamaño real (no 10 px estirados)

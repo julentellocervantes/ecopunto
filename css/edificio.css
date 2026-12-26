@@ -1,0 +1,61 @@
+/* v58.2 · El edificio: la tarjeta de Inicio y la pantalla entera del modo pantalla */
+
+/* ---------- Inicio ---------- */
+.edw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;flex:1}
+html[data-pro] .edw .mpwm{position:relative;min-height:0;aspect-ratio:16/10;padding:0;border:0;border-radius:var(--r3);background:linear-gradient(#BFE0F2,#EAF4EE 78%);cursor:pointer}
+.edw .mpwm .mpsvg{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px)}
+.edl{display:flex;flex-direction:column;gap:10px;min-width:0}
+.edq{display:flex;align-items:baseline;gap:10px;margin:0;font:800 1.05rem/1.2 var(--sans)}
+.edq b{color:var(--sc);font:900 3rem/.9 var(--disp)}
+.edl ul{display:grid;margin:0;padding:0;list-style:none}
+.edl li+li{border-top:1px solid var(--hair)}
+.edl li button{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 4px;border:0;border-radius:var(--r2);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.edl li button:hover{background:var(--field)}
+.edl li .alb,.edl li .alb .bin{width:40px;height:40px;margin:0;border:0}.edl li .alb:not(.a3) .bin{height:auto}
+.edl li b{display:block;font:800 .98rem/1.2 var(--sans)}
+.edl li small{display:block;overflow:hidden;color:var(--dim);font:600 .86rem/1.3 var(--sans);text-overflow:ellipsis;white-space:nowrap}
+.edl li em{color:var(--ink);font:700 .86rem/1 var(--sans);white-space:nowrap}
+.edl li em::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:var(--sc)}
+.edl .edab{align-self:flex-start;margin-top:auto}
+html[data-pro] .edw0{display:grid!important;grid-template-columns:minmax(0,1fr);gap:16px;align-items:center}
+.edw0 .mpw0a{opacity:1;max-height:200px}
+.edt{display:grid;gap:12px;justify-items:start}
+html[data-pro] .edt p b{display:block;font:900 1.5rem/1.05 var(--disp);margin-bottom:6px}
+html[data-pro] .edt .btn{width:auto;margin:0}
+@media (min-width:760px){
+ .edw{grid-template-columns:minmax(0,1.75fr) minmax(260px,1fr);gap:24px}
+ html[data-pro] .edw .mpwm{aspect-ratio:auto;min-height:330px}
+ html[data-pro] .edw0{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+}
+
+.mp3k button[hidden]{display:none}
+/* En el móvil, la maqueta deja ver debajo cuántos hay por vaciar */
+@media (max-width:759px){.mpov.m3on .mpwrap{height:min(62vh,104vw);height:min(62dvh,104vw)}}
+
+/* ---------- Modo pantalla ---------- */
+.kmn,.kml{display:none}
+/* fuera de la vista y no con display:none: así la calle se monta con su tamaño, y se para sola mientras no se ve */
+.kio.k3.kedi>.tle{transform:translateX(-120%)}
+.kio.k3.kedi .kgrid{right:0;bottom:0;width:auto}
+.kio.k3.kedi .kgrid>.kmp.ve{position:absolute;inset:0;gap:calc(var(--u)*1.5)}
+.kio.k3 .kmp>p{display:none}
+.kio.k3 .kmn{display:grid;gap:calc(var(--u)*.4);color:var(--k1)}
+.kio.k3 .kmn span{font:800 calc(var(--u)*2.3)/1.15 var(--sans)}
+.kio.k3 .kmn b{max-width:32vw;font:900 calc(var(--u)*6.4)/.9 var(--disp);overflow-wrap:anywhere}
+.kio.k3.kedi .kmp .kmpv{position:absolute;inset:calc(var(--u)*-3) 0 0 31vw;z-index:-1;height:auto}
+.kio.k3 .kmps{gap:calc(var(--u)*.7);max-width:31vw}
+.kio.k3 .kmps span{padding:.45em .8em .45em 1.75em;border:calc(var(--u)*.14) solid #16181A;background:#fff;color:#16181A;font-size:calc(var(--u)*1.7)}
+.kio.k3 .kmps span::before{left:.7em;width:.65em;height:.65em;margin-top:-.33em}
+.kio.k3 .kml{display:grid;width:31vw;margin:0;padding:0;list-style:none}
+.kml li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:calc(var(--u)*1.1);align-items:center;padding:calc(var(--u)*.7) 0;border-top:calc(var(--u)*.12) solid var(--ral);color:var(--k1)}
+.kml .alb,.kml .alb .bin{width:calc(var(--u)*4);height:calc(var(--u)*4);margin:0;border:0}.kml .alb{grid-row:span 2}.kml .alb:not(.a3) .bin{height:auto}
+.kml b{font:800 calc(var(--u)*2)/1.15 var(--sans)}
+.kml span:not(.alb){grid-column:2;color:var(--k2);font:650 calc(var(--u)*1.45)/1.2 var(--sans)}
+.kml em{grid-area:1/3/span 2;font:750 calc(var(--u)*1.5)/1 var(--sans);white-space:nowrap}
+@media (max-height:430px){.kml li:nth-child(n+4){display:none}}
+@media (orientation:portrait){
+ .kio.k3.kedi .kgrid{right:calc(var(--u)*3)}
+ .kio.k3.kedi .kmp .kmpv{inset:auto calc(var(--u)*-3) 0;height:52vh}
+ .kio.k3 :is(.kmn b,.kmps){max-width:none}.kio.k3 .kml{width:auto}
+ .kml li:nth-child(n+4){display:none}
+}

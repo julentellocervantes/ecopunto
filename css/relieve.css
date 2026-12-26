@@ -39,8 +39,8 @@ html:is([data-th="noche"],[data-th="lima"]) .ic.o3{filter:drop-shadow(0 0 1px rg
 @media (min-width:821px) and (max-height:900px){.kdv .alb.a3,.kdv .alb.a3 .bin{width:104px;height:104px}}
 
 /* ---------- El menú: contenedores que se abren ---------- */
-.nv .bin{--f:0;--r:0;background:url(../icons/3d/menu.webp) calc(var(--f)*100%/7) calc(var(--r)*20%)/800% 600% no-repeat}
-.nv [data-t="1"] .bin{--r:1}.nv [data-cp] .bin{--r:2}.nv [data-t="3"]:not([data-cp]) .bin{--r:3}.nv [data-t="2"] .bin{--r:4}.nv .tbmas .bin{--r:5}
+.nv .bin{--f:0;--r:0;background:url(../icons/3d/menu.webp) calc(var(--f)*100%/7) calc(var(--r)*100%/6)/800% 700% no-repeat}
+.nv [data-t="1"] .bin{--r:1}.nv [data-cp] .bin{--r:2}.nv [data-t="3"]:not([data-cp]) .bin{--r:3}.nv [data-t="2"] .bin{--r:4}.nv .tbmas .bin{--r:5}.nv [data-mapa] .bin{--r:6}
 html[data-pro] .nv button .bin{opacity:1;transition:background-position .32s steps(7),transform .3s!important}
 html[data-pro] .nv button.on .bin{--f:7}
 .nv button{overflow:visible!important}
@@ -117,6 +117,7 @@ html:is([data-th="noche"],[data-th="lima"])[data-pro] .demob{color:var(--ink)!im
  .nv [data-cp] .bin{--mv:nvCar;--ma:tpCar;--mt:5.4s}
  .nv [data-t="3"]:not([data-cp]) .bin{--mv:nvBal;--ma:tpBal;--mt:5.8s}
  .nv [data-t="2"] .bin{--mv:nvEqu;--ma:tpEqu;--mt:5.2s}
+ .nv [data-mapa] .bin{--mv:nvMap;--ma:tpMap;--mt:5s}
  .nv .tbmas .bin{--mv:nvMas;--ma:tpMas;--mt:6s}
 
  /* la escena de cada sección entra a su manera */
@@ -133,6 +134,9 @@ html:is([data-th="noche"],[data-th="lima"])[data-pro] .demob{color:var(--ink)!im
 }
 @keyframes nvIni{0%,80%,100%{transform:none}84%{transform:rotate(-9deg)}88%{transform:rotate(7deg)}92%{transform:rotate(-5deg)}96%{transform:rotate(2deg)}}
 @keyframes tpIni{0%,80%,88%,96%,100%{background-position-x:100%;animation-timing-function:step-end}84%,92%{background-position-x:42.86%;animation-timing-function:step-end}}
+/* Mapa se levanta del suelo, como la maqueta */
+@keyframes nvMap{0%,80%,100%{transform:none}84%{transform:scale(1.12,.62)}91%{transform:scale(.94,1.14)}96%{transform:scale(1.03,.97)}}
+@keyframes tpMap{0%,83%,100%{background-position-x:100%;animation-timing-function:step-end}84%{background-position-x:0%;animation-timing-function:step-end}88%{background-position-x:42.86%;animation-timing-function:step-end}91%{background-position-x:71.43%;animation-timing-function:step-end}}
 @keyframes nvAno{0%,82%,100%{transform:none}86%{transform:scale(1.18,.78)}90%{transform:translateY(-7px) scale(.92,1.12)}95%{transform:scale(1.06,.95)}}
 @keyframes tpAno{0%,87%,100%{background-position-x:100%;animation-timing-function:step-end}88%{background-position-x:57.14%;animation-timing-function:step-end}90%{background-position-x:0%;animation-timing-function:step-end}94%{background-position-x:42.86%;animation-timing-function:step-end}97%{background-position-x:71.43%;animation-timing-function:step-end}}
 @keyframes nvCar{0%,80%,100%{transform:none}85%{transform:translateX(-2px) skewX(7deg)}91%{transform:translateX(2px) skewX(-7deg)}96%{transform:skewX(3deg)}}

@@ -81,23 +81,32 @@ function agoD(ts){const d=Math.floor((Date.now()-ts)/DAY);return d<=0?"hoy":d===
 function zoneHue(z){if(!z)return null;let h=0;for(const c of z)h=(h*31+c.charCodeAt(0))%360;return h}
 function mpSVG(p,o){o=o||{};if(!p)return"";const W=p.W,H=p.H,lw=Math.max(W,H)/220;
  const rs=p.rs.map(r=>{const hu=zoneHue(r.z),fs=Math.min(r.h*.3,r.w/Math.max(4,(r.n||"").length)*1.45,2.1);
-  return `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" class="mvr" ${hu!==null?`style="--zh:${hu}"`:""}/>${o.labels!==false&&r.n&&fs>.55?`<text x="${r.x+r.w/2}" y="${r.y+r.h/2}" class="mvl" style="font-size:${fs.toFixed(2)}px">${esc(r.n.length>22?r.n.slice(0,21)+"…":r.n)}</text>`:""}`}).join("");
+  return `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" class="mvr" ${hu!==null?`style="--zh:${hu}"`:""}/>${o.labels!==false&&r.n&&fs>.55?`<text x="${r.x+r.w/2}" y="${r.y+(p.it.some(b=>b.x>=r.x&&b.x<=r.x+r.w&&b.y>=r.y&&b.y<=r.y+r.h)?Math.max(fs,r.h*.2):r.h/2)}" class="mvl" style="font-size:${fs.toFixed(2)}px">${esc(r.n.length>22?r.n.slice(0,21)+"…":r.n)}</text>`:""}`}).join("");
  const it=p.it.map(b=>{const s=binSt(b).s,c=(T[b.t]||T.resto).c;return `<g class="mvb st-${s}" transform="translate(${b.x} ${b.y})"><circle r="1.55" class="mvh"/><circle r="1.05" fill="${c}"/></g>`}).join("");
  return `<svg class="mpsvg" viewBox="${-1} ${-1} ${W+2} ${H+2}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Plano de ${esc(p.n)}" style="--lw:${lw}">${p.bg&&o.bg!==false?`<image href="${p.bg}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" opacity="${p.bo*.6}"/>`:""}<rect x="0" y="0" width="${W}" height="${H}" class="mvf"/>${rs}${it}</svg>`}
+/* Los contenedores de esas plantas con su estado, primero el que más lleva sin vaciarse */
+function mpEstado(P){return P.flatMap(p=>p.it.map(b=>({b,s:binSt(b),f:MAP.pl.indexOf(p)}))).sort((a,b)=>(b.s.s==="none"?-1:b.s.p)-(a.s.s==="none"?-1:a.s.p))}
 function mpCount(){const c={ok:0,soon:0,due:0,none:0};MAP.pl.forEach(p=>p.it.forEach(b=>c[binSt(b).s]++));return c}
 
 /* ---------- Widget de Inicio ---------- */
 var WMF=0;
 function wMapa(){const b=$("#w-mapa");if(!b)return;mapLoad();
  const w=b.closest(".w"),ic=w&&w.querySelector(".wh .wi");if(ic&&!ic.dataset.m){ic.dataset.m=1;ic.innerHTML=`<span class="mpwi">${mico("map")}</span>`}
- if(!MAP.pl.length){b.innerHTML=`<div class="mpw0"><div class="mpw0a" aria-hidden="true">${mpSVG(mpTpl("pasillo",MPW,MPH),{labels:false,bg:false})}</div><p><b>Dibuja tu edificio</b> y coloca cada contenedor en su sitio. Verás de un vistazo cuál toca vaciar.</p><button type="button" class="btn mpgo">${mico("pen")}Crear el mapa</button></div>`;
-  b.querySelector(".mpgo").onclick=()=>mapOpen();return}
- WMF=mpClamp(WMF,0,MAP.pl.length-1);const p=MAP.pl[WMF],c=mpCount(),tot=c.ok+c.soon+c.due+c.none;
- b.innerHTML=`<div class="mpwh">${MAP.pl.length>1?`<div class="mpwt" role="tablist">${MAP.pl.map((x,i)=>`<button type="button" role="tab" aria-selected="${i===WMF}" data-f="${i}">${esc(x.n)}</button>`).join("")}</div>`:`<b class="mpwn">${esc(p.n)}</b>`}
-  <span class="mpws">${tot?`${c.due?`<em class="st-due">${c.due} por vaciar</em>`:""}${c.soon?`<em class="st-soon">${c.soon} pronto</em>`:""}${!c.due&&!c.soon?`<em class="st-ok">Todo al día</em>`:""}`:`<em class="st-none">Sin contenedores</em>`}</span></div>
-  <button type="button" class="mpwm" aria-label="Abrir el mapa de ${esc(p.n)}">${mpSVG(p)}</button>`;
+ if(!MAP.pl.length){const Z=mpZonas(),n=Z.reduce((t,p)=>t+p.it.length,0),puede=Z.length&&mpCan();
+  b.innerHTML=`<div class="mpw0 edw0"><div class="mpw0a" aria-hidden="true">${mpSVG(Z[0]||mpTpl("pasillo",MPW,MPH),{labels:!!Z.length,bg:false})}</div><div class="edt"><p><b>Vuestro edificio, en 3D</b> ${puede?(n?"Con vuestras zonas y contenedores ya se puede montar. Verás de un vistazo cuál toca vaciar, aquí y en el modo pantalla.":"Con vuestras zonas ya se puede montar. Luego colocas cada contenedor y verás de un vistazo cuál toca vaciar."):"Dibújalo y coloca cada contenedor en su sitio. Verás de un vistazo cuál toca vaciar, aquí y en el modo pantalla."}</p>
+   ${puede?`<button type="button" class="btn mpgz">${mico("wand")}Montar el mapa</button>`:""}<button type="button" class="${puede?"lnk":"btn"} mpgo">${puede?"Dibujarlo o subir un plano":`${mico("pen")}Crear el mapa`}</button></div></div>`;
+  b.querySelector(".mpgo").onclick=()=>mapOpen();const z=b.querySelector(".mpgz");if(z)z.onclick=()=>mpMonta();return}
+ WMF=mpClamp(WMF,0,MAP.pl.length-1);const p=MAP.pl[WMF],E=mpEstado(MAP.pl),c={ok:0,soon:0,due:0,none:0};E.forEach(x=>c[x.s.s]++);
+ /* primero lo que toca vaciar; si no hay nada, lo que va a tocar */
+ const V=E.filter(x=>x.s.s==="due"||x.s.s==="soon").slice(0,4),q=c.due?["due",c.due,c.due===1?"contenedor por vaciar":"contenedores por vaciar"]:c.soon?["soon",c.soon,c.soon===1?"contenedor, pronto":"contenedores, pronto"]:null;
+ b.innerHTML=`<div class="edw"><button type="button" class="mpwm" aria-label="Abrir el mapa de ${esc(p.n)}">${mpSVG(p)}</button>
+  <div class="edl">${MAP.pl.length>1?`<div class="mpwt" role="tablist" aria-label="Plantas">${MAP.pl.map((x,i)=>`<button type="button" role="tab" aria-selected="${i===WMF}" data-f="${i}">${esc(x.n)}</button>`).join("")}</div>`:""}
+  ${q?`<p class="edq st-${q[0]}"><b>${q[1]}</b> <span>${q[2]}</span></p>`:`<p class="edq st-${E.length&&c.ok?"ok":"none"}"><span>${!E.length?"Aún no hay contenedores en el mapa":c.ok?"Todo al día":"Sin recogidas anotadas en estos contenedores"}</span></p>`}
+  ${V.length?`<ul>${V.map(({b:x,s,f})=>`<li><button type="button" data-sb="${x.id}" data-sf="${f}">${cubo(x.t)}<span><b>${esc(tipoC(x.t))}</b> <small>${esc(mpRoomName(x)||x.z||x.n)}</small></span><em class="st-${s.s}">${agoD(s.last.ts)}</em></button></li>`).join("")}</ul>`:""}
+  <button type="button" class="wmini edab">${E.length||!mpCan()?"Abrir el mapa":"Colocar contenedores"}</button></div></div>`;
  b.querySelectorAll("[data-f]").forEach(x=>x.onclick=e=>{e.stopPropagation();WMF=+x.dataset.f;wMapa()});
- b.querySelector(".mpwm").onclick=()=>mapOpen(WMF)}
+ b.querySelectorAll("[data-sb]").forEach(x=>x.onclick=()=>{mapOpen(+x.dataset.sf);if(MPO){MPO.sel={k:"b",id:x.dataset.sb};mpDraw();mpFocusSide()}});
+ b.querySelector(".mpwm").onclick=b.querySelector(".edab").onclick=()=>mapOpen(WMF)}
 try{const s=wState();if(s.o.length&&!s.o.includes("mapa")){const i=s.o.indexOf("find");s.o.splice(i>=0?i+1:2,0,"mapa");wSave();if($("#wg .wh"))wLayout()}}catch(e){}
 $("#wg")&&$("#wg").addEventListener("click",e=>{const l=e.target.closest('[data-wl="mapa"]');if(l){e.stopPropagation();e.preventDefault();mapOpen(WMF)}},true);
 {const wr0=wRender;wRender=function(){wr0.apply(this,arguments);try{wMapa()}catch(e){}}}
@@ -153,9 +162,10 @@ function mpDraw(){if(!MPO)return;if(!mpCan()){MPO.edit=false;MPO.place=null}cons
 function mpEmpty(){if(!mpCan()){const w=$("#mpwrap");w.classList.add("none");$("#mpside").innerHTML="";w.innerHTML=`<div class="mpe"><h3>Aún no hay mapa</h3><p>${mpCta()&&!(ORG.perms&&ORG.perms.mapa==="responsables")?"Para crear y cambiar el mapa, entra con tu cuenta en Ajustes.":`En ${esc(ORG.name)} solo los responsables pueden crear y cambiar el mapa del edificio.`}</p></div>`;return}
  {const st=$("#mpst");if(st){st.innerHTML="";st.style.cssText=""}}$("#mpwrap").classList.add("none");{const h=$("#mphint");if(h)h.textContent=""}
  $("#mpside").innerHTML="";const w=$("#mpwrap");w.innerHTML=`<div class="mpe"><h3>Crea el mapa de tu edificio</h3><p>Elige cómo empezar. Luego podrás mover y cambiar todo.</p>
- <div class="mpeo"><button type="button" class="mpec" data-e="sk"><span class="mpei">${mico("cam")}</span><b>Desde un boceto o plano</b><small>Haz una foto a un dibujo en papel o sube el plano (imagen o PDF). Detectamos las salas solas.</small></button>
+ <div class="mpeo">${mpZonas().length?`<button type="button" class="mpec" data-e="zo"><span class="mpei">${mico("wand")}</span><b>Con vuestras zonas</b><small>Una sala por zona, con sus contenedores dentro. Es lo más rápido.</small></button>`:""}<button type="button" class="mpec" data-e="sk"><span class="mpei">${mico("cam")}</span><b>Desde un boceto o plano</b><small>Haz una foto a un dibujo en papel o sube el plano (imagen o PDF). Detectamos las salas solas.</small></button>
  <button type="button" class="mpec" data-e="tp"><span class="mpei">${mico("grid")}</span><b>Con una plantilla</b><small>Pasillo central, oficina diáfana, nave con oficinas…</small></button>
  <button type="button" class="mpec" data-e="bl"><span class="mpei">${mico("pen")}</span><b>Dibujar a mano</b><small>Arrastra sobre la cuadrícula para crear cada sala.</small></button></div></div>`;
+ {const z=w.querySelector('[data-e="zo"]');if(z)z.onclick=()=>mpMonta()}
  w.querySelector('[data-e="sk"]').onclick=()=>mpSketch(true);w.querySelector('[data-e="tp"]').onclick=()=>mpTemplates(true);
  w.querySelector('[data-e="bl"]').onclick=()=>{mpAddFloor({id:mpId(),n:mpNextName(),W:MPW,H:MPH,rs:[],it:[],bg:"",bo:.35});MPO.edit=true;mpRestoreWrap();mpDraw();mpHint("Arrastra sobre la cuadrícula para dibujar la primera sala")}}
 function mpRestoreWrap(){const w=$("#mpwrap");if(!w.classList.contains("none"))return;w.classList.remove("none");w.innerHTML=`<div class="mpstage" id="mpst"></div><p class="mphint" id="mphint" aria-live="polite"></p>`;mpStageEvents()}
@@ -403,10 +413,14 @@ function mpJpeg(c){let q=.62,s=Math.min(1,1100/Math.max(c.width,c.height)),u="";
  b.onclick=()=>{closeSheet();mapOpen(0)};sc.after(b)};stb.onclick=openSheet}
 
 /* ---------- Modo pantalla: el mapa en directo ---------- */
+/* Qué planta toca. Con la calle en 3D, la pone js/81-tele.js: una distinta cada vez que sale el edificio */
+let kioPl=()=>TIPI;
 {const kr0=kioRender;kioRender=function(){kr0.apply(this,arguments);if(!KIO)return;mapLoad();const has=MAP.pl.some(p=>p.it.length||p.rs.length);KIO.classList.toggle("kmap",has);if(!has)return;
- const L=MAP.pl.filter(p=>p.rs.length||p.it.length),p=L[TIPI%L.length],c={ok:0,soon:0,due:0,none:0};p.it.forEach(b=>c[binSt(b).s]++);
- const g=KIO.querySelector(".kgrid");if(!g)return;const d=document.createElement("div");d.className="kc kmp";d.style.setProperty("--i",4);
- d.innerHTML=`<p>Mapa · ${esc(p.n)}${L.length>1?` <small>${L.indexOf(p)+1}/${L.length}</small>`:""}</p><div class="kmpv">${mpSVG(p,{bg:false})}</div><div class="kmps">${c.due?`<span class="st-due">${c.due} por vaciar</span>`:""}${c.soon?`<span class="st-soon">${c.soon} pronto</span>`:""}${p.it.length?`<span class="st-ok">${c.ok} al día</span>`:`<span class="st-none">Sin contenedores colocados</span>`}</div>`;
+ const L=MAP.pl.filter(p=>p.rs.length||p.it.length),p=L[kioPl()%L.length],c={ok:0,soon:0,due:0,none:0},E=mpEstado([p]);E.forEach(x=>c[x.s.s]++);
+ const g=KIO.querySelector(".kgrid");if(!g)return;const d=document.createElement("div"),ya=E.filter(x=>x.s.s==="due").slice(0,5),nada=!p.it.length;d.className="kc kmp";d.style.setProperty("--i",4);
+ /* .kmn y .kml solo salen cuando el edificio ocupa toda la pantalla (css/edificio.css) */
+ d.innerHTML=`<p>Mapa · ${esc(p.n)}${L.length>1?` <small>${L.indexOf(p)+1}/${L.length}</small>`:""}</p><div class="kmn"><span>Mapa del edificio</span><b>${esc(p.n)}</b></div><div class="kmpv">${mpSVG(p,{bg:false})}</div><div class="kmps">${c.due?`<span class="st-due">${c.due} por vaciar</span>`:""}${c.soon?`<span class="st-soon">${c.soon} pronto</span>`:""}${nada?`<span class="st-none">Sin contenedores colocados</span>`:c.ok||!c.none?`<span class="st-ok">${c.ok} al día</span>`:`<span class="st-none">${c.none} sin datos</span>`}</div>
+ ${ya.length?`<ul class="kml">${ya.map(({b,s})=>`<li>${cubo(b.t)}<b>${esc(tipoC(b.t))}</b><span>${esc(mpRoomName(b)||b.z||b.n)}</span><em>${agoD(s.last.ts)}</em></li>`).join("")}</ul>`:""}`;
  const tip=g.querySelector(".ktip");if(tip&&KIO.classList.contains("kwq"))tip.remove();g.appendChild(d)}}
 
 /* ---------- Abrir el mapa con ?mapa=1 ---------- */

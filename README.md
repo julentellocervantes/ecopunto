@@ -31,6 +31,14 @@ Ajustes → **Organización, contenedores y QR**:
 5. Contenedores con QR: quedan creados al terminar el alta, uno por residuo. Las etiquetas (4 por A4) se imprimen o se guardan en PDF.
 6. Un QR o enlace copia la misma configuración en otros móviles.
 
+## v58.2 · El edificio, a la vista
+
+- **Modo pantalla** (`js/81-tele.js`, `css/edificio.css`): con mapa, la maqueta ocupa la pantalla entera nada más abrirlo y vuelve cada dos datos (cada 45 segundos), con otra planta cada vez y, al lado, lo que toca vaciar. Antes era el sexto dato, en pequeño, y sin contenedores colocados no salía. Si alguien anota mientras se ve el edificio, se pasa a la calle, que es donde se ve caer.
+- **Inicio** (`wMapa`, en `js/16-mapa.js`): tarjeta de lado a lado, detrás de anotar, con la maqueta y los cuatro contenedores que más urgen; al tocar uno se abre en el mapa. Quien tenía Inicio a su gusto conserva su orden.
+- **Menú**: «Mapa» en la barra lateral y el primero en «Más». Su contenedor se dibuja con `node scripts/objetos3d.js menu`.
+- **Montar el mapa** (`mpZonas`, en `js/84-edificio.js`): una sala por zona con sus contenedores dentro, y una planta por cada zona que se llame como una planta. Es un punto de partida, no el plano real. Se ofrece en Inicio a quien puede cambiar el mapa y tiene dos zonas o más.
+- **La maqueta** (`js/25a-maqueta3d.js`, también en la web): parcela con árboles, paredes con el canto en tinta, chincheta en lo que toca vaciar y nombres de sala donde menos tapan.
+
 ## v58.1 · El plan es de todo el equipo
 
 - **Quien no es responsable también tiene el plan** (`js/62-quien-anota.js`): ve «Tu plan» (cuál es y qué incluye, sin precios ni pagos) y abre todo lo que trae: Carpeta, informes, ESG, «Para dirección» y sedes. Lo que el plan no incluye no se le enseña.
