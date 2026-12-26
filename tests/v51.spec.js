@@ -165,7 +165,7 @@ test("la carpeta se pone al día al anotar, sin recargar", async ({ page }) => {
   await ve(page, "carp"); await expect(b).not.toContainText("Aún no hay recogidas");
 });
 
-test("con una cuenta, la carpeta es la de la organización; quien solo anota no la ve", async ({ page, context, browser, baseURL }) => {
+test("con una cuenta, la carpeta es la de la organización; a quien solo anota no le estorba en Inicio", async ({ page, context, browser, baseURL }) => {
   const err = vigilar(page), CU = { email: "ana@ejemplo.com", password: "clave-larga-1" }, R = rutina(20, [["organico", 30, "Cocina", "Cocina"], ["resto", 14, "Pisos", "Plantas"]]);
   const filas = R.map((r, i) => ({ id: "00000000-0000-4000-8000-" + String(i).padStart(12, "0"), client_id: r.id, ts: new Date(r.ts + (Date.now() - AHORA)).toISOString(), grp: r.clase, zona: r.zona, tipo: r.tipo, kg: r.kg, reuse: false, est: false }));
   const N = await nubeFalsa(context, { cuentas: [CU], orgs: [{ code: "HOTEL1", name: "Hotel Miramar", duenos: [CU.email], groups: HOTEL.grupos, zones: HOTEL.zonas, goal: 900, plan: "empresa", plan_status: "active" }], xs: { HOTEL1: { v: 1, sedes: [], retos: [], ex: ["aceite"], mis: [], neg: { s: "hosteleria", n: "hotel", off: [] } } }, recs: { HOTEL1: filas } });
@@ -175,8 +175,8 @@ test("con una cuenta, la carpeta es la de la organización; quien solo anota no 
   await ve(page, "carp"); await expect(page.locator("#dircum")).toContainText("Recogidas de los últimos 12 meses"); await expect(page.locator("#dircum")).not.toContainText("Aún no hay recogidas");
   const c = await browser.newContext({ baseURL, serviceWorkers: "block", locale: "es-ES", timezoneId: "Europe/Madrid" }); await N.en(c); const m = await c.newPage(); await limpio(m);
   await m.goto("/index.html?org=HOTEL1"); await listo(m);
-  await expect(cierre(m)).toBeVisible(); await expect(m.locator('#wg>.w[data-w="cumple"]')).toBeHidden(); await expect(m.locator("[data-cp]:visible")).toHaveCount(0);
-  await ve(m, "res"); await expect(m.locator("#tor")).toBeHidden(); await c.close(); await sinErrores(err);
+  await expect(cierre(m)).toBeVisible(); await expect(m.locator('#wg>.w[data-w="cumple"]')).toBeHidden(); await expect(m.locator(".sidenav [data-cp], .tabbar [data-cp]").locator("visible=true")).toHaveCount(1); // v58.1 · el plan es de todo el equipo
+  await ve(m, "res"); await c.close(); await sinErrores(err);
 });
 
 test("una entrega borrada se recupera", async ({ page }) => {

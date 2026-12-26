@@ -11,7 +11,7 @@
    Si el servidor aún no tiene v43, todo sigue como antes sin avisar.
    ===================================================================== */
 const EQ_ROL={responsable:["Responsable","Configura la organización, borra registros y ve el panel de administración."],
- empleado:["Empleado","Anota recogidas y ve el balance."],direccion:["Dirección","Solo consulta: ve el balance, «Para dirección» y los informes. No anota."]};
+ empleado:["Empleado","Anota recogidas y ve el balance, la carpeta y los informes."],direccion:["Dirección","Solo consulta: ve el balance, «Para dirección» y los informes. No anota."]};
 const EQ_ANOTAR=[["todos","Cualquiera con el código de la organización"],["cuenta","Solo quien entra con su cuenta (correo)"],["responsables","Solo responsables"]];
 async function eqAccess(){if(!cloud()||!sb)return null;const code=ORG.code;
  try{const {data,error}=await sb.rpc("ep_access",{p_code:code});if(error||!data||!ORG||ORG.code!==code)return null;

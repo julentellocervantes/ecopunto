@@ -32,11 +32,7 @@ html[data-pro] :is(.field>.lb,.field>label,.pane .field>.lb,.pane .field>label){
 .nv [data-cp] .gl{stroke:var(--canto);opacity:.85}
 .nv [data-cp]{--b:var(--amar)}
 .tabbar [data-t="2"]{display:none}
-.equipo .nv [data-cp]{display:none!important}
 .tabbar[data-i="0"]{--ib:var(--verde)}.tabbar[data-i="1"]{--ib:var(--azul)}.tabbar[data-i="c"]{--ib:var(--amar)}.tabbar[data-i="3"]{--ib:var(--marron)}.tabbar[data-i="2"]{--ib:var(--gris)}
-.sinrae .tabbar .ind,.sinrae .tabbar[data-i] .ind{left:calc(8px + var(--i,0)*((100% - 22px)/4 + 2px))}
-.equipo .tabbar{grid-template-columns:repeat(4,minmax(0,1fr))}
-.equipo .tabbar .ind,.equipo .tabbar[data-i] .ind{width:calc((100% - 22px)/4);left:calc(8px + var(--i,0)*((100% - 22px)/4 + 2px))}
 .tabbar .ind{transition:left .28s cubic-bezier(.2,.8,.2,1),background .2s}
 /* Dos a cuatro pestañas por sección: una fila, también en el móvil */
 @media (max-width:599px){#p4>.subtabs{flex-wrap:nowrap;gap:2px}#p4>.subtabs button{flex:1 1 auto;min-width:0;padding-inline:4px;white-space:nowrap;font-size:.88rem;min-height:44px}}
@@ -644,8 +640,8 @@ html:is([data-th="noche"],[data-th="lima"]) .plchip.pronto .plsub{color:#F0A35E}
 html:is([data-th="noche"],[data-th="lima"]) .plchip.fin .plsub{color:#FF9A8E}
 html:is([data-th="noche"],[data-th="lima"])[data-pro] #p4 .cpbox>h3 small{opacity:.95}
 html[data-pro] #p1 .w-find .quick .qa{white-space:normal}
-/* Quien solo anota: sin el botón del informe, que no puede abrir, ni una caja de retos vacía que no puede llenar */
-.equipo #tor,.equipo #p4 .dash>.box:has(>#retb>.empty){display:none!important}
+/* Quien solo anota: sin una caja de retos vacía que no puede llenar */
+.equipo #p4 .dash>.box:has(>#retb>.empty){display:none!important}
 .cpq .wmini{margin:0}
 /* cuatro accesos en la hoja de la organización: dos y dos, no tres y uno suelto */
 @media (max-width:480px){.mvtl:has(>.mvt:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}

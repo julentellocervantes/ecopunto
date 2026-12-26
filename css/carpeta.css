@@ -90,12 +90,12 @@ body.pilfin #cierre{display:none}
 #obl.btn{margin-top:14px}
 .eqnota #eqentra{margin-left:6px}
 /* Quien anota ve lo suyo (js/62-quien-anota.js) */
-.equipo :is(#plside,#plaj,#sbsub),.equipo #p4 .subtabs button:not([data-v="res"],[data-v="cla"]),#wg>.w[data-sin]{display:none!important}
+#wg>.w[data-sin]{display:none!important}
+/* Las cifras de la empresa las cambia quien es responsable; con el código a secas, ni siquiera llegan */
+.nocambia :is(.dircfg,#p4 .box:has(#bpers)),.solocod #p4 :is(.dash>[data-s="ges"],.box:has(>#dircost)){display:none!important}
 .qapie{margin:18px 0 0;color:var(--dim);font-size:.92rem;line-height:1.5}
+.qapie:has(+.dash){margin:0 0 18px}
 .sinrae :is(.tabbar,.sidenav) button[data-t="2"]{display:none}
-.sinrae .tabbar{grid-template-columns:repeat(4,minmax(0,1fr))}
-.sinrae .tabbar .ind{width:calc((100% - 22px)/4);left:calc(8px + var(--i,0)*((100% - 22px)/4 + 2px))}
-.sinrae .tabbar[data-i="3"] .ind{left:calc(8px + 2*((100% - 22px)/4 + 2px))}
 /* Gestores y Sedes */
 #gform #gimpbtn{width:100%;background:#1F5FAF;color:#fff}
 #gcucsv,#sedb .empty+.btn{margin-top:12px}

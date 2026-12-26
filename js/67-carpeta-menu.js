@@ -28,18 +28,18 @@ function cpTabs(){const p=$("#p4"),v=vistaP4(),f=cpFam(v),g=sinGrupos(),eq=esEqu
  $$("#p4 .subtabs button").forEach(b=>{const k=b.dataset.v;b.hidden=cpFam(k)!==f||(!!no[k]&&k!==v)||eq&&!qaVe(k)});
  const h=$("#h4p");if(h&&h.dataset.f!==f){h.dataset.f=f;h.textContent=f==="carp"?"Carpeta de auditoría":"Balance"}}
 /* El menú: qué sección está encendida y dónde va la burbuja de la barra del móvil */
-function cpNav(){cpTabs();const c=curTab===3&&cpFam(vistaP4())==="carp",eq=esEquipo();
+function cpNav(){cpTabs();const c=curTab===3&&cpFam(vistaP4())==="carp";
  $$(".nv button:not(#tbmas)").forEach(b=>{const o=b.hasAttribute("data-cp")?c:+b.dataset.t===curTab&&!c;
   b.classList.toggle("on",o);if(o)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  const tb=$(".tabbar"),m=$("#tbmas");if(!tb)return;
- const L=eq?["0","1","3"]:["0","1","c","3"],k=c?"c":String(curTab),i=L.indexOf(k);
+ const L=["0","1","c","3"],k=c?"c":String(curTab),i=L.indexOf(k);
  tb.dataset.i=k;tb.style.setProperty("--i",i<0?L.length:i);if(m&&!MV.o)m.classList.toggle("on",i<0)}
 /* La dirección dice qué vista se ve: así se puede guardar en marcadores y al recargar se vuelve a ella */
 function cpHash(){if(curTab!==3||location.hash.indexOf("#resultados")!==0)return;const h=vistaHash(vistaP4());try{if(location.hash!==h)history.replaceState(history.state,"",h)}catch(e){}}
 {const g0=go0;go0=function(i){const r=g0.apply(this,arguments);if(i===3&&cpFam(vistaP4())==="bal")BALV=vistaP4();cpHash();cpNav();return r}}
 {const s0=setView;setView=function(){const r=s0.apply(this,arguments),v=vistaP4();if(cpFam(v)==="bal")BALV=v;else S.set("ep_bv",BALV);cpNav();return r}}
 /* La carpeta se repinta al entrar en ella, y también si los datos cambian mientras se mira (al anotar, o al llegar los de la organización) */
-function cpFresca(){if(vistaP4()==="carp"&&!esEquipo())try{dirCumView()}catch(e){}}
+function cpFresca(){if(vistaP4()==="carp")try{dirCumView()}catch(e){}}
 {const s0=setView;setView=function(){const r=s0.apply(this,arguments);cpFresca();return r}}
 {const p0=panel;panel=function(){const r=p0.apply(this,arguments);cpFresca();return r}}
 /* Pasar de una sección a la otra deja la anterior en el historial: el botón Atrás del móvil vuelve a ella */
