@@ -4,7 +4,7 @@
 /* Qué residuo asoma en cada contenedor: tipo de js/01-base.js → [color, objeto]. Se saca de la app: ver scripts/objetos3d.js */
 
 /* Los contenedores del menú: el dibujo que llevaba cada uno en plano, ahora pintado en el frente */
-const GLIFO={inicio:[V,"M-9 1L0 -8L9 1M-6 -1V9H6V-1"],anotar:[Z,"M0 -9V9M-9 0H9"],carpeta:[A,"M-9 8V-7H-3L0 -4H9V8Z"],balance:[M,"M-8 8V0M0 8V-8M8 8V-3"],equipos:[O2,"M-9 -7H9V4H-9ZM-11 9H11"],mas:["#6E716C","M-8 0H-7.9M0 0H.1M8 0H8.1"]};
+const GLIFO={inicio:[V,"M-9 1L0 -8L9 1M-6 -1V9H6V-1"],anotar:[Z,"M0 -9V9M-9 0H9"],carpeta:[A,"M-9 8V-7H-3L0 -4H9V8Z"],balance:[M,"M-8 8V0M0 8V-8M8 8V-3"],equipos:[O2,"M-9 -7H9V4H-9ZM-11 9H11"],mas:["#6E716C","M-8 0H-7.9M0 0H.1M8 0H8.1"],mapa:["#6B4FA0","M-9 -8H9V8H-9ZM2 -8V8M2 0H9"]};
 function cuboMenu(t,k,ab){const{L,K,pon}=t,[c,d]=GLIFO[k],g=new L.Group(),b=K.contenedor(c);b.children.filter(o=>o.material&&o.material.map).forEach(o=>b.remove(o));b.abre(ab);g.add(b);
  const q=K.lamina(.62,.62,K.lienzo(200,200,(x,w)=>{x.translate(100,100);x.scale(7.4,7.4);x.strokeStyle=c===A?TI:BL;x.lineWidth=k==="mas"?6:4;x.lineCap=k==="mas"?"round":"butt";x.lineJoin="miter";x.stroke(new Path2D(d))}),{transparent:true});g.add(pon(q,0,.46,.345,{rx:.07}));return g}
 

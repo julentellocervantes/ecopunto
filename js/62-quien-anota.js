@@ -30,8 +30,8 @@ function qaInicio(){const s=wState();
  else if(s.eq){s.h=s.eq;delete s.eq;wSave();wLayout()}
  /* a quien anota le hace más falta saber dónde va algo que cómo va el mes; a quien la lleva, al revés */
  {const f=$('#wg>.w[data-w="find"]'),m=$('#wg>.w[data-w="mes"]');if(f&&m&&!!(f.compareDocumentPosition(m)&2)===esEquipo())esEquipo()?f.after(m):f.before(m)}
- /* dibujar el mapa no es cosa suya, y a un local de tres zonas no le hace falta: sale cuando ya está dibujado */
- const m=$('#wg>.w[data-w="mapa"]');if(m){mapLoad();m.toggleAttribute("data-sin",!MAP.pl.length)}}
+ /* v58.2 · dibujar el mapa no es cosa de quien anota, y a un local de una sola zona no le hace falta: les sale cuando ya está dibujado */
+ const m=$('#wg>.w[data-w="mapa"]');if(m){mapLoad();m.toggleAttribute("data-sin",!MAP.pl.length&&(esEquipo()||!mpCan()||ZONAS.length<2))}}
 function qaBalance(){const p=$("#p4"),eq=esEquipo();if(eq&&p.dataset.v&&!qaVe(p.dataset.v))setView("res");
  let b=$("#qapie");if(!qaSolo()){if(b)b.remove();return}
  const k=eqPend()?"p":"c";if(!b||b.dataset.k!==k){if(b)b.remove();b=document.createElement("p");b.id="qapie";b.className="qapie";b.dataset.k=k;

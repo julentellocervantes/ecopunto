@@ -118,7 +118,7 @@ test("el tutorial cabe en un móvil pequeño, se aparta si se toca el menú y al
   await expect.poll(() => page.evaluate(() => document.querySelector("#main").scrollTop)).toBe(0);
   // a mitad del recorrido se toca «Balance»: se va a Balance, sin el tutorial encima
   await page.evaluate(() => tourStart()); await page.click(".tour .tnx");
-  await page.locator(movil ? ".tabbar button" : ".side .nv button").nth(3).click();
+  await page.locator(movil ? '.tabbar [data-t="3"]' : '.side .nv [data-t="3"]').click();
   await expect(card).toHaveCount(0);
   await expect(page.locator("#p4")).toBeVisible();
   // la carpeta, a mano en el menú, y ninguna pestaña con el nombre cortado

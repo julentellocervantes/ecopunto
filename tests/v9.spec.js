@@ -100,7 +100,7 @@ test("los widgets se mueven agarrando la luz y no cortan el texto", async ({ pag
   // Ningún widget visible tiene contenido escondido
   const cortados = await page.evaluate(() => [...document.querySelectorAll("#wg>.tbw")].filter(e => e.offsetParent && !e.closest(".tbscroll") && e.scrollHeight > e.clientHeight + 2).map(e => e.dataset.tk));
   expect(cortados).toEqual([]);
-  const antes = await page.evaluate(() => { const it = TBM.ini.L.filter(i => !i.e.classList.contains("off")).slice(1).sort((a, b) => a.e.offsetHeight - b.e.offsetHeight)[0]; return { k: it.k, y: it.y, x: it.x }; });
+  const antes = await page.evaluate(() => { const it = TBM.ini.L.filter(i => !i.e.classList.contains("off") && (TBM.ini.C === 1 || i.w < TBM.ini.C)).slice(1).sort((a, b) => a.e.offsetHeight - b.e.offsetHeight)[0]; return { k: it.k, y: it.y, x: it.x }; });
   const h = page.locator(`#wg>.tbw[data-tk="${antes.k}"]>.tbh`);
   await h.evaluate(e => e.closest(".tbw").scrollIntoView({ block: "end" }));
   let b = null; // espera a que el widget deje de moverse (animación de entrada)

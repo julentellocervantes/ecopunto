@@ -2,7 +2,7 @@
    v11 · El mapa del edificio en 3D
    Cuando el mapa está listo (al pulsar «Listo» en el editor) se levanta
    como una maqueta: plantas apiladas, paredes, contenedores con su estado
-   (los que toca vaciar llevan un haz de luz para verlos desde lejos).
+   (los que toca vaciar llevan una chincheta para verlos desde lejos).
    Se gira arrastrando, se acerca con la rueda o pellizcando, y al tocar
    un contenedor se abre su ficha. Usa three.js (MIT), que solo se descarga
    la primera vez que hace falta (vendor/three-ep.min.js).
@@ -26,10 +26,11 @@ function m3Sync(){if(!MPO)return;m3Btns();const w=$("#mpwrap");if(!w)return;cons
    else if(b.dataset.k==="top"){V.incl(V.goal.po<.2?.92:.06)}
    else{V.goal.po=.92;V.goal.az=.62;V.frame()}});
   setTimeout(()=>{const t=h.querySelector(".mp3t");t&&t.classList.add("off")},6000)}
+ h.querySelector('[data-k="all"]').hidden=MAP.pl.filter(p=>p.rs.length||p.it.length).length<2;
  const anim=!!MPO.m3new;MPO.m3new=false;
  if(M3.view&&!M3.view.dead){const V=M3.view;if(V.r.domElement.parentElement!==h)h.prepend(V.r.domElement);if(V.sig!==m3Sig()||V.C.dark!==m3Col().dark){V.C=m3Col();V.build()}if(V.fi!==MPO.f)V.floor(MPO.f);V.pick(MPO.sel&&MPO.sel.k==="b"?MPO.sel.id:null);if(anim){V.build();V.anim()}m3Focus();return}
  h.classList.add("load");m3Con().then(L=>{if(!MPO||!$("#mp3h")||M3.view)return;const hh=$("#mp3h");
-  M3.view=m3View(L,hh,{interactive:true,auto:true,onPick:(b,fi)=>{if(!MPO)return;if(b){if(fi!==MPO.f)MPO.f=fi;MPO.sel={k:"b",id:b.id};vib(6)}else MPO.sel=null;mpDraw();if(b)mpFocusSide()}});
+  M3.view=m3View(L,hh,{interactive:true,auto:true,rot:innerWidth<760?1.6:1.15,onPick:(b,fi)=>{if(!MPO)return;if(b){if(fi!==MPO.f)MPO.f=fi;MPO.sel={k:"b",id:b.id};vib(6)}else MPO.sel=null;mpDraw();if(b)mpFocusSide()}});
   const V=M3.view;V.r.domElement.setAttribute("role","img");V.r.domElement.setAttribute("aria-label","Maqueta en 3D del edificio");hh.prepend(V.r.domElement);
   V.floor(MPO.f,true);V.pick(MPO.sel&&MPO.sel.k==="b"?MPO.sel.id:null);if(anim||!M3.seen){V.anim();M3.seen=1}hh.classList.remove("load")}).catch(()=>{toast("No se ha podido cargar la vista 3D");MPO.v3=false;mpDraw()})}
 function m3Focus(){const V=M3.view;if(!V||!V.m)return;const id=MPO&&MPO.sel&&MPO.sel.k==="b"?MPO.sel.id:null;if(!id){V.goal.tx+=(0-V.goal.tx);V.goal.tz=0;return}
@@ -42,8 +43,8 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 
 /* ---------- Captura 3D para el widget de Inicio ---------- */
 async function m3Snap(fi){const key=m3Sig()+"|"+fi;if(M3.snap[key])return M3.snap[key];const L=await m3Con();
- const host=document.createElement("div");host.style.cssText="position:fixed;left:-9999px;top:0;width:760px;height:470px;pointer-events:none";document.body.appendChild(host);
- let V;try{V=m3View(L,host,{snap:true});V.floor(fi,true);V.goal.az=.62;V.goal.po=.9;V.frame(true);V.cur.d*=.8;
+ const host=document.createElement("div");host.style.cssText="position:fixed;left:-9999px;top:0;width:960px;height:600px;pointer-events:none";document.body.appendChild(host);
+ let V;try{V=m3View(L,host,{snap:true,rot:1.35});V.floor(fi,true);V.goal.az=.62;V.goal.po=.9;V.o.auto=true;V.frame(true);V.o.auto=false;V.cur.d*=.94;
   /* un solo fotograma */const c=V.cur,cam=V.cam,sp=Math.sin(c.po);cam.position.set(c.tx+c.d*sp*Math.sin(c.az),c.ty+c.d*Math.cos(c.po),c.tz+c.d*sp*Math.cos(c.az));cam.lookAt(c.tx,c.ty,c.tz);
   const S=Math.max(V.m.W,V.m.H);V.sun.position.set(S*.55,c.ty+S*1.3,S*.35);V.sun.target.position.set(0,c.ty-2,0);V.r.render(V.sc,cam);
   const u=V.r.domElement.toDataURL("image/png");M3.snap={};M3.snap[key]=u;return u}finally{try{V&&V.dispose()}catch(e){}host.remove()}}
@@ -54,9 +55,10 @@ async function m3Snap(fi){const key=m3Sig()+"|"+fi;if(M3.snap[key])return M3.sna
 
 /* ---------- Modo pantalla: la maqueta girando sola ---------- */
 {const kr1=kioRender;kioRender=function(){kr1.apply(this,arguments);try{if(!KIO||!m3Ok()||!m3Has())return;const v=KIO.querySelector(".kmpv");if(!v)return;
- const L=MAP.pl.filter(p=>p.rs.length||p.it.length),p=L[TIPI%L.length],fi=MAP.pl.indexOf(p);v.classList.add("m3k");
- const put=()=>{const V=M3.tv;if(!V||!KIO)return;const vv=KIO.querySelector(".kmpv");if(!vv)return;const sv=vv.querySelector("svg");if(sv)sv.remove();if(V.r.domElement.parentElement!==vv){vv.appendChild(V.r.domElement);if(V.ro){V.ro.disconnect();V.ro.observe(vv)}V.host=vv;V.size()}
+ /* al terminar de cargar puede tocar ya otra planta: se mira cada vez */
+ const cual=()=>{const L=MAP.pl.filter(p=>p.rs.length||p.it.length);return MAP.pl.indexOf(L[kioPl()%L.length])};v.classList.add("m3k");
+ const put=()=>{const V=M3.tv,fi=cual();if(!V||!KIO)return;const vv=KIO.querySelector(".kmpv");if(!vv)return;const sv=vv.querySelector("svg");if(sv)sv.remove();if(V.r.domElement.parentElement!==vv){vv.appendChild(V.r.domElement);if(V.ro){V.ro.disconnect();V.ro.observe(vv)}V.host=vv;V.size()}
   if(V.sig!==m3Sig())V.build();if(V.fi!==fi)V.floor(fi);V.frame()};
  if(M3.tv&&!M3.tv.dead){put();return}
- m3Con().then(L3=>{if(!KIO||M3.tv)return;const vv=KIO.querySelector(".kmpv");if(!vv)return;M3.tv=m3View(L3,vv,{auto:true,dark:!(typeof TLE!=="undefined"&&TLE.si)});M3.tv.floor(fi,true);M3.tv.anim();put()}).catch(()=>{})}catch(e){}}}
+ m3Con().then(L3=>{if(!KIO||M3.tv)return;const vv=KIO.querySelector(".kmpv");if(!vv)return;M3.tv=m3View(L3,vv,{auto:true,dark:!(typeof TLE!=="undefined"&&TLE.si),rot:1.5});M3.tv.floor(cual(),true);M3.tv.anim();put()}).catch(()=>{})}catch(e){}}}
 {const kc0=kioClose;kioClose=function(){if(M3.tv){M3.tv.dispose();M3.tv=null}kc0.apply(this,arguments)}}
