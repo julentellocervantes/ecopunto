@@ -54,7 +54,12 @@ function acera3d(L,host,o={}){
   if(vivo){ocio(dt);if(PA>.05)pasea(dt)}if(vivo||PASOS.size||sucio){sucio=false;if(vivo)ritmo(ms);pinta();if(PA>.05&&o.cambia)o.cambia(rects())}
   if(vivo||PASOS.size||sucio)pide();else ult=0}
  const io="IntersectionObserver" in window?new IntersectionObserver(e=>{const v=e[e.length-1].isIntersecting;if(v&&!ve){ve=true;ult=0;dale(9000)}else ve=v}):null;io&&io.observe(host);
- const vuelve=()=>{if(!document.hidden){ult=0;pide()}};document.addEventListener("visibilitychange",vuelve);
+ const vuelve=()=>{if(!document.hidden){ult=0;if(caido)rinde();pide()}};document.addEventListener("visibilitychange",vuelve);
+ /* Al pasar a otra app, el móvil puede quitarle el lienzo a la página. Casi siempre lo devuelve al volver: three.js lo rehace y aquí se
+    sigue donde estaba. Si con la página a la vista no llega en unos segundos, se avisa a quien lo puso (pierde) y se queda su dibujo */
+ let caido=0;const rinde=()=>{clearTimeout(caido);caido=setTimeout(()=>{if(muerta||document.hidden)return;muerta=true;o.pierde&&o.pierde()},4000)};
+ cv.addEventListener("webglcontextlost",e=>{if(muerta)return;e.preventDefault();rinde()});
+ cv.addEventListener("webglcontextrestored",()=>{clearTimeout(caido);caido=0;if(muerta)return;ult=0;sucio=true;pide()});
 
  /* ---------- La calle ---------- */
  const LG=46,calle=()=>{const m=new Molde(.035),A="#E3E6DF";
@@ -179,9 +184,8 @@ function acera3d(L,host,o={}){
   C.forEach(e=>{if(e.pal){fila.remove(e.pal);e.pal=null}e.y0=0;e.g.position.set(e.x,0,ZC);e.g.rotation.z=0;e.g.scale.setScalar(1);fija(e,e.v,e.ab);e.c.traverse(q=>{if(q.name==="qr"){q.visible=true;q.scale.setScalar(1);q.position.set(0,0,0)}})});
   [...fila.children].forEach(g=>{if(!C.some(e=>e.g===g))fila.remove(g)});sucio=true;pide()}
  function pon(d,op){let vi=false;["modo","ex","margen","pie","libre","caben","min","crece"].forEach(q=>{if(q in d&&o[q]!==d[q]){o[q]=d[q];vi=true}});if(vi&&!d.conts)reparte(false);if(!liso&&("neg" in d||"nombre" in d||"logo" in d)){Object.assign(o,{neg:d.neg??o.neg,nombre:d.nombre??o.nombre,logo:"logo" in d?d.logo:o.logo});edificio(o)}if(d.conts){contenedores(d.conts,op);reparte(!vi)}sucio=true;pinta();o.cambia&&o.cambia(rects());pide()}
- function fin(){muerta=true;cancelAnimationFrame(raf);io&&io.disconnect();ro&&ro.disconnect();document.removeEventListener("visibilitychange",vuelve);suelta(S);R.dispose();R.forceContextLoss();cv.remove()}
+ function fin(){muerta=true;clearTimeout(caido);cancelAnimationFrame(raf);io&&io.disconnect();ro&&ro.disconnect();document.removeEventListener("visibilitychange",vuelve);suelta(S);R.dispose();R.forceContextLoss();cv.remove()}
  const ro="ResizeObserver" in window?new ResizeObserver(()=>{if(muerta||(host.clientWidth===W&&host.clientHeight===H))return;talla();pinta();o.cambia&&o.cambia(rects())}):null;ro&&ro.observe(host);
- cv.addEventListener("webglcontextlost",e=>{if(muerta)return;e.preventDefault();muerta=true;o.pierde&&o.pierde()});
  {const d=o.conts||[];o.conts=null;W=host.clientWidth||1;H=host.clientHeight||1;R.setSize(W,H,false);cv.style.width=W+"px";cv.style.height=H+"px";if(!liso)edificio(o);contenedores(d,{entra:o.entra!==false});reparte(false);luces();if(BA)pesa(o.bascula===true?"":o.bascula);pinta();o.cambia&&o.cambia(rects());if(!quieto)dale(o.vivo||16000)}
  return{pon,pesa,cae,camion,toca,ola,hora,viaja,mira,sale,visto,limpia,barras,pega,epoca,espera,renace,corta,centra,rects,dale,talla,fin,get hh(){return hh},get conts(){return C.map(e=>({k:e.k,v:e.v,ab:e.ab}))},get vivo(){return!!raf},
   /* para dibujos fijos y pruebas: avanza s segundos sin esperar */

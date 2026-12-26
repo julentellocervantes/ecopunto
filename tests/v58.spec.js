@@ -113,6 +113,16 @@ test.describe("La app, en vivo", () => {
     await expect(pap).toHaveText("3 kg", { timeout: 10000 }); await expect(page.locator(".cae3")).toHaveCount(0); await sinErrores(err);
   });
 
+  test("si al pasar a otra app el móvil le quita el lienzo a la página, la calle vuelve; y si no se lo devuelve, queda el dibujo", async ({ page }) => {
+    const err = vigilar(page); await abre(page); await expect(page.locator("#p1 .acel.on canvas")).toBeVisible({ timeout: 30000 });
+    // qué parte del lienzo está pintada, recién dibujado
+    const pintado = () => page.evaluate(() => { const q = document.createElement("canvas"), x = q.getContext("2d"); q.width = 60; q.height = 30; ACE.a.avanza(.05); x.drawImage(ACE.a.cv, 0, 0, 60, 30); return x.getImageData(0, 0, 60, 30).data.filter((v, i) => i % 4 === 3 && v > 40).length / 1800; });
+    const quita = () => page.evaluate(() => new Promise(ok => { const c = ACE.a.cv; window.GLX = window.GLX || c.getContext("webgl2").getExtension("WEBGL_lose_context"); c.addEventListener("webglcontextlost", () => setTimeout(ok, 50), { once: true }); GLX.loseContext(); }));
+    const antes = await pintado(); expect(antes).toBeGreaterThan(.2);
+    await quita(); expect(await pintado()).toBe(0); await page.evaluate(() => GLX.restoreContext()); await expect.poll(pintado).toBeGreaterThan(antes * .8); await expect(page.locator("#p1 .acb button").first()).toBeVisible();
+    await quita(); await expect(page.locator(".acel,.acb")).toHaveCount(0, { timeout: 12000 }); await page.evaluate(() => home()); await expect(page.locator("#p1 .hhead")).toBeVisible(); await sinErrores(err);
+  });
+
   test("Anotar y Balance montan su escena al entrar y la sueltan al salir", async ({ page }) => {
     const err = vigilar(page); await abre(page); const movil = await page.evaluate(() => ACE_MV.matches);
     await page.evaluate(() => tab(1)); const bas = page.locator(movil ? "#p3 .basm" : "#bas .bas3"); await expect(bas.locator("canvas")).toBeVisible({ timeout: 30000 });
