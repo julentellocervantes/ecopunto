@@ -7,7 +7,9 @@ const M3SRC=(document.currentScript&&document.currentScript.src)||new URL("js/25
 const M3={lib:null,p:null,ok:null,snap:{},sr:null,tv:null,view:null};
 function m3Lib(){if(M3.lib)return Promise.resolve(M3.lib);if(!M3.p)M3.p=import(new URL("../vendor/three-ep.min.js",M3SRC).href).then(m=>(M3.lib=m)).catch(e=>{M3.p=null;throw e});return M3.p}
 /* v58 · three.js y, si se pueden traer, los contenedores de verdad (js/contenedores3d.js); m3Mas la ponen la app y la web */
-const m3Con=()=>m3Lib().then(L=>(typeof m3Mas==="function"?m3Mas():Promise.resolve()).then(()=>L,()=>L));
+/* v58.2 · si se pide antes de que acabe de cargar la página, m3Mas puede no estar todavía: se espera, para no dibujar los contenedores sencillos */
+const m3Lista=()=>typeof m3Mas==="function"||document.readyState==="complete"?Promise.resolve():new Promise(r=>addEventListener("load",()=>r(),{once:true}));
+const m3Con=()=>Promise.all([m3Lib(),m3Lista()]).then(([L])=>(typeof m3Mas==="function"?m3Mas():Promise.resolve()).then(()=>L,()=>L));
 /* Sin tarjeta gráfica (WebGL por software) la maqueta iría a trompicones: entonces se queda en 2D */
 function m3Ok(){if(M3.ok!==null)return M3.ok;try{const c=document.createElement("canvas"),g=window.WebGLRenderingContext&&(c.getContext("webgl2")||c.getContext("webgl"));M3.ok=!!g;
  if(g){const d=g.getExtension("WEBGL_debug_renderer_info"),n=String(d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)||"");if(/swiftshader|llvmpipe|softpipe|software/i.test(n)&&!S.get("ep_m3soft",false))M3.ok=false;const l=g.getExtension("WEBGL_lose_context");l&&l.loseContext()}}catch(e){M3.ok=false}return M3.ok}
