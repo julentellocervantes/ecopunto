@@ -63,7 +63,7 @@ function aceSync(todo){const h=ACE.cab;if(!h||!h.classList.contains("ace"))retur
  a.hora(ho);aceHaz(a,D,ACE,q,!todo&&!aceQuieta(),aceVista())}
 async function aceMonta(){const h=ACE.cab;if(!h||ACE.a)return;try{const L=await aceTrae();if(ACE.a||!h.isConnected)return;const l=h.querySelector(".acel");if(!l.clientWidth)return;/* Inicio no se ve: se monta al volver */
   aceSync(true);const logo=await aceLogo(CFG.logo);ACE.a=acera3d(L,l,{neg:aceNeg(CFG.neg,CFG.sec),nombre:CFG.nombre,logo,...aceVista(),conts:ACE.dat,hora:aceHora(),quieto:aceQuieta(),cambia:aceTags,pierde:aceFuera});
-  l.classList.add("on");aceSync(true)}catch(e){console.warn("Sin 3D en Inicio:",e.message);aceFuera()}}
+  ACE.an=h.clientWidth;l.classList.add("on");aceSync(true)}catch(e){console.warn("Sin 3D en Inicio:",e.message);aceFuera()}}
 /* Una recogida que se guarda con la acera a la vista cae ahí, no en el centro de la pantalla (js/78-relieve.js pregunta) */
 const aceCae=k=>!!ACE.a&&aceVe()&&!aceQuieta()&&(ACE.dat||[]).some(d=>d.k===k);
 {const h0=home;home=function(){const r=h0.apply(this,arguments);try{aceSync();if(ACE.cab&&ACE.listo&&!ACE.a)aceMonta()}catch(e){}return r}}

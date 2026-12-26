@@ -152,7 +152,7 @@ const plano = h => h.replace(/<[^>]+>/g, "");
 /* el edificio de cada página en «Un día cualquiera» (js/negocios3d.js) */
 const VITRINA = { "hoteles.html": "hotel", "restaurantes.html": "restaurante", "comercios.html": "comercio", "oficinas.html": "oficina", "industria.html": "industria", "consultoras.html": "consultora" };
 const video = s => s.f === "comercios.html"
-  ? `<video class="sh-v mov" src="video/movil.mp4" poster="video/movil.jpg" width="390" height="844" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el móvil de una frutería se cierra el día con lo de siempre ya puesto, y al preguntar dónde va un brik de leche sale el contenedor amarillo"></video>`
+  ? `<video class="sh-v mov" src="video/movil.mp4" poster="video/movil.jpg" width="390" height="844" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el móvil de una frutería se cierra el día con lo de siempre ya puesto y cada cosa cae en su contenedor; al preguntar dónde va un brik de leche, se abre el amarillo"></video>`
   : `<video class="sh-v" src="video/carpeta.mp4" poster="video/carpeta.jpg" width="1280" height="800" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: la carpeta de auditoría con lo que está listo y lo que falta; se añade la autorización del gestor y queda completa"></video>`;
 
 /* Los objetos en 3D (css/objetos3d.css y web/giro.js): el contenedor de cada residuo según su código LER, y uno por cada momento del día */

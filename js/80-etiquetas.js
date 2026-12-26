@@ -76,8 +76,7 @@ async function etsPdf(L){const img=src=>new Promise((ok,no)=>{const i=new Image(
 
 /* ---------- 4. Dónde se abre ---------- */
 /* Al terminar el alta: primero los contenedores y luego el equipo */
-{const c0=cuPon;cuPon=function(o,modo){if(modo==="org")try{sessionStorage.setItem("ep_nueva",o.code)}catch(e){}return c0.apply(this,arguments)};
- const d0=obDone;obDone=function(m){if(/^org:/.test(m||"")&&!cloud())try{sessionStorage.setItem("ep_nueva",m.slice(4))}catch(e){}return d0.apply(this,arguments)};
+{const d0=obDone;obDone=function(m){if(/^org:/.test(m||"")&&!cloud())try{sessionStorage.setItem("ep_nueva",m.slice(4))}catch(e){}return d0.apply(this,arguments)};
  const l0=cuLista;cuLista=function(){let n="";try{n=sessionStorage.getItem("ep_nueva")||"";sessionStorage.removeItem("ep_nueva")}catch(e){}
   if(n&&n===ORG.code&&ORG.is_admin){if(!CFG.bins.length){S.set("ep_ets",1);etsGuarda(etsSerie())}return etsAbre({alta:true,luego:()=>l0()})}
   const r=l0.apply(this,arguments);

@@ -205,7 +205,7 @@ label{font-weight:700}
 
 /* ---------- Maqueta 3D interactiva ---------- */
 .m3-live{position:relative;aspect-ratio:16/9;max-height:78vh;width:100%;border:2px solid #fff;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#F4F6F2,#DCE5DE);box-shadow:0 40px 80px #0008,0 7px 0 #4ADE80;color:var(--ink)}
-.m3-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top;transition:opacity .6s}
+.m3-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s}
 .m3-live.on .m3-poster{opacity:0;pointer-events:none}
 .m3-stage{position:absolute;inset:0}
 .m3-stage canvas{width:100%!important;height:100%!important;display:block;cursor:grab}
@@ -241,7 +241,7 @@ video{background:#E9EDE7}
 .x3-gl{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}
 .x3.on .x3-gl{opacity:1}
 .x3-gl canvas{display:block;width:100%!important;height:100%!important}
-.x3-poster{position:absolute;right:var(--pad);top:50%;width:min(46vw,720px);translate:0 -42%;border:2px solid var(--ink);border-radius:22px;box-shadow:0 7px 0 var(--ink);transition:opacity .6s}
+.x3-poster{position:absolute;right:0;top:50%;width:min(52vw,820px);height:auto;translate:0 -46%;transition:opacity .6s}
 /* La imagen es el respaldo: si va a haber maqueta no se ve, salvo que la maqueta tarde */
 .x3-poster{animation:pon .5s .5s backwards}@keyframes pon{from{opacity:0}}
 .x3.con3:not(.tarda) .x3-poster{opacity:0;transition:none;animation:none}
@@ -490,7 +490,7 @@ html{touch-action:manipulation}
  .kick{font-size:.8rem;padding:4px 11px;margin-bottom:13px}
  .x3-hero .btns{gap:10px;margin:18px 0 14px}
  .x3-hero .btn{min-height:50px;padding:10px 15px;font-size:1rem}
- .x3-poster{width:min(calc(100% - 28px),calc(var(--hueco,calc(100svh - 580px))*1.6));right:auto}
+ .x3-poster{width:min(calc(100% - 28px),calc(var(--hueco,calc(100svh - 580px))*1.3));right:auto}
  .x3.sinp .x3-poster{display:none}
 }
 /* En el móvil, debajo de los botones, lo que cuesta, y el edificio asomando. Las otras dos razones solo salen si no hay 3D ni sitio para la imagen */

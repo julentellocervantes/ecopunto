@@ -19,11 +19,11 @@ function m3Sync(){if(!MPO)return;m3Btns();const w=$("#mpwrap");if(!w)return;cons
  MPO.el.classList.toggle("m3on",!!on);
  if(!on){if(M3.view){M3.view.dispose();M3.view=null}const h=$("#mp3h");if(h)h.remove();return}
  let h=$("#mp3h");if(!h){h=document.createElement("div");h.id="mp3h";h.className="mp3h";h.innerHTML=`<div class="mp3l" aria-hidden="true"><span class="mpspin"></span><b>Levantando la maqueta…</b></div>
-  <div class="mp3k"><button type="button" data-k="all" aria-pressed="false">${mico("layers")}<span>Todas las plantas</span></button><button type="button" data-k="top" title="Vista desde arriba" aria-label="Vista desde arriba">${mico("grid")}</button><button type="button" data-k="ctr" title="Recentrar" aria-label="Recentrar">${mico("eye")}</button></div>
+  <div class="mp3k"><button type="button" data-k="all" aria-pressed="false" title="Todas las plantas" aria-label="Todas las plantas">${mico("layers")}<span>Todas las plantas</span></button><button type="button" data-k="top" title="Vista desde arriba" aria-label="Vista desde arriba">${mico("grid")}</button><button type="button" data-k="ctr" title="Recentrar" aria-label="Recentrar">${mico("eye")}</button></div>
   <p class="mp3t">Arrastra para girar · rueda o pellizco para acercar · toca un contenedor</p>`;w.appendChild(h);
   h.querySelector(".mp3k").addEventListener("click",e=>{const b=e.target.closest("[data-k]"),V=M3.view;if(!b||!V)return;vib(6);V.idle=performance.now();
    if(b.dataset.k==="all"){V.all=!V.all;b.setAttribute("aria-pressed",String(V.all));V.floor(MPO.f)}
-   else if(b.dataset.k==="top"){V.goal.po=V.goal.po<.2?.92:.06}
+   else if(b.dataset.k==="top"){V.incl(V.goal.po<.2?.92:.06)}
    else{V.goal.po=.92;V.goal.az=.62;V.frame()}});
   setTimeout(()=>{const t=h.querySelector(".mp3t");t&&t.classList.add("off")},6000)}
  const anim=!!MPO.m3new;MPO.m3new=false;

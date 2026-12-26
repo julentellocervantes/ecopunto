@@ -189,3 +189,12 @@ html[data-th="contraste"] .ets3{--cie:#fff}
 @media (min-width:900px){#p4[data-v="cla"] .box:has(>#lg){display:flex;flex-direction:column}#p4[data-v="cla"] #lg:has(>.rec:nth-child(3)){flex:1;display:grid}}
 .con3 #bt .bar>div:first-child{align-items:center;margin:0;font-size:.95rem}.con3 #bt .bar .t{display:none}
 @media print{.gr3,#bas,.basm,.ets3{display:none}}
+
+/* ---------- Formularios en el móvil: cada campo se lee entero ---------- */
+@media (max-width:480px){
+ #orgjoin .row2{flex-wrap:wrap}#orgjoin .row2>*{flex:1 1 100%;max-width:none!important}
+ #orgjoin .note{margin-top:10px}.sdza{flex-wrap:wrap}.sdza input{flex:1 1 100%;max-width:none}
+ .mpdi>h3+.wsub{margin-top:10px!important}
+ #cfg .bf,#cfg .tl .f2,.f2m{grid-template-columns:minmax(0,1fr)}
+ .sdf{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.sdf .field:first-child{grid-column:1/-1}
+}

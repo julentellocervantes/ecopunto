@@ -60,6 +60,14 @@ test.describe("Alta: contenedores y etiquetas", () => {
     await sinErrores(err);
   });
 
+  test("al llegar por el enlace del correo salen las etiquetas, aunque la respuesta venga antes que el último archivo", async ({ page, context }) => {
+    const err = vigilar(page), alta = { p_name: "Hotel Miramar", p_kind: "empresa", p_group_label: "Departamento", p_group_plural: "Departamentos", p_groups: ["Cocina", "Pisos"], p_zones: ["Cocina", "Planta 1"], p_goal: 800, p_authors: "", p_alta: { nif: "B12345674", nom: "Ana Ruiz", tel: "+34612345678", ok: true } };
+    const N = await nubeFalsa(context, { cuentas: [{ ...CUENTA, meta: { alta } }] }); await limpio(page); let veces = 0;
+    await context.route(/js\/80-etiquetas\.js/, async r => { if (!veces++) await new Promise(f => setTimeout(f, 2500)); await r.continue().catch(() => {}); });
+    await page.goto(N.enlace(CUENTA.email)); await expect(page.locator("#etsi")).toBeVisible({ timeout: 20000 }); expect(await page.evaluate(() => CFG.bins.length)).toBeGreaterThan(3);
+    await page.click("#etsno"); await expect(page.locator(".cucod")).toHaveText("K7P3QX"); await sinErrores(err);
+  });
+
   test("en el alta, vuestros contenedores salen al elegir a qué os dedicáis: en la calle, con su nombre, o en su lista", async ({ page, isMobile }) => {
     const err = vigilar(page); await page.addInitScript(() => { try { sessionStorage.setItem("ep_intro", "1"); localStorage.setItem("ep_tour", "1"); localStorage.setItem("ep_m3soft", "true"); } catch (e) {} });
     await page.goto("/index.html"); await page.click("#enter2"); await page.fill("#obn", "Bar Lolita"); await expect(page.locator(".alesc.on canvas")).toBeVisible({ timeout: 30000 });
@@ -123,11 +131,37 @@ test.describe("La app, en vivo", () => {
     await page.evaluate(() => kioClose()); await expect(page.locator(".tle")).toHaveCount(0); await sinErrores(err);
   });
 
+  test("mapa 3D: el edificio cabe entero y sigue centrado al girarlo; con todas las plantas no se leen nombres a través del suelo", async ({ page }) => {
+    const err = vigilar(page); await abre(page);
+    await page.evaluate(() => { mapLoad(); MAP.pl = ["pasillo", "pasillo", "pasillo"].map((k, i) => { const p = mpTpl(k); p.n = "Planta " + i; p.it = [{ id: "b" + i, x: p.rs[0].x + 2, y: p.rs[0].y + 2, t: "papel", n: "C" + i, z: "", l: 120, k: .5, e: 7 }]; return p; }); mapSave(); mapOpen(0); });
+    await expect(page.locator("#mp3h canvas")).toBeVisible({ timeout: 30000 }); await page.waitForFunction(() => M3.view && M3.view.cen);
+    // las ocho esquinas, en la pantalla: [lo más lejos del centro, el centro de alto]
+    const esquinas = gira => page.evaluate(async gira => {
+      const V = M3.view, m = V.m, y = []; let max = 0; V.idle = performance.now() + 1e6; if (gira) { V.goal.az += 1.1; } Object.assign(V.cur, V.goal); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      for (const a of [-1, 1]) for (const b of [-1, 1]) for (const h of [-.3, M3WH]) { const v = new V.L.Vector3(a * m.W / 2, h, b * m.H / 2).project(V.cam); max = Math.max(max, Math.abs(v.x), Math.abs(v.y)); y.push(v.y); }
+      return [max, (Math.min(...y) + Math.max(...y)) / 2];
+    }, gira);
+    for (const g of [0, 1]) { const [max, cen] = await esquinas(g); expect(max).toBeLessThanOrEqual(1); expect(max).toBeGreaterThan(.6); expect(Math.abs(cen)).toBeLessThan(.12); }
+    const r = await page.locator("#mp3h canvas").boundingBox(); await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.down(); await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2 + 60, { steps: 5 }); await page.mouse.up();
+    expect(await page.evaluate(() => M3.view.goal.po)).toBeLessThan(.7); expect(Math.abs((await esquinas(0))[1]), "centrado también desde arriba").toBeLessThan(.12);
+    await page.getByRole("button", { name: "Todas las plantas" }).click(); await page.evaluate(() => { M3.view.goal.po = .1; });
+    await expect.poll(() => page.evaluate(() => M3.view.m.labels.map(s => [s.parent.userData.k, s.material.opacity]).every(([k, o]) => k === 2 ? o > .95 : o < .05)), { timeout: 20000 }).toBe(true); await sinErrores(err);
+  });
+
   test("los informes llevan la calle en la portada, y sin ella sale el dibujo de siempre", async ({ page }) => {
     const err = vigilar(page); await abre(page, { ep_plan: { id: "empresa", ini: "2026-01-01" } });
     await page.evaluate(() => tab(3)); await expect.poll(() => page.evaluate(() => !!fotDe("residuos")), { timeout: 40000 }).toBe(true);
     // otro nombre ya no es la misma calle: no se usa una portada que no toca
     expect(await page.evaluate(() => { const n = CFG.nombre; CFG.nombre = "Otro"; const f = !!fotDe("residuos"); CFG.nombre = n; return f; })).toBe(false); await sinErrores(err);
+  });
+
+  test("en un móvil los campos se leen enteros: el residuo de una entrega, dónde se tira y el recipiente", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 }); const err = vigilar(page); await abrirEmpresa(page, { extra: { ep_cfg: HOTEL, ep_recs: RECS, ep_plan: { id: "empresa", ini: "2026-01-01" } } });
+    // lo que falta para que quepa el texto más largo (la flecha de la lista ocupa unos 24 px)
+    const falta = s => page.evaluate(s => { const e = document.querySelector(s), k = getComputedStyle(e), x = document.createElement("canvas").getContext("2d"), sel = e.tagName === "SELECT"; x.font = k.font; return Math.max(...(sel ? [...e.options].map(o => o.text) : [e.value]).map(t => x.measureText(t).width)) - (e.clientWidth - parseFloat(k.paddingLeft) - parseFloat(k.paddingRight) - (sel ? 24 : 0)); }, s);
+    await page.evaluate(() => cpAbre("ges")); await expect(page.locator("#gt")).toBeVisible(); expect(await falta("#gt")).toBeLessThanOrEqual(0);
+    await page.evaluate(() => openCfg()); await expect(page.locator("#cfg")).toBeVisible(); for (const s of ["#tc_vidrio", "#tc_envases", "#bnl", "#bnt"]) expect(await falta(s), s).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector("#bnn").closest(".field")).borderTopWidth), "un campo no es una tarjeta de Inicio").toBe("0px"); await sinErrores(err);
   });
 
   test("sin tarjeta gráfica todo sigue como estaba", async ({ page }) => {
