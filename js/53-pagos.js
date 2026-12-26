@@ -33,7 +33,8 @@ function planServidor(acc){acc=acc||(cloud()&&ORG&&ORG.acc);if(!acc||!acc.plan_s
 function pagoEstado(p){if(p.src!=="pago")return"";const f=p.hasta?new Date(p.hasta).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}):"";
  if(p.st==="past_due")return`<p class="plav pgfail">No se ha podido cobrar la última cuota. Revisad la tarjeta en «Gestionar suscripción» para no perder el plan.</p>`;
  return`<p class="pgok"><b>${p.hasta?"Pagado con tarjeta":"Plan activo"}</b>${p.st==="trialing"?` · <span>prueba gratuita</span>`:""}${f?` · <span>${p.st==="trialing"?"primer cobro el":"se renueva el"} ${esc(f)}</span>`:""}</p>`}
-function pagoBloque(p){if(p.src==="pago")return`${pagoEstado(p)}${pagoUrl(PAGOS_APP.portal)?`<a class="btn ghost" id="pgportal" href="${esc(PAGOS_APP.portal)}" target="_blank" rel="noopener">Gestionar suscripción y facturas</a>`:""}`;
+function pagoBloque(p){if(esEquipo())return"";
+ if(p.src==="pago")return`${pagoEstado(p)}${pagoUrl(PAGOS_APP.portal)?`<a class="btn ghost" id="pgportal" href="${esc(PAGOS_APP.portal)}" target="_blank" rel="noopener">Gestionar suscripción y facturas</a>`:""}`;
  /* Con un plan (en los ejemplos se enseña Empresa) no se vuelve a vender ese ni uno más pequeño: solo el siguiente */
  if(p.id==="empresa"||p.id==="corporativo")return PLANES[p.id].p===null?"":`<p class="pgfalta"><span>¿Aún no lo habéis contratado?</span> <button type="button" class="lnk" data-pide="${p.id}:mes">Contratar ${PLANES[p.id].p} €/mes</button></p>`;
  const L=p.id==="esencial"?["empresa"]:["esencial","empresa"],viva=k=>pagoUrl(PAGOS_APP[k].mes)||pagoUrl(PAGOS_APP[k].ano),alg=L.some(viva);

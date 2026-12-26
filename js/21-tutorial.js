@@ -12,12 +12,12 @@ const TOUR=[
  {s:"#st",t:"Ajustes",d:"Organización, contenedores con QR, mapa del edificio, sedes, retos, idioma y tamaño del texto."},
  {s:()=>matchMedia("(min-width:900px)").matches?"aside .brand":"header .brand",t:"Tu organización",d:"Toca el logo para cambiar de organización o crear otra. ¡Ya está! Puedes repetir este tutorial desde Ajustes."}];
 let TOUR_I=-1,TOUR_EL=null,TOUR_BACK=null;
-/* v50 · Quien entra con el código del equipo viene a anotar: le bastan la bienvenida, «Anota» y «¿Dónde va?».
-   Los pasos de puesta en marcha (QR, equipo, carpeta, informe) son de quien lleva la organización. */
+/* v50 · Quien entra con el código del equipo viene a anotar: le bastan la bienvenida, «Anota», «¿Dónde va?» y las secciones.
+   Los pasos de puesta en marcha (avisos, ajustes, organización) son de quien lleva la organización. */
 const esEquipo=()=>typeof cloud==="function"&&!!cloud()&&!ORG.is_admin&&ORG.role!=="direccion";
 let TOUR_P=TOUR;
 function tourTarget(st){if(!st.s)return null;const s=typeof st.s==="function"?st.s():st.s,e=$(s);if(!e||e.hidden||(e.checkVisibility&&!e.checkVisibility()))return null;const r=e.getBoundingClientRect();return r.width&&r.height?e:null}
-function tourStart(){if(TOUR_EL)return;tab(0);TOUR_P=esEquipo()?TOUR.slice(0,3):TOUR;TOUR_BACK=document.activeElement;const o=document.createElement("div");o.className="tour";o.innerHTML=`<div class="thole" aria-hidden="true"></div><div class="tcard" role="dialog" aria-modal="true" aria-labelledby="tct" aria-describedby="tcd"><h2 id="tct" tabindex="-1"></h2><p id="tcd"></p><div class="tnav"><div class="tdots" aria-hidden="true">${TOUR_P.map(()=>"<i></i>").join("")}</div><button type="button" class="tskip">Saltar</button><button type="button" class="tpv">Atrás</button><button type="button" class="tnx">Siguiente</button></div></div>`;
+function tourStart(){if(TOUR_EL)return;tab(0);TOUR_P=esEquipo()?TOUR.slice(0,4):TOUR;TOUR_BACK=document.activeElement;const o=document.createElement("div");o.className="tour";o.innerHTML=`<div class="thole" aria-hidden="true"></div><div class="tcard" role="dialog" aria-modal="true" aria-labelledby="tct" aria-describedby="tcd"><h2 id="tct" tabindex="-1"></h2><p id="tcd"></p><div class="tnav"><div class="tdots" aria-hidden="true">${TOUR_P.map(()=>"<i></i>").join("")}</div><button type="button" class="tskip">Saltar</button><button type="button" class="tpv">Atrás</button><button type="button" class="tnx">Siguiente</button></div></div>`;
  document.body.appendChild(o);TOUR_EL=o;o.querySelector(".tskip").onclick=tourFin;o.querySelector(".tpv").onclick=()=>tourGo(TOUR_I-1,-1);o.querySelector(".tnx").onclick=()=>TOUR_I>=TOUR_P.length-1?tourFin():tourGo(TOUR_I+1);
  document.addEventListener("keydown",tourKey,true);document.addEventListener("click",tourFuera,true);window.addEventListener("resize",tourPlace);
  /* Se recoloca mientras la pantalla se desplaza y cuando la tarjeta crece al traducirse: antes se medía una vez, a medio camino, y en un móvil lento la tarjeta quedaba fuera de la pantalla */

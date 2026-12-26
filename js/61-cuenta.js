@@ -78,6 +78,8 @@ async function cuLlega(u){if(u&&u.user_metadata&&u.user_metadata.alta&&u.user_me
  const {data,error}=await sb.rpc("ep_my_orgs");if(error){toast(errMsg(error));return}const L=data||[];
  const va=async c=>{try{cuPon(await cuOrg(c),"join")}catch(e){toast(errMsg(e))}};
  if(L.length===1){await va(L[0].code);return}
+ /* v58.1 · quien es del equipo no lleva ninguna organización, pero ya está en la suya con el código: se queda en ella (o espera a que lo acepten) */
+ if(!L.length&&cloud()){const r=await eqAccess();if(r&&r.account){xDlgClose(true);try{await itmSync();await invPull();refreshViews()}catch(e){}toast(eqPend()?EQ_ESPERA:"✓ Ya estás dentro con tu cuenta");return}}
  if(!L.length){xDlgClose(true);if(accOk())$("#app").inert=false;toast("Esa cuenta aún no tiene ninguna organización: créala ahora");openOnb();return}
  xDlg("¿En cuál entras?",`<div class="cul">${L.map((x,i)=>`<button type="button" class="btn ghost" data-cu="${i}" data-noi18n>${esc(x.name)}</button>`).join("")}</div>`).querySelectorAll("[data-cu]").forEach(b=>b.onclick=()=>{b.disabled=true;va(L[+b.dataset.cu].code)})}
 

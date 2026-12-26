@@ -31,6 +31,14 @@ Ajustes → **Organización, contenedores y QR**:
 5. Contenedores con QR: quedan creados al terminar el alta, uno por residuo. Las etiquetas (4 por A4) se imprimen o se guardan en PDF.
 6. Un QR o enlace copia la misma configuración en otros móviles.
 
+## v58.1 · El plan es de todo el equipo
+
+- **Quien no es responsable también tiene el plan** (`js/62-quien-anota.js`): ve «Tu plan» (cuál es y qué incluye, sin precios ni pagos) y abre todo lo que trae: Carpeta, informes, ESG, «Para dirección» y sedes. Lo que el plan no incluye no se le enseña.
+- **Cambiar el plan, los pagos, los ajustes y las cifras de la empresa** sigue siendo de los responsables, como ya exigía el servidor.
+- **Solo con el código** no llegan las entregas, los gestores ni los equipos: el servidor pide una cuenta aceptada, porque el código está en un cartel. La app lo dice, no los cuenta como «falta» y ofrece entrar con la cuenta.
+- **Un empleado que entraba con su cuenta** acababa en «crea tu organización», porque no lleva ninguna. Ahora se queda en la suya (`cuLlega`, en `js/61-cuenta.js`).
+- Pruebas en `tests/v58-equipo.spec.js`.
+
 ## v58 · Vuestro negocio y vuestros contenedores, en 3D y en vivo
 
 - **Modelos propios, los mismos en la app y en la web.** 34 contenedores, uno por residuo y ninguno repetido (`js/contenedores3d.js`: la campana del vidrio, el tubo de las pilas, la jaula de los aparatos), y 28 negocios con el nombre del cliente en el rótulo (`js/negocios3d.js`). Se modelan en el código con las piezas de `js/piezas3d.js`: ningún archivo de modelo ni imagen externa. `trae3("contenedores3d", …)` los pide cuando hacen falta.

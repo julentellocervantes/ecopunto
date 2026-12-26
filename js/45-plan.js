@@ -74,9 +74,9 @@ function planAvisos(id){const pl=PLANES[id],u=planUso(),A=[];
 function planSugerido(){const u=planUso();if(u.sedes>5)return"corporativo";if(u.sedes>1||u.pers>100)return"empresa";return"esencial"}
 
 /* ---------- Chip del lateral y de Ajustes ---------- */
-function planChip(){const p=planGet(),pl=PLANES[p.id];let sub=planPrecio(pl),pr=null,cls="";
+function planChip(){const p=planGet(),pl=PLANES[p.id];const eq=planSolo();let sub=eq?"Plan activo":planPrecio(pl),pr=null,cls="";
  if(p.id==="piloto"){const t=planPiloto(p);pr=t.van/PLAN_PIL_DIAS;sub=t.acabado?"Terminado":t.quedan===1?"Queda 1 día":`Quedan ${t.quedan} días`;cls=t.acabado?" fin":t.quedan<=7?" pronto":""}
- if(planAvisos(p.id).length&&p.id!=="piloto")cls=" pronto";
+ if(!eq&&planAvisos(p.id).length&&p.id!=="piloto")cls=" pronto";
  return`<small>Tu plan</small><b>${esc(pl.n)}</b><span class="plsub">${esc(sub)}</span>${pr!==null?`<span class="sbar"><i style="--p:${pr}"></i></span>`:""}`+`<span class="plcls" hidden>${cls}</span>`}
 function planPinta(el){if(!el)return;const h=planChip(),c=(h.match(/<span class="plcls" hidden>([^<]*)<\/span>/)||[])[1]||"";
  el.innerHTML=h.replace(/<span class="plcls" hidden>[^<]*<\/span>/,"");el.className=el.dataset.base+c}
@@ -86,13 +86,21 @@ function planAjustes(){const s=$("#scfg");if(!s)return;let b=$("#plaj");
  if(!b){b=document.createElement("button");b.type="button";b.id="plaj";b.dataset.base="plchip plaj";b.onclick=()=>planAbre();s.before(b)}planPinta(b)}
 function planTodo(){try{planLateral();planAjustes();if($("#pldlg"))planAbre(true)}catch(e){}}
 
+/* v58.1 · Quien no lleva la organización también tiene el plan: ve cuál es y qué puede usar, sin precios ni pagos */
+const planSolo=()=>typeof esEquipo==="function"&&esEquipo();
+function planEquipo(p){const pl=PLANES[p.id],col=PLAN_COL[p.id],t=p.id==="piloto"?planPiloto(p):null,fin=planVer();
+ return`<div class="plcab"><div><p class="pltag">El plan de vuestra organización</p><p class="plnom">${esc(pl.n)}</p></div></div>
+ ${t?`<p class="plest${t.acabado?" fin":""}">${fin==="cancelado"?"Vuestro plan ha terminado":t.acabado?`Terminó el ${esc(planFecha(t.fin))}.`:`<span>Termina el ${esc(planFecha(t.fin))}</span>`}</p>`:""}
+ <h4 class="v9h">Lo que incluye</h4><ul class="plinc">${PLAN_INC.filter(r=>r[col]).map(r=>`<li>${esc(r[0])}</li>`).join("")}</ul>
+ <p class="foot">El plan vale para todo el equipo. Los pagos y los cambios los lleva quien es responsable de EcoPunto en vuestra organización.</p>`}
+
 /* ---------- Diálogo «Tu plan» ---------- */
 function planAbre(re){const p=planGet(),pl=PLANES[p.id],col=PLAN_COL[p.id],av=planAvisos(p.id),u=planUso(),sg=planSugerido();
  const inc=PLAN_INC.filter(r=>r[col]),no=PLAN_INC.filter(r=>!r[col]);
  const pil=p.id==="piloto",est=pil?"":`<p class="plest">Desde el ${esc(planFecha(new Date(p.ini+"T00:00:00")))}</p>`,avs=av.filter(a=>!/^El piloto gratuito ha terminado/.test(a));/* eso ya lo dice la cabecera */
  const lim=(pl.sedes||pl.pers)?`<div class="pluso">${pl.sedes?`<div><small>Sedes</small><b>${u.sedes} de ${pl.sedes}</b><span class="sbar"><i style="--p:${Math.min(1,u.sedes/pl.sedes)}"></i></span></div>`:""}${pl.pers?`<div><small>Personas</small><b>${u.pers?u.pers+" de "+pl.pers:"Sin indicar"}</b><span class="sbar"><i style="--p:${Math.min(1,u.pers/pl.pers)}"></i></span></div>`:""}</div>`:"";
  const upg=p.id==="empresa"?"corporativo":sg==="corporativo"?"corporativo":"empresa",ucol=PLAN_COL[upg];
- const html=`${pil?"":`<div class="plcab"><div><p class="pltag">${esc(pl.tag)}</p><p class="plnom">${esc(pl.n)}</p><p class="plpre">${esc(planPrecio(pl))}</p></div><div class="plestw">${est}</div></div>
+ const html=planSolo()?planEquipo(p):`${pil?"":`<div class="plcab"><div><p class="pltag">${esc(pl.tag)}</p><p class="plnom">${esc(pl.n)}</p><p class="plpre">${esc(planPrecio(pl))}</p></div><div class="plestw">${est}</div></div>
  <p class="wsub">${esc(pl.win)}</p>`}
  ${planGancho(p)}
  ${pil&&!avs.length?"":lim}
