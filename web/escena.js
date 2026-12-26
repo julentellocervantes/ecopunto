@@ -127,9 +127,9 @@ function build(L,G3){
  const falta=G3.lamina(1.5,2.05,G3.lienzo(450,615,(x,w,h)=>{x.strokeStyle="#FF8A7A";x.lineWidth=13;x.lineCap="round";x.setLineDash([34,30]);x.strokeRect(16,16,w-32,h-32);x.setLineDash([]);x.lineWidth=20;x.beginPath();x.moveTo(w/2,h/2-52);x.lineTo(w/2,h/2+52);x.moveTo(w/2-52,h/2);x.lineTo(w/2+52,h/2);x.stroke()}),{transparent:true,side:L.DoubleSide,depthWrite:false});goal.add(falta);
 
  /* Residuos que caen en los contenedores de la planta de arriba */
- const parts=[],V=new L.Vector3(),Q=new L.Vector3(),fw={v:0};
+ const parts=[],V=new L.Vector3(),Q=new L.Vector3(),fw={v:0},bajo=innerWidth<900; /* con el texto encima del edificio, salen de más abajo para no pasar por delante de las letras */
  const spawn=(o,first)=>{o.tg=Math.random()<fw.v?focus:top[Math.random()*top.length|0];const k=o.tg.b.t;if(o.k!==k){if(o.k)o.ob[o.k].visible=false;o.k=k;if(!o.ob[k])o.m.add(o.ob[k]=trozo(k,.28));o.ob[k].visible=true}o.v=0;
-  o.ox=(Math.random()-.5)*1.2;o.oz=(Math.random()-.5)*1.2;o.h=first?3+Math.random()*7:3+Math.random()*2.5;o.y=null;o.delay=first?Math.random()*2.2:Math.random()*.8};
+  o.ox=(Math.random()-.5)*1.2;o.oz=(Math.random()-.5)*1.2;o.h=bajo?1.2+Math.random()*.9:first?3+Math.random()*7:3+Math.random()*2.5;o.y=null;o.delay=first?Math.random()*2.2:Math.random()*.8};
  for(let i=0;i<(lowGPU?18:30);i++){const m=new L.Group();m.visible=false;S.add(m);
   const o={m,ob:{},sp:[Math.random()*6-3,Math.random()*6-3,Math.random()*6-3]};spawn(o,true);parts.push(o)}
 
