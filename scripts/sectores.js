@@ -3,7 +3,7 @@
    La cabecera, el comprobador «¿Qué os pide la ley?» y el pie se copian de web/index.html, así que
    solo se mantienen allí. Aquí va lo propio de cada sector.
 
-     node scripts/sectores.js              escribe las ocho páginas y sitemap.xml
+     node scripts/sectores.js              escribe las ocho páginas, web/residuos.js y sitemap.xml
      node scripts/sectores.js --comprobar  no escribe: falla si alguna no está al día (lo usa tests/v50.spec.js)
 
    Los códigos LER son los habituales; el que vale es el del documento de cada gestor.
@@ -149,10 +149,10 @@ const nota = trozo('<p class="ley-note">', "</p>");
 const plano = h => h.replace(/<[^>]+>/g, "");
 
 /* El vídeo de cada página: la carpeta de auditoría, y en una tienda el cierre del día en el móvil del mostrador */
-/* la maqueta 3D (web/vitrinas.js) que se pone de pie encima de la tabla de cada página */
+/* el edificio de cada página en «Un día cualquiera» (js/negocios3d.js) */
 const VITRINA = { "hoteles.html": "hotel", "restaurantes.html": "restaurante", "comercios.html": "comercio", "oficinas.html": "oficina", "industria.html": "industria", "consultoras.html": "consultora" };
 const video = s => s.f === "comercios.html"
-  ? `<video class="sh-v mov" src="video/movil.mp4" poster="video/movil.jpg" width="390" height="844" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el móvil de una frutería se cierra el día con lo de siempre ya puesto, y al preguntar dónde va un brik de leche sale el contenedor amarillo"></video>`
+  ? `<video class="sh-v mov" src="video/movil.mp4" poster="video/movil.jpg" width="390" height="844" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: en el móvil de una frutería se cierra el día con lo de siempre ya puesto y cada cosa cae en su contenedor; al preguntar dónde va un brik de leche, se abre el amarillo"></video>`
   : `<video class="sh-v" src="video/carpeta.mp4" poster="video/carpeta.jpg" width="1280" height="800" muted loop playsinline preload="metadata" data-auto aria-label="Vídeo: la carpeta de auditoría con lo que está listo y lo que falta; se añade la autorización del gestor y queda completa"></video>`;
 
 /* Los objetos en 3D (css/objetos3d.css y web/giro.js): el contenedor de cada residuo según su código LER, y uno por cada momento del día */
@@ -161,6 +161,16 @@ const CONT = { "20 01 08": "organico", "20 01 25": "aceite", "15 01 07": "vidrio
   "20 01 42*": "pilas", "20 01 35*": "electronica", "20 03 07": "voluminosos", "15 01 04": "metal", "16 01 17": "metal", "20 03 01": "resto", "20 01 29*": "quimicos", "15 01 03": "madera", "02 02 02": "animal", "08 03 18": "toner", "16 01 03": "neumaticos",
   "13 02 08*": "ler130208", "16 01 07*": "ler160107", "16 06 01*": "ler160601", "14 06 03*": "ler140603", "15 01 10*": "ler150110", "15 02 02*": "ler150202" };
 const PASOS = ["x-qr", "x-hoja", "x-carpeta", "x-escudo", "x-trofeo"];
+/* «Un día cualquiera», en movimiento (web/acera.js y js/acera3d.js). c: los contenedores de la escena y su nivel al empezar. Después, una línea por
+   momento, con la hora y lo que pasa: cae=tipo*veces · camion=tipo+tipo · avisa=tipo · mira=tipo · visto · pega · ola · renace · barras ·
+   negocio=clave+clave · epoca=inv, pri, ver u oto */
+const VIVE = {
+  "hoteles.html": ["papel:.3 envases:.35 organico:.2 aceite:.85 vidrio:.5 bombillas:.1", "9.5 mira=bombillas cae=bombillas*3 mira", "12 cae=papel*2 cae=envases*2", "16.5 cae=organico*3", "18.4 camion=aceite", "11 barras"],
+  "restaurantes.html": ["papel:.2 envases:.4 organico:.25 aceite:.85 vidrio:.2 resto:.3", "12.5 cae=papel*3", "16.75 cae=organico*3", "17.6 camion=aceite", "0.7 cae=vidrio*4", "10.5 barras"],
+  "comercios.html": ["papel:.15 envases:.55 madera:.3 textil:.35 organico:.2 animal:.2", "9.5 cae=papel*3", "13 cae=envases*2 avisa=envases", "19.6 cae=organico*2 cae=animal*2", "10 epoca=inv camion=envases+papel"],
+  "oficinas.html": ["papel:.35 envases:.3 organico:.25 electronica:.1 toner:.3 pilas:.4", "10 epoca=inv pega ola", "12.5 epoca=pri mira=electronica cae=electronica*4 mira", "11 epoca=ver visto", "17.8 epoca=inv barras"],
+  "industria.html": ["ler130208:.1 ler160107:.3 ler150202:.25 ler160601:.6 ler140603:.7 metal:.35", "9 mira=ler130208 cae=ler130208*2 mira", "13 cae=ler150202*2 cae=ler160107*2 cae=metal*2", "11 camion=ler130208+ler160601", "18.6 cae=ler140603 avisa=ler140603"],
+  "consultoras.html": ["papel:.3 envases:.35 vidrio:.4 organico:.25 metal:.3 ler130208:.4", "9.5 renace", "12 pega ola", "16.5 negocio=hotel+restaurante+comercio+industria", "18.6 barras visto"] };
 const DIA = { "hoteles.html": ["bulb", "x-qr", "c-organico", "x-camion", "x-trofeo"], "restaurantes.html": ["c-papel", "c-organico", "oil", "c-vidrio", "x-calendario"], "comercios.html": ["box", "x-campana", "x-reloj", "x-carpeta"],
   "oficinas.html": ["x-qr", "laptop", "x-carpeta", "x-hoja"], "industria.html": ["drum", "rag", "x-camion", "solvent"], "consultoras.html": ["x-edificio", "x-qr", "x-carpeta", "x-hoja"] };
 const objeto = (s, i) => { const k = s.cols ? PASOS[i] : CONT[s.zonas[i][2]] && "c-" + CONT[s.zonas[i][2]]; if (!k) throw new Error("Sin contenedor en 3D: " + s.zonas[i]); return o3(k) };
@@ -187,7 +197,7 @@ function pagina(s) {
 <meta name="description" content="${s.desc}">
 <meta property="og:title" content="${s.h1} · EcoPunto">
 <meta property="og:description" content="${s.desc}">
-<meta property="og:image" content="${URL_WEB}img/og.jpg?v=50">
+<meta property="og:image" content="${URL_WEB}img/og.jpg?v=58">
 <meta property="og:url" content="${u}">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -220,7 +230,7 @@ ${cab.replace('href="../index.html?alta=1"', `href="${app}"`)}
 </section>
 
 <section class="szon" aria-labelledby="h-zon">
- <div class="szon-h"><h2 id="h-zon">${s.ht}</h2><div class="v3" data-neg="${VITRINA[s.f]}" aria-hidden="true"></div></div>
+ <h2 id="h-zon">${s.ht}</h2>
  <div class="stab"><table>
   <thead><tr>${cols.map(c => `<th scope="col">${c}</th>`).join("")}</tr></thead>
   <tbody>
@@ -238,9 +248,12 @@ ${s.zonas.map((z, i) => `   <tr${i && z[0] === s.zonas[i - 1][0] ? ' class="ig"'
 
 <section class="sdia" aria-labelledby="h-dia">
  <h2 id="h-dia">${s.hd}</h2>
+ <div class="sd">
+ <div class="sd3" data-neg="${VITRINA[s.f]}" data-c="${VIVE[s.f][0]}"></div>
  <ol>
-${s.dia.map((d, i) => `  <li>${o3(DIA[s.f][i])}<b>${d[0]}</b><div><h3>${d[1]}</h3><p>${d[2]}</p></div></li>`).join("\n")}
+${s.dia.map((d, i) => `  <li data-v="${VIVE[s.f][i + 1]}">${o3(DIA[s.f][i])}<b>${d[0]}</b><div><h3>${d[1]}</h3><p>${d[2]}</p></div></li>`).join("\n")}
  </ol>
+ </div>
 </section>
 
 <section class="sdat" aria-label="Cifras y precio">
@@ -270,14 +283,36 @@ ${pie}
 <script src="../js/vida3d.js"></script>
 <script src="giro.js"></script>
 <script src="../js/25a-maqueta3d.js"></script>
-<script src="piezas3d.js"></script>
-<script src="vitrinas.js"></script>
+<script src="../js/piezas3d.js"></script>
+<script src="../js/negocios3d.js"></script>
+<script src="residuos.js"></script>
+<script src="acera.js"></script>
 </body>
 </html>
 `;
 }
 
+/* Los residuos que salen puestos al dar de alta cada negocio, con su nombre corto y su color. Se leen de la app para que la web enseñe lo mismo */
+function deLaApp() {
+  const lee = (f, ini, da = {}) => { const s = fs.readFileSync(path.join(__dirname, "..", "js", f), "utf8"), a = s.indexOf(ini); if (a < 0) throw new Error("No está " + ini + " en " + f);
+    let i = a + ini.length, n = 0; for (;; i++) { const c = s[i]; if (c === "/" && s[i + 1] === "*") { i = s.indexOf("*/", i) + 1; continue; } if (c === '"' || c === "'" || c === "`") { for (i++; s[i] !== c; i++) if (s[i] === "\\") i++; continue; }
+      if (c === "{" || c === "[") n++; else if ((c === "}" || c === "]") && !--n) break; }
+    return Function(...Object.keys(da), "return (" + s.slice(a + ini.length, i + 1) + ")")(...Object.values(da)); };
+  const T = lee("01-base.js", "const T="), LER = lee("01-base.js", "const LERT="), SECT = lee("57-arreglos.js", "const SECT="), NEG = lee("58-comercios.js", "const NEG=", { SECT });
+  const EXTRA = lee("01-base.js", "const EXTRA="); for (const c in LER) { T["ler" + c] = { ...LER[c], p: 1 }; EXTRA.push("ler" + c); }
+  /* primero lo propio de ese negocio y después lo de todos, de lo que más se tira a lo que menos */
+  const DE = ["organico", "papel", "envases", "vidrio", "resto"], corto = t => ({ "Baterías de plomo": "Baterías", "Envases contaminados": "Envases con restos", "Residuos sanitarios": "Sanitarios", "Restos de carne y pescado": "Carne y pescado", "Productos químicos": "Químicos" })[t.n] || t.n.split(/ y | \(| de cocina| usad|, /)[0], base = Object.keys(T).filter(k => !EXTRA.includes(k)), orden = [...DE, ...base.filter(k => !DE.includes(k))];
+  const de = n => [...n.ex, ...orden.filter(k => !(n.off || []).includes(k))];
+  const N = { ...Object.fromEntries(Object.entries(NEG).map(([k, n]) => [k, de(n)])), oficina: de(SECT.oficina), otro: de(SECT.otro) }, usa = new Set(Object.values(N).flat());
+  return `/* Hecho por scripts/sectores.js con lo que hay en la app (js/01-base.js, js/57-arreglos.js y js/58-comercios.js): no lo cambies a mano.
+   RESI: cada residuo con su nombre corto, su color y si es peligroso · RESN: los que salen puestos al dar de alta cada negocio */
+const RESI={${Object.keys(T).filter(k => usa.has(k)).map(k => `${k}:${JSON.stringify([corto(T[k]), T[k].c, ...(T[k].p ? [1] : [])])}`).join(",\n")}};
+const RESN={${Object.entries(N).map(([k, l]) => `${k}:"${l.join(" ")}"`).join(",\n")}};
+`;
+}
+
 const salida = [...S.map(s => [s.f, pagina(s)]), ...paginas({ cab, pie, URL_WEB, V: 50 })].map(([f, h]) => [path.join(WEB, f), conVersion(h)]);
+salida.push([path.join(WEB, "residuos.js"), deLaApp()]);
 salida.push([path.join(__dirname, "..", "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${["", ...S.map(s => s.f), ...HERR.map(s => s.f)].map(f => ` <url><loc>${URL_WEB}${f}</loc></url>`).join("\n")}

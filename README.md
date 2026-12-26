@@ -8,7 +8,7 @@ App de residuos para **empresas** (hoteles, hostelería, comercios, oficinas, ta
 - **Productos por código de barras.** Escanéalo con la cámara, hazle una foto o escribe su número: la app busca el producto en [Open Food Facts](https://world.openfoodfacts.org), Open Beauty Facts y Open Products Facts (bases abiertas, sin clave) y dice a qué contenedor va cada parte del envase, qué se puede aprovechar, su Nutri-Score e impacto ambiental. El mismo botón lee los QR de los contenedores.
 - **Equipos.** Te dice si reparar, reutilizar o reciclar un aparato, y lleva un **inventario RAEE** con borrado de datos (NIST SP 800-88) y **certificado PDF**.
 - **Anotar.** Con báscula, o sin ella: calcula los kilos por bolsas o cubos y lo marca como estimado.
-- **QR en cada contenedor.** Se escanea al vaciarlo y se registra en dos toques.
+- **QR en cada contenedor.** Al terminar el alta ya están creados, con sus etiquetas listas para imprimir. Se escanea al vaciarlo y se registra en dos toques.
 - **Balance.** Objetivo mensual, gráficos, liga de grupos, **CO2 evitado** con equivalencias, informe PDF y CSV.
 - **Carpeta de auditoría.** Lo que hay que poder enseñar sobre los residuos, con su norma y lo que falta, listo para descargar.
 - **Instalable y sin conexión.** Funciona como app en el móvil y sin internet.
@@ -28,8 +28,31 @@ Ajustes → **Organización, contenedores y QR**:
 2. Zonas y grupos.
 3. Tipos de residuo que recogéis (también por su código LER), dónde va cada uno y quién lo vacía.
 4. Factores de CO2. La electrónica reutilizada cuenta 20 kg de CO2 por kilo por defecto (fabricar un portátil nuevo emite unos 200-300 kg). Si preferís una cifra más prudente, cambiadla aquí.
-5. Contenedores con QR: los dais de alta e imprimís las etiquetas (4 por A4).
+5. Contenedores con QR: quedan creados al terminar el alta, uno por residuo. Las etiquetas (4 por A4) se imprimen o se guardan en PDF.
 6. Un QR o enlace copia la misma configuración en otros móviles.
+
+## v58 · Vuestro negocio y vuestros contenedores, en 3D y en vivo
+
+- **Modelos propios, los mismos en la app y en la web.** 34 contenedores, uno por residuo y ninguno repetido (`js/contenedores3d.js`: la campana del vidrio, el tubo de las pilas, la jaula de los aparatos), y 28 negocios con el nombre del cliente en el rótulo (`js/negocios3d.js`). Se modelan en el código con las piezas de `js/piezas3d.js`: ningún archivo de modelo ni imagen externa. `trae3("contenedores3d", …)` los pide cuando hacen falta.
+- **La escena** es `js/acera3d.js`: el edificio, los contenedores, el camión, la hora del día, columnas y báscula. Lo que sabe hacer está en su cabecera. Baja la resolución si el aparato no llega, se para cuando no se ve y con «reducir movimiento» se queda quieta. Si al pasar a otra app el móvil le quita el lienzo a la página, la escena sigue donde estaba al volver; si en 4 segundos no se lo devuelve, queda el dibujo de la v57.
+- **En la app** se mueve lo que pasa de verdad. En Inicio (`js/79-acera.js`), lo anotado cae en su contenedor y, al apuntar una entrega, viene el camión y lo vacía; se toca uno y se anota ahí. El titular va en el cielo: si en algún idioma llegaría a la calle, baja de tamaño (`aceCabe`). En Anotar, el contenedor se llena con los kilos que se escriben y en Balance sube sobre su columna (`js/82-anotar-balance.js`). El modo pantalla (`js/81-tele.js`) es esa calle a toda la tele, con un dato cada vez y en grande. El mapa en 3D usa los mismos contenedores y calcula la distancia justa (`V.cabe`, en `js/25a-maqueta3d.js`) para llenar el hueco sin que se corte ninguna esquina al girar; se queda en el centro al inclinarlo (`V.incl`) y, con todas las plantas a la vista, no se leen los nombres de las salas que tapa la de encima (`V.tapa`).
+- **En el alta**, el local crece con el nombre que se escribe. En pantallas anchas la calle va a lo ancho y los contenedores caen en ella al elegir a qué os dedicáis; `#alcub` pone el nombre de cada uno a sus pies (`aleNoms`). En el móvil siguen en su lista.
+- **Al terminar el alta** (`js/80-etiquetas.js`) ya hay un contenedor por cada residuo, con su zona y su tamaño, y las etiquetas QR listas para imprimir o guardar en PDF. Se cambian ahí mismo, y después en Ajustes → Etiquetas QR de los contenedores. Si se cambia el código del equipo, avisa de que las pegadas llevan el de antes.
+- **Los informes** (el de residuos, el del piloto y el anual) llevan esa calle en la portada (`js/83-portada.js`). Un título ya no se queda solo al pie de una hoja.
+- **En la web** (`web/acera.js`), «¿Qué os pide la ley?» pone el nombre que se escribe en el rótulo y saca los contenedores que tocan; ese nombre espera en el alta y no sale del navegador. «Un día cualquiera» de cada sector pasa en la escena, a su hora. `web/residuos.js` lo escribe `scripts/sectores.js` con las listas del alta, para que la web enseñe lo mismo que la app.
+- **«Qué recibís y cuándo»** sustituye a «Una herramienta para cada persona del edificio»: cuatro carpetas (el primer día, cada día, cada mes y al acabar el piloto) con los documentos de verdad para abrirlos. Los hace la propia app con un hotel inventado: `node scripts/ejemplos.js [etiquetas informe piloto carpeta]`. Hay que repetirlo si cambia el aspecto de los documentos.
+- **Imágenes sueltas**: `node scripts/imagen3d.js enlace` hace la foto que sale al mandar la dirección por WhatsApp o correo, y `node scripts/imagen3d.js web`, las dos que se ven en la web mientras llega el 3D. Los vídeos de la web que enseñan el 3D están grabados otra vez con esta versión, y los tres de móvil, con más resolución (624 × 1350) para que se lean en una pantalla de las de ahora.
+- **Formularios en el móvil**: por debajo de 480 px, las parejas de campos con textos largos van uno debajo de otro (`.f2m` y el final de `css/acera.css`). «Residuo», al apuntar una entrega al gestor, se cortaba con casi todos los nombres.
+- **Sin tarjeta gráfica**, o con el ahorro de datos, no se carga nada de esto y queda todo como en la v57. Para probar el 3D de la app en una máquina sin ella, `ep_m3soft` a `true` en localStorage; el de la web, `con3d` en `tests/ayuda.js`.
+
+## v57 · Cada cosa con su propia animación
+
+- **Un movimiento por objeto** (`scripts/imagen3d/vida.js`): 91 funciones, una por objeto y ninguna repetida. La impresora imprime, la bombilla se enciende, el portátil se cierra, el camión levanta el contenedor… `node scripts/objetos3d.js vida[:nombre]` las dibuja en `icons/3d/vida/*.webp` (24 dibujos, 6 × 4). Empiezan y acaban como el dibujo quieto. Cada contenedor (`c-*`) también tiene el suyo.
+- **Quién las pone en marcha**: `js/vida3d.js` (`VIDA3.da(elemento)`), que cargan la app y la web. En la app, lo elegido lo repite cada cuatro segundos (la animación `elige3` de `css/relieve.css` solo marca el compás) y se ve también al señalarlo; en la web, al aparecer, al señalarlo o al tocarlo. Las tiras se piden la primera vez que hacen falta y quedan guardadas; sin red, el objeto se queda quieto.
+- **También es distinto** cada contenedor del menú, la entrada de cada sección, cada grupo de opciones sin objeto y la caída de cada residuo al guardar (según su nombre y lo que pesa).
+- **En la web**, los doce objetos grandes (`GIROV` en `vida.js`) ya no dan vueltas: el móvil escanea, la báscula pesa, el calendario pasa de hoja.
+- Un objeto nuevo en `objetos.js` necesita su función en `VIDA`; si falta, el dibujo se para con un aviso y `tests/v56.spec.js` falla.
+- Con «reducir movimiento» o el modo tranquilo no se mueve nada.
 
 ## v56.0.1 · Repaso de errores
 
@@ -40,14 +63,6 @@ Cada fallo tiene su prueba en `tests/v56-errores.spec.js`.
 - **Permisos**: quien no puede anotar lo sabe antes de guardar desde cualquier sitio (`eqNo`, en `js/73-limites.js`): un QR, Inicio o el cierre del día decían «✓ Guardado» sin guardar nada. Al abrir sin cobertura vale el último papel que dijo el servidor.
 - **Archivos del gestor y del histórico**: los números de un Excel se leen como números (1,234 toneladas eran 1.234.000 kg), los CSV que guarda Excel en Windows conservan las tildes (`leeTexto`), «1.234,5» son 1.234,5 kg (`kgHoja`), se admiten tabuladores y no pasan fechas que no existen (`diaIso`).
 - **Panel de administración**: quien lleva varias organizaciones puede cambiar a otra si la abierta no tiene el plan Empresa.
-## v57 · Cada cosa con su propia animación
-
-- **Un movimiento por objeto** (`scripts/imagen3d/vida.js`): 91 funciones, una por objeto y ninguna repetida. La impresora imprime, la bombilla se enciende, el portátil se cierra, el camión levanta el contenedor… `node scripts/objetos3d.js vida[:nombre]` las dibuja en `icons/3d/vida/*.webp` (24 dibujos, 6 × 4). Empiezan y acaban como el dibujo quieto. Los contenedores llenos (`c-*`) usan el movimiento de lo que llevan dentro.
-- **Quién las pone en marcha**: `js/vida3d.js` (`VIDA3.da(elemento)`), que cargan la app y la web. En la app, lo elegido lo repite cada cuatro segundos (la animación `elige3` de `css/relieve.css` solo marca el compás) y se ve también al señalarlo; en la web, al aparecer, al señalarlo o al tocarlo. Las tiras se piden la primera vez que hacen falta y quedan guardadas; sin red, el objeto se queda quieto.
-- **También es distinto** cada contenedor del menú, la entrada de cada sección, cada grupo de opciones sin objeto y la caída de cada residuo al guardar (según su nombre y lo que pesa).
-- **En la web**, los doce objetos grandes (`GIROV` en `vida.js`) ya no dan vueltas: el móvil escanea, la báscula pesa, el calendario pasa de hoja.
-- Un objeto nuevo en `objetos.js` necesita su función en `VIDA`; si falta, el dibujo se para con un aviso y `tests/v56.spec.js` falla.
-- Con «reducir movimiento» o el modo tranquilo no se mueve nada.
 
 ## v56 · Objetos en 3D, en la app y en la web
 
@@ -88,7 +103,7 @@ Cada fallo tiene su prueba en `tests/v56-errores.spec.js`.
 
 ## v54.3 · Los dibujos, en 3D
 
-- `node scripts/imagen3d.js [cuáles…]` dibuja con las piezas de la web (`web/piezas3d.js`) las escenas de `scripts/imagen3d/escenas.js` y las guarda en `icons/correo-*.png` (correos) e `icons/3d/*.jpg` (documentos y cartel). Un correo o un PDF no pueden llevar 3D de verdad: llevan la foto.
+- `node scripts/imagen3d.js [cuáles…]` dibuja con las piezas de la web (`js/piezas3d.js`) las escenas de `scripts/imagen3d/escenas.js` y las guarda en `icons/correo-*.png` (correos) e `icons/3d/*.jpg` (documentos y cartel). Un correo o un PDF no pueden llevar 3D de verdad: llevan la foto.
 - Se cargan con el generador de PDF (`ilu3`, js/76). Si no llegan, el documento y el cartel salen con los dibujos planos. La proporción y la altura del suelo (`ILU3_R`, `ILU3_S`) tienen que ser las mismas que en las escenas.
 
 ## v54.2 · Seguridad
@@ -157,7 +172,7 @@ La web de presentación (`web/`) cuenta con maquetas lo que antes contaba con di
 - **Sin tarjeta gráfica** no se carga nada de esto y queda la página de siempre, con los vídeos. Con «reducir movimiento», las maquetas se ven quietas. Una escena se prepara cuando falta poco para verla, solo dibuja mientras se ve y baja la resolución ella sola si el aparato no llega.
 - **App**: al leer la foto de un albarán, los campos que rellena la app vuelven a verse en verde para revisarlos.
 
-Las piezas (contenedor, camión, carpeta, hojas, móvil) están en `web/piezas3d.js`. Las máquinas sin tarjeta gráfica apagan el 3D; para probarlo ahí, `con3d` en `tests/ayuda.js`. Pruebas en `tests/v52.spec.js`. Todo lleva la versión 52.0.0.
+Las piezas (contenedor, camión, carpeta, hojas, móvil) están en `js/piezas3d.js`. Las máquinas sin tarjeta gráfica apagan el 3D; para probarlo ahí, `con3d` en `tests/ayuda.js`. Pruebas en `tests/v52.spec.js`. Todo lleva la versión 52.0.0.
 
 ## v51 · Más clara y más vuestra, para empresas y comercios
 

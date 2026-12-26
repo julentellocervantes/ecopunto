@@ -2,13 +2,13 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script src="politica.js?v=57.0.0"></script>
+<script src="politica.js?v=58.0.0"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gestión de residuos en hoteles: registro, gestor y auditoría · EcoPunto</title>
 <meta name="description" content="Qué residuos salen de un hotel, qué os pide la ley y cómo tener la carpeta lista para la inspección o la ISO 14001. Un mes gratis y sin tarjeta.">
 <meta property="og:title" content="Los residuos del hotel, demostrados · EcoPunto">
 <meta property="og:description" content="Qué residuos salen de un hotel, qué os pide la ley y cómo tener la carpeta lista para la inspección o la ISO 14001. Un mes gratis y sin tarjeta.">
-<meta property="og:image" content="https://julentellocervantes.github.io/ecopunto/web/img/og.jpg?v=50">
+<meta property="og:image" content="https://julentellocervantes.github.io/ecopunto/web/img/og.jpg?v=58">
 <meta property="og:url" content="https://julentellocervantes.github.io/ecopunto/web/hoteles.html">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,10 +18,10 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Qué superficie cuenta para el plan contra el desperdicio de comida?","acceptedAnswer":{"@type":"Answer","text":"La de restauración, no la de todo el hotel. Si varios hoteles comparten CIF, se suma la de todos: por encima de 1.300 m² os toca. Lo aclara el Ministerio de Agricultura."}},{"@type":"Question","name":"¿El personal de pisos necesita una cuenta?","acceptedAnswer":{"@type":"Answer","text":"No. Escanea el QR del cuarto de basuras con su móvil o con el de la empresa, elige el tipo y las bolsas y guarda. No se pide nombre ni correo."}},{"@type":"Question","name":"Tenemos varios hoteles. ¿Cómo se ven?","acceptedAnswer":{"@type":"Answer","text":"Cada hotel es una sede, con sus zonas, su enlace para anotar y su carpeta de auditoría. El Balance los compara por kilos y por persona."}},{"@type":"Question","name":"¿Sirve si el gestor nos manda un Excel cada mes?","acceptedAnswer":{"@type":"Answer","text":"Sí. Se importa y las entregas se rellenan solas. También vale con fotos de los albaranes."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"EcoPunto","item":"https://julentellocervantes.github.io/ecopunto/web/"},{"@type":"ListItem","position":2,"name":"Hoteles","item":"https://julentellocervantes.github.io/ecopunto/web/hoteles.html"}]}</script>
 <link rel="preload" href="../fonts/bigshoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="web.css?v=57.0.0">
-<link rel="stylesheet" href="../css/marca.css?v=57.0.0">
-<link rel="stylesheet" href="../css/objetos3d.css?v=57.0.0">
-<link rel="stylesheet" href="relieve.css?v=57.0.0">
+<link rel="stylesheet" href="web.css?v=58.0.0">
+<link rel="stylesheet" href="../css/marca.css?v=58.0.0">
+<link rel="stylesheet" href="../css/objetos3d.css?v=58.0.0">
+<link rel="stylesheet" href="relieve.css?v=58.0.0">
 </head>
 <body class="sector" style="--c:#7B4A26;--t:#fff">
 <!-- Generada con «node scripts/sectores.js». No la edites a mano. -->
@@ -49,7 +49,7 @@
 </section>
 
 <section class="szon" aria-labelledby="h-zon">
- <div class="szon-h"><h2 id="h-zon">Qué se tira en un hotel y dónde</h2><div class="v3" data-neg="hotel" aria-hidden="true"></div></div>
+ <h2 id="h-zon">Qué se tira en un hotel y dónde</h2>
  <div class="stab"><table>
   <thead><tr><th scope="col">Dónde</th><th scope="col">Qué</th><th scope="col">Código LER</th></tr></thead>
   <tbody>
@@ -72,6 +72,7 @@
   <p>Cambiad las respuestas por las vuestras y os decimos qué tenéis que poder enseñar, con su artículo delante.</p></div>
  <div class="lwrap">
   <form id="lf" class="lform" novalidate>
+   <div class="lq"><label for="lfno">Cómo os llamáis</label><input id="lfno" type="text" maxlength="40" autocomplete="organization" spellcheck="false" placeholder="Por ejemplo, Hotel Miramar"></div>
    <div class="lq"><label for="lfn">Qué sois</label><select id="lfn"><optgroup label="Hostelería"><option value="hotel" selected>Hotel o alojamiento</option><option value="restaurante">Bar o restaurante</option><option value="cafeteria">Cafetería o heladería</option></optgroup><optgroup label="Comercio"><option value="alimentacion">Supermercado o alimentación</option><option value="fruteria">Frutería</option><option value="carniceria">Carnicería o pescadería</option><option value="panaderia">Panadería o pastelería</option><option value="ropa">Ropa, calzado o complementos</option><option value="ferreteria">Ferretería o bricolaje</option><option value="informatica">Informática o telefonía</option><option value="hogar">Muebles o decoración</option><option value="floristeria">Floristería</option></optgroup><optgroup label="Salud y servicios"><option value="farmacia">Farmacia o parafarmacia</option><option value="clinica">Clínica, dentista o veterinaria</option><option value="peluqueria">Peluquería o estética</option><option value="lavanderia">Lavandería o tintorería</option><option value="gimnasio">Gimnasio</option><option value="residencia">Residencia o centro de día</option></optgroup><optgroup label="Oficinas"><option value="oficina">Oficina o despacho</option><option value="academia">Academia, autoescuela o guardería</option><option value="asociacion">Asociación o entidad social</option></optgroup><optgroup label="Talleres e industria"><option value="coches">Taller de coches o motos</option><option value="industria">Industria o fabricación</option><option value="imprenta">Imprenta o artes gráficas</option><option value="reformas">Reformas, obra o instalaciones</option><option value="almacen">Almacén o transporte</option></optgroup><optgroup label="Otros"><option value="otro">Otro negocio</option></optgroup></select></div>
    <div class="lq2">
     <div class="lq"><label for="lfp">Personas</label><input id="lfp" type="number" inputmode="numeric" min="1" max="99999" value="45"></div>
@@ -81,7 +82,7 @@
    <fieldset class="lq" id="lfm2"><legend>¿Vuestras zonas de comida suman más de 1.300&nbsp;m²?</legend><div class="lrads"><label class="lrad"><input type="radio" name="lfm" value="no"><span>No</span></label><label class="lrad"><input type="radio" name="lfm" value="si"><span>Sí</span></label><label class="lrad"><input type="radio" name="lfm" value="ns" checked><span>No lo sé</span></label></div></fieldset>
   </form>
   <div class="lcarp">
-   <p class="lcarp-t">Vuestra carpeta</p>
+   <p class="lcarp-t" id="lft">Vuestra carpeta</p>
    <div class="lhoja">
     <p class="vh" id="lfv" role="status"></p>
     <div class="lfl" id="lfl"></div>
@@ -95,13 +96,16 @@
 
 <section class="sdia" aria-labelledby="h-dia">
  <h2 id="h-dia">Un día cualquiera</h2>
+ <div class="sd">
+ <div class="sd3" data-neg="hotel" data-c="papel:.3 envases:.35 organico:.2 aceite:.85 vidrio:.5 bombillas:.1"></div>
  <ol>
-  <li><i class="o3 o3-bulb" aria-hidden="true"></i><b>09:30</b><div><h3>Mantenimiento cambia tres fluorescentes.</h3><p>Los anota y empieza la cuenta de seis meses: EcoPunto avisa un mes antes de que se pasen.</p></div></li>
-  <li><i class="o3 o3-x-qr" aria-hidden="true"></i><b>12:00</b><div><h3>Pisos baja el papel y los envases de las plantas.</h3><p>Escanean el QR del cuarto de basuras, ponen las bolsas y listo. Sin cuenta y sin báscula.</p></div></li>
-  <li><i class="o3 o3-c-organico" aria-hidden="true"></i><b>16:30</b><div><h3>Cocina vacía el orgánico del mediodía.</h3><p>31 kg. Al cabo de un mes se ve qué días y en qué servicio se tira más.</p></div></li>
-  <li><i class="o3 o3-x-camion" aria-hidden="true"></i><b>18:00</b><div><h3>El gestor se lleva el aceite.</h3><p>Una foto al albarán y la entrega queda con sus kilos, su código y su documento.</p></div></li>
-  <li><i class="o3 o3-x-trofeo" aria-hidden="true"></i><b>Fin de mes</b><div><h3>Dirección abre el resumen.</h3><p>Kilos, coste, qué falta en la carpeta y un PDF de una página para el comité.</p></div></li>
+  <li data-v="9.5 mira=bombillas cae=bombillas*3 mira"><i class="o3 o3-bulb" aria-hidden="true"></i><b>09:30</b><div><h3>Mantenimiento cambia tres fluorescentes.</h3><p>Los anota y empieza la cuenta de seis meses: EcoPunto avisa un mes antes de que se pasen.</p></div></li>
+  <li data-v="12 cae=papel*2 cae=envases*2"><i class="o3 o3-x-qr" aria-hidden="true"></i><b>12:00</b><div><h3>Pisos baja el papel y los envases de las plantas.</h3><p>Escanean el QR del cuarto de basuras, ponen las bolsas y listo. Sin cuenta y sin báscula.</p></div></li>
+  <li data-v="16.5 cae=organico*3"><i class="o3 o3-c-organico" aria-hidden="true"></i><b>16:30</b><div><h3>Cocina vacía el orgánico del mediodía.</h3><p>31 kg. Al cabo de un mes se ve qué días y en qué servicio se tira más.</p></div></li>
+  <li data-v="18.4 camion=aceite"><i class="o3 o3-x-camion" aria-hidden="true"></i><b>18:00</b><div><h3>El gestor se lleva el aceite.</h3><p>Una foto al albarán y la entrega queda con sus kilos, su código y su documento.</p></div></li>
+  <li data-v="11 barras"><i class="o3 o3-x-trofeo" aria-hidden="true"></i><b>Fin de mes</b><div><h3>Dirección abre el resumen.</h3><p>Kilos, coste, qué falta en la carpeta y un PDF de una página para el comité.</p></div></li>
  </ol>
+ </div>
 </section>
 
 <section class="sdat" aria-label="Cifras y precio">
@@ -139,13 +143,15 @@
  <nav aria-label="EcoPunto"><p>EcoPunto</p><a href="../index.html?entrar=1">Entrar</a><a href="./#planes">Precios</a><a href="./#preguntas">Preguntas</a><a href="./#contacto">Contacto</a></nav>
  <nav aria-label="Legal"><p>Legal</p><a href="../legal/privacidad.html">Privacidad</a><a href="../legal/condiciones.html">Condiciones de uso</a><a href="../legal/encargo-tratamiento.html">Encargo de tratamiento (RGPD)</a><a href="../legal/accesibilidad.html">Accesibilidad</a></nav>
 </footer>
-<script src="../js/00-errores.js?v=57.0.0"></script>
-<script src="web.js?v=57.0.0"></script>
-<script src="ley.js?v=57.0.0"></script>
-<script src="../js/vida3d.js?v=57.0.0"></script>
-<script src="giro.js?v=57.0.0"></script>
-<script src="../js/25a-maqueta3d.js?v=57.0.0"></script>
-<script src="piezas3d.js?v=57.0.0"></script>
-<script src="vitrinas.js?v=57.0.0"></script>
+<script src="../js/00-errores.js?v=58.0.0"></script>
+<script src="web.js?v=58.0.0"></script>
+<script src="ley.js?v=58.0.0"></script>
+<script src="../js/vida3d.js?v=58.0.0"></script>
+<script src="giro.js?v=58.0.0"></script>
+<script src="../js/25a-maqueta3d.js?v=58.0.0"></script>
+<script src="../js/piezas3d.js?v=58.0.0"></script>
+<script src="../js/negocios3d.js?v=58.0.0"></script>
+<script src="residuos.js?v=58.0.0"></script>
+<script src="acera.js?v=58.0.0"></script>
 </body>
 </html>

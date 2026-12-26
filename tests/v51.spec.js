@@ -220,7 +220,8 @@ test("el modo pantalla se abre también sin ninguna recogida", async ({ page }) 
   // en vez de tres cajas vacías, qué va en cada contenedor; y cabe entero
   const c = page.locator(".kio .kdv"); await expect(c).toContainText("Papel y cartón"); await expect(c).toContainText("Contenedor azul"); expect(await c.locator("li").count()).toBeGreaterThan(5);
   await expect(page.locator(".kio .klg, .kio .klast, .kio .kch")).toHaveCount(0);
-  expect(await c.evaluate(x => { const u = x.querySelector("ul"); return u.scrollHeight - u.clientHeight; })).toBeLessThanOrEqual(2);
+  // casilla a casilla: el dibujo que se mueve (vida3d) sobresale un poco de la suya mientras dura, y eso no es que no quepa
+  expect(await c.evaluate(x => { const u = x.querySelector("ul"), b = u.getBoundingClientRect().bottom; return Math.max(...[...u.children].map(l => l.getBoundingClientRect().bottom - b)); })).toBeLessThanOrEqual(2);
   await page.evaluate(() => { recs.unshift({ id: "x1", ts: Date.now(), clase: "Equipo", zona: "Local", tipo: "papel", kg: 3, reuse: false }); kioRender(); });
   await expect(page.locator(".kio .klast")).toContainText("3 kg"); await expect(c).toHaveCount(0);
   await page.keyboard.press("Escape"); await expect(page.locator(".kio")).toHaveCount(0); await sinErrores(err);

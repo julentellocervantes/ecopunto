@@ -19,7 +19,8 @@ const cuKind=k=>({centro:"edu",empresa:"emp",oficina:"emp"}[k]||"otr");
 const cuMas=x=>x&&typeof x==="object"&&SECT[x.sec]?{cfg:{sec:x.sec,neg:NEG[x.neg]?x.neg:"",ex:(x.ex||[]).filter(k=>EXTRA.includes(k)),off:(x.off||[]).filter(k=>T[k])},
  biz:Object.assign({},BIZ0,x.pers>0?{pers:+x.pers}:{},x.q?{aud:{q:x.q}}:{},x.nsed>1?{nsed:+x.nsed}:{})}:null;
 function cuPon(o,modo,x){const mas=cuMas(x),libre=SP.id!=="demo"&&!S.get("ep_org","")&&(S.get("ep_alta",null)||!S.get("ep_cfg",null)||CFG.nombre===o.name);
- if(modo==="org")try{sessionStorage.setItem("ep_lista",o.code)}catch(e){}
+ /* ep_nueva: antes que el equipo, los contenedores (80-etiquetas). Se apunta aquí porque al llegar por el correo la respuesta puede venir antes que ese archivo */
+ if(modo==="org")try{sessionStorage.setItem("ep_lista",o.code);sessionStorage.setItem("ep_nueva",o.code)}catch(e){}
  if(!libre){spEntra(o,null,modo,mas);return}
  S.set("ep_seen",1);S.set("ep_alta",null);S.set("ep_org",o.code);S.set("ep_orgc_"+o.code,Object.assign({},o,{admin_code:null}));
  const r=S.get("ep_recs",[]);if(Array.isArray(r))S.set("ep_recs",r.filter(x=>String(x.id)[0]!=="s"));
@@ -99,7 +100,7 @@ function cuLista(){const url=(defBase()||location.href.split("?")[0])+"?org="+OR
  $("#culi").onclick=orInvite;$("#cuno").onclick=()=>xDlgClose()}
 let CU_LISTA=false;
 {let c="";try{c=sessionStorage.getItem("ep_lista")||"";if(c)sessionStorage.removeItem("ep_lista")}catch(e){}
- if(c&&sb){CU_LISTA=true;let n=0;const t=setInterval(()=>{if(cloud()&&ORG.code===c&&!syncOff){clearInterval(t);cuLista()}else if(++n>60){clearInterval(t);CU_LISTA=false}},250)}}
+ if(c&&sb){CU_LISTA=true;let n=0;const t=setInterval(()=>{if(document.readyState!=="loading"&&cloud()&&ORG.code===c&&!syncOff){clearInterval(t);cuLista()}else if(++n>60){clearInterval(t);CU_LISTA=false}},250)}}
 /* Subir lo anotado en este dispositivo se ofrece después, no encima */
 {const u0=upOfrece;upOfrece=function(){if(CU_LISTA)return;return u0.apply(this,arguments)}}
 

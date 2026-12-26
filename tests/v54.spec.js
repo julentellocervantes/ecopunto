@@ -64,7 +64,7 @@ test.describe("El piloto", () => {
     expect(N.pedidas("signup")[0].data.alta.p_alta).toEqual({ nif: "B12345674", tel: "+34612345678", nom: "Ana Ruiz", ok: true });
     await page.click("#obre"); await expect.poll(() => N.correos.length).toBe(2);
     await page.goto(URLP + "/index.html"); await fuera(page); await expect(page.locator("#wav")).toContainText("Falta confirmar el correo");
-    await page.goto("/icons/icon-192.png"); await page.goto(URLP + N.enlace(CUENTA.email));
+    await page.goto("/icons/icon-192.png"); await page.goto(URLP + N.enlace(CUENTA.email)); await page.click("#etsno");
     await expect(page.locator(".cucod")).toBeVisible({ timeout: 15000 }); await expect(page.locator("#wl")).toHaveCount(0);
     expect(N.pedidas("ep_create_org")[0].p_alta.nif).toBe("B12345674"); await sinErrores(err);
   });
@@ -76,7 +76,7 @@ test.describe("El piloto", () => {
     await expect(page.locator("#obm")).toContainText("Con estos datos ya se ha pedido un piloto", { timeout: 15000 });
     await expect(page.locator("#obnif")).toHaveValue("B12345674"); await expect(page.locator("#obn")).toHaveValue("Hotel Miramar"); await expect(page.locator("#app")).toBeHidden(); expect(N.orgs).toHaveLength(0);
     // con la cuenta ya confirmada, se corrige y se crea sin otro correo
-    await page.fill("#obnif", "12345678Z"); await page.locator("#obok").check(); await page.click("#obcr"); await expect(page.locator(".cucod")).toBeVisible({ timeout: 15000 }); expect(N.orgs).toHaveLength(1); await sinErrores(err);
+    await page.fill("#obnif", "12345678Z"); await page.locator("#obok").check(); await page.click("#obcr"); await page.click("#etsno"); await expect(page.locator(".cucod")).toBeVisible({ timeout: 15000 }); expect(N.orgs).toHaveLength(1); await sinErrores(err);
   });
 
   test("NIF y teléfono: las mismas reglas que el servidor", async ({ page }) => {

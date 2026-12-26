@@ -37,10 +37,10 @@ test("con «reducir movimiento» no cae nada", async ({ page }) => {
 });
 
 test("en la web cada objeto grande hace lo suyo al aparecer y vuelve a su sitio; con «reducir movimiento», quieto", async ({ page }) => {
-  const err = vigilar(page), g = page.locator('.role .gi[data-g="bascula"]');
+  const err = vigilar(page), g = page.locator('.mom .gi[data-g="movil"]');
   for (const quieto of [false, true]) {
     await page.emulateMedia({ reducedMotion: quieto ? "reduce" : "no-preference" }); await page.goto("/web/index.html");
-    await page.evaluate(() => { const e = document.querySelector('.role .gi[data-g="bascula"]'); window.F = new Set(); new MutationObserver(() => F.add(e.style.backgroundPosition)).observe(e, { attributes: true, attributeFilter: ["style"] }); scrollTo({ top: e.getBoundingClientRect().top + scrollY - 300, behavior: "instant" }) });
+    await page.evaluate(() => { const e = document.querySelector('.mom .gi[data-g="movil"]'); window.F = new Set(); new MutationObserver(() => F.add(e.style.backgroundPosition)).observe(e, { attributes: true, attributeFilter: ["style"] }); e.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }) }); // en el móvil las tarjetas se pasan con el dedo
     await expect(g).toHaveClass(/ya/); if (quieto) await page.waitForTimeout(700); else await expect.poll(() => page.evaluate(() => F.size)).toBeGreaterThan(5);
     if (quieto) expect(await page.evaluate(() => [...F].filter(x => x && !/^0(%|px)? 0/.test(x)).length)).toBe(0); else await expect.poll(() => g.evaluate(e => e.style.backgroundPosition), { timeout: 6000 }).toMatch(/^0% 0%/);
   }

@@ -4,6 +4,8 @@ const { vigilar, abrirEmpresa, sinErrores } = require("./ayuda");
 
 test("el piloto automático prepara el informe, el reto y el pedido al gestor", async ({ page }) => {
   const err = vigilar(page);
+  /* un día fijo: a menos de seis días de acabar el mes ya no se crea el reto */
+  await page.clock.setFixedTime(new Date(2026, 11, 10, 10));
   await abrirEmpresa(page, { demo: true });
   /* el informe del mes pasado y el reto del mes salen solos */
   await expect.poll(() => page.evaluate(() => auLog().map(e => e.id.split(":")[0]).sort().join(","))).toContain("rep");

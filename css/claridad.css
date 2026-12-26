@@ -528,6 +528,7 @@ html[data-pro] #v9esg .v9kp .hi small{font-size:1rem;color:var(--ink)}
 #onb .obnav{position:sticky;bottom:calc(-28px - env(safe-area-inset-bottom,0px));z-index:3;margin:0 -10px;padding:14px 10px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--kraft) calc(100% - 12px),transparent)}
 :root[data-kb] #onb .obnav{position:static}
 #onb .obnav:has(#obb[style*="hidden"]) #obf{grid-column:1/-1}#onb .obnav:has(#obb[style*="hidden"]) #obb{display:none}
+#onb .alp>.box>.bf{margin-bottom:12px}#obmini{margin:-2px 0 12px}
 /* A qué os dedicáis: el dibujo encima */
 html[data-pro] #obsec{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 html[data-pro] #obsec button{grid-column:span 2;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-height:92px;padding:12px 6px 10px;border:1px solid var(--pline,var(--hair));border-radius:var(--r3);background:var(--paper)!important;color:var(--ink)!important;font:700 .92rem/1.15 var(--sans);text-align:center;white-space:normal}
@@ -546,9 +547,9 @@ html[data-pro] #obsec button[aria-checked="true"]{border-color:var(--verde)!impo
 .alrot{display:block;margin:0 -16px 16px;padding:15px 16px 12px;background:var(--verdeB);color:#fff;font:900 min(2.5rem,calc((100cqw - 24px)/var(--k,12)*2.35))/1.02 var(--disp);letter-spacing:.01em;text-align:center;overflow-wrap:anywhere}
 .alcalle{container-type:inline-size}
 .alrot.sin{opacity:.55}
-.alcub{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:14px 0;margin:0;padding:0;list-style:none}
+.alcub{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 0;margin:0;padding:0;list-style:none}
 .alcub[hidden]{display:none}
-.alcub li{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}
+.alcub li{flex:0 0 max(80px,25%);display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}
 .alb{position:relative;display:block;width:50px;border-bottom:3px solid color-mix(in srgb,var(--ink) 34%,transparent);width:100%}
 .alb .bin{display:block;width:50px;height:auto;margin:0 auto -1.5px}
 .alb>span{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);line-height:0}
@@ -587,7 +588,7 @@ html[data-pro] #obsec button[aria-checked="true"]{border-color:var(--verde)!impo
  .alp:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:stretch}
  html[data-pro] #obsec{grid-template-columns:repeat(5,minmax(0,1fr))}
  html[data-pro] #obsec button:nth-child(n){grid-column:auto}
- .alcub{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 0}
+ .alcub{gap:16px 0}
 }
 
 /* «Electrónica» se salía de su ficha en los móviles de 375 px y quedaba pegada al borde en los de 390 */

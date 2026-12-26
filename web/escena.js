@@ -2,7 +2,7 @@
    Un edificio de maqueta que se monta al cargar y, al bajar, cuenta el camino del contenedor a la carpeta:
    0 portada · 1 se anota al vaciar (el móvil lee el QR) · 2 se ve en el mapa · 3 se lo lleva el gestor (el camión y su
    albarán) · 4 se mide solo (los kilos, en fardos) · 5 y se demuestra (las hojas entran en la carpeta).
-   Las piezas salen de piezas3d.js; MAP, T y zoneHue, de maqueta.js. Sin WebGL (o con WebGL por software) se queda
+   Las piezas salen de js/piezas3d.js; MAP, T y zoneHue, de maqueta.js. Sin WebGL (o con WebGL por software) se queda
    la imagen y cada paso enseña su vídeo. */
 (function(){
 const sec=document.getElementById("recorrido");if(!sec||!sec.classList.contains("x3"))return;
@@ -57,7 +57,7 @@ mide();readScroll();P=p;kick();
 const no3d=()=>{sec.classList.remove("ld");sec.classList.add("no3d");mide()};
 if(typeof gl3!=="function"||!gl3()||typeof m3Lib!=="function"||typeof MAP==="undefined"){no3d();return}
 sec.classList.add("ld","con3");mide();const tarda=setTimeout(()=>sec.classList.add("tarda"),1800);
-listo3().then(L=>{scene=build(L,P3(L));return scene.lista()}).then(()=>{clearTimeout(tarda);sec.classList.remove("ld");sec.classList.add("on");scene.replay();kick()}).catch(e=>{console.warn(e);clearTimeout(tarda);scene=null;sec.classList.remove("con3");no3d()});
+Promise.all([listo3(),trae3("objetos3d","contenedores3d")]).then(([L])=>{scene=build(L,P3(L));return scene.lista()}).then(()=>{clearTimeout(tarda);sec.classList.remove("ld");sec.classList.add("on");scene.replay();kick()}).catch(e=>{console.warn(e);clearTimeout(tarda);scene=null;sec.classList.remove("con3");no3d()});
 
 function build(L,G3){
  const lowGPU=matchMedia("(pointer:coarse)").matches,{Molde,TINTA,BLANCO}=G3;
@@ -69,8 +69,7 @@ function build(L,G3){
  const sun=new L.DirectionalLight(0xffffff,2.3);sun.position.set(-8,26,15);sun.castShadow=true;const sz=lowGPU?1024:2048;sun.shadow.mapSize.set(sz,sz);
  Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:1,far:70});sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;S.add(sun,sun.target);
  const ground=new L.Mesh(new L.PlaneGeometry(400,400),new L.ShadowMaterial({opacity:.2,depthWrite:false}));ground.rotation.x=-Math.PI/2;ground.position.y=-.24;ground.receiveShadow=true;S.add(ground);
- const typeMat={};Object.keys(T).forEach(k=>typeMat[k]=new L.MeshLambertMaterial({color:T[k].c}));
- const ST={ok:"#16A34A",soon:"#E5A00A",due:"#DC2626"},ringGeo=new L.RingGeometry(.34,.45,36),beamGeo=new L.CylinderGeometry(.05,.05,2.6,10,1,true);
+  const ST={ok:"#16A34A",soon:"#E5A00A",due:"#DC2626"},ringGeo=new L.RingGeometry(.34,.45,36),beamGeo=new L.CylinderGeometry(.05,.05,2.6,10,1,true);
 
  /* ---------- El edificio: tres plantas (la baja es la de ejemplo en espejo, para que no se repita) ---------- */
  const s=.25,FA=1.22,FE=3.5,WH=1;
@@ -91,7 +90,7 @@ function build(L,G3){
     cur.forEach(([u,v])=>{const len=(v-u)*s,c=(u+v)/2;if(len<.05)return;
      if(hor)m.caja(len+.09,h,.09,BLANCO,X(c),0,Z(k),{t:.022});else m.caja(.09,h,len+.09,BLANCO,X(k),0,Z(c),{t:.022})})})});
   emit(HL,true);emit(VL,false);g.add(m.malla());
-  pl.it.forEach(b=>{const o=G3.contenedor(T[b.t].c);o.position.set(X(b.x),0,Z(b.y));o.rotation.y=.1;g.add(o);
+  pl.it.forEach(b=>{const o=copia3(L,b.t,T[b.t].c);o.position.set(X(b.x),0,Z(b.y));o.rotation.y=.1;g.add(o);
    const ring=new L.Mesh(ringGeo,new L.MeshBasicMaterial({color:ST[b.st],transparent:true,opacity:0,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(X(b.x),.03,Z(b.y));g.add(ring);
    let beam=null;if(b.st==="due"){beam=new L.Mesh(beamGeo,new L.MeshBasicMaterial({color:ST.due,transparent:true,opacity:0,depthWrite:false}));beam.position.set(X(b.x),1.95,Z(b.y));g.add(beam)}
    bins.push({b,G:o,ring,beam,fi,ab:0,va:0,k:bins.length})})});
@@ -100,16 +99,20 @@ function build(L,G3){
  /* El móvil que lee el QR, y la luz que lo recorre */
  const mov=G3.movil(),fp=focus.G.position;mov.scale.setScalar(.4);floors[2].add(mov);
  const luzQR=new L.Group(),haz=new L.Mesh(new L.PlaneGeometry(.21,.016),new L.MeshBasicMaterial({color:"#F2C21F",toneMapped:false})),marco=new L.Mesh(new L.PlaneGeometry(.21,.21),new L.MeshBasicMaterial({color:"#F2C21F",transparent:true,opacity:.28,toneMapped:false}));
- marco.position.z=-.002;luzQR.add(marco,haz);luzQR.position.set(fp.x+.019,.27,fp.z+.19);luzQR.rotation.y=.1;floors[2].add(luzQR);
+ /* cada contenedor lleva su QR en un sitio: se busca en el modelo */
+ const qr=[0,.5,.35,.3];focus.G.traverse(q=>{if(q.name!=="qr")return;q.geometry.computeBoundingBox();const b=q.geometry.boundingBox;qr[0]=(b.min.x+b.max.x)/2;qr[1]=(b.min.y+b.max.y)/2;qr[2]=b.max.z+.012;qr[3]=b.max.x-b.min.x});
+ marco.position.z=-.002;luzQR.add(marco,haz);luzQR.scale.setScalar(qr[3]*TB*1.12/.21);luzQR.position.set(fp.x+(qr[0]*Math.cos(.1)+qr[2]*Math.sin(.1))*TB,qr[1]*TB,fp.z+(qr[2]*Math.cos(.1)-qr[0]*Math.sin(.1))*TB);luzQR.rotation.y=.1;floors[2].add(luzQR);
 
  /* ---------- El gestor: la calle, el camión y lo que espera en la acera ---------- */
  const gest=new L.Group();S.add(gest);const CS=.64,ZC=2.7;
  {const m=new Molde(.04);m.caja(90,.06,3.3,"#33373C",0,-.22,ZC,{raya:false});m.caja(90,.13,.22,"#D5DAD2",0,-.22,ZC-1.75,{raya:false});m.caja(90,.13,.22,"#D5DAD2",0,-.22,ZC+1.75,{raya:false});
   for(let i=-22;i<23;i++)m.caja(.95,.01,.09,"#F4F6F2",i*1.9,-.155,ZC+1.22,{borde:false,raya:false});gest.add(m.malla({sombra:false}));gest.calle=gest.children[0]}
  const cam3=G3.camion();cam3.scale.setScalar(CS);cam3.position.set(0,-.16,ZC);gest.add(cam3);
- const cub=G3.contenedor(T.papel.c);cub.scale.setScalar(1.32);cam3.gancho.add(cub);
- const espera=[["envases",-3.55,.62],["vidrio",-2.55,.62],["organico",-4.55,.62]].map(([t,x,z])=>{const c=G3.contenedor(T[t].c);c.scale.setScalar(.88);c.position.set(x,-.1,z);gest.add(c);return c});
- const pg=new L.BoxGeometry(.15,.15,.05),vuelca=Array.from({length:10},(_,i)=>{const o=new L.Mesh(pg,typeMat.papel);o.castShadow=true;o.visible=false;gest.add(o);return o});
+ const cub=copia3(L,"papel",T.papel.c);cub.scale.setScalar(1.32);cam3.gancho.add(cub);
+ const espera=[["envases",-3.55,.62],["vidrio",-2.55,.62],["organico",-4.55,.62]].map(([t,x,z])=>{const c=copia3(L,t,T[t].c);c.scale.setScalar(.88);c.position.set(x,-.1,z);gest.add(c);return c});
+ /* lo que cae son residuos de verdad (js/objetos3d.js), cada uno en su contenedor */
+ const TZ={},trozo=(t,e)=>{const o=(TZ[t]||(TZ[t]=trozo3(B3(L),CO3[t])))();o.scale.setScalar(e);return o};
+ const vuelca=Array.from({length:10},()=>{const o=trozo("papel",.24);o.visible=false;gest.add(o);return o});
  const alb=G3.hoja("albaran",T.papel.c);S.add(alb);
 
  /* ---------- Los kilos: cada tipo de residuo, en fardos que caen y se apilan ---------- */
@@ -124,11 +127,11 @@ function build(L,G3){
  const falta=G3.lamina(1.5,2.05,G3.lienzo(450,615,(x,w,h)=>{x.strokeStyle="#FF8A7A";x.lineWidth=13;x.lineCap="round";x.setLineDash([34,30]);x.strokeRect(16,16,w-32,h-32);x.setLineDash([]);x.lineWidth=20;x.beginPath();x.moveTo(w/2,h/2-52);x.lineTo(w/2,h/2+52);x.moveTo(w/2-52,h/2);x.lineTo(w/2+52,h/2);x.stroke()}),{transparent:true,side:L.DoubleSide,depthWrite:false});goal.add(falta);
 
  /* Residuos que caen en los contenedores de la planta de arriba */
- const parts=[],V=new L.Vector3(),Q=new L.Vector3(),fw={v:0};
- const spawn=(o,first)=>{o.tg=Math.random()<fw.v?focus:top[Math.random()*top.length|0];o.m.material=typeMat[o.tg.b.t];o.v=0;
-  o.ox=(Math.random()-.5)*1.2;o.oz=(Math.random()-.5)*1.2;o.h=first?3+Math.random()*7:3+Math.random()*2.5;o.y=null;o.delay=first?Math.random()*2.2:Math.random()*.8};
- for(let i=0;i<(lowGPU?26:40);i++){const m=new L.Mesh(pg,typeMat.papel);m.castShadow=true;m.visible=false;S.add(m);
-  const o={m,sp:[Math.random()*6-3,Math.random()*6-3,Math.random()*6-3]};spawn(o,true);parts.push(o)}
+ const parts=[],V=new L.Vector3(),Q=new L.Vector3(),fw={v:0},bajo=innerWidth<900; /* con el texto encima del edificio, salen de más abajo para no pasar por delante de las letras */
+ const spawn=(o,first)=>{o.tg=Math.random()<fw.v?focus:top[Math.random()*top.length|0];const k=o.tg.b.t;if(o.k!==k){if(o.k)o.ob[o.k].visible=false;o.k=k;if(!o.ob[k])o.m.add(o.ob[k]=trozo(k,.28));o.ob[k].visible=true}o.v=0;
+  o.ox=(Math.random()-.5)*1.2;o.oz=(Math.random()-.5)*1.2;o.h=bajo?1.2+Math.random()*.9:first?3+Math.random()*7:3+Math.random()*2.5;o.y=null;o.delay=first?Math.random()*2.2:Math.random()*.8};
+ for(let i=0;i<(lowGPU?18:30);i++){const m=new L.Group();m.visible=false;S.add(m);
+  const o={m,ob:{},sp:[Math.random()*6-3,Math.random()*6-3,Math.random()*6-3]};spawn(o,true);parts.push(o)}
 
  /* ---------- Cámara: qué mira en cada paso y cuánto tiene que caber en el hueco libre (w × h; en vertical, mw × mh) ---------- */
  const ENC=[{c:[0,1.35,0],az:39,el:23,w:15.2,h:9.2,mw:14.4,mh:0},
@@ -185,7 +188,7 @@ function build(L,G3){
   const k=Math.min(N-1,Math.floor(P)),u=P-k,tt=ss(.12,.88,u),A=TO[k],B=TO[k+1],sway=RM?0:Math.sin(t*.13)*.24*(1-ss(0,.6,P))+Math.sin(t*.09)*.05;
   const az=mix(A.az,B.az,tt)+sway+MX*.22,el=mix(A.el,B.el,tt)+MY*.1,d=Math.exp(mix(Math.log(A.d),Math.log(B.d),tt)),ot=W<900&&k===0?ss(0,.62,u):tt;
   Q.set(mix(A.c[0],B.c[0],tt),mix(A.c[1],B.c[1],tt),mix(A.c[2],B.c[2],tt));cam.position.set(Q.x+Math.sin(az)*Math.cos(el)*d,Q.y+Math.sin(el)*d,Q.z+Math.cos(az)*Math.cos(el)*d);cam.lookAt(Q);
-  S.fog.near=d+18;S.fog.far=d+95;cam.setViewOffset(W,H,mix(A.ox,B.ox,tt),mix(A.oy,B.oy,ot),W,H);cam.updateMatrixWorld();R.render(S,cam);if(ritmo&&ms>0&&P===p)ritmo(ms);
+  S.fog.near=d+18;S.fog.far=d+95;cam.setViewOffset(W,H,mix(A.ox,B.ox,tt),mix(A.oy,B.oy,ot),W,H);cam.updateMatrixWorld();if(ritmo&&ms>0&&P===p)ritmo(ms);R.render(S,cam);
   /* Fichas HTML pegadas a la maqueta */
   focus.G.getWorldPosition(anchor.c1).y+=.8;alert.G.getWorldPosition(anchor.c7).y+=.8;anchor.doc.copy(alb.position);anchor.doc.y+=1.1;anchor.bars.set(-3.72,3.5,0);
   carp.tapa.updateWorldMatrix(true,false);anchor.ring.set(.95,.1,.05).applyMatrix4(carp.tapa.matrixWorld);

@@ -1,8 +1,14 @@
-/* EcoPunto · web: las piezas de las maquetas en 3D.
-   P3(L) devuelve lo que comparten la portada (escena.js) y las vitrinas (vitrinas.js). Todo se modela aquí con
+/* EcoPunto · las piezas de las maquetas en 3D, para la web y para la app.
+   P3(L) devuelve lo que comparten la portada (web/escena.js), las vitrinas (web/vitrinas.js), los contenedores
+   (contenedores3d.js), los negocios (negocios3d.js) y la acera (acera3d.js). Todo se modela aquí con
    prismas: un Molde junta muchas piezas en una sola malla con el color en cada vértice, así que una maqueta entera
    se pinta de una vez y va suave también en un móvil. El contorno grueso en tinta es el mismo de las tarjetas.
    L es el three.js recortado de la app (vendor/three-ep.min.js). No hace falta ninguna imagen ni modelo externo. */
+
+/* Lo demás del 3D (objetos, contenedores, negocios, acera) se pide cuando hace falta: trae3("objetos3d","acera3d"). Llegan a la vez y se
+   ejecutan en orden, con la misma versión que este archivo */
+const trae3=(()=>{const M={},yo=(document.currentScript&&document.currentScript.src)||new URL("js/piezas3d.js",document.baseURI).href;
+ return(...F)=>Promise.all(F.map(f=>M[f]||(M[f]=new Promise((ok,no)=>{const s=document.createElement("script");s.async=false;s.src=yo.replace("piezas3d.js",f+".js");s.onload=()=>ok();s.onerror=()=>{delete M[f];s.remove();no(new Error("No se pudo cargar "+f))};document.head.appendChild(s)}))))})();
 
 /* ¿Hay tarjeta gráfica de verdad? Con WebGL por software la maqueta iría a trompicones: mejor sin ella */
 const gl3=(()=>{let r=null;return()=>{if(r!==null)return r;try{const c=document.createElement("canvas"),g=c.getContext("webgl2");r=!!g;
@@ -10,7 +16,7 @@ const gl3=(()=>{let r=null;return()=>{if(r!==null)return r;try{const c=document.
   const l=g.getExtension("WEBGL_lose_context");l&&l.loseContext()}}catch(e){r=false}return r}})();
 
 /* three.js y la letra de la web (los rótulos se dibujan en un lienzo y tienen que salir con ella) */
-const listo3=()=>Promise.all([m3Lib(),document.fonts&&document.fonts.load?Promise.race([document.fonts.load('900 40px Stencil'),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}):null]).then(([L])=>L);
+const listo3=()=>Promise.all([m3Lib(),document.fonts&&document.fonts.load?Promise.race([document.fonts.load('900 40px "EP Stencil",Stencil'),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}):null]).then(([L])=>L);
 
 const cl3=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss3=(a,b,v)=>{const t=cl3((v-a)/(b-a));return t*t*(3-2*t)},mix3=(a,b,t)=>a+(b-a)*t;
 /* llega pasándose un poco y vuelve, como algo que cae y se asienta */
@@ -74,6 +80,13 @@ function piezas(L){
    const M=new L.Mesh(geo(this.p,this.q,this.n,this.c),MT.cuerpo);M.castShadow=sombra;M.receiveShadow=recibe;G.add(M);G.cuerpo=M;
    if(this.l.length)G.add(new L.LineSegments(geo(this.l),MT.raya));if(this.h.length)G.add(new L.Mesh(geo(this.h,this.hq),MT.borde));return G}
  }
+ /* Bolas y aros con su contorno */
+ const mat=c=>new L.MeshLambertMaterial({color:c,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),tinta=()=>MT.borde,junta=(...o)=>{const g=new L.Group();g.add(...o);return g};
+ const som=o=>{o.traverse(q=>{if(q.isMesh&&!q.material.isMeshBasicMaterial){q.castShadow=q.receiveShadow=true}});return o};
+ const bola=(r,c,t=.03,N=18,M=12)=>{const g=(r,a=N,b=M)=>{const p=[],q=[];for(let j=0;j<=b;j++)for(let i=0;i<=a;i++){const u=i/a*Math.PI*2,v=j/b*Math.PI;p.push(r*Math.sin(v)*Math.cos(u),r*Math.cos(v),r*Math.sin(v)*Math.sin(u))}
+   for(let j=0;j<b;j++)for(let i=0;i<a;i++){const k=j*(a+1)+i;q.push(k,k+1,k+a+1,k+1,k+a+2,k+a+1)}const e=new Geo();e.setAttribute("position",new Att(p,3));e.setAttribute("normal",new Att(p.map(v=>v/r),3));e.setIndex(q);return e};
+  return som(junta(new L.Mesh(g(r),mat(c)),new L.Mesh(g(r+t),tinta())))};
+ const aro=(r,g,c,esq=.055,arco=Math.PI*2)=>junta(new L.Mesh(new L.TorusGeometry(r,g,14,36,arco),new L.MeshLambertMaterial({color:c})),new L.Mesh(new L.TorusGeometry(r,g+esq,14,36,arco),tinta()));
  /* Dibujo en un lienzo para una pegatina, un rótulo o una pantalla */
  const lienzo=(w,h,fn)=>{const c=document.createElement("canvas");c.width=w;c.height=h;fn(c.getContext("2d"),w,h);const t=new L.CanvasTexture(c);t.colorSpace=L.SRGBColorSpace;t.anisotropy=4;return t};
  const lamina=(w,h,mapa,o={})=>new L.Mesh(new L.PlaneGeometry(w,h),new L.MeshBasicMaterial(Object.assign({map:mapa,toneMapped:false},o)));
@@ -82,6 +95,8 @@ function piezas(L){
   const fin=(a,b)=>{x.fillStyle=tinta;x.fillRect(o+a*u,o+b*u,7*u,7*u);x.fillStyle=papel;x.fillRect(o+(a+1)*u,o+(b+1)*u,5*u,5*u);x.fillStyle=tinta;x.fillRect(o+(a+2)*u,o+(b+2)*u,3*u,3*u)};
   for(let i=0;i<21;i++)for(let j=0;j<21;j++){if((i<8&&j<8)||(i>12&&j<8)||(i<8&&j>12))continue;if(r()<.5)x.fillRect(o+i*u,o+j*u,u,u)}fin(0,0);fin(14,0);fin(0,14)};
  let QR=null;const qrMat=()=>QR||(QR=new L.MeshBasicMaterial({map:lienzo(125,125,x=>qr(x,10,5)),toneMapped:false}));
+ /* la pegatina con el QR que lleva cada contenedor, de l de lado */
+ const pegatina=(l=.34)=>Object.assign(new L.Mesh(new L.PlaneGeometry(l,l),qrMat()),{name:"qr"});
 
  /* Contenedor de ruedas con su QR. La tapa va aparte, con la bisagra detrás, para que se abra. Mide .84 de ancho y 1 de alto */
  const geoCont=new Map();
@@ -92,7 +107,7 @@ function piezas(L){
    b.caja(.86,.07,.84,osc(color,.72),0,0,.39,{r:.09,n:3});b.caja(.56,.05,.5,osc(color,.82),0,.07,.39,{r:.06,n:3,raya:false});b.caja(.3,.05,.07,TINTA,0,.0,.84,{borde:false});
    M=[a,b];geoCont.set(color,M)}
   const g=new L.Group(),tapa=new L.Group();g.add(M[0].malla(),tapa);tapa.position.set(0,.94,-.39);tapa.add(M[1].malla());
-  const q=new L.Mesh(new L.PlaneGeometry(.34,.34),qrMat());q.position.set(0,.5,.336);q.rotation.x=.07;g.add(q);g.tapa=tapa;
+  const q=pegatina();q.position.set(0,.5,.336);q.rotation.x=.07;g.add(q);g.tapa=tapa;
   /* 0 cerrada, 1 abierta del todo */
   g.abre=v=>{tapa.rotation.x=-1.85*v};return g}
 
@@ -135,7 +150,7 @@ function piezas(L){
   tabla:(x,w,h)=>{const T=["#1F5FAF","#F2C21F","#2B8150","#7B4A26","#1F5FAF","#5E6366","#2B8150"];T.forEach((c,i)=>{const y=212+i*84;x.fillStyle=i%2?"#F4F6F2":"#fff";x.fillRect(44,y-36,w-88,84);x.fillStyle=c;x.fillRect(62,y-16,34,34);x.fillStyle="#AEB6AD";x.fillRect(122,y-9,150,18);x.fillRect(306,y-9,90,18);x.fillStyle=TINTA;x.fillRect(440,y-9,[70,48,62,84,52,40,66,58][i],18)})},
   barras:(x,w,h)=>{[["#1F5FAF",.92],["#7B4A26",.78],["#F2C21F",.68],["#2B8150",.52],["#5E6366",.34],["#D9711C",.2]].forEach(([c,k],i)=>{x.fillStyle=c;x.fillRect(66+i*82,640-k*400,58,k*400)});x.fillStyle=TINTA;x.fillRect(50,640,w-100,8);x.fillStyle="#C9CFC7";[700,740].forEach((y,i)=>x.fillRect(66,y,[430,300][i],18))},
   plan:(x,w,h)=>{x.lineWidth=46;x.strokeStyle="#E3E7E1";x.beginPath();x.arc(w/2,390,128,0,7);x.stroke();x.strokeStyle="#7B4A26";x.beginPath();x.arc(w/2,390,128,-Math.PI/2,Math.PI*.62);x.stroke();x.fillStyle="#C9CFC7";[600,644,688,732].forEach((y,i)=>x.fillRect(66,y,[430,360,410,250][i],18))},
-  albaran:(x,w,h)=>{x.fillStyle="#C9CFC7";[232,276].forEach((y,i)=>x.fillRect(56,y,[300,220][i],20));x.strokeStyle=TINTA;x.lineWidth=6;x.strokeRect(56,340,w-112,190);x.fillStyle="#1F5FAF";x.fillRect(80,368,44,44);x.fillStyle=TINTA;x.font='900 62px Stencil,sans-serif';x.fillText("312 kg",150,412);x.font='700 38px Atkinson,sans-serif';x.fillText("LER 20 01 01",80,492);
+  albaran:(x,w,h)=>{x.fillStyle="#C9CFC7";[232,276].forEach((y,i)=>x.fillRect(56,y,[300,220][i],20));x.strokeStyle=TINTA;x.lineWidth=6;x.strokeRect(56,340,w-112,190);x.fillStyle="#1F5FAF";x.fillRect(80,368,44,44);x.fillStyle=TINTA;x.font='900 62px "EP Stencil",Stencil,sans-serif';x.fillText("312 kg",150,412);x.font='700 38px Atkinson,sans-serif';x.fillText("LER 20 01 01",80,492);
    x.strokeStyle="#1F5FAF";x.lineWidth=9;x.lineCap="round";x.beginPath();x.moveTo(330,690);x.bezierCurveTo(360,590,390,720,410,660);x.bezierCurveTo(430,610,440,710,500,640);x.stroke();x.fillStyle="#AEB6AD";x.fillRect(310,730,220,8)},
   permiso:(x,w,h)=>{x.fillStyle="#C9CFC7";[236,284,332,380].forEach((y,i)=>x.fillRect(56,y,[430,470,390,300][i],20));x.strokeStyle="#C23A2C";x.lineWidth=14;x.beginPath();x.arc(410,610,92,0,7);x.stroke();x.lineWidth=16;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(366,612);x.lineTo(398,646);x.lineTo(456,576);x.stroke()}};
  const texHoja=new Map();
@@ -156,8 +171,28 @@ function piezas(L){
  function movil(){const g=new L.Group(),m=new Molde(.035);m.en({rx:Math.PI/2,z:-.1},q=>q.caja(.92,.1,1.9,"#22262A",0,0,0,{r:.14,n:5,raya:false}));g.add(m.malla());
   const fondo=(x,w,h,c)=>{x.clearRect(0,0,w,h);x.fillStyle=c;x.beginPath();x.roundRect?x.roundRect(0,0,w,h,44):x.rect(0,0,w,h);x.fill()};
   const lee=lienzo(352,744,(x,w,h)=>{fondo(x,w,h,"#10212F");qr(x,86,8.6);x.strokeStyle="#F2C21F";x.lineWidth=16;x.lineCap="round";[[44,44,1,1],[308,44,-1,1],[44,308,1,-1],[308,308,-1,-1]].forEach(([a,b,s,t])=>{x.beginPath();x.moveTo(a+s*58,b);x.lineTo(a,b);x.lineTo(a,b+t*58);x.stroke()});x.fillStyle="#ffffff30";[430,474].forEach((y,i)=>x.fillRect(66,y,[220,150][i],20));x.fillStyle="#F2C21F";x.beginPath();x.roundRect?x.roundRect(56,606,240,78,24):x.rect(56,606,240,78);x.fill()});
-  const ok=lienzo(352,744,(x,w,h)=>{fondo(x,w,h,"#2B8150");x.fillStyle="#fff";x.beginPath();x.arc(w/2,240,104,0,7);x.fill();x.strokeStyle="#2B8150";x.lineWidth=26;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(126,244);x.lineTo(164,284);x.lineTo(230,200);x.stroke();x.fillStyle="#fff";x.textAlign="center";x.font='900 108px Stencil,sans-serif';x.fillText("4,5 kg",w/2,490);x.fillStyle="#ffffffa0";[560,602].forEach((y,i)=>x.fillRect(w/2-[110,74][i],y,[220,148][i],20))});
+  const ok=lienzo(352,744,(x,w,h)=>{fondo(x,w,h,"#2B8150");x.fillStyle="#fff";x.beginPath();x.arc(w/2,240,104,0,7);x.fill();x.strokeStyle="#2B8150";x.lineWidth=26;x.lineCap="round";x.lineJoin="round";x.beginPath();x.moveTo(126,244);x.lineTo(164,284);x.lineTo(230,200);x.stroke();x.fillStyle="#fff";x.textAlign="center";x.font='900 108px "EP Stencil",Stencil,sans-serif';x.fillText("4,5 kg",w/2,490);x.fillStyle="#ffffffa0";[560,602].forEach((y,i)=>x.fillRect(w/2-[110,74][i],y,[220,148][i],20))});
   const p=lamina(.82,1.74,lee,{transparent:true});p.position.z=.006;g.add(p);let e=0;g.leido=v=>{const n=v?1:0;if(n===e)return;e=n;p.material.map=n?ok:lee};return g}
 
- return{L,Geo,Att,C,MT,Molde,rect,circ,osc,lienzo,lamina,qr,contenedor,camion,hoja,carpeta,movil,TINTA,BLANCO,HORMIGON,VIDRIO,KRAFT,KRAFT2}
+ return{L,Geo,Att,C,MT,Molde,rect,circ,osc,mat,tinta,som,bola,aro,lienzo,lamina,qr,pegatina,contenedor,camion,hoja,carpeta,movil,TINTA,BLANCO,HORMIGON,VIDRIO,KRAFT,KRAFT2}
 }})();
+
+/* Junta en pocas mallas todo lo que no se mueve por separado: con muchos modelos a la vez es lo que más se nota en un móvil.
+   posturas: funciones que ponen el modelo en cada una de sus posturas; lo que no cambia en ninguna se funde con el grupo del que cuelga.
+   Los colores lisos pasan a los vértices, así que el cuerpo entero es una sola malla, y el contorno, otra */
+function funde3(L,g,posturas){const K=P3(L),{Geo,Att,MT}=K,M4=g.matrix.constructor,M3N=g.normalMatrix.constructor,v=new L.Vector3(),TODO=[];g.traverse(o=>TODO.push(o));
+ const foto=()=>TODO.map(o=>{if(o.matrixAutoUpdate)o.updateMatrix();return o.matrix.elements.map(e=>Math.round(e*1e4)).join()+(o.visible?"":"x")});
+ const F=posturas.map(p=>{p();return foto()}),vivo=new Set(TODO.filter((o,i)=>o===g||F.some(f=>f[i]!==F[0][i])));posturas[0]();foto();
+ const une=l=>{const con=k=>l.every(([o])=>o.geometry.attributes[k]),liso=l[0][2]==="cuerpo",nor=con("normal"),uv=!liso&&con("uv"),P=[],N=[],C=[],U=[],I=[],n3=new M3N();
+  l.forEach(([o,m])=>{const a=o.geometry.attributes,b=P.length/3,x=o.geometry.index,n=a.position.count,c=o.material.color,cv=o.material.vertexColors&&a.color,gira=m.determinant()<0;n3.getNormalMatrix(m);
+   for(let i=0;i<n;i++){v.fromBufferAttribute(a.position,i).applyMatrix4(m);P.push(v.x,v.y,v.z);if(nor){v.fromBufferAttribute(a.normal,i).applyMatrix3(n3).normalize();N.push(v.x,v.y,v.z)}
+    if(liso)cv?C.push(a.color.getX(i),a.color.getY(i),a.color.getZ(i)):C.push(c.r,c.g,c.b);if(uv)U.push(a.uv.getX(i),a.uv.getY(i))}
+   const q=x?i=>x.getX(i):i=>i,t=x?x.count:n;if(o.isLineSegments||!gira)for(let i=0;i<t;i++)I.push(b+q(i));else for(let i=0;i<t;i+=3)I.push(b+q(i),b+q(i+2),b+q(i+1))});
+  const e=new Geo();e.setAttribute("position",new Att(P,3));if(nor)e.setAttribute("normal",new Att(N,3));if(liso)e.setAttribute("color",new Att(C,3));if(uv)e.setAttribute("uv",new Att(U,2));e.setIndex(I);return e};
+ const clase=o=>{const m=o.material;return m.isMeshLambertMaterial&&!m.map&&!m.transparent?"cuerpo":m===MT.borde?"borde":m.uuid};
+ const arma=A=>{const G=new Map(),H=[],baja=(o,M)=>o.children.forEach(c=>{if(vivo.has(c)||!(c.isGroup||c.isMesh||c.isLineSegments)){H.push([c,M]);return}if(!c.visible)return;const Q=new M4().multiplyMatrices(M,c.matrix);
+   if(c.geometry){const cl=clase(c),k=[cl,c.isMesh?1:0,c.castShadow,c.receiveShadow,c.renderOrder,c.name].join();(G.get(k)||G.set(k,[]).get(k)).push([c,Q,cl])}baja(c,Q)});
+  baja(A,new M4());while(A.children.length)A.remove(A.children[0]);
+  G.forEach(l=>{const o=l[0][0],m=new (o.isMesh?L.Mesh:L.LineSegments)(une(l),l[0][2]==="cuerpo"?MT.cuerpo:o.material);m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.name=o.name;A.add(m)});
+  H.forEach(([c,M])=>{if(M.elements.every((e,i)=>Math.abs(e-(i%5?0:1))<1e-9))A.add(c);else{const w=new L.Group();w.matrixAutoUpdate=false;w.matrix.copy(M);w.add(c);A.add(w)}if(vivo.has(c))arma(c)})};
+ arma(g);return g}

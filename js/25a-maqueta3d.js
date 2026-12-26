@@ -6,6 +6,8 @@
 const M3SRC=(document.currentScript&&document.currentScript.src)||new URL("js/25a-maqueta3d.js",document.baseURI).href;
 const M3={lib:null,p:null,ok:null,snap:{},sr:null,tv:null,view:null};
 function m3Lib(){if(M3.lib)return Promise.resolve(M3.lib);if(!M3.p)M3.p=import(new URL("../vendor/three-ep.min.js",M3SRC).href).then(m=>(M3.lib=m)).catch(e=>{M3.p=null;throw e});return M3.p}
+/* v58 · three.js y, si se pueden traer, los contenedores de verdad (js/contenedores3d.js); m3Mas la ponen la app y la web */
+const m3Con=()=>m3Lib().then(L=>(typeof m3Mas==="function"?m3Mas():Promise.resolve()).then(()=>L,()=>L));
 /* Sin tarjeta gráfica (WebGL por software) la maqueta iría a trompicones: entonces se queda en 2D */
 function m3Ok(){if(M3.ok!==null)return M3.ok;try{const c=document.createElement("canvas"),g=window.WebGLRenderingContext&&(c.getContext("webgl2")||c.getContext("webgl"));M3.ok=!!g;
  if(g){const d=g.getExtension("WEBGL_debug_renderer_info"),n=String(d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)||"");if(/swiftshader|llvmpipe|softpipe|software/i.test(n)&&!S.get("ep_m3soft",false))M3.ok=false;const l=g.getExtension("WEBGL_lose_context");l&&l.loseContext()}}catch(e){M3.ok=false}return M3.ok}
@@ -43,7 +45,7 @@ function m3Model(L,C){const root=new L.Group(),floors=[],bins=[],labels=[];const
   const ox=-p.W/2,oz=-p.H/2;g.userData.ox=ox;g.userData.oz=oz;
   /* forjado */
   let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity;p.rs.forEach(r=>{x0=Math.min(x0,r.x);z0=Math.min(z0,r.y);x1=Math.max(x1,r.x+r.w);z1=Math.max(z1,r.y+r.h)});if(!p.rs.length){x0=0;z0=0;x1=p.W;z1=p.H}
-  const sl=new L.Mesh(new L.BoxGeometry(x1-x0+1.2,.36,z1-z0+1.2),mk({color:C.slab}));sl.position.set(ox+(x0+x1)/2,-.18,oz+(z0+z1)/2);sl.receiveShadow=true;g.add(sl);
+  const sl=new L.Mesh(new L.BoxGeometry(x1-x0+1.2,.36,z1-z0+1.2),mk({color:C.slab}));sl.position.set(ox+(x0+x1)/2,-.18,oz+(z0+z1)/2);sl.castShadow=sl.receiveShadow=true;g.add(sl);g.userData.pie=[ox+x0-.6,ox+x1+.6,oz+z0-.6,oz+z1+.6];
   const se=new L.LineSegments(new L.EdgesGeometry(sl.geometry),edgeM.clone());se.position.copy(sl.position);mats.push(se.material);g.add(se);
   /* suelo de cada sala, del color de su zona */
   p.rs.forEach(r=>{const m=new L.Mesh(new L.PlaneGeometry(Math.max(.1,r.w-.06),Math.max(.1,r.h-.06)),mk({color:m3ZoneCol(L,r.z,C)}));m.rotation.x=-Math.PI/2;m.position.set(ox+r.x+r.w/2,.012,oz+r.y+r.h/2);m.receiveShadow=true;g.add(m)});
@@ -57,9 +59,10 @@ function m3Model(L,C){const root=new L.Group(),floors=[],bins=[],labels=[];const
    const sp=m3Text(L,r.n.length>26?r.n.slice(0,25)+"…":r.n,C);const hgt=Math.max(.9,Math.max(W,Hh)*.03);sp.scale.set(hgt*sp.userData.ar,hgt,1);sp.position.set(ox+big.x+big.w/2,M3WH+.9,oz+big.y+big.h/2);sp.userData.fi=i;mats.push(sp.material);g.add(sp);labels.push(sp)});
   /* contenedores */
   p.it.forEach(b=>{const s=binSt(b),t=T[b.t]||T.resto,bg=new L.Group();bg.position.set(ox+b.x,0,oz+b.y);bg.userData={b,fi:i,s:s.s,pick:true};
+   if(typeof copia3==="function"){const cu=copia3(L,b.t,t.c);cu.scale.setScalar(1.75);cu.rotation.y=.35;bg.add(cu);(g.userData.cus=g.userData.cus||[]).push(cu)}else{
    const col=new L.Color(t.c),body=new L.Mesh(new L.CylinderGeometry(.52,.42,1.25,28),mk({color:col,roughness:.55}));body.position.y=.64;body.castShadow=true;bg.add(body);
    const lid=new L.Mesh(new L.CylinderGeometry(.6,.6,.14,28),mk({color:col.clone().multiplyScalar(.72),roughness:.5}));lid.position.y=1.33;lid.castShadow=true;bg.add(lid);
-   const be=new L.LineSegments(new L.EdgesGeometry(body.geometry,30),edgeM.clone());be.position.copy(body.position);mats.push(be.material);bg.add(be);
+   const be=new L.LineSegments(new L.EdgesGeometry(body.geometry,30),edgeM.clone());be.position.copy(body.position);mats.push(be.material);bg.add(be)}
    const rm=new L.MeshBasicMaterial({color:C.st[s.s],transparent:true});mats.push(rm);const ring=new L.Mesh(new L.TorusGeometry(.92,.1,10,40),rm);ring.rotation.x=-Math.PI/2;ring.position.y=.06;bg.add(ring);bg.userData.ring=ring;
    if(s.s==="due"){const bm=new L.MeshBasicMaterial({color:C.st.due,transparent:true,opacity:.28,depthWrite:false});mats.push(bm);const beam=new L.Mesh(new L.CylinderGeometry(.16,.34,6,16,1,true),bm);beam.position.y=4.4;bg.add(beam);bg.userData.beam=beam}
    /* zona de toque más grande que el contenedor */
@@ -85,27 +88,35 @@ function m3View(L,host,o){o=o||{};const C=m3Col(o.dark),V={L,host,o,C,tw:[],sel:
  /* cámara: punto de mira, distancia y ángulos */
  V.goal={tx:0,ty:0,tz:0,d:40,az:.62,po:.92};V.cur=Object.assign({},V.goal);
  V.frame=(instant)=>{const m=V.m;if(!m)return;const k=V.all?0:V.m.floors.findIndex(f=>f.userData.fi===V.fi),S=Math.max(m.W,m.H),ht=V.all?(m.n-1)*M3FH*1.5/2:Math.max(0,k)*M3FH;
-  V.goal.tx=0;V.goal.tz=0;V.goal.ty=ht+.8;V.goal.d=S*(cam.aspect<1?2.6:cam.aspect<1.5?1.95:1.7)+(V.all?m.n*M3FH*1.6:0);if(!V.o.interactive)V.goal.d*=.82;if(V.o.auto&&!V.o.interactive)V.cabe(V.all?(m.n-1)*M3FH*1.5:Math.max(0,k)*M3FH);if(instant)Object.assign(V.cur,V.goal)};
- /* v51 · la que gira sola (modo pantalla): la distancia justa para que ninguna esquina se salga en toda la vuelta, y centrada */
- V.cabe=(alto)=>{const m=V.m,G=V.goal,t=Math.tan(cam.fov*Math.PI/360),sp=Math.sin(G.po),cp=Math.cos(G.po),X=m.W/2+.5,Z=m.H/2+.5,Y=[-.4,alto+M3WH+.8],P=[];
+  V.goal.tx=0;V.goal.tz=0;V.goal.ty=ht+.8;V.goal.d=S*(cam.aspect<1?2.6:cam.aspect<1.5?1.95:1.7)+(V.all?m.n*M3FH*1.6:0);if(!V.o.interactive)V.goal.d*=.82;if(V.o.auto)V.cabe(V.all?(m.n-1)*M3FH*1.5:Math.max(0,k)*M3FH);if(instant)Object.assign(V.cur,V.goal)};
+ /* v51 · la que gira sola: la distancia justa para que ninguna esquina se salga en toda la vuelta, y centrada (V.cen da la altura a la
+    que hay que mirar según lo inclinada que esté, para que siga en medio al moverla con el dedo) */
+ V.cabe=(alto)=>{const m=V.m,G=V.goal,t=Math.tan(cam.fov*Math.PI/360),X=m.W/2+.5,Z=m.H/2+.5,Y=[-.4,alto+M3WH+.8],P=[];
   for(const x of[-X,X])for(const z of[-Z,Z])for(const y of Y)P.push([Math.hypot(x,z),Math.atan2(x,z),y]);
-  const mide=d=>{let mx=0,a=9,b=-9;for(let i=0;i<36;i++)for(const [r,an,y] of P){const u=an+i*Math.PI/18,h=r*Math.cos(u),v=y-G.ty,f=d-h*sp-v*cp,nx=Math.abs(r*Math.sin(u))/(f*t*cam.aspect),ny=(v*sp-h*cp)/(f*t);if(f<1)return[9,-9,9];mx=Math.max(mx,nx);a=Math.min(a,ny);b=Math.max(b,ny)}return[mx,a,b]};
-  for(let n=0;n<4;n++){let lo=5,hi=400,q;for(let i=0;i<20;i++){const d=(lo+hi)/2;q=mide(d);if(q[0]<=.96&&(q[2]-q[1])/2<=.96)hi=d;else lo=d}G.d=hi;q=mide(hi);G.ty+=(q[1]+q[2])/2*hi*t/sp}};
+  const mide=(d,po=G.po,ty=G.ty)=>{const sp=Math.sin(po),cp=Math.cos(po);let mx=0,a=9,b=-9;for(let i=0;i<36;i++)for(const [r,an,y] of P){const u=an+i*Math.PI/18,h=r*Math.cos(u),v=y-ty,f=d-h*sp-v*cp,nx=Math.abs(r*Math.sin(u))/(f*t*cam.aspect),ny=(v*sp-h*cp)/(f*t);if(f<1)return[9,-9,9];mx=Math.max(mx,nx);a=Math.min(a,ny);b=Math.max(b,ny)}return[mx,a,b]};
+  for(let n=0;n<4;n++){let lo=5,hi=400,q;for(let i=0;i<20;i++){const d=(lo+hi)/2;q=mide(d);if(q[0]<=.96&&(q[2]-q[1])/2<=.96)hi=d;else lo=d}G.d=hi;q=mide(hi);G.ty+=(q[1]+q[2])/2*hi*t/Math.sin(G.po)}
+  const d0=G.d,y0=G.ty;V.cen=po=>{let ty=y0;for(let n=0;n<4;n++){const q=mide(d0,po,ty);ty+=(q[1]+q[2])/2*d0*t/Math.max(.3,Math.sin(po))}return ty}};
+ V.incl=po=>{const p0=V.goal.po;V.goal.po=po;if(V.cen&&po!==p0)V.goal.ty+=V.cen(po)-V.cen(p0)};
  V.floor=(fi,instant)=>{V.fi=fi;const m=V.m;if(!m)return;let k=m.floors.findIndex(f=>f.userData.fi===fi);if(k<0)k=0;
   m.floors.forEach((f,j)=>{const u=f.userData;u.tf=V.all||j<=k?1:0;u.tl=V.all?j*M3FH*.5:j>k?M3FH*1.4:0;u.ts=V.all||j===k?1:.0;if(instant){u.fade=u.tf;u.lift=u.tl;m3Apply(f)}});
   m.labels.forEach(s=>s.visible=V.all||s.userData.fi===fi);V.frame(instant)};
  V.pick=id=>{V.sel=id;if(!V.m)return;V.m.bins.forEach(b=>{const on=b.userData.b.id===id;b.userData.on=on;b.userData.ring.material.color.set(on?(V.C.dark?"#ffffff":"#1F5FAF"):V.C.st[b.userData.s])})};
+ /* v58 · con todas las plantas a la vez, el nombre de una sala no se lee a través de la planta que tiene encima */
+ V.tapa=a=>{const q=cam.position;V.m.labels.forEach(s=>{const f=s.parent,p=s.position,y0=f.position.y+p.y,u=s.userData;let v=1;
+  if(V.all)for(const g of V.m.floors){const R=g.userData.pie;if(g.userData.k<=f.userData.k)continue;
+   for(const h of[-.36,M3WH*.5,M3WH]){const y=g.position.y+h,t=(y-y0)/(q.y-y0);if(t<=0||t>=1)continue;const x=p.x+(q.x-p.x)*t,z=p.z+(q.z-p.z)*t;if(x>R[0]&&x<R[1]&&z>R[2]&&z<R[3]){v=0;break}}if(!v)break}
+  u.ve=u.ve===undefined?v:u.ve+(v-u.ve)*a;s.material.opacity*=u.ve})};
  V.anim=()=>{/* la maqueta se levanta: plantas que suben, paredes que crecen, contenedores que caen */
   const m=V.m;if(!m)return;const now=performance.now();V.cur.po=.04;V.cur.d=V.goal.d*1.15;V.cur.az=V.goal.az-.5;
   m.floors.forEach((f,k)=>{f.userData.walls.forEach((w,i)=>{w.scale.y=.001;V.tw.push({t0:now+260+k*380+Math.min(500,i*18),d:620,f:e=>w.scale.y=Math.max(.001,m3Back(e))})});
    f.children.filter(x=>x.userData&&x.userData.pick).forEach((b,i)=>{const y0=b.position.y;b.position.y=y0+7;b.visible=false;V.tw.push({t0:now+900+k*380+i*60,d:700,f:e=>{b.visible=true;b.position.y=y0+7*(1-m3Bounce(e))}})})})};
- V.loop=()=>{if(V.dead)return;V.raf=requestAnimationFrame(V.loop);if(document.hidden)return;const now=performance.now(),dt=Math.min(.05,(now-V.last)/1000);V.last=now;
+ V.loop=()=>{if(V.dead)return;V.raf=requestAnimationFrame(V.loop);if(document.hidden||V.pausa)return;const now=performance.now(),dt=Math.min(.05,(now-V.last)/1000);V.last=now;
   V.tw=V.tw.filter(t=>{const e=Math.max(0,Math.min(1,(now-t.t0)/t.d));if(now>=t.t0)t.f(m3Ease(e)>1?1:e);return e<1});
   if(V.m){V.m.floors.forEach(f=>{const u=f.userData,a=1-Math.pow(.0015,dt);u.fade+=(u.tf-u.fade)*a;u.lift+=(u.tl-u.lift)*a;m3Apply(f)});
    const tt=now/1000;V.m.bins.forEach(b=>{const u=b.userData;if(u.beam){u.beam.material.opacity=(calm?.25:.18+.14*Math.sin(tt*3.2));u.ring.scale.setScalar(calm?1:1+.12*Math.sin(tt*3.2))}const s=u.on?1.22:1;b.scale.x+=(s-b.scale.x)*.2;b.scale.z=b.scale.x;b.scale.y+=(s-b.scale.y)*.2})}
   if(V.o.auto&&!calm&&now-V.idle>(V.o.interactive?6000:0))V.goal.az+=dt*.11;
   const c=V.cur,g=V.goal,a=1-Math.pow(V.drag?.000001:.004,dt);["tx","ty","tz","d","az","po"].forEach(k=>c[k]+=(g[k]-c[k])*a);
-  const sp=Math.sin(c.po),x=c.tx+c.d*sp*Math.sin(c.az),y=c.ty+c.d*Math.cos(c.po),z=c.tz+c.d*sp*Math.cos(c.az);cam.position.set(x,y,z);cam.lookAt(c.tx,c.ty,c.tz);
+  const sp=Math.sin(c.po),x=c.tx+c.d*sp*Math.sin(c.az),y=c.ty+c.d*Math.cos(c.po),z=c.tz+c.d*sp*Math.cos(c.az);cam.position.set(x,y,z);cam.lookAt(c.tx,c.ty,c.tz);if(V.m)V.tapa(1-Math.pow(.004,dt));
   const S=V.m?Math.max(V.m.W,V.m.H):30;V.sun.position.set(c.tx+S*.55,c.ty+S*1.3,c.tz+S*.35);V.sun.target.position.set(c.tx,c.ty-2,c.tz);
   r.render(sc,cam)};
  /* gestos propios: arrastrar gira, rueda y pellizco acercan, dos dedos desplazan */
@@ -113,7 +124,7 @@ function m3View(L,host,o){o=o||{};const C=m3Col(o.dark),V={L,host,o,C,tw:[],sel:
   const down=e=>{el.setPointerCapture&&el.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});V.idle=performance.now();V.drag=true;
    if(P.size===1)st={x:e.clientX,y:e.clientY,az:V.goal.az,po:V.goal.po,mv:0};else if(P.size===2){const [a,b]=[...P.values()];st={pinch:Math.hypot(a.x-b.x,a.y-b.y),d:V.goal.d,mv:99}}};
   const move=e=>{if(!P.has(e.pointerId)){V.hover(e);return}P.set(e.pointerId,{x:e.clientX,y:e.clientY});V.idle=performance.now();if(!st)return;
-   if(P.size===1&&!st.pinch){const dx=e.clientX-st.x,dy=e.clientY-st.y;st.mv=Math.max(st.mv,Math.hypot(dx,dy));V.goal.az=st.az-dx*.008;V.goal.po=Math.max(.05,Math.min(1.36,st.po-dy*.006))}
+   if(P.size===1&&!st.pinch){const dx=e.clientX-st.x,dy=e.clientY-st.y;st.mv=Math.max(st.mv,Math.hypot(dx,dy));V.goal.az=st.az-dx*.008;V.incl(Math.max(.05,Math.min(1.36,st.po-dy*.006)))}
    else if(P.size===2&&st.pinch){const [a,b]=[...P.values()],dd=Math.hypot(a.x-b.x,a.y-b.y);V.goal.d=Math.max(8,Math.min(260,st.d*st.pinch/Math.max(20,dd)))}};
   const up=e=>{const was=st;P.delete(e.pointerId);if(!P.size){V.drag=false;if(was&&was.mv<6&&!was.pinch)V.click(e);st=null}else if(P.size===1){const [a]=[...P.values()];st={x:a.x,y:a.y,az:V.goal.az,po:V.goal.po,mv:99}}};
   el.addEventListener("pointerdown",down);el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);el.addEventListener("pointerleave",e=>{if(!P.size)el.style.cursor=""});
@@ -127,5 +138,5 @@ function m3View(L,host,o){o=o||{};const C=m3Col(o.dark),V={L,host,o,C,tw:[],sel:
  if(host&&window.ResizeObserver){V.ro=new ResizeObserver(()=>{V.size();V.frame()});V.ro.observe(host)}
  V.size();V.build();if(!o.snap)V.loop();return V}
 function m3Bounce(k){const n=7.5625,d=2.75;if(k<1/d)return n*k*k;if(k<2/d)return n*(k-=1.5/d)*k+.75;if(k<2.5/d)return n*(k-=2.25/d)*k+.9375;return n*(k-=2.625/d)*k+.984375}
-function m3Apply(f){const u=f.userData,op=Math.max(0,Math.min(1,u.fade));f.position.y=u.base+u.lift;f.visible=op>.02;
+function m3Apply(f){const u=f.userData,op=Math.max(0,Math.min(1,u.fade));f.position.y=u.base+u.lift;f.visible=op>.02;u.cus&&u.cus.forEach(c=>c.visible=op>.5);
  u.mats.forEach(m=>{if(m.userData.o0===undefined)m.userData.o0=m.opacity;m.opacity=m.userData.o0*op;m.depthWrite=op>.98&&m.userData.o0>.9})}

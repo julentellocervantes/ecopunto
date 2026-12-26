@@ -61,7 +61,6 @@ p{margin:0 0 .9em}
 /* Aparecer al bajar */
 .rv [data-r]{opacity:0;transform:translateY(34px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
 .rv [data-r].in{opacity:1;transform:none}
-.rv .role[data-r]:nth-child(2){transition-delay:.12s}.rv .role[data-r]:nth-child(3){transition-delay:.24s}
 
 .m3{background:#0F2A1C;color:#fff;padding:clamp(64px,9vw,130px) var(--pad);overflow:hidden;position:relative}
 .m3::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 70% 40%,#2B815055,transparent 70%),repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 48px);pointer-events:none}
@@ -96,21 +95,33 @@ p{margin:0 0 .9em}
 .next b{font-size:1.12rem}.next span{color:#fff}
 
 /* ---------- Funciones por persona ---------- */
-.roles{background:var(--ink);color:#fff;padding:clamp(64px,9vw,130px) var(--pad)}
-.roles h2{max-width:var(--max);margin:0 auto clamp(36px,5vw,64px);max-width:18ch}
-.roles>h2{margin-left:max(0px,calc((100% - var(--max))/2))}
-.role-grid{max-width:var(--max);margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px);align-items:start}
-.role{background:var(--c);color:var(--t);border-radius:22px 22px 18px 18px;padding:0 0 10px;position:relative}
-.role h3{padding:26px 24px 22px;border-bottom:2px solid currentColor;margin:14px 0 0;font-size:clamp(1.7rem,2.3vw,2.1rem)}
-.role::before{content:"";display:block;height:14px;border-radius:22px 22px 0 0;background:#0000002e}
-.role ul{list-style:none;margin:0;padding:6px 24px 12px}
-.role li{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:16px 0;border-bottom:2px dashed color-mix(in srgb,currentColor 35%,transparent)}
-.role li:last-child{border-bottom:0}
-.role li svg{width:34px;height:34px}
-.role b{display:block;font-size:1.12rem;line-height:1.25;margin-bottom:3px}
-.role span{display:block;font-size:.98rem;line-height:1.45}
-.role:nth-child(2){margin-top:48px}.role:nth-child(3){margin-top:96px}
-@media (max-width:980px){.role-grid{grid-template-columns:1fr}.role:nth-child(n){margin-top:0}}
+.moms{background:var(--ink);color:#fff;padding:var(--sec) var(--pad)}
+.mom-h{max-width:var(--max);margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(10px,3vw,48px);align-items:end}
+.mom-h p{margin:0;max-width:46ch;font-size:clamp(1.05rem,1rem + .3vw,1.2rem);color:#D6DBD5}
+/* Cada momento es una carpeta con lo que hay dentro asomando: detrás, el lomo; en medio, el papel; delante, el bolsillo */
+.mom-g{list-style:none;max-width:var(--max);margin:0 auto;padding:clamp(24px,3vw,40px) 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.5vw,22px)}
+.mom{--al:clamp(178px,16.5vw,228px);display:flex;flex-direction:column;padding-top:var(--al)}
+.mom::before{content:"";position:absolute;inset:calc(var(--al) - 54px) 0 12px;border-radius:20px 20px 18px 18px;background:color-mix(in srgb,var(--c) 58%,#000)}
+.mom-d{position:absolute;left:0;right:0;top:0;height:calc(var(--al) + 40px);display:flex;justify-content:center;clip-path:inset(-60px -40px 0)}
+.mom-d img{width:72%;height:auto;align-self:flex-start;border-radius:5px;box-shadow:0 0 0 2px #16181A,7px 5px 0 2px #0006;transform-origin:50% 60%;
+ transform:perspective(900px) translateY(calc(14px + var(--in)*90px)) rotateX(14deg) rotateY(calc(var(--gi3,-14deg)*(1 + var(--in)))) rotateZ(var(--gz,-3deg));transition:transform .5s cubic-bezier(.2,1.3,.4,1)}
+.mom:nth-child(3){--gi3:13deg;--gz:3deg}.mom:nth-child(4){--gi3:-11deg;--gz:-2deg}
+.mom-d .gi{--gi:calc(var(--al)*1.06);margin-top:0}
+.mom-f{position:relative;flex:1;display:flex;flex-direction:column;background:var(--c);color:var(--t);border-radius:16px 16px 18px 18px;padding:0 18px 16px;box-shadow:0 7px 0 color-mix(in srgb,var(--c) 52%,#000)}
+.mom h3{margin:0;padding:20px 0 16px;border-bottom:2px solid currentColor;font-size:clamp(1.5rem,1.9vw,1.9rem)}
+.mom ul{list-style:none;margin:0;padding:4px 0 10px;flex:1}
+.mom ul li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;padding:14px 0;border-bottom:2px dashed color-mix(in srgb,currentColor 32%,transparent)}
+.mom ul li:last-child{border-bottom:0}
+.mom ul .o3{width:44px;height:44px;font-size:0}
+.mom ul b{display:block;font-size:1.08rem;line-height:1.25;margin-bottom:3px}
+.mom ul span{display:block;font-size:.97rem;line-height:1.42}
+.mom-l{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:10px 14px;border-radius:12px;background:#fff;color:#16181A;font-weight:800;line-height:1.2;text-decoration:none;box-shadow:inset 0 0 0 2px #16181A}
+.mom-l:hover{background:#16181A;color:#fff}
+.mom-n{max-width:var(--max);margin:22px auto 0;font-size:.95rem;color:#B9C0B8}
+.mom-dots{display:none}
+@media (hover:hover){.mom:hover .mom-d img{transform:perspective(900px) translateY(-8px) rotateX(4deg) rotateY(0deg) rotateZ(0deg)}}
+@media (prefers-reduced-motion:reduce){.mom-d img{transition:none}}
+@media (max-width:1080px){.mom-g{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:44px}.mom{--al:clamp(200px,28vw,260px)}.mom-d img{width:min(72%,250px)}}
 
 /* ---------- Planes y precios ---------- */
 .plans-sec{max-width:var(--max);margin:0 auto;padding:clamp(64px,9vw,130px) var(--pad)}
@@ -194,7 +205,7 @@ label{font-weight:700}
 
 /* ---------- Maqueta 3D interactiva ---------- */
 .m3-live{position:relative;aspect-ratio:16/9;max-height:78vh;width:100%;border:2px solid #fff;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#F4F6F2,#DCE5DE);box-shadow:0 40px 80px #0008,0 7px 0 #4ADE80;color:var(--ink)}
-.m3-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top;transition:opacity .6s}
+.m3-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s}
 .m3-live.on .m3-poster{opacity:0;pointer-events:none}
 .m3-stage{position:absolute;inset:0}
 .m3-stage canvas{width:100%!important;height:100%!important;display:block;cursor:grab}
@@ -230,7 +241,7 @@ video{background:#E9EDE7}
 .x3-gl{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}
 .x3.on .x3-gl{opacity:1}
 .x3-gl canvas{display:block;width:100%!important;height:100%!important}
-.x3-poster{position:absolute;right:var(--pad);top:50%;width:min(46vw,720px);translate:0 -42%;border:2px solid var(--ink);border-radius:22px;box-shadow:0 7px 0 var(--ink);transition:opacity .6s}
+.x3-poster{position:absolute;right:0;top:50%;width:min(52vw,820px);height:auto;translate:0 -46%;transition:opacity .6s}
 /* La imagen es el respaldo: si va a haber maqueta no se ve, salvo que la maqueta tarde */
 .x3-poster{animation:pon .5s .5s backwards}@keyframes pon{from{opacity:0}}
 .x3.con3:not(.tarda) .x3-poster{opacity:0;transition:none;animation:none}
@@ -304,8 +315,6 @@ video{background:#E9EDE7}
 .d3-glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(520px circle at var(--mx,50%) var(--my,0%),#ffffff66,transparent 46%);opacity:0;transition:opacity .3s;transform:translateZ(2px)}
 .d3.tilt .d3-glare{opacity:1}
 
-/* Roles: el grosor del contenedor, en su propio color oscurecido */
-.role{box-shadow:var(--sx) var(--sy) 0 color-mix(in srgb,var(--c) 52%,#000)}
 .faq details.d3{box-shadow:var(--sx) var(--sy) 0 transparent}
 .faq details.d3[open]{box-shadow:var(--sx) var(--sy) 0 var(--amarillo),var(--sx) calc(var(--sy) + 3px) 0 var(--ink)}
 #df.d3{box-shadow:var(--sx) var(--sy) 0 var(--ink)}
@@ -347,8 +356,8 @@ video{background:#E9EDE7}
    Un solo juego de medidas para todo: el texto, los márgenes de sección y los huecos entre tarjetas
    crecen de forma continua desde el móvil (360 px) hasta el escritorio ancho (1440 px). */
 :root{--gap:clamp(14px,1rem + 1.2vw,32px);--sec:clamp(56px,2.5rem + 6vw,140px);--card-pad:clamp(18px,.9rem + 1vw,30px)}
-.roles,.plans-sec,.faq,.demo,.m3{padding-top:var(--sec);padding-bottom:var(--sec)}
-.plans,.role-grid,.faq-list{gap:var(--gap)}
+.plans-sec,.faq,.demo,.m3{padding-top:var(--sec);padding-bottom:var(--sec)}
+.plans,.faq-list{gap:var(--gap)}
 .plan,.cmp,#df{padding:var(--card-pad)}
 .plan h3{font-size:clamp(1.5rem,1.2rem + 1vw,1.9rem)}
 .price{font-size:clamp(2.4rem,1.8rem + 2vw,3.6rem)}
@@ -387,8 +396,15 @@ video{background:#E9EDE7}
  .cmp table[data-sel="2"] td:not(:nth-child(2)),.cmp table[data-sel="3"] td:not(:nth-child(3)),
  .cmp table[data-sel="4"] td:not(:nth-child(4)),.cmp table[data-sel="5"] td:not(:nth-child(5)){display:none}
  /* El resto: tarjetas y textos más compactos */
- .role h3{padding:22px 20px 18px}
- .role ul{padding:4px 20px 10px}
+ /* Qué recibís: otro carrusel, con el momento siguiente asomando */
+ .mom-h{grid-template-columns:1fr}
+ .mom-g{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 calc(-1*var(--pad));padding:34px var(--pad) 16px;scroll-padding:0 var(--pad);gap:16px}
+ .mom-g::-webkit-scrollbar{display:none}
+ .mom{--al:196px;flex:0 0 min(84%,330px);scroll-snap-align:center}
+ .mom-d img{width:216px}
+ .mom-dots{display:flex;justify-content:center;gap:8px;margin-top:8px}
+ .mom-dots i{width:8px;height:8px;border-radius:99px;background:#5E6366;transition:width .3s,background-color .3s}
+ .mom-dots i.on{width:26px;background:#fff}
  .faq summary{padding:16px;font-size:1.04rem}
 }
 @media (max-width:380px){.cmp-tabs button{font-size:.88rem}.plan{flex-basis:88%}}
@@ -474,7 +490,7 @@ html{touch-action:manipulation}
  .kick{font-size:.8rem;padding:4px 11px;margin-bottom:13px}
  .x3-hero .btns{gap:10px;margin:18px 0 14px}
  .x3-hero .btn{min-height:50px;padding:10px 15px;font-size:1rem}
- .x3-poster{width:min(calc(100% - 28px),calc(var(--hueco,calc(100svh - 580px))*1.6));right:auto}
+ .x3-poster{width:min(calc(100% - 28px),calc(var(--hueco,calc(100svh - 580px))*1.3));right:auto}
  .x3.sinp .x3-poster{display:none}
 }
 /* En el móvil, debajo de los botones, lo que cuesta, y el edificio asomando. Las otras dos razones solo salen si no hay 3D ni sitio para la imagen */
@@ -523,7 +539,7 @@ html{touch-action:manipulation}
 .lq2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end}
 .lq label,.lq legend{font-weight:800;font-size:1.06rem;padding:0;line-height:1.3}
 .lq legend{margin-bottom:8px}
-.lq select,.lq input[type=number]{font:700 1.15rem/1.2 Atkinson,sans-serif;color:var(--ink);background-color:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px 14px;min-height:54px;width:100%;min-width:0}
+.lq select,.lq input:is([type=number],[type=text]){font:700 1.15rem/1.2 Atkinson,sans-serif;color:var(--ink);background-color:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px 14px;min-height:54px;width:100%;min-width:0}
 .lrads{display:flex;flex-wrap:wrap;gap:8px}
 .lq .lrad{position:relative;font-weight:700;font-size:1rem;cursor:pointer}
 .lrad input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -702,12 +718,6 @@ html{touch-action:manipulation}
 .szon>*{max-width:var(--max);margin-left:auto;margin-right:auto}
 .szon h2,.sdia h2{font-size:clamp(2.2rem,4.4vw,3.8rem);max-width:18ch}
 .szon h2{max-width:var(--max)}
-/* El negocio de la página, de pie encima de la tabla (solo con tarjeta gráfica) */
-.szon-h .v3{display:none}
-.szon-h.tres{display:flex;justify-content:space-between;align-items:center;gap:12px 24px}
-.szon-h.tres h2{flex:1;min-width:0}
-.szon-h.tres .v3{display:block;position:relative;flex:none;pointer-events:auto;width:clamp(150px,23vw,290px);height:clamp(150px,22vw,276px);align-self:flex-end;margin:0 clamp(0px,2vw,30px) -3px 0}
-.szon-h.tres+.stab{margin-top:0}
 .stab{margin-top:clamp(26px,3vw,42px);border:2px solid var(--ink);border-radius:14px;background:#fff;overflow:hidden}
 .stab table{width:100%;border-collapse:collapse;font-size:1.06rem}
 .stab th,.stab td{text-align:left;padding:13px clamp(12px,1.8vw,24px);vertical-align:top}
@@ -851,7 +861,7 @@ html{touch-action:manipulation}
 @media print{body:has(.doc) :is(.top,.foot,.skip,.dind){display:none!important}.doc{max-width:none;padding:0;font-size:10.5pt}.doc h1{font-size:24pt}.doc h2{font-size:14pt;break-after:avoid}.doc tr,.doc li{break-inside:avoid}}
 
 /* ---------- v55 · Cada sección pintada es un contenedor: con su tapa, como la cabecera de cada sección en la app (css/marca.css) ---------- */
-:is(.ley,.ens,.demo,.sdat,.sfin,.m3,.roles){position:relative}
+:is(.ley,.ens,.demo,.sdat,.sfin,.m3){position:relative}
 :is(.ley,.demo,.sdat,.sfin,.ens){border-top:0}
 :is(.ley,.ens,.demo,.sdat,.sfin)::before{content:"";position:absolute;left:0;right:0;top:0;height:20px;background:color-mix(in srgb,var(--tc) 70%,#000)}
 .ley{--tc:var(--marron)}.ens{--tc:var(--azul)}.demo{--tc:var(--verde)}.sdat{--tc:var(--c)}.sfin{--tc:var(--amarillo)}

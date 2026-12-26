@@ -148,6 +148,7 @@ test.describe("La cuenta", () => {
     await expect.poll(() => N.correos.length).toBe(2);
     // el enlace del correo
     await page.goto("/icons/icon-192.png"); await page.goto(N.enlace("ana@ejemplo.com"));
+    await page.click("#etsno"); // primero, los contenedores y sus etiquetas (v58)
     await expect(page.locator(".cucod")).toHaveText("K7P3QX", { timeout: 15000 });
     expect(N.pedidas("ep_create_org")).toHaveLength(1);
     expect(N.orgs[0].name).toBe("Hotel Miramar");
@@ -189,7 +190,7 @@ test.describe("La cuenta", () => {
   test("el enlace también vale en otro dispositivo", async ({ page, context }) => {
     const err = vigilar(page), alta = { p_name: "Hotel Miramar", p_kind: "empresa", p_group_label: "Departamento", p_group_plural: "Departamentos", p_groups: ["Cocina", "Pisos"], p_zones: ["Cocina", "Planta 1"], p_goal: 800, p_authors: "", p_alta: { nif: "B12345674", nom: "Ana Ruiz", tel: "+34612345678", ok: true } };
     const N = await nubeFalsa(context, { cuentas: [{ email: "ana@ejemplo.com", password: "clave-larga-1", meta: { alta } }] }); await limpio(page);
-    await page.goto(N.enlace("ana@ejemplo.com"));
+    await page.goto(N.enlace("ana@ejemplo.com")); await page.click("#etsno");
     await expect(page.locator(".cucod")).toHaveText("K7P3QX", { timeout: 15000 });
     expect(await page.evaluate(() => [CFG.nombre, CLASES.join()])).toEqual(["Hotel Miramar", "Cocina,Pisos"]);
     expect(N.cuentas["ana@ejemplo.com"].user.user_metadata.alta).toBeUndefined();

@@ -1,5 +1,6 @@
 /* EcoPunto · web: «¿Qué os pide la ley?»
-   Cuatro respuestas y la carpeta de la derecha enseña qué hay que poder demostrar, con su artículo.
+   Unas pocas respuestas y la carpeta de la derecha enseña qué hay que poder demostrar, con su artículo. El nombre se escribe en la
+   carpeta y en el rótulo (web/acera.js) y espera en el alta; no sale del navegador.
    Las mismas respuestas viajan a la app: el botón abre el alta ya rellena (js/60-decidir.js, altaWeb).
    Orientativo y revisado en diciembre de 2026. Si cambia una norma, se cambia aquí y en js/59-carpeta.js:
      Ley 7/2022      arts. 20 (entregar y acreditar), 21 (plazos de almacenamiento), 25 (fracciones),
@@ -94,6 +95,11 @@ function leyApp(q){const p=new URLSearchParams({alta:"1"});
  /* Las respuestas valen también para la calculadora del plan y para el formulario */
  function sincroniza(q){const P=$("cp"),S=$("cs");if(P&&S){P.value=q.pers;S.value=q.sedes;P.dispatchEvent(new Event("input"))}
   const t=$("dp"),s=$("ds");if(t)t.selectedIndex=q.pers>500?3:q.pers>100?2:q.pers>25?1:0;if(s)s.selectedIndex=q.sedes>5?2:q.sedes>1?1:0}
+
+ /* El nombre: en la solapa de la carpeta, en el formulario de contacto y, al abrir la app, ya puesto en el alta (js/60-decidir.js) */
+ const N=$("lfno"),guarda=v=>{try{v?sessionStorage.setItem("ep_alta_nombre",v):sessionStorage.removeItem("ep_alta_nombre")}catch(e){}};
+ function solapa(){const v=N?N.value.trim():"",t=$("lft");if(t)t.textContent=v?tr("Carpeta de {0}").replace("{0}",v):tr("Vuestra carpeta");const o=$("do");if(o&&(!o.value||o.dataset.de==="1")){o.value=v;o.dataset.de="1"}}
+ if(N){try{N.value=N.value||sessionStorage.getItem("ep_alta_nombre")||""}catch(e){}N.addEventListener("input",()=>{guarda(N.value.trim());solapa()});const o=$("do");o&&o.addEventListener("input",()=>{o.dataset.de=""});solapa()}
 
  f.addEventListener("input",()=>{tocado=true;pinta()});f.addEventListener("submit",e=>e.preventDefault());
 

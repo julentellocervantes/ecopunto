@@ -136,7 +136,7 @@ function cpDesDlg(){const d=cpA().des,D=d&&!d.no?d:null,W=cpDesDatos(),pil=cpPil
  xDlg("Plan contra el desperdicio de comida",`<p class="wsub">La Ley 1/2025 lo pide a quien vende o sirve comida. Quedan fuera los negocios de menos de 10 personas (hasta 2 millones de euros al año) y los locales de hasta 1.300 m², si no sumáis más con el mismo CIF. En un hotel solo cuenta la zona de comida.</p>
  <p class="cpdw">${W?`<span>Orgánico anotado: ${fmt(W.sem)} kg a la semana.</span> <span>Es el punto de partida del plan.</span>`:"<span>Aún no hay orgánico anotado: el plan saldrá sin punto de partida.</span>"}</p>
  ${CP_DES.map(([h,M])=>`<fieldset class="cpm"><legend>${h}</legend>${M.map(([k,t,x])=>`<label class="cpck"><input type="checkbox" data-m="${k}"${(D?(D.m||[]).includes(k):x)?" checked":""}><span>${t}</span></label>`).join("")}</fieldset>`).join("")}
- <div class="f2"><div class="field"><label for="cpdr">Responsable del plan</label><input id="cpdr" type="text" maxlength="80" autocomplete="off" value="${esc(D?D.r||"":"")}" placeholder="Jefatura de cocina"></div>
+ <div class="f2 f2m"><div class="field"><label for="cpdr">Responsable del plan</label><input id="cpdr" type="text" maxlength="80" autocomplete="off" value="${esc(D?D.r||"":"")}" placeholder="Jefatura de cocina"></div>
  <div class="field"><label for="cpde">Entidad para donar (opcional)</label><input id="cpde" type="text" maxlength="80" autocomplete="off" value="${esc(D?D.e||"":"")}"></div></div>
  <div class="field"><label for="cpdo">Reducir el orgánico en 12 meses (%)</label><input id="cpdo" type="number" min="1" max="90" inputmode="numeric" value="${D?D.o||10:10}"></div>
  <div class="v9row"><button type="button" class="btn" id="cpdg">${pil?"Guardar el plan":"Guardar y descargar en PDF"}</button><button type="button" class="btn ghost" id="cpdn">No nos toca</button></div>${pil?`<p class="hint">El PDF se descarga con el plan Empresa.</p>`:""}`);
@@ -146,9 +146,10 @@ function cpDesDlg(){const d=cpA().des,D=d&&!d.no?d:null,W=cpDesDatos(),pil=cpPil
 
 /* ---------- Documento PDF con el estilo de los informes ---------- */
 function cpDoc(cab,tit,sub,k){const d=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),W=210,M=16,CW=178,o={d,M,CW,y:0};
- const tx=o.tx=(t,x,y,sz,b,c,al)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz);d.setTextColor(...(c||[31,26,20]));d.text(String(t),x,y,al?{align:al}:undefined)},fl=c=>d.setFillColor(...c),chk=o.chk=h=>{if(o.y+h>276){d.addPage();o.y=22;return true}return false};
+ const tx=o.tx=(t,x,y,sz,b,c,al)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz);d.setTextColor(...(c||[31,26,20]));d.text(String(t),x,y,al?{align:al}:undefined)},fl=c=>d.setFillColor(...c),chk=o.chk=h=>{const t=pend;pend="";const n=o.y+h+(t?14:0)>276;if(n){d.addPage();o.y=22}if(t)pTit(t);return n};
  docCab(d,{k:k||"carpeta",h:44,cab,tit,sub});o.y=52;
- o.H=(t,s=24)=>{chk(14+s);o.y+=6;tx(t,M,o.y,13,1,[31,26,20]);fl([43,129,80]);d.rect(M,o.y+2.2,14,1.2,"F");fl([226,216,199]);d.rect(M+14,o.y+2.6,CW-14,.5,"F");o.y+=9.5};
+ /* sin s, el título espera a saber cuánto ocupa lo que lo sigue y se dibuja con ello */
+ let pend="";o.H=(t,s)=>{if(!s){if(pend)chk(0);pend=t;return}chk(14+s);pTit(t)};const pTit=t=>{const f=d.getFont(),z=d.getFontSize();o.y+=6;tx(t,M,o.y,13,1,[31,26,20]);fl([43,129,80]);d.rect(M,o.y+2.2,14,1.2,"F");fl([226,216,199]);d.rect(M+14,o.y+2.6,CW-14,.5,"F");o.y+=9.5;d.setFont(f.fontName,f.fontStyle);d.setFontSize(z)};
  o.P=(t,c)=>{d.setFont("helvetica","normal");d.setFontSize(10);const l=d.splitTextToSize(t,CW);chk(l.length*4.8+2);d.setTextColor(...(c||[62,52,40]));d.text(l,M,o.y);o.y+=l.length*4.8+2};
  o.li=(t,col)=>{d.setFont("helvetica","normal");d.setFontSize(10);const l=d.splitTextToSize(t,CW-7);chk(l.length*4.8+2);fl(col||[43,129,80]);d.circle(M+1.6,o.y-1.3,1.1,"F");d.setTextColor(31,26,20);d.text(l,M+6,o.y);o.y+=l.length*4.8+1.4};
  o.K=(K,n)=>{const w=(CW-(n-1)*4)/n;K.forEach((k,i)=>{if(i&&i%n===0)o.y+=27;if(i%n===0)chk(27);const x=M+(i%n)*(w+4);fl([247,242,232]);d.roundedRect(x,o.y,w,23,2.5,2.5,"F");tx(k[0],x+5,o.y+11.5,15,1,[31,26,20]);tx(k[1],x+5,o.y+18.5,8,0,[91,77,59])});o.y+=30};
