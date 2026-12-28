@@ -123,7 +123,7 @@ test("con menos movimiento la carpeta está abierta y quieta", async ({ page }) 
 test("la calculadora se maneja con más y menos y dibuja un edificio por sede", async ({ page }) => {
   await page.setViewportSize(PC); await page.emulateMedia({ reducedMotion: "reduce" }); await con3d(page);
   const err = vigilar(page);
-  await page.goto("/web/"); await aLaZona(page, "#calcula", -90);
+  await page.goto("/web/"); await page.click("#calcula > summary"); await aLaZona(page, "#calcula", -90);
   await expect(page.locator(".calc .v3.on canvas")).toBeVisible({ timeout: 30000 });
   const mas = page.getByRole("button", { name: "Más sedes" }), menos = page.getByRole("button", { name: "Menos sedes" }), n = page.locator("#cs");
   await menos.click(); await expect(n).toHaveValue("1"); // no hay cero sedes

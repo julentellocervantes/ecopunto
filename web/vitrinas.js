@@ -54,7 +54,7 @@ function luz3(L,S,w,h,d,tam=2048){S.add(new L.HemisphereLight(0xffffff,0xb9b09a,
    fuera(abajo){if(abajo)C.forEach(o=>{o.va=false;o.ab=0})}}})})();
 
 /* ---------- ¿Qué plan os encaja?: una calle con vuestras sedes. Cada sede es un edificio y cuantas más personas, más plantas ---------- */
-(function(){const caja=document.getElementById("calcula"),host=caja&&caja.querySelector(".v3");if(!host||!gl3())return;
+(function(){const caja=document.querySelector("#calcula .calc"),host=caja&&caja.querySelector(".v3");if(!host||!gl3())return;
  const P=document.getElementById("cp"),Sd=document.getElementById("cs"),num=(x,m)=>Math.min(m,Math.max(1,Math.round(+x.value||1)));
  caja.classList.add("tres");host.addEventListener("sin3d",()=>caja.classList.remove("tres"));
  const COL=["#1F5FAF","#2B8150","#7B4A26","#C23A2C","#5E6366","#F2C21F"],CUB=["papel","vidrio","organico","pilas","resto","envases"],PASO=3.1,MAX=14;

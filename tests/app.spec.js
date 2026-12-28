@@ -8,7 +8,7 @@ test("la app abre por primera vez sin errores", async ({ page }) => {
   await page.reload();
   // v51 · la portada se va sola y deja la bienvenida, y desde la v54 dice cómo se entra
   await expect(page.locator("#wl")).toBeVisible();
-  await expect(page.locator("#wl .bvpasos li")).toHaveCount(2);
+  await expect(page.locator("#wl .bvf a")).toHaveAttribute("href", "web/index.html");
   await expect(page.locator("#intro")).toHaveCount(0);
   await sinErrores(err);
 });

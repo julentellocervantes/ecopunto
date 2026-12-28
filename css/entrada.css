@@ -1,0 +1,55 @@
+/* v58.4 · La entrada: la calle en 3D (js/85-entrada.js) con el nombre en el cielo y los botones a mano */
+#wl{padding:0;--cie:linear-gradient(#BFE0F2,#EAF4EE);--ct:#16181A;--eco:#1C6B3E;--acera:#E3E6DF}
+#wl[data-cielo="alba"]{--cie:linear-gradient(#F7CDB0,#FBEFDC)}
+#wl[data-cielo="tarde"]{--cie:linear-gradient(#FFC68E,#FFECD2)}
+#wl[data-cielo="noche"]{--cie:linear-gradient(#14203B,#33476F);--ct:#fff;--eco:#6FE3A0;--acera:#59689A}
+html[data-th="contraste"] #wl{--cie:#fff;--ct:#000;--eco:#000}
+.bv{position:relative;margin:0;max-width:none;min-height:100%;flex:1 0 auto;gap:0;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto auto}
+.bvc,.bvh{grid-area:1/1}
+.bvc{position:relative;overflow:hidden;background:var(--cie)}
+.bvl,.bvd{position:absolute;inset:auto 0 0;height:var(--esc)}
+.bvl canvas{display:block;opacity:0;transition:opacity .25s}
+.bvc.on canvas{opacity:1}
+/* mientras llega el 3D, la calle ya está */
+.bvc::before{content:"";position:absolute;inset:auto 0 0;height:64px;background:linear-gradient(var(--acera) 0 18px,#4B5358 18px 28px,var(--acera) 28px);transition:opacity .25s}
+.bvc.on::before{opacity:0}
+.bvd{display:flex;align-items:flex-end;justify-content:center;gap:1%;padding:0 14px 12px}
+.bvd .o3{flex:0 1 120px;width:auto;height:auto;aspect-ratio:1}
+.bv{--esc:clamp(190px,calc(100vh - 445px),78vw);--esc:clamp(190px,calc(100svh - 445px),78vw)}
+.bvh{position:relative;z-index:1;padding:calc(env(safe-area-inset-top,0px) + 26px) 22px calc(var(--esc) - 12px);color:var(--ct);pointer-events:none;width:100%;max-width:560px;justify-self:center}
+.bvt{margin:0 0 10px;font-size:clamp(3.4rem,19.5vw,6.4rem);white-space:nowrap}
+.bvt span{display:inline}
+.bvt .e{color:var(--eco)}
+.bvp{margin:0;font-size:1.1rem;max-width:34ch;text-wrap:pretty}
+.bv1{grid-row:2;width:100%;max-width:560px;justify-self:center;padding:18px 22px 0}
+.bvg{margin:7px 0 13px}
+.bvf{grid-row:3;padding:0 22px calc(env(safe-area-inset-bottom,0px) + 14px);gap:0}
+@media (max-height:700px) and (max-width:899px){.bv{gap:0}.bvh{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}.bvt{font-size:clamp(3.2rem,18vw,4.6rem);margin-bottom:8px}.bvp{font-size:1.02rem;margin:0}.bv1{padding-top:14px}.bvg{margin:5px 0 9px}}
+@media (min-width:600px) and (max-width:899px) and (min-height:900px){.bv{--esc:clamp(190px,calc(100svh - 505px),73vw)}.bvh,.bv1{max-width:min(620px,86vw)}.bvh{padding-top:56px}.bvt{font-size:8.6rem}.bvp{font-size:1.4rem}}
+@media (min-width:900px){
+ .bv{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;align-items:start;gap:0;--esc:76vh;--izq:max(48px,calc((100vw - 1180px)/2))}
+ .bvc{grid-area:1/1/4/2;align-self:stretch}
+ .bvh{grid-area:1/1}.bv1{grid-area:2/1}.bvf{grid-area:3/1}
+ .bvh,.bv1{justify-self:start;margin-left:var(--izq);max-width:400px;padding:0}
+ .bvh{padding-top:clamp(28px,7vh,76px)}
+ .bvt{font-size:min(8.2rem,15.5vh);margin-bottom:clamp(12px,2.4vh,22px)}
+ .bvt span{display:block}
+ .bvp{font-size:1.2rem;margin-bottom:clamp(14px,2.6vh,24px)}
+ .bv1{position:relative;z-index:1;color:var(--ct);max-width:340px}
+ .bv1>.bvg{color:inherit;opacity:.86;text-align:left;margin:8px 0 14px}
+ .bv1 .wav{background:var(--paper);color:var(--ink)}
+ #wl[data-cielo="noche"] #enter2{background:#F2C21F;color:#16181A}
+ .bvf{position:relative;z-index:1;padding:0 var(--izq);height:46px;align-items:center;color:#16181A}
+ .bvf .lnk{color:inherit;display:inline-flex;align-items:center}
+ #wl[data-cielo="noche"] .bvf{color:#fff}
+ .bvd{justify-content:flex-end;padding:0 var(--izq) 44px}
+ .bvd .o3{flex-basis:150px}
+}
+@media (min-width:900px) and (max-height:830px){.bv{--esc:68vh}}
+/* móvil tumbado: la calle a un lado y los botones al otro */
+@media (max-width:899px) and (max-height:520px) and (min-width:560px){
+ .bv{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:1fr auto;--esc:58vh}
+ .bvc,.bvh{grid-area:1/1/3/2}.bvh{padding-bottom:0}.bvt{font-size:3.6rem}
+ .bv1{grid-area:1/2;align-self:center}.bvf{grid-area:2/2}
+}
+@media (prefers-reduced-motion:reduce){.bvl canvas,.bvc::before{transition:none}}

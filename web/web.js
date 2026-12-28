@@ -55,29 +55,8 @@ const PAGOS={esencial:{mes:"https://buy.stripe.com/test_eVqaEW1yAeX4bX47QUd3i00"
 if(typeof i18nPicker==="function"){const sel=i18nPicker(document.querySelector(".top nav"));
  /* En pantallas estrechas el selector muestra el código (ES, EN, CA, EU) para que no salga cortado */
  if(sel){const mq=matchMedia("(max-width:760px)"),full=[...sel.options].map(o=>o.textContent);const fit=()=>[...sel.options].forEach((o,i)=>o.textContent=mq.matches?o.value.toUpperCase():full[i]);fit();mq.addEventListener("change",fit)}}
-/* ---------- Galería: anillo 3D que gira solo, se arrastra y se mueve con flechas ---------- */
-(function(){const st=document.getElementById("ring");if(!st)return;
- const ring=st.querySelector(".ring"),figs=[...ring.children],n=figs.length,step=360/n,RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
- let a=0,v=0,goal=null,R=0,drag=null,hold=0,vis=false,raf=0,last=0;
- const size=()=>{const w=ring.offsetWidth;R=Math.round(w/2/Math.tan(Math.PI/n)+w*.08);figs.forEach((f,i)=>f.style.transform=`rotateY(${i*step}deg) translateZ(${R}px)`)};
- const paint=()=>{ring.style.transform=`translateZ(${-R}px) rotateY(${a}deg)`;
-  figs.forEach((f,i)=>{const c=Math.cos((i*step+a)*Math.PI/180);f.style.setProperty("--o",(c<0?0:.2+.8*Math.pow(c,2.2)).toFixed(3));f.classList.toggle("front",c>=.9);f.style.visibility=c<0?"hidden":"visible";f.setAttribute("aria-hidden",String(c<.9))})};
- const tick=now=>{raf=0;const dt=Math.min(.05,(now-(last||now))/1000);last=now;
-  if(!drag){if(goal!==null){a+=(goal-a)*(1-Math.exp(-dt*7));if(Math.abs(goal-a)<.05){a=goal;goal=null}}
-   else if(Math.abs(v)>.01){a+=v*dt;v*=Math.exp(-dt*3)}
-   else if(!RM&&now>hold)a-=6*dt}
-  paint();if(vis&&!document.hidden)raf=requestAnimationFrame(tick)};
- const go=()=>{if(!raf){last=0;raf=requestAnimationFrame(tick)}};
- const move=d=>{hold=performance.now()+5000;v=0;goal=(Math.round(((goal??a))/step)-d)*step;go()};
- st.addEventListener("pointerdown",e=>{drag={x:e.clientX,a,t:performance.now(),lx:e.clientX};goal=null;v=0;st.setPointerCapture(e.pointerId)});
- st.addEventListener("pointermove",e=>{if(!drag)return;const now=performance.now();a=drag.a+(e.clientX-drag.x)*.22;v=(e.clientX-drag.lx)*.22/Math.max(.008,(now-drag.t)/1000);drag.lx=e.clientX;drag.t=now;paint()});
- const up=()=>{if(!drag)return;drag=null;hold=performance.now()+4000;v=Math.max(-260,Math.min(260,v));go()};
- st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
- st.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();move(e.key==="ArrowRight"?1:-1)}});
- document.querySelectorAll(".ring-nav button").forEach(b=>b.onclick=()=>move(+b.dataset.d));
- size();paint();addEventListener("resize",()=>{size();paint()});
- if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis)go()}).observe(st);else{vis=true;go()}
- document.addEventListener("visibilitychange",go)})();
+/* Un enlace a la calculadora la abre */
+(function(){const d=document.getElementById("calcula");if(!d)return;const abre=()=>{if(location.hash==="#calcula"){d.open=true;d.scrollIntoView()}};addEventListener("hashchange",abre);abre()})();
 /* ---------- Móvil: carruseles (lo que recibís y los precios) y tabla por plan ---------- */
 [[".mom-g",".mom-dots i"],[".plans",".plans-dots i"]].forEach(([q,p])=>{const row=document.querySelector(q),dots=[...document.querySelectorAll(p)];if(!row)return;
  const cards=[...row.children],mq=matchMedia("(max-width:760px)");

@@ -37,6 +37,7 @@ test("el piloto avisa en Avisos la última semana y el botón abre el plan", asy
 test("web: la calculadora recomienda plan y el formulario lo recoge", async ({ page }) => {
   const err = vigilar(page);
   await page.goto("/web/");
+  await page.click("#calcula > summary");
   await page.fill("#cp", "40");
   await page.fill("#cs", "1");
   await expect(page.locator("#cpl")).toHaveText("Esencial");
