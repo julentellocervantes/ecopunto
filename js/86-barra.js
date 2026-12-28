@@ -4,9 +4,10 @@
  const red=()=>{hd.classList.toggle("sinred",cloud()&&syncOff);hd.classList.toggle("mismo",/^eco\s?punto$/i.test(((cloud()?ORG.name:CFG.nombre)||"").trim()))};
  {const r0=relabel;relabel=function(){const r=r0.apply(this,arguments);red();return r}}
  red();
- /* La franja de la hora y la batería va del color de lo que tiene debajo: la barra negra con la app abierta y, en la entrada
+ {const b=$("#hav");if(b)b.querySelector(".xic").insertAdjacentHTML("afterend",'<i class="hcam" aria-hidden="true"></i>')}
+ /* La franja de la hora y la batería va del color de lo que tiene debajo: el papel de la barra con la app abierta y, en la entrada
     y en el ordenador, el fondo del tema */
- const tono=()=>{if(!MV_MQ.matches||wl.isConnected)return;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute("content","#16181A"))};
+ const tono=()=>{if(!MV_MQ.matches||wl.isConnected)return;const c=thOf(root.dataset.th)[4];document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute("content",c))};
  {const t0=thApply;thApply=function(){const r=t0.apply(this,arguments);tono();return r}}
  MV_MQ.addEventListener("change",()=>thApply(S.get("ep_th",THD)||THD));
  if(wl.isConnected)new MutationObserver((_,o)=>{if(!wl.isConnected){o.disconnect();tono()}}).observe(wl.parentNode,{childList:true});

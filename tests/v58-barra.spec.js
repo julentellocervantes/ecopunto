@@ -35,10 +35,12 @@ test("la conexión solo se señala cuando falta", async ({ page }) => {
   await pon(false); await expect(aviso).toBeHidden();
 });
 
-test("la franja del móvil va del color de la barra, y en la entrada y el ordenador, del tema", async ({ page }) => {
+test("la barra y la franja del móvil van del papel de cada tema; en la entrada y el ordenador, la franja es la del fondo", async ({ page }) => {
+  const papel = () => page.evaluate(() => { const i = document.createElement("i"); i.style.color = document.querySelector('meta[name="theme-color"]').content; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c === getComputedStyle(document.querySelector(".col>header")).backgroundColor; });
   await page.setViewportSize({ width: 390, height: 760 });
   await page.addInitScript(() => sessionStorage.setItem("ep_intro", "1")); await page.goto("/index.html");
-  await expect(page.locator("#wl")).toBeVisible(); expect(await tono(page)).not.toBe("#16181A");
-  await abrirEmpresa(page); expect(await tono(page)).toBe("#16181A");
-  await page.setViewportSize({ width: 1366, height: 760 }); await expect.poll(() => tono(page)).not.toBe("#16181A");
+  await expect(page.locator("#wl")).toBeVisible(); expect(await tono(page)).toBe("#EEF2ED");
+  await abrirEmpresa(page);
+  for (const t of ["clarita", "noche", "contraste"]) { await page.evaluate(t => thApply(t), t); await expect.poll(papel, t).toBe(true); }
+  await page.evaluate(() => thApply("clarita")); await page.setViewportSize({ width: 1366, height: 760 }); await expect.poll(() => tono(page)).toBe("#EEF2ED");
 });

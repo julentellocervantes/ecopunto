@@ -13,7 +13,7 @@ const CORE = [
   "vendor/jspdf.umd.min.js", "vendor/qrcode.js", "vendor/jsQR.js", "vendor/supabase.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png",
   "icons/3d/residuos.jpg", "icons/3d/anual.jpg", "icons/3d/direccion.jpg", "icons/3d/csrd.jpg", "icons/3d/borrado.jpg", "icons/3d/carpeta.jpg", "icons/3d/comida.jpg", "icons/3d/piloto.jpg", "icons/3d/renovar.jpg", "icons/3d/tabla.jpg", "icons/3d/cartel.jpg", "icons/3d/paso-1.jpg", "icons/3d/paso-2.jpg", "icons/3d/paso-3.jpg",
-  "icons/3d/objetos.webp", "icons/3d/menu.webp", "icons/3d/cab-inicio.webp", "icons/3d/cab-anotar.webp", "icons/3d/cab-carpeta.webp", "icons/3d/cab-balance.webp", "icons/3d/cab-equipos.webp"
+  "icons/3d/objetos.webp", "icons/3d/menu.webp", "icons/3d/campana.webp", "icons/3d/cab-inicio.webp", "icons/3d/cab-anotar.webp", "icons/3d/cab-carpeta.webp", "icons/3d/cab-balance.webp", "icons/3d/cab-equipos.webp"
 ];
 
 self.addEventListener("install", e => {

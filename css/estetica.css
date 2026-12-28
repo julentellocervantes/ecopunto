@@ -27,18 +27,14 @@ html[data-pro] #main .hhead.tapa{align-items:center}
 html[data-pro] #main .tapa .wedit{color:var(--ink)}
 @media (max-width:899px){html[data-pro] #main .tapa{margin-inline:3px!important;padding:24px 15px 12px!important}}
 
-/* ---------- Menú y cabecera, en tinta ---------- */
+/* ---------- El menú del ordenador, en tinta (la barra del móvil está en css/barra.css) ---------- */
 aside.side{--ink:#F4F6F2;--paper:#16181A;--field:#23272A;--dim:#B4BCB6;--pline:rgba(255,255,255,.17);--hair:rgba(255,255,255,.17);--line:rgba(255,255,255,.17);--canto:#16181A;color:var(--ink)}
 html[data-pro] aside.side{background:#16181A!important;border:0!important}
-.brand .wm .e{color:#4ADE80}
-aside.side .lgm .lb,.col>header .lgm .lb{fill:#24292B;stroke:#24292B}
+aside.side .brand .wm .e{color:#4ADE80}
+aside.side .lgm .lb{fill:#24292B;stroke:#24292B}
 html[data-pro] aside.side .sidenav button.on{--ink:#16181A;--paper:#fff;--canto:#16181A;background:#fff!important;border-color:#fff!important;color:#16181A!important}
 html[data-pro] aside.side .sidenav button:not(.on):hover{background:rgba(255,255,255,.09)!important}
 aside.side :focus-visible{outline-color:#fff}
-@media (max-width:899px){
- .col>header{--ink:#F4F6F2;--paper:#24292B;--field:#24292B;--dim:#B4BCB6;--pline:rgba(255,255,255,.2);--line:rgba(255,255,255,.2);background:#16181A;color:var(--ink);padding-block:8px!important;margin-bottom:12px}
- .col>header :focus-visible{outline-color:#fff}
-}
 
 /* ---------- Tarjetas con canto ---------- */
 html[data-pro] :is(#wg>.w:not([data-w="dia"],[data-w="cumple"]),.stat,.dash>.box:not(.cpbox),.cols>.box,.rcol>.box,.in>.box){border:1.5px solid color-mix(in srgb,var(--ink) 17%,var(--paper))!important;box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 13%,transparent)!important;border-radius:var(--m-r)!important}
