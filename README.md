@@ -31,6 +31,15 @@ Ajustes → **Organización, contenedores y QR**:
 5. Contenedores con QR: quedan creados al terminar el alta, uno por residuo. Las etiquetas (4 por A4) se imprimen o se guardan en PDF.
 6. Un QR o enlace copia la misma configuración en otros móviles.
 
+## v58.3 · El mapa gira en Inicio y el modo pantalla, fiable en móviles y tabletas
+
+- Corregido: en la v58.2 el edificio del modo pantalla desaparecía al refrescarse los datos. La maqueta vigilaba si estaba a la vista mirando la caja en la que nació, que se sustituye en cada refresco. Ahora se muda con `V.mira()` (js/25a-maqueta3d.js), que cambia también lo que vigila.
+- Si el móvil le quita el lienzo a la maqueta (al bloquearlo o cambiar de app) y no lo devuelve, se monta otra (`o.pierde`).
+- Inicio: la maqueta de la tarjeta gira sola (`M3.ini`, js/25-mapa3d.js). Se suelta al abrir el mapa o el modo pantalla. Con «reducir movimiento» o ahorro de datos, la foto fija de antes.
+- Modo pantalla: tocar pasa al siguiente, deslizar va y vuelve, arrastrar el edificio lo gira, y las flechas del mando también valen. Una línea arriba dice cuánto falta para el cambio. Respeta la muesca del iPhone y las letras se leen en la mano.
+- Las sombras solo se rehacen cuando algo cambia de sitio.
+- Pruebas en `tests/v58-pantalla-movil.spec.js`.
+
 ## v58.2 · El edificio, a la vista
 
 - **Modo pantalla** (`js/81-tele.js`, `css/edificio.css`): con mapa, la maqueta ocupa la pantalla entera nada más abrirlo y vuelve cada dos datos (cada 45 segundos), con otra planta cada vez y, al lado, lo que toca vaciar. Antes era el sexto dato, en pequeño, y sin contenedores colocados no salía. Si alguien anota mientras se ve el edificio, se pasa a la calle, que es donde se ve caer.
