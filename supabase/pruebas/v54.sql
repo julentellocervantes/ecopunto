@@ -90,4 +90,4 @@ begin
 end $$;
 -- Ninguna función nueva queda abierta sin querer
 select t.ok('Sin cuenta solo se llama a lo de siempre', (select string_agg(p.proname, ',' order by p.proname) from pg_proc p where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute'))
-  = 'ep_access,ep_add,ep_demo_request,ep_inc_add,ep_inc_close,ep_inc_list,ep_inv_list,ep_inv_put,ep_map_get,ep_map_put,ep_org,ep_public_stats,ep_records,ep_xs_get');
+  = 'ep_access,ep_add,ep_correo_baja,ep_demo_request,ep_inc_add,ep_inc_close,ep_inc_list,ep_inv_list,ep_inv_put,ep_map_get,ep_map_put,ep_org,ep_public_stats,ep_records,ep_xs_get');

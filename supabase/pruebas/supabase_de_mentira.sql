@@ -9,3 +9,5 @@ create function auth.jwt() returns jsonb language sql stable as $$select nullif(
 create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;
 create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds int default 5000) returns bigint language sql as $$select 1::bigint$$;
 grant execute on all functions in schema auth to anon,authenticated;
+create schema cron; create table cron.job(jobname text primary key, schedule text, command text);
+create function cron.schedule(n text, s text, c text) returns bigint language sql as $$insert into cron.job values (n, s, c) on conflict (jobname) do update set schedule = excluded.schedule, command = excluded.command; select 1::bigint$$;

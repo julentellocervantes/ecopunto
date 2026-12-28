@@ -31,6 +31,14 @@ Ajustes → **Organización, contenedores y QR**:
 5. Contenedores con QR: quedan creados al terminar el alta, uno por residuo. Las etiquetas (4 por A4) se imprimen o se guardan en PDF.
 6. Un QR o enlace copia la misma configuración en otros móviles.
 
+## v59 · Avisos y resúmenes por correo
+
+- **Los avisos llegan solos.** Un contenedor lleno se avisa en un cuarto de hora; los plazos de la carpeta y lo que toca vaciar, por la mañana. Cada cosa, una sola vez.
+- **Resumen de la semana y del mes**: lo separado, el objetivo, lo que falta en la carpeta y las próximas fechas.
+- **Cada persona elige los suyos** en Ajustes → Correos de EcoPunto, y puede pedir uno de muestra. Cada correo lleva su enlace de baja (`correos.html`).
+- Arreglado: un contenedor avisado como lleno sin ninguna recogida anotada cortaba la lista de la campana.
+- Los manda `supabase/functions/correo-avisos` con `supabase/v59_correos.sql`. Puesta en marcha en `docs/correos-automaticos.md`; pantalla en `js/87-correos.js`; pruebas en `tests/v59-correos.spec.js` y `supabase/pruebas/v59_correos.sql`.
+
 ## v58.5 · La barra de arriba
 
 - **En el móvil y la tableta manda el nombre de la organización**: tiene todo el ancho en vez de cortarse a las cuatro letras. «EcoPunto» queda encima, más pequeño, y el logo de la empresa, si lo hay, ocupa el sitio del símbolo.

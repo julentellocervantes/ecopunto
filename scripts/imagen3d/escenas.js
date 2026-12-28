@@ -16,6 +16,8 @@ const ESCENAS={
  "correo-cambiada":correo((t,p)=>p(t.escudo(),-.05,.02,.2,{ry:.24,s:1.12})),
  "correo-peticion":correo((t,p)=>{p(t.bocadillo(PA,2.2,1.2,[[V,1.7],[Z,1.5],[A,1.0]]),-.4,1.85,-.1,{ry:.16});p(t.bocadillo(A,1.5,.78,[[TI,1.05],[TI,.7]],true),.72,.86,.75,{ry:-.12})}),
  "correo-pago":correo((t,p)=>{p(t.datafono(true),-.35,.02,.1,{ry:.2,s:1.14});p(t.monton(5),-1.3,0,.95);p(t.monton(3),1.35,0,1.1)}),
+ "correo-avisos":correo((t,p)=>{p(t.cubo(V,.95,"vidrio"),-.75,0,.05,{ry:.22,s:1.75});p(t.sobre(),.88,.06,.75,{ry:-.16,s:.86})}),
+ "correo-resumen":correo((t,p)=>{p(t.hoja("barras",V),-.75,1.28,-.35,{ry:.2,rz:.05,s:1.16});p(t.calendario(),.75,.02,.2,{ry:-.2,s:1.08})}),
  "correo-fallido":correo((t,p)=>p(t.datafono(false),-.35,.02,.1,{ry:.2,s:1.14})),
 
  "doc-residuos":doc((t,p)=>{p(t.hoja("barras",V),-1.5,1.2,-.95,{ry:.2,rz:.05,s:1.15});p(t.bascula("312 kg",Z,"papel"),.2,0,-.2,{ry:.2,s:1.08});p(t.cubo(A,.8,"envases"),-1.7,0,.75,{ry:.25});p(t.cubo(M,.8,"organico"),2.0,0,.7,{ry:-.2})}),
