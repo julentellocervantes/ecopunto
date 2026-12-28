@@ -279,7 +279,8 @@ html[data-theme="dark"] .st-ok{--sc:#34D27A}html[data-theme="dark"] .st-due{--sc
 .mpwm.m3w{position:relative;overflow:hidden}
 .mpwm .m3i{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .6s;pointer-events:none}
 .mpwm .m3i.on{opacity:1}
-.mpwm.m3w:has(.m3i.on) .mpsvg{opacity:0;transition:opacity .4s}
+.mpwm .m3c{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;transition:opacity .6s;pointer-events:none}.mpwm .m3c.on{opacity:1}
+.mpwm.m3w:has(:is(.m3i,.m3c).on) .mpsvg{opacity:0;transition:opacity .4s}
 .m3b{position:absolute;right:10px;bottom:10px;padding:3px 8px;border-radius:var(--r2);background:var(--ink);color:var(--paper);font:900 .74rem var(--disp,var(--sans));letter-spacing:.08em}
 .kmpv.m3k{position:relative;padding:0}
 .kmpv.m3k .m3c{position:absolute;inset:0;width:100%!important;height:100%!important}
