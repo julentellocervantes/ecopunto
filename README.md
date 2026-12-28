@@ -31,6 +31,13 @@ Ajustes → **Organización, contenedores y QR**:
 5. Contenedores con QR: quedan creados al terminar el alta, uno por residuo. Las etiquetas (4 por A4) se imprimen o se guardan en PDF.
 6. Un QR o enlace copia la misma configuración en otros móviles.
 
+## v58.5 · La barra de arriba
+
+- **En el móvil y la tableta manda el nombre de la organización**: tiene todo el ancho en vez de cortarse a las cuatro letras. «EcoPunto» queda encima, más pequeño, y el logo de la empresa, si lo hay, ocupa el sitio del símbolo.
+- **Fuera el botón del punto verde.** Que hay conexión no se señala; si se pierde, sale «Sin conexión» encima del nombre.
+- Deja de ser negra: papel y raya de tinta como el menú de abajo, con la campana dibujada en una tecla con canto. Llega a los dos bordes también en la tableta, y la franja de la hora y la batería se pide del mismo color (`theme-color`).
+- Está en `css/barra.css` y `js/86-barra.js`. Pruebas en `tests/v58-barra.spec.js`.
+
 ## v58.4 · Una entrada en 3D y una web más corta
 
 - **La entrada de la app** es la calle en 3D: un hotel, un bar, una tienda, una oficina y un taller, uno detrás de otro, cada uno con sus contenedores. El cielo es el de la hora que es. Está en `js/85-entrada.js` y `css/entrada.css`, con la escena de `js/acera3d.js` (opción nueva `izq`: sitio libre para un texto). Sin tarjeta gráfica quedan los contenedores dibujados, y con el alta abierta se para.

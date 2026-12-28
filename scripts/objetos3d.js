@@ -1,7 +1,8 @@
-/* Los objetos en 3D de la app y de la web: node scripts/objetos3d.js [objetos] [menu] [cab] [giro] [vida[:nombres]]
+/* Los objetos en 3D de la app y de la web: node scripts/objetos3d.js [objetos] [campana] [menu] [cab] [giro] [vida[:nombres]]
    Se modelan con las piezas de la web (js/piezas3d.js) y se guardan ya dibujados, con fondo transparente: se ven igual en
    cualquier móvil, sin tarjeta gráfica y sin conexión. Los modelos están en js/objetos3d.js. Escribe:
    icons/3d/objetos.webp   una lámina con todos los residuos, aparatos y contenedores llenos   → css/objetos3d.css y js/01a-objetos3d.js
+   icons/3d/campana.webp   la campana de la barra de arriba
    icons/3d/menu.webp      los contenedores del menú, abriéndose
    icons/3d/cab-*.webp     la escena de cada sección
    icons/3d/vida/*.webp    el movimiento propio de cada objeto (scripts/imagen3d/vida.js) y de cada contenedor lleno (c-*), en 24 dibujos (6 × 4)
@@ -57,6 +58,11 @@ ${N.map((k, i) => `.o3-${k}{--x:${i % COL};--y:${i / COL | 0}}`).join("\n")}
     fs.writeFileSync(path.join(RAIZ, "js/01a-objetos3d.js"), `/* Hecho por scripts/objetos3d.js: no lo cambies a mano. Los objetos que hay en icons/3d/objetos.webp */
 const O3=new Set(${JSON.stringify(N)});
 `); await pg.close();
+  }
+  if (va("campana")) {
+    /* la de la barra de arriba: sin la bola roja, porque ahí la bola es el número de avisos de verdad */
+    const pg = await abre(); await pg.evaluate(async () => { T3 = taller(L3 = await m3Lib()); OB3 = objetos(T3); const c = OB3["x-campana"]; OB3["x-campana"] = () => { const g = c(); g.remove(g.children[2]); return g; }; });
+    lamina([await dib(pg, "obj", "x-campana", CEL, CEL, {})], CEL, CEL, 1, path.join(RAIZ, "icons/3d/campana.webp"), 86); await pg.close();
   }
   if (va("menu")) {
     const pg = await abre(), B = [], F = 8, KS = await pg.evaluate(() => Object.keys(GLIFO));
