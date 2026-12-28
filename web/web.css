@@ -74,19 +74,13 @@ p{margin:0 0 .9em}
 .gal h2,.gal-sub{margin-left:0;margin-right:0;padding:0 var(--pad) 0 max(var(--pad),calc((100% - var(--max))/2))}
 .gal h2{max-width:none}
 .gal-sub{font-size:1.15rem;color:var(--mut);margin-top:16px}
-.ring-stage{--rw:clamp(250px,38vw,560px);position:relative;height:calc(var(--rw) * .625 + 70px);perspective:1900px;perspective-origin:50% 40%;margin-top:clamp(30px,4vw,56px);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.ring-stage:active{cursor:grabbing}
-.ring-stage:focus-visible{outline-offset:-3px}
-.ring{position:absolute;left:50%;top:0;width:var(--rw);margin-left:calc(var(--rw) / -2);height:100%;transform-style:preserve-3d}
-.ring figure{position:absolute;left:0;right:0;top:0;margin:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.ring img,.ring video{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left;border:2px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 6px 0 var(--ink);pointer-events:none}
-.ring figure.tall img,.ring figure.tall video{object-fit:contain;object-position:center;background:var(--ink)}
-.ring figcaption{font-weight:800;margin-top:16px;text-align:center}
-.ring-nav{display:flex;justify-content:center;gap:14px;margin-top:6px}
-.ring-nav button{width:54px;height:54px;border-radius:50%;border:2px solid var(--ink);background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer;display:grid;place-items:center;transition:transform .18s var(--spring),box-shadow .18s}
-.ring-nav button:hover{transform:translateY(-2px);box-shadow:0 4px 0 var(--ink)}
-.ring-nav button:active{transform:translateY(3px);box-shadow:0 4px 0 var(--ink)}
-.ring-nav svg{width:24px;height:24px}
+.gal-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);max-width:calc(var(--max) + 2*var(--pad));margin:clamp(30px,4vw,56px) auto 0;padding:0 var(--pad);perspective:1600px}
+.gal-g figure{margin:0}
+.gal-g video{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left;border:2px solid var(--ink);border-radius:18px;background:#fff;box-shadow:var(--sx,0) var(--sy,6px) 0 var(--ink)}
+.gal-g .tall video{object-fit:contain;object-position:center;background:var(--ink)}
+.gal-g figcaption{font-weight:800;margin-top:16px;line-height:1.25}
+@media (max-width:1000px){.gal-g{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:12px;scroll-padding:0 var(--pad)}
+ .gal-g::-webkit-scrollbar{display:none}.gal-g figure{flex:0 0 min(82%,350px);scroll-snap-align:start}}
 
 /* ---------- Siguientes pasos del contacto ---------- */
 .next{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:14px;counter-reset:n}
@@ -276,7 +270,7 @@ video{background:#E9EDE7}
  .x3-txt{width:100%;margin:0}
  /* cada paso mide más que la pantalla: entre un texto y el siguiente se ve la maqueta entera */
  .x3-act{align-items:flex-end;padding:92px 14px 20px}
- .x3.con3 .x3-act:not(.x3-hero){min-height:132vh;min-height:132svh;scroll-margin-top:-30svh}
+ .x3.con3 .x3-act:not(.x3-hero){min-height:112vh;min-height:112svh;scroll-margin-top:-10svh}
  /* el primer paso es el que más texto tiene: sin el rótulo ni la nota (que está en las preguntas) queda sitio para el contenedor */
  .x3.con3 .x3-act[data-k="1"] h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.x3.con3 .x3-act .note{display:none}
  /* en el móvil no caben a la vez la pieza y su ficha: la pantalla del móvil 3D y el albarán ya dicen lo mismo */
@@ -435,9 +429,6 @@ html{touch-action:manipulation}
  .x3-act:not(.x3-hero) .x3-txt{background:var(--panel);border-radius:24px;padding:26px 30px 18px;margin-left:max(-30px,calc((100% - var(--max)) / 2 - 30px))}
 }
 /* Galería en anillo: las capturas del fondo se atenúan, pero el pie solo se ve en la de delante y siempre con contraste pleno */
-.ring figure>:not(figcaption){opacity:var(--o,1)}
-.ring figcaption{opacity:0;transition:opacity .3s}
-.ring figure.front figcaption{opacity:1}
 
 .ley{background:var(--marron);color:#fff;padding:clamp(64px,9vw,130px) var(--pad);border-top:2px solid var(--ink)}
 .ley-hd{max-width:var(--max);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:end}
@@ -881,3 +872,10 @@ html{touch-action:manipulation}
  .x3.no3d .x3-act:last-child{padding-bottom:90px}
 }
 @media (max-width:899px){.x3.no3d .x3-act:not(.x3-hero){min-height:0;padding-block:10px}.x3.no3d .x3-act:last-child{padding-bottom:40px}}
+
+/* v58.4 · Más corta: la calculadora, en el móvil, con las casillas de dos en dos */
+@media (max-width:720px){.calc-in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}.calc-in>:is(h3,p){grid-column:1/-1;margin:0}
+ .calc-f{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:7px;margin:0}.calc-n{grid-template-columns:44px minmax(0,1fr) 44px}.calc-f>input{height:50px}}
+.cmp+.cmp{margin-top:18px}
+.cmp+.plans-note{margin-top:26px}
+.cal .calc{margin:0;border-radius:18px;box-shadow:none}

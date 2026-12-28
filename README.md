@@ -31,6 +31,14 @@ Ajustes → **Organización, contenedores y QR**:
 5. Contenedores con QR: quedan creados al terminar el alta, uno por residuo. Las etiquetas (4 por A4) se imprimen o se guardan en PDF.
 6. Un QR o enlace copia la misma configuración en otros móviles.
 
+## v58.4 · Una entrada en 3D y una web más corta
+
+- **La entrada de la app** es la calle en 3D: un hotel, un bar, una tienda, una oficina y un taller, uno detrás de otro, cada uno con sus contenedores. El cielo es el de la hora que es. Está en `js/85-entrada.js` y `css/entrada.css`, con la escena de `js/acera3d.js` (opción nueva `izq`: sitio libre para un texto). Sin tarjeta gráfica quedan los contenedores dibujados, y con el alta abierta se para.
+- **«Entrar» y «Pedir el piloto»** explican debajo, en una línea, para quién son. Sobra el apartado «Cómo se entra».
+- **La web** no repite vídeos: el recorrido enseña cinco y «Así se ve por dentro», otros cuatro. Se han borrado `alta`, `escritorio` y `mapa`. En el móvil y la tableta, el recorrido tiene menos desplazamiento.
+- **Planes:** cada tarjeta lleva solo lo que decide. El detalle va en la tabla, justo debajo, y la calculadora se abre al tocarla (o con un enlace a `#calcula`).
+- El enlace «Qué es EcoPunto» sale en los cuatro idiomas.
+
 ## v58.3 · El mapa gira en Inicio y el modo pantalla, fiable en móviles y tabletas
 
 - Corregido: en la v58.2 el edificio del modo pantalla desaparecía al refrescarse los datos. La maqueta vigilaba si estaba a la vista mirando la caja en la que nació, que se sustituye en cada refresco. Ahora se muda con `V.mira()` (js/25a-maqueta3d.js), que cambia también lo que vigila.

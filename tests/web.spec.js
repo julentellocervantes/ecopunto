@@ -39,7 +39,7 @@ test("la portada enseña capturas reales, sin demo ni juego", async ({ page }) =
   await expect(page.locator("#recorrido .x3-poster")).toHaveAttribute("src", /^img\//);
   await expect(page.locator(".x3-hero h1")).toBeVisible();
   expect(await page.locator("#recorrido .x3-media").count()).toBeGreaterThan(0);
-  expect(await page.locator(".ring video").count()).toBeGreaterThan(0);
+  expect(await page.locator(".gal-g video").count()).toBeGreaterThan(0);
   await expect(page.locator("#sorter")).toHaveCount(0);
   expect(await page.$$eval("a[href]", as => as.filter(a => a.getAttribute("href").includes("demo=")).length)).toBe(0);
   const rotas = await page.$$eval("img", is => is.filter(i => !i.loading || i.complete).filter(i => i.complete && i.naturalWidth === 0).map(i => i.src));
@@ -63,7 +63,7 @@ test("la maqueta 3D de la web se puede girar, cambiar de planta y tocar", async 
 
 test("la galería y el recorrido de la portada son todo vídeos de la app, con su póster", async ({ page, request }) => {
   await page.goto("/web/");
-  expect(await page.locator(".ring img, #recorrido .x3-act img").count()).toBe(0);
+  expect(await page.locator(".gal-g img, #recorrido .x3-act img").count()).toBe(0);
   const vids = await page.$$eval("video", vs => vs.map(v => [v.getAttribute("src"), v.getAttribute("poster")]));
   expect(vids.length).toBeGreaterThanOrEqual(8);
   for (const [src, poster] of vids) {
