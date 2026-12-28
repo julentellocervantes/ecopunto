@@ -93,15 +93,17 @@ function m3Sig(){return JSON.stringify(MAP.pl.map(p=>[p.id,p.W,p.H,p.rs.map(r=>[
 /* ---------- Una vista 3D (mapa, modo pantalla o captura) ---------- */
 function m3View(L,host,o){o=o||{};const C=m3Col(o.dark);if(o.rot)C.rot=o.rot;const V={L,host,o,C,tw:[],sel:null,fi:0,all:!!o.all,dead:false,t0:performance.now(),last:performance.now(),idle:performance.now()};
  const r=new L.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:!!o.snap,powerPreference:o.snap?"low-power":"default"});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.shadowMap.enabled=true;r.outputColorSpace=L.SRGBColorSpace;r.toneMapping=L.NeutralToneMapping;
+ /* v58.4 · las sombras se rehacen solo cuando algo se mueve de sitio (V.somb): con el edificio girando y nada más, en un móvil era lo que más costaba */
+ if(!o.snap)r.shadowMap.autoUpdate=false;V.somb=0;const mueve=(ms=1500)=>{V.somb=Math.max(V.somb,performance.now()+ms)};
  V.r=r;r.domElement.className="m3c";if(host)host.appendChild(r.domElement);
  const sc=new L.Scene();V.sc=sc;const cam=new L.PerspectiveCamera(34,1,.5,600);V.cam=cam;
  sc.add(new L.HemisphereLight(C.dark?"#9fb3a7":"#ffffff",C.dark?"#0b0d0c":"#c9cfc8",C.dark?1.4:1.9));
- const sun=new L.DirectionalLight("#ffffff",C.dark?1.5:2.1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;sc.add(sun);sc.add(sun.target);V.sun=sun;
+ const sun=new L.DirectionalLight("#ffffff",C.dark?1.5:2.1);sun.castShadow=true;{const z=o.snap||innerWidth>900?2048:1024;sun.shadow.mapSize.set(z,z)};sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;sc.add(sun);sc.add(sun.target);V.sun=sun;
  V.build=()=>{if(V.m){sc.remove(V.m.root);V.m.root.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material&&x.material.map)x.material.map.dispose()});V.m.floors.forEach(f=>f.userData.mats.forEach(m=>m.dispose()))}
   V.m=m3Model(L,V.C);sc.add(V.m.root);V.sig=m3Sig();
   const S=Math.max(V.m.W,V.m.H),sh=sun.shadow.camera;sh.left=-S*.8;sh.right=S*.8;sh.top=S*.8;sh.bottom=-S*.8;sh.near=1;sh.far=S*4+40;sh.updateProjectionMatrix();
   const gr=new L.Mesh(new L.PlaneGeometry(S*6,S*6),new L.ShadowMaterial({opacity:V.C.dark?.35:.13}));gr.rotation.x=-Math.PI/2;gr.position.y=-.68;gr.receiveShadow=true;V.m.root.add(gr);
-  V.floor(V.fi,true);V.pick(V.sel)};
+  V.floor(V.fi,true);V.pick(V.sel);mueve()};
  V.size=()=>{const el=(V.host&&V.host.isConnected?V.host:host)||r.domElement.parentElement;if(!el)return;const w=Math.max(10,el.clientWidth),h=Math.max(10,el.clientHeight);r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
  /* cámara: punto de mira, distancia y ángulos */
  V.goal={tx:0,ty:0,tz:0,d:40,az:.62,po:.92};V.cur=Object.assign({},V.goal);
@@ -115,10 +117,10 @@ function m3View(L,host,o){o=o||{};const C=m3Col(o.dark);if(o.rot)C.rot=o.rot;con
   for(let n=0;n<4;n++){let lo=5,hi=400,q;for(let i=0;i<20;i++){const d=(lo+hi)/2;q=mide(d);if(q[0]<=.96&&(q[2]-q[1])/2<=.96)hi=d;else lo=d}G.d=hi;q=mide(hi);G.ty+=(q[1]+q[2])/2*hi*t/Math.sin(G.po)}
   const d0=G.d,y0=G.ty;V.cen=po=>{let ty=y0;for(let n=0;n<4;n++){const q=mide(d0,po,ty);ty+=(q[1]+q[2])/2*d0*t/Math.max(.3,Math.sin(po))}return ty}};
  V.incl=po=>{const p0=V.goal.po;V.goal.po=po;if(V.cen&&po!==p0)V.goal.ty+=V.cen(po)-V.cen(p0)};
- V.floor=(fi,instant)=>{V.fi=fi;const m=V.m;if(!m)return;let k=m.floors.findIndex(f=>f.userData.fi===fi);if(k<0)k=0;
+ V.floor=(fi,instant)=>{V.fi=fi;mueve(3000);const m=V.m;if(!m)return;let k=m.floors.findIndex(f=>f.userData.fi===fi);if(k<0)k=0;
   m.floors.forEach((f,j)=>{const u=f.userData;u.tf=V.all||j<=k?1:0;u.tl=V.all?j*M3FH*.5:j>k?M3FH*1.4:0;u.ts=V.all||j===k?1:.0;if(instant){u.fade=u.tf;u.lift=u.tl;m3Apply(f)}});
   m.labels.forEach(s=>s.visible=V.all||s.userData.fi===fi);V.frame(instant)};
- V.pick=id=>{V.sel=id;if(!V.m)return;V.m.bins.forEach(b=>{const on=b.userData.b.id===id;b.userData.on=on;b.userData.ring.material.color.set(on?(V.C.dark?"#ffffff":"#1F5FAF"):V.C.st[b.userData.s])})};
+ V.pick=id=>{V.sel=id;mueve();if(!V.m)return;V.m.bins.forEach(b=>{const on=b.userData.b.id===id;b.userData.on=on;b.userData.ring.material.color.set(on?(V.C.dark?"#ffffff":"#1F5FAF"):V.C.st[b.userData.s])})};
  /* v58 · con todas las plantas a la vez, el nombre de una sala no se lee a través de la planta que tiene encima */
  V.tapa=a=>{const q=cam.position;V.m.labels.forEach(s=>{const f=s.parent,p=s.position,y0=f.position.y+p.y,u=s.userData;let v=1;
   if(V.all)for(const g of V.m.floors){const R=g.userData.pie;if(g.userData.k<=f.userData.k)continue;
@@ -128,14 +130,15 @@ function m3View(L,host,o){o=o||{};const C=m3Col(o.dark);if(o.rot)C.rot=o.rot;con
   const m=V.m;if(!m)return;const now=performance.now();V.cur.po=.04;V.cur.d=V.goal.d*1.15;V.cur.az=V.goal.az-.5;
   m.floors.forEach((f,k)=>{f.userData.walls.forEach((w,i)=>{w.scale.y=.001;V.tw.push({t0:now+260+k*380+Math.min(500,i*18),d:620,f:e=>w.scale.y=Math.max(.001,m3Back(e))})});
    f.children.filter(x=>x.userData&&x.userData.pick).forEach((b,i)=>{const y0=b.position.y;b.position.y=y0+7;b.visible=false;V.tw.push({t0:now+900+k*380+i*60,d:700,f:e=>{b.visible=true;b.position.y=y0+7*(1-m3Bounce(e))}})})})};
- V.loop=()=>{if(V.dead)return;V.raf=requestAnimationFrame(V.loop);if(document.hidden||V.pausa||V.lejos)return;const now=performance.now(),dt=Math.min(.05,(now-V.last)/1000);V.last=now;
+ V.loop=()=>{if(V.dead)return;V.raf=requestAnimationFrame(V.loop);if(document.hidden||V.pausa||V.lejos||V.cae)return;const now=performance.now();if(o.fps&&now-V.last<1000/o.fps-3)return;const dt=Math.min(o.fps?.1:.05,(now-V.last)/1000);V.last=now;
   V.tw=V.tw.filter(t=>{const e=Math.max(0,Math.min(1,(now-t.t0)/t.d));if(now>=t.t0)t.f(m3Ease(e)>1?1:e);return e<1});
   if(V.m){V.m.floors.forEach(f=>{const u=f.userData,a=1-Math.pow(.0015,dt);u.fade+=(u.tf-u.fade)*a;u.lift+=(u.tl-u.lift)*a;m3Apply(f)});
    const tt=now/1000;V.m.bins.forEach(b=>{const u=b.userData;if(u.pin){const o=calm?0:Math.sin(tt*3.2);u.ring.scale.setScalar(1+.12*o);u.pin.position.y=3.6+.3*Math.abs(o)}const s=u.on?1.22:1;b.scale.x+=(s-b.scale.x)*.2;b.scale.z=b.scale.x;b.scale.y+=(s-b.scale.y)*.2})}
-  if(V.o.auto&&!calm&&now-V.idle>(V.o.interactive?6000:0))V.goal.az+=dt*.11;
+  if(V.o.auto&&!calm&&now-V.idle>(V.o.interactive?6000:0))V.goal.az+=dt*(o.vel||.11);
   const c=V.cur,g=V.goal,a=1-Math.pow(V.drag?.000001:.004,dt);["tx","ty","tz","d","az","po"].forEach(k=>c[k]+=(g[k]-c[k])*a);
   const sp=Math.sin(c.po),x=c.tx+c.d*sp*Math.sin(c.az),y=c.ty+c.d*Math.cos(c.po),z=c.tz+c.d*sp*Math.cos(c.az);cam.position.set(x,y,z);cam.lookAt(c.tx,c.ty,c.tz);if(V.m)V.tapa(1-Math.pow(.004,dt));
   const S=V.m?Math.max(V.m.W,V.m.H):30;V.sun.position.set(c.tx+S*.55,c.ty+S*1.3,c.tz+S*.35);V.sun.target.position.set(c.tx,c.ty-2,c.tz);
+  if(V.tw.length||Math.abs(g.tx-c.tx)+Math.abs(g.ty-c.ty)+Math.abs(g.tz-c.tz)>.01)mueve(300);if(now<V.somb)r.shadowMap.needsUpdate=true;
   r.render(sc,cam)};
  /* gestos propios: arrastrar gira, rueda y pellizco acercan, dos dedos desplazan */
  if(o.interactive){const el=r.domElement,P=new Map();let st=null;el.style.touchAction="none";
@@ -152,10 +155,17 @@ function m3View(L,host,o){o=o||{};const C=m3Col(o.dark);if(o.rot)C.rot=o.rot;con
    const hs=ray.intersectObjects(V.m.bins.filter(x=>x.visible&&(V.all||x.userData.fi===V.fi)),true).find(h=>h.object.userData.hit||h.object.parent&&h.object.parent.userData.pick);if(!hs)return null;return hs.object.userData.hit||hs.object.parent};
   V.hover=e=>{if(e.pointerType!=="mouse")return;el.style.cursor=V.hit(e)?"pointer":"grab"};
   V.click=e=>{const g=V.hit(e);if(o.onPick)o.onPick(g?g.userData.b:null,g?g.userData.fi:null)}}
- V.dispose=()=>{V.dead=true;cancelAnimationFrame(V.raf);if(V.ro)V.ro.disconnect();if(V.vo)V.vo.disconnect();try{V.m&&V.m.root.traverse(x=>{if(x.geometry)x.geometry.dispose()});r.dispose();r.forceContextLoss&&r.forceContextLoss()}catch(e){}r.domElement.remove()};
+ V.dispose=()=>{V.dead=true;clearTimeout(V.cae);cancelAnimationFrame(V.raf);if(V.ro)V.ro.disconnect();if(V.vo)V.vo.disconnect();try{V.m&&V.m.root.traverse(x=>{if(x.geometry)x.geometry.dispose()});r.dispose();r.forceContextLoss&&r.forceContextLoss()}catch(e){}r.domElement.remove()};
  /* v58.2 · fuera de la pantalla no se dibuja: frenaba el resto de la página */
  if(host&&window.IntersectionObserver&&!o.snap){V.vo=new IntersectionObserver(es=>{V.lejos=!es[es.length-1].isIntersecting});V.vo.observe(host)}
  if(host&&window.ResizeObserver){V.ro=new ResizeObserver(()=>{V.size();V.frame()});V.ro.observe(host)}
+ /* v58.4 · pasa la maqueta a otro sitio de la página. Hay que dejar de vigilar el de antes: al quitarlo cuenta como «fuera de la
+    pantalla», y la maqueta se quedaba parada y en blanco para siempre */
+ V.mira=el=>{if(r.domElement.parentElement!==el)el.appendChild(r.domElement);if(V.host===el)return;V.host=el;V.lejos=false;[V.ro,V.vo].forEach(x=>{if(x){x.disconnect();x.observe(el)}});V.size()};
+ /* Al bloquear el móvil o cambiar de app, el navegador puede quitarle el lienzo. Suele devolverlo y three.js lo rehace; si no llega en
+    unos segundos con la página a la vista, se avisa a quien lo puso (o.pierde) */
+ if(!o.snap){const cv=r.domElement,rinde=()=>{clearTimeout(V.cae);V.cae=setTimeout(()=>{if(V.dead)return;if(document.hidden)return rinde();o.pierde&&o.pierde(V)},3000)};
+  cv.addEventListener("webglcontextlost",e=>{if(V.dead)return;e.preventDefault();rinde()});cv.addEventListener("webglcontextrestored",()=>{clearTimeout(V.cae);V.cae=0;mueve()})}
  V.size();V.build();if(!o.snap)V.loop();return V}
 function m3Bounce(k){const n=7.5625,d=2.75;if(k<1/d)return n*k*k;if(k<2/d)return n*(k-=1.5/d)*k+.75;if(k<2.5/d)return n*(k-=2.25/d)*k+.9375;return n*(k-=2.625/d)*k+.984375}
 function m3Apply(f){const u=f.userData,op=Math.max(0,Math.min(1,u.fade));f.position.y=u.base+u.lift;f.visible=op>.02;u.cus&&u.cus.forEach(c=>c.visible=op>.5);
