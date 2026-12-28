@@ -30,6 +30,7 @@ async function titulosPDF(page, generar) {
 
 test("informe PDF: ningún título queda al pie y el detalle va en un anexo tras las conclusiones", async ({ page }) => {
   const err = vigilar(page);
+  await page.clock.setFixedTime(new Date(2026, 11, 10, 10)); // con los últimos días del mes, la demo solo toca tres meses
   await abrirEmpresa(page, { demo: true });
   const log = await titulosPDF(page, "informe");
   const tit = log.filter(x => /^(\d\. |Referencias$|Anexo\. )/.test(x.t));
