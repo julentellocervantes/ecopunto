@@ -37,16 +37,17 @@ Deno.serve(async (req: Request) => {
     // Antes de reservar trabajo, que Gmail deje entrar
     await smtp.verify();
     while (Date.now() - t0 < LIMITE) {
+      const saludados = new Set<string>(); // si hoy le tocan dos correos, la presentación va solo en uno
       const trabajo = await rpc("ep_correo_trabajo"); if (!trabajo) break;
       try {
         for (const m of reparto(trabajo)) {
           const quien = { p_org: trabajo.org, p_user: m.g.id }, nuevas: string[] = await rpc("ep_correo_reserva", { ...quien, p_claves: m.claves });
           if (!nuevas.length) continue;
           try {
-            const c = m.escribe(nuevas);
+            const c = m.escribe(nuevas, m.g.nuevo && !saludados.has(m.g.id));
             await smtp.sendMail({ from: { name: "EcoPunto", address: USER }, to: m.g.email, subject: c.asunto, html: c.html, text: c.text,
               headers: { "List-Unsubscribe": `<${SB_URL}/functions/v1/correo-avisos?baja=${m.g.token}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click", "Auto-Submitted": "auto-generated" } });
-            enviados++;
+            enviados++; saludados.add(m.g.id);
           } catch (e) { fallidos++; console.error("Envío", (e as Error).message); await rpc("ep_correo_suelta", { ...quien, p_claves: nuevas }); }
         }
       } catch (e) { fallidos++; console.error("Organización", trabajo.org, (e as Error).message); }

@@ -3,11 +3,11 @@
    La campana solo se ve con la app abierta. Con esto, los avisos y un resumen de la semana y del mes llegan solos al correo de quien
    lleva EcoPunto. Los escribe y los manda el servidor (supabase/v59_correos.sql y supabase/functions/correo-avisos): aquí cada persona
    elige los suyos. A los responsables les llegan de serie; a quien tiene papel de dirección, si los activa.
-   El enlace del correo «Elegir qué correos recibo» abre esta ventana (?correos=1).
+   El botón de un aviso abre ese contenedor para anotarlo (?aviso=…). El enlace del correo «Elegir qué correos recibo» abre esta ventana (?correos=1).
    ===================================================================== */
 SIC.mail='<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.6 7l8.4 6.4L20.4 7"/>';
 const CO_OP=[["avisos","Avisos","Un contenedor lleno, un residuo peligroso o un contrato a punto de cumplir plazo. Cada uno, una sola vez."],
- ["semana","Resumen de la semana","Los lunes por la mañana: lo separado, el objetivo y lo que falta en la carpeta."],
+ ["semana","Resumen de la semana","Los lunes por la mañana: lo urgente, lo separado y las próximas fechas."],
  ["mes","Resumen del mes","El día 1, con el mes anterior."]];
 const coPuede=()=>!cloud()||!esEquipo();
 async function coOpen(){
@@ -38,3 +38,17 @@ async function coOpen(){
 if(new URLSearchParams(location.search).has("correos"))setTimeout(()=>{try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}enter();
  /* con la organización ya conectada: antes no se sabe quién es */
  alEntrar(()=>{let n=0;const t=setInterval(()=>{if(S.get("ep_org","")&&!cloud()&&++n<40)return;clearInterval(t);coOpen()},150)})},600);
+
+/* El botón de un aviso: al contenedor del que habla, listo para anotar que está vaciado. El número es el de avList(). */
+async function coAviso(id){const ya=()=>toast("✓ Ese contenedor ya está al día"),[k,a,b]=id.split(":");
+ if(k==="t"&&T[a]){tab(1);const x=$(`#rt [data-sg="${a}"]`);if(x)x.click();return}
+ try{await Promise.all([incSync(true),mapSync()])}catch(e){}mapLoad();
+ const ql=o=>openQL({t:o.t,z:o.z||ZONAS[0]||"",l:o.l||30,n:o.n,k:o.k||0}),todos=MAP.pl.flatMap(p=>p.it.map(o=>({p:p.id,o})));
+ if(k==="b"){const x=todos.find(x=>x.p===a&&x.o.id===b);if(!x)return avOpen();const s=binSt(x.o);return s.last&&s.s!=="due"?ya():ql(x.o)}
+ if(k==="i"){incLoad();const x=INC.find(x=>x.cid===a);if(!x)return avOpen();if(!incOpen().includes(x))return ya();
+  if(x.kind==="lleno"&&T[x.tipo]){const m=todos.find(({o})=>o.t===x.tipo&&x.bin&&o.n===x.bin);return ql(m?m.o:{t:x.tipo,z:x.zona,n:x.bin})}}
+ avOpen()}
+/* Se guarda por si antes hay que entrar con la cuenta, que recarga la página */
+{const K="ep_aviso",v=new URLSearchParams(location.search).get("aviso");try{if(v){sessionStorage.setItem(K,v.slice(0,200));history.replaceState(null,"",location.pathname+location.hash)}
+ if(sessionStorage.getItem(K))setTimeout(()=>{if(v)enter();
+  alEntrar(()=>{let n=0;const t=setInterval(()=>{if(S.get("ep_org","")&&!cloud()&&++n<40)return;clearInterval(t);if(!cloud())return;const id=sessionStorage.getItem(K);sessionStorage.removeItem(K);if(id)coAviso(id)},150)})},600)}catch(e){}}

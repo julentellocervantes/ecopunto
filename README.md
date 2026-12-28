@@ -34,7 +34,8 @@ Ajustes → **Organización, contenedores y QR**:
 ## v59 · Avisos y resúmenes por correo
 
 - **Los avisos llegan solos.** Un contenedor lleno se avisa en un cuarto de hora; los plazos de la carpeta y lo que toca vaciar, por la mañana. Cada cosa, una sola vez.
-- **Resumen de la semana y del mes**: lo separado, el objetivo, lo que falta en la carpeta y las próximas fechas.
+- **Resumen de la semana y del mes**, corto: primero lo urgente; después, lo separado, el objetivo y las próximas fechas.
+- **Del correo al contenedor**: el botón del aviso lo abre listo para anotarlo. El primer correo de cada persona se presenta.
 - **Cada persona elige los suyos** en Ajustes → Correos de EcoPunto, y puede pedir uno de muestra. Cada correo lleva su enlace de baja (`correos.html`).
 - Arreglado: un contenedor avisado como lleno sin ninguna recogida anotada cortaba la lista de la campana.
 - Los manda `supabase/functions/correo-avisos` con `supabase/v59_correos.sql`. Puesta en marcha en `docs/correos-automaticos.md`; pantalla en `js/87-correos.js`; pruebas en `tests/v59-correos.spec.js` y `supabase/pruebas/v59_correos.sql`.

@@ -25,12 +25,11 @@ const suma = L => L.reduce((a, r) => a + r.kg, 0);
 export function prepara(o, ahora = Date.now()) {
   const xs = o.xs || {}, cf = xs.cf || {}, neg = xs.neg || {}, T = {};
   for (const [k, t] of Object.entries(DATOS.tipos)) T[k] = { ...t };
-  for (const m of xs.mis || []) if (m && /^\d{6}$/.test(m.c || "") && m.n && !T["ler" + m.c]) T["ler" + m.c] = { n: String(m.n).slice(0, 60), c: "#5B6B8C", d: 0, co: 0, p: m.p ? 1 : 0, x: 1 };
-  for (const [k, v] of Object.entries(cf.fac || {})) if (T[k]) T[k].co = +v || 0;
-  const recs = (o.recs || []).map(([ts, clase, zona, tipo, kg, reuse]) => ({ ts: local(ts * 1000), clase, zona, tipo, kg: +kg, reuse: !!reuse })).filter(r => T[r.tipo]).sort((a, b) => b.ts - a.ts);
+  for (const m of xs.mis || []) if (m && /^\d{6}$/.test(m.c || "") && m.n && !T["ler" + m.c]) T["ler" + m.c] = { n: String(m.n).slice(0, 60), d: 0, p: m.p ? 1 : 0, x: 1 };
+  const recs = (o.recs || []).map(([ts, , zona, tipo, kg]) => ({ ts: local(ts * 1000), zona, tipo, kg: +kg })).filter(r => T[r.tipo]).sort((a, b) => b.ts - a.ts);
   const off = neg.off || [], ex = xs.ex || [], C = {
-    T, recs, ya: local(ahora), grupos: o.grupos || [], zonas: o.zonas || [], plural: o.plural || "Departamentos", nombre: o.nombre || "EcoPunto",
-    ton: Object.keys(T).filter(k => T[k].x ? ex.includes(k) : !off.includes(k)), sec: neg.s || "", neg: neg.n || "", dias: +cf.dias || 0, reuso: cf.fac && +cf.fac.reuso || DATOS.reuso,
+    T, recs, ya: local(ahora), zonas: o.zonas || [], nombre: o.nombre || "EcoPunto",
+    ton: Object.keys(T).filter(k => T[k].x ? ex.includes(k) : !off.includes(k)), sec: neg.s || "", neg: neg.n || "", dias: +cf.dias || 0,
     ges: (o.ges || []).filter(g => g && g.f), biz: o.biz || {}, mapa: o.mapa || [], equipos: o.equipos || [],
     inc: (o.inc || []).map(i => ({ ...i, ts: local(i.ts * 1000) })).sort((a, b) => a.ts - b.ts),
   };
@@ -110,7 +109,7 @@ function papeles(C) {
   const L = [], A = C.aud, add = (id, t, d) => L.push({ id, k: "carpeta", t, d });
   peligrosos(C).filter(p => p.dd >= 150).slice(0, 4).forEach(p => { const x = p.fin < C.ya;
     add(`pel:${p.k}:${x ? "x" + Math.floor(p.dd / 30) : p.dd >= 168 ? 2 : 1}`, p.n, x ? `Lleva ${p.dd} días guardado. El máximo son 6 meses.` : `Hay que entregarlo al gestor antes del ${fecha(p.fin)}.`); });
-  if (valida(A.f)) { const d = faltan(C, A.f), n = carpeta(C).falta.length; if (d >= 0 && d <= 30 && n) add(`cp:aud:${A.f}:${d <= 7 ? 7 : 30}`, "Auditoría de residuos", d < 2 ? "Es ya: revisad la carpeta." : `Faltan ${d} días y a la carpeta le falta algo: ${n}.`); }
+  if (valida(A.f)) { const d = faltan(C, A.f), n = carpeta(C).falta.length; if (d >= 0 && d <= 30 && n) add(`cp:aud:${A.f}:${d <= 7 ? 7 : 30}`, "Auditoría de residuos", d < 2 ? "Es ya: revisad la carpeta." : `Faltan ${d} días y en la carpeta ${n === 1 ? "queda 1 punto" : `quedan ${n} puntos`} por completar.`); }
   if (privado(C)) gestores(C).forEach(g => { if (!valida(g.v)) return; const d = faltan(C, g.v);
     if (d <= 30 && d >= -60) add(`cp:con:${g.k}:${g.v}${d < 0 ? ":x" : d <= 7 ? ":7" : ""}`, `Contrato con ${g.n}`, d < 0 ? `Terminó el ${fecha(deIso(g.v))}.` : `Termina el ${fecha(deIso(g.v))}.`); });
   // Estas dos solo estaban en «Fechas clave»: con la app cerrada no las veía nadie
@@ -161,16 +160,15 @@ const cuenta = L => { const kg = suma(L), resto = suma(L.filter(r => r.tipo === 
 /** q: «semana» (de lunes a domingo pasados), «mes» (el anterior) o «prueba» (los últimos siete días). */
 export function resumen(C, q) {
   const b = q === "semana" ? lunes(C.ya) : q === "mes" ? mes1(C.ya) : C.ya, a = q === "mes" ? mes1(C.ya, -1) : b - 7 * DIA, a0 = q === "mes" ? mes1(C.ya, -2) : a - 7 * DIA;
-  const L = C.recs.filter(r => r.ts >= a && r.ts < b), P = C.recs.filter(r => r.ts >= a0 && r.ts < a), s = cuenta(L), p = cuenta(P), ty = {}; L.forEach(r => ty[r.tipo] = (ty[r.tipo] || 0) + r.kg);
+  const L = C.recs.filter(r => r.ts >= a && r.ts < b), P = C.recs.filter(r => r.ts >= a0 && r.ts < a), s = cuenta(L), p = cuenta(P);
   const corto = t => new Date(t).toLocaleDateString("es-ES", { timeZone: "UTC", day: "numeric", month: "long" }), M = cuenta(C.recs.filter(r => r.ts >= mes1(C.ya)));
   const entre = (x, y) => `del ${new Date(x).getUTCMonth() === new Date(y).getUTCMonth() ? new Date(x).getUTCDate() : corto(x)} al ${corto(y)}`;
   // si se empezó a anotar a mitad del periodo anterior, compararlo engaña
   const entero = C.recs.length && C.recs[C.recs.length - 1].ts <= a0 + DIA;
   return { q, ...s, periodo: q === "mes" ? new Date(a).toLocaleDateString("es-ES", { timeZone: "UTC", month: "long", year: "numeric" }) : entre(a, b - (q === "semana" ? DIA : 0)),
     antes: p.kg && entero && s.kg ? { kg: Math.round((s.kg - p.kg) / p.kg * 100), sep: s.sep - p.sep } : null,
-    co2: L.reduce((x, r) => x + r.kg * (r.tipo === "electronica" && r.reuse ? C.reuso : C.T[r.tipo].co), 0),
-    tipos: Object.entries(ty).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([k, kg]) => ({ n: C.T[k].n, c: C.T[k].c, kg })),
     meta: C.biz.sepm > 0 && C.biz.sepm <= 100 ? +C.biz.sepm : 80, mes: q === "mes" ? s.sep : M.sep,
-    callan: C.grupos.length > 1 && L.length ? C.grupos.filter(g => !L.some(r => r.clase === g)) : [],
-    carpeta: carpeta(C), fechas: fechas(C).filter(x => x.d - C.ya < 45 * DIA).slice(0, 3), avisos: avisos(C) };
+    fechas: fechas(C).filter(x => x.d - C.ya < 45 * DIA).slice(0, 3),
+    // los plazos que vienen ya salen en las fechas; aquí, solo los que se han pasado
+    urgente: avisos(C).filter(x => x.k === "inc" || x.k === "full" || x.k === "carpeta" && /:x\d*$/.test(x.id)) };
 }

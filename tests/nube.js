@@ -74,6 +74,8 @@ async function nubeFalsa(context, { cuentas = [], orgs = [], xs = {}, recs = {},
     if (fn === "ep_items_put") { const K = N.items[d.p_code] = N.items[d.p_code] || {}, M = K[d.p_kind] = K[d.p_kind] || {}; d.p_items.forEach(it => { if (it.deleted) delete M[it.id]; else M[it.id] = it.data; }); return [200, d.p_items.length]; }
     if (/^ep_correo_(get|set|prueba)$/.test(fn)) { const o = N.orgs.find(x => x.code === d.p_code); if (!c || !(o.duenos.includes(c.user.email) || (o.direccion || []).includes(c.user.email))) return [403, { code: "42501", message: "Los correos son para quien es responsable o tiene papel de dirección" }];
       N.pref = N.pref || { avisos: true, semana: true, mes: true }; if (fn === "ep_correo_set") N.pref = { avisos: d.p_avisos, semana: d.p_semana, mes: d.p_mes }; return [200, fn === "ep_correo_prueba" ? null : { email: c.user.email, ...N.pref }]; }
+    if (fn === "ep_inc_list") return [200, N.inc || []];
+    if (fn === "ep_map_get") return [200, N.mapa ? { data: N.mapa, ver: 1 } : null];
     if (fn === "ep_correo_baja") return [200, d.p_token === N.baja];
     if (fn === "ep_role") return [200, { role: c && N.orgs.some(o => o.code === d.p_code && o.duenos.includes(c.user.email)) ? "responsable" : "equipo" }];
     if (fn === "ep_import") return [200, { nuevos: d.p_items.length, repetidos: 0, descartados: 0 }];

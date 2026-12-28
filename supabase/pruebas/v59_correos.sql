@@ -29,6 +29,7 @@ begin
   perform public.ep_correo_tick();
   j := public.ep_correo_trabajo();
   perform t.ok('A las 9, el repaso del día', j->>'tipo' = 'dia' and (j->>'org')::uuid = o and jsonb_array_length(j->'gente') = 1 and j->'gente'->0->>'email' = 'jefe@hotel59.es' and jsonb_array_length(j->'recs') = 1);
+  perform t.ok('Aún no le ha llegado ninguno', (j->'gente'->0->>'nuevo')::boolean);
   perform t.ok('Una vez al día', public.ep_correo_trabajo() is null);
 
   perform t.ok('Reserva lo nuevo', public.ep_correo_reserva(o, jefe, array['a','b']) = array['a','b']);
@@ -40,6 +41,7 @@ begin
   perform t.hora(23); perform t.ok('De noche se espera', public.ep_correo_trabajo() is null);
   perform t.hora(12); j := public.ep_correo_trabajo();
   perform t.ok('De día sale en el momento', j->>'tipo' = 'incidencia' and j->'inc'->0->>'id' = 'inc-1');
+  perform t.ok('Ya no es su primer correo', not (j->'gente'->0->>'nuevo')::boolean);
   perform t.ok('Sin la nota, que la escribe cualquiera', position('malo.example' in j::text) = 0);
   perform t.ok('Uno por hora', public.ep_correo_trabajo() is null);
   update public.correo_repaso set inc_at = now() - interval '2 hours' where org_id = o;

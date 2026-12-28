@@ -132,14 +132,15 @@ begin
     on conflict (org_id) do update set dia = coalesce(excluded.dia, r.dia), inc_at = coalesce(excluded.inc_at, r.inc_at);
     delete from public.correo_envios where org_id = v_org and at < now() - interval '400 days';
   end if;
-  return jsonb_build_object('tipo', v_tipo, 'org', o.id, 'nombre', o.name, 'grupos', o.groups, 'zonas', o.zones, 'plural', o.group_plural,
-    'gente', (select coalesce(jsonb_agg(jsonb_build_object('id', p.user_id, 'email', u.email, 'token', p.token, 'avisos', p.avisos, 'semana', p.semana, 'mes', p.mes)), '[]'::jsonb)
+  return jsonb_build_object('tipo', v_tipo, 'org', o.id, 'nombre', o.name, 'zonas', o.zones,
+    'gente', (select coalesce(jsonb_agg(jsonb_build_object('id', p.user_id, 'email', u.email, 'token', p.token, 'avisos', p.avisos, 'semana', p.semana, 'mes', p.mes,
+        'nuevo', not exists (select 1 from public.correo_envios e where e.user_id = p.user_id))), '[]'::jsonb)
       from public.correo_prefs p join auth.users u on u.id = p.user_id
       where p.org_id = v_org and u.email_confirmed_at is not null and public.ep_correo_rol(v_org, p.user_id) is not null and case when v_pide is null then p.avisos or p.semana or p.mes else p.user_id = any(v_pide) end),
     'xs', coalesce((select s.data - 'cf' || jsonb_build_object('cf', coalesce(s.data->'cf', '{}'::jsonb) - 'logo' - 'logoR') from public.org_settings s where s.org_id = v_org), '{}'::jsonb),
     -- del mapa, solo los contenedores: el dibujo de fondo pesa megas
     'mapa', coalesce((select jsonb_agg(jsonb_build_object('id', p->'id', 'n', p->'n', 'it', p->'it')) from public.maps m, jsonb_array_elements(m.data->'pl') p where m.org_id = v_org), '[]'::jsonb),
-    'recs', coalesce((select jsonb_agg(jsonb_build_array(extract(epoch from c.ts), c.grp, c.zona, c.tipo, c.kg, c.reuse)) from (select * from public.records where org_id = v_org and ts > now() - interval '430 days' order by ts desc limit 40000) c), '[]'::jsonb),
+    'recs', coalesce((select jsonb_agg(jsonb_build_array(extract(epoch from c.ts), c.grp, c.zona, c.tipo, c.kg)) from (select * from public.records where org_id = v_org and ts > now() - interval '430 days' order by ts desc limit 40000) c), '[]'::jsonb),
     'ges', coalesce((select jsonb_agg(i.data) from public.org_items i where i.org_id = v_org and i.kind = 'ges' and not i.deleted), '[]'::jsonb),
     'biz', coalesce((select i.data from public.org_items i where i.org_id = v_org and i.kind = 'biz' and i.client_id = 'biz' and not i.deleted), '{}'::jsonb),
     'equipos', coalesce((select jsonb_agg(jsonb_build_object('tipo', d.data->'tipo', 'bor', d.data->'bor', 'sal', d.data->'sal')) from public.devices d where d.org_id = v_org), '[]'::jsonb),

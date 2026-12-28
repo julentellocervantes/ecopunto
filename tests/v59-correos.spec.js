@@ -73,8 +73,19 @@ test("el correo no deja pasar lo que escribe quien solo tiene el código, ni lo 
   const [m] = reparto(o, ahora); expect(m.claves).toEqual(["i:a", "i:b"]); const c = m.escribe(m.claves);
   expect(c.html + c.text + c.asunto).not.toContain("malo.example"); expect(c.html).toContain("Azul &lt;1&gt;, roto"); expect(c.html).not.toContain("<b>"); expect(c.text).toContain("Papel y cartón, lleno");
   const uno = m.escribe(["i:b"]); expect(uno.asunto).toBe('Azul <1>, roto · Bar <b>"Ñ"</b>'); expect(uno.html).not.toContain("Papel y cartón"); expect(uno.html).toContain("correos.html?t=11111111-1111-4111-8111-111111111111");
+  // el número del aviso también lo pone quien avisa: solo se enlaza si tiene la forma de los nuestros
+  const lleno = id => reparto({ ...o, inc: [{ ...o.inc[0], id }] }, ahora)[0].escribe(["i:" + id]).text; expect(lleno("imx3k9a1bc")).toContain("Anotar que está vaciado: https://julentellocervantes.github.io/ecopunto/?aviso=i%3Aimx3k9a1bc"); expect(lleno("llama al 600")).toContain("?avisos=1");
   // si ya se ha recogido, no hay de qué avisar
   expect(reparto({ ...o, inc: [o.inc[0]].map(i => ({ ...i, zona: "Cocina" })), recs: [[ts + 60, "Cocina", "Cocina", "papel", 3, false]] }, ahora)).toEqual([]);
+});
+
+test("el resumen es corto y empieza por lo urgente, y el primer correo se presenta", async ({}, info) => {
+  unaVez(info); const { reparto } = await rep(), ahora = Date.parse("2026-12-28T09:00+01:00"), h = d => Math.round((ahora - d * D) / 1000), recs = Array.from({ length: 30 }, (_, d) => [h(d + 1), "Cocina", "Cocina", "papel", 5, false]);
+  recs.push([h(200), "Cocina", "Cocina", "pilas", 1, false]);
+  const o = org({ recs, inc: [{ id: "imx3k9a1bc", ts: h(0) - 600, kind: "lleno", tipo: "papel", bin: "", zona: "Cocina" }], biz: { aud: { q: "gestor", f: "2027-01-15" } } }), m = reparto(o, ahora).find(x => x.claves[0].startsWith("sem:")), c = m.escribe(m.claves, true), en = t => { const i = c.text.indexOf(t); expect(i, t).toBeGreaterThan(-1); return i; };
+  expect(en("Por atender")).toBeLessThan(en("kg en 7 recogidas")); expect(en("kg en 7 recogidas")).toBeLessThan(en("Próximas fechas"));
+  en("días guardado. El máximo son 6 meses"); // un plazo pasado ya no sale en las fechas: tiene que estar arriba
+  expect(c.html).toContain("Es tu primer correo de EcoPunto"); expect(c.text).toContain("No es spam"); expect(m.escribe(m.claves, false).html).not.toContain("primer correo");
 });
 
 const JEFA = { email: "jefa@ejemplo.com", password: "clave-larga-1" }, ANA = { email: "ana@ejemplo.com", password: "clave-larga-2" };
@@ -94,6 +105,19 @@ test("quien es responsable elige sus correos desde la campana y pide uno de mues
   expect(await d.evaluate(x => x.scrollWidth - x.clientWidth)).toBeLessThanOrEqual(0);
   // y desde el enlace del correo se llega aquí, con lo elegido
   await page.goto("/index.html?correos=1"); await expect(page.locator("#co-avisos")).toBeChecked(); await expect(page.locator("#co-semana")).not.toBeChecked(); expect(page.url()).not.toContain("correos"); await sinErrores(err);
+});
+
+test("el botón del aviso abre ese contenedor, listo para anotarlo", async ({ page, context }) => {
+  const err = vigilar(page), N = await nube(context), ts = new Date(Date.now() - 6e5).toISOString(), inc = (cid, x) => ({ id: cid, cid, ts, kind: "lleno", tipo: "papel", bin: "Azul", zona: "Pisos", note: "", closed: null, ...x });
+  N.mapa = { pl: [{ id: "p0", n: "Planta baja", it: [{ id: "b1", t: "papel", n: "Azul", z: "Pisos", x: 10, y: 10 }] }] }; N.inc = [inc("iaaaaaaa"), inc("ibbbbbbb", { closed: ts }), inc("iccccccc", { kind: "roto" })];
+  // sin haber entrado: se pide la cuenta y después se llega al contenedor
+  await page.addInitScript(() => { try { sessionStorage.setItem("ep_intro", "1"); localStorage.setItem("ep_tour", "1"); } catch (x) {} });
+  await page.goto("/index.html?aviso=i%3Aiaaaaaaa"); await page.waitForFunction(() => document.readyState === "complete"); await page.goto("/index.html?entrar=1"); await page.fill("#cue", JEFA.email); await page.fill("#cup", JEFA.password); await page.click("#cub");
+  await expect(page.locator("#ql")).toBeVisible({ timeout: 20000 }); await expect(page.locator("#qz")).toHaveText("Azul · Pisos"); expect(page.url()).not.toContain("aviso");
+  await page.goto("/index.html?aviso=b%3Ap0%3Ab1%3A20000"); await expect(page.locator("#qz")).toHaveText("Azul · Pisos"); await expect(page.locator("#ql")).toBeVisible();
+  // resuelto por otra persona, y lo que no es un «lleno»
+  await page.goto("/index.html?aviso=i%3Aibbbbbbb"); await expect(page.locator("body")).toContainText("Ese contenedor ya está al día"); await expect(page.locator("#ql")).toBeHidden();
+  await page.goto("/index.html?aviso=i%3Aiccccccc"); await expect(page.locator(".xdlg")).toContainText("Avisos"); await sinErrores(err);
 });
 
 test("a quien anota no se le ofrecen, y sin cuenta se explica", async ({ page, context }) => {

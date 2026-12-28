@@ -6,12 +6,14 @@ La campana solo se ve con la app abierta. Desde la v59, EcoPunto escribe a quien
 |---|---|---|
 | Contenedor lleno, roto o mal separado | En un cuarto de hora desde que alguien lo avisa con el QR, de 7 a 22 h. Uno por hora como mucho | El contenedor y la zona |
 | Avisos del día | A partir de las 8, si hay algo nuevo | Contenedores por vaciar, residuos peligrosos cerca de los 6 meses, contratos, auditoría, memoria anual y plan contra el desperdicio |
-| Resumen de la semana | Los lunes a partir de las 8 | Kilos, porcentaje separado, objetivo, carpeta y próximas fechas |
+| Resumen de la semana | Los lunes a partir de las 8 | Primero, lo urgente. Después, lo separado, el objetivo y las próximas fechas |
 | Resumen del mes | El día 1 | Lo mismo, del mes anterior |
 
 - Cada aviso se manda **una sola vez** a cada persona.
 - Les llegan de serie a los **responsables**. Quien tiene papel de **dirección** los activa si quiere. Cada uno elige en **Ajustes → Correos de EcoPunto**, y cada correo lleva su enlace para darse de baja.
 - Con el piloto acabado o sin plan no se manda nada. Tras un mes sin anotar, tampoco.
+- El botón del aviso de un contenedor abre **ese contenedor**, listo para anotar que está vaciado.
+- El **primer correo** de cada persona explica qué es, dónde se elige y qué hacer si ha caído en spam.
 - Van solo en castellano.
 
 ## Ponerlo en marcha
