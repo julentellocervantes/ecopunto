@@ -12,6 +12,7 @@ La campana solo se ve con la app abierta. Desde la v59, EcoPunto escribe a quien
 - Cada aviso se manda **una sola vez** a cada persona.
 - Les llegan de serie a los **responsables**. Quien tiene papel de **dirección** los activa si quiere. Cada uno elige en **Ajustes → Correos de EcoPunto**, y cada correo lleva su enlace para darse de baja.
 - Con el piloto acabado o sin plan no se manda nada. Tras un mes sin anotar, tampoco.
+- Si el mismo día tocan avisos y resumen, llega **un solo correo**: el resumen, con los avisos nuevos dentro.
 - El botón del aviso de un contenedor abre **ese contenedor**, listo para anotar que está vaciado.
 - El **primer correo** de cada persona explica qué es, dónde se elige y qué hacer si ha caído en spam.
 - Van solo en castellano.

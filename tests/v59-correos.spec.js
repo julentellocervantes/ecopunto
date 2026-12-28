@@ -83,9 +83,23 @@ test("el resumen es corto y empieza por lo urgente, y el primer correo se presen
   unaVez(info); const { reparto } = await rep(), ahora = Date.parse("2026-12-28T09:00+01:00"), h = d => Math.round((ahora - d * D) / 1000), recs = Array.from({ length: 30 }, (_, d) => [h(d + 1), "Cocina", "Cocina", "papel", 5, false]);
   recs.push([h(200), "Cocina", "Cocina", "pilas", 1, false]);
   const o = org({ recs, inc: [{ id: "imx3k9a1bc", ts: h(0) - 600, kind: "lleno", tipo: "papel", bin: "", zona: "Cocina" }], biz: { aud: { q: "gestor", f: "2027-01-15" } } }), m = reparto(o, ahora).find(x => x.claves[0].startsWith("sem:")), c = m.escribe(m.claves, true), en = t => { const i = c.text.indexOf(t); expect(i, t).toBeGreaterThan(-1); return i; };
-  expect(en("Por atender")).toBeLessThan(en("kg en 7 recogidas")); expect(en("kg en 7 recogidas")).toBeLessThan(en("Próximas fechas"));
+  expect(en("Por atender")).toBeLessThan(en("kg en 7 recogidas")); expect(en("kg en 7 recogidas")).toBeLessThan(en("El objetivo es"));
   en("días guardado. El máximo son 6 meses"); // un plazo pasado ya no sale en las fechas: tiene que estar arriba
   expect(c.html).toContain("Es tu primer correo de EcoPunto"); expect(c.text).toContain("No es spam"); expect(m.escribe(m.claves, false).html).not.toContain("primer correo");
+});
+
+test("si el mismo día tocan avisos y resumen, llega un solo correo", async ({}, info) => {
+  unaVez(info); const { reparto } = await rep(), h = (t, d) => Math.round((Date.parse(t) - d * D) / 1000), G = org().gente[0];
+  const o = (t, g = {}) => org({ recs: Array.from({ length: 70 }, (_, d) => [h(t, d + 1), "Cocina", "Cocina", "papel", 5, false]), gente: [{ ...G, ...g }], inc: [{ id: "imx3k9a1bc", ts: h(t, 0) - 600, kind: "lleno", tipo: "papel", bin: "", zona: "Cocina" }],
+    biz: { aud: { q: "gestor", f: "2027-01-10", gs: { "gestora nu": { n: "Gestora Ñu", a: "1", v: "2027-01-12" } } } } });
+  const L = "2026-12-28T09:00+01:00", avisos = ["i:imx3k9a1bc", "cp:aud:2027-01-10:30", "cp:con:gestora nu:2027-01-12"]; let M = reparto(o(L), Date.parse(L)); expect(M.map(m => m.claves)).toEqual([["sem:2026-12-21", ...avisos]]);
+  const c = M[0].escribe(M[0].claves); for (const x of ["Papel y cartón, lleno", "Auditoría de residuos", "Contrato con Gestora Ñu"]) expect(c.text.split(x).length, x).toBe(2); expect(c.text).not.toContain("Próximas fechas"); expect(c.asunto).toContain("Vuestra semana");
+  // un aviso ya mandado sigue por atender si no se ha resuelto; un papel ya avisado vuelve a las fechas
+  const c2 = M[0].escribe(["sem:2026-12-21"]).text; expect(c2).toContain("Papel y cartón, lleno"); expect(c2.indexOf("Auditoría de residuos")).toBeGreaterThan(c2.indexOf("Próximas fechas"));
+  // con el resumen ya mandado, solo los avisos; y sin querer avisos, solo el resumen
+  expect(M[0].escribe(["i:imx3k9a1bc"]).asunto).toBe("Papel y cartón, lleno · Hotel Ejemplo"); expect(reparto(o(L, { ya: ["sem:2026-12-21"] }), Date.parse(L)).map(m => m.claves)).toEqual([avisos]); expect(reparto(o(L, { avisos: false }), Date.parse(L)).map(m => m.claves)).toEqual([["sem:2026-12-21"]]);
+  // el día 1 con el de la semana ya mandado: los avisos van en el del mes
+  const V = "2027-01-01T09:00+01:00"; M = reparto(o(V, { ya: ["sem:2026-12-21"] }), Date.parse(V)); expect(M.length).toBe(1); expect(M[0].claves.slice(0, 2)).toEqual(["mes:2026-12", "i:imx3k9a1bc"]);
 });
 
 const JEFA = { email: "jefa@ejemplo.com", password: "clave-larga-1" }, ANA = { email: "ana@ejemplo.com", password: "clave-larga-2" };

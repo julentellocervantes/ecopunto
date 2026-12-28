@@ -148,6 +148,9 @@ export function fechas(C) {
   return L.sort((a, b) => a.d - b.d);
 }
 
+/** La fecha de fechas() de la que habla un aviso de papeles(), para no decir lo mismo dos veces en un correo. */
+export const fechaDe = id => { const [a, b] = id.split(":"), con = id.match(/^cp:con:(.*):\d{4}-/); return con ? "contrato-" + con[1].replace(/\W+/g, "-") : a === "pel" ? "pel-" + b : a === "fe" ? b : id.startsWith("cp:aud:") ? "auditoria" : ""; };
+
 /* ---------- Resúmenes ---------- */
 const lunes = t => { const d = cero(t); return d - (new Date(d).getUTCDay() + 6) % 7 * DIA; }, mes1 = (t, n = 0) => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1); };
 /** Qué resúmenes tocan hoy. Con unos días de margen, por si el servidor falla justo ese día: cada uno se manda una vez. */
@@ -168,7 +171,7 @@ export function resumen(C, q) {
   return { q, ...s, periodo: q === "mes" ? new Date(a).toLocaleDateString("es-ES", { timeZone: "UTC", month: "long", year: "numeric" }) : entre(a, b - (q === "semana" ? DIA : 0)),
     antes: p.kg && entero && s.kg ? { kg: Math.round((s.kg - p.kg) / p.kg * 100), sep: s.sep - p.sep } : null,
     meta: C.biz.sepm > 0 && C.biz.sepm <= 100 ? +C.biz.sepm : 80, mes: q === "mes" ? s.sep : M.sep,
-    fechas: fechas(C).filter(x => x.d - C.ya < 45 * DIA).slice(0, 3),
+    fechas: fechas(C).filter(x => x.d - C.ya < 45 * DIA),
     // los plazos que vienen ya salen en las fechas; aquí, solo los que se han pasado
     urgente: avisos(C).filter(x => x.k === "inc" || x.k === "full" || x.k === "carpeta" && /:x\d*$/.test(x.id)) };
 }

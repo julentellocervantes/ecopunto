@@ -9,8 +9,13 @@ export function reparto(trabajo, ahora = Date.now()) {
   if (trabajo.tipo === "prueba") return trabajo.gente.map(g => ({ g, claves: ["prueba:" + Math.floor(ahora / 1000)], escribe: (_, nuevo) => deResumen(C, res("prueba"), g.token, nuevo) }));
   const L = trabajo.tipo === "incidencia" ? incidencias(C) : avisos(C), T = trabajo.tipo === "dia" && !inactiva(C) ? tocan(C) : [];
   for (const g of trabajo.gente) {
-    if (g.avisos && L.length) M.push({ g, claves: L.map(x => x.id), escribe: (n, nuevo) => deAvisos(C, L.filter(x => n.includes(x.id)), g.token, nuevo) });
-    for (const t of T) { if (!g[t.q]) continue; const s = res(t.q); if (t.q === "mes" && !s.n) continue; M.push({ g, claves: [t.id], escribe: (_, nuevo) => deResumen(C, s, g.token, nuevo) }); }
+    // Si toca resumen, los avisos nuevos van dentro: un solo correo
+    let A = g.avisos ? L : [];
+    for (const t of T) {
+      if (!g[t.q] || (g.ya || []).includes(t.id)) continue; const s = res(t.q), a = A; if (t.q === "mes" && !s.n) continue; A = [];
+      M.push({ g, claves: [t.id, ...a.map(x => x.id)], escribe: (n, nuevo) => { const F = a.filter(x => n.includes(x.id)); return n.includes(t.id) ? deResumen(C, s, g.token, nuevo, F) : deAvisos(C, F, g.token, nuevo); } });
+    }
+    if (A.length) { const a = A; M.push({ g, claves: a.map(x => x.id), escribe: (n, nuevo) => deAvisos(C, a.filter(x => n.includes(x.id)), g.token, nuevo) }); }
   }
   return M;
 }

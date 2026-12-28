@@ -134,7 +134,8 @@ begin
   end if;
   return jsonb_build_object('tipo', v_tipo, 'org', o.id, 'nombre', o.name, 'zonas', o.zones,
     'gente', (select coalesce(jsonb_agg(jsonb_build_object('id', p.user_id, 'email', u.email, 'token', p.token, 'avisos', p.avisos, 'semana', p.semana, 'mes', p.mes,
-        'nuevo', not exists (select 1 from public.correo_envios e where e.user_id = p.user_id))), '[]'::jsonb)
+        'nuevo', not exists (select 1 from public.correo_envios e where e.user_id = p.user_id),
+        'ya', (select coalesce(jsonb_agg(e.clave), '[]'::jsonb) from public.correo_envios e where e.org_id = v_org and e.user_id = p.user_id and e.clave ~ '^(sem|mes):' and e.at > now() - interval '15 days'))), '[]'::jsonb)
       from public.correo_prefs p join auth.users u on u.id = p.user_id
       where p.org_id = v_org and u.email_confirmed_at is not null and public.ep_correo_rol(v_org, p.user_id) is not null and case when v_pide is null then p.avisos or p.semana or p.mes else p.user_id = any(v_pide) end),
     'xs', coalesce((select s.data - 'cf' || jsonb_build_object('cf', coalesce(s.data->'cf', '{}'::jsonb) - 'logo' - 'logoR') from public.org_settings s where s.org_id = v_org), '{}'::jsonb),

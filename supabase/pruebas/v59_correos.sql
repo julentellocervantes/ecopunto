@@ -33,6 +33,7 @@ begin
   perform t.ok('Una vez al día', public.ep_correo_trabajo() is null);
 
   perform t.ok('Reserva lo nuevo', public.ep_correo_reserva(o, jefe, array['a','b']) = array['a','b']);
+  perform public.ep_correo_reserva(o, jefe, array['sem:2026-12-21']);
   perform t.ok('Y no lo repite', public.ep_correo_reserva(o, jefe, array['a','b','c']) = array['c'] and public.ep_correo_reserva(o, jefe, array['a']) = '{}');
   perform public.ep_correo_suelta(o, jefe, array['a']);
   perform t.ok('Si falla, vuelve a tocar', public.ep_correo_reserva(o, jefe, array['a']) = array['a']);
@@ -42,6 +43,7 @@ begin
   perform t.hora(12); j := public.ep_correo_trabajo();
   perform t.ok('De día sale en el momento', j->>'tipo' = 'incidencia' and j->'inc'->0->>'id' = 'inc-1');
   perform t.ok('Ya no es su primer correo', not (j->'gente'->0->>'nuevo')::boolean);
+  perform t.ok('Se sabe qué resúmenes ya tiene', j->'gente'->0->'ya' = '["sem:2026-12-21"]'::jsonb);
   perform t.ok('Sin la nota, que la escribe cualquiera', position('malo.example' in j::text) = 0);
   perform t.ok('Uno por hora', public.ep_correo_trabajo() is null);
   update public.correo_repaso set inc_at = now() - interval '2 hours' where org_id = o;

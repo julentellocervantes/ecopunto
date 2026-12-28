@@ -1,6 +1,6 @@
 // EcoPunto · El texto y el aspecto de los avisos y los resúmenes. Mismo diseño que supabase/correos/ (scripts/correos.js): tablas y estilos
 // en línea, que es lo que entienden Gmail, Outlook y Apple Mail. Cada función devuelve { asunto, html, text }.
-import { num, fecha } from "./calculo.mjs";
+import { num, fecha, fechaDe } from "./calculo.mjs";
 
 const WEB = "https://julentellocervantes.github.io/ecopunto/";
 const V = "#2B8150", A = "#F2C21F", R = "#C23A2C", T = "#1F1A14", G = "#5B4D3B", H = "#E2D8C7";
@@ -59,12 +59,13 @@ export function deAvisos(C, L, token, nuevo) {
   };
 }
 
-/** Corto a propósito: lo urgente, cómo ha ido, el objetivo y lo que viene. El detalle está en la app. */
-export function deResumen(C, S, token, nuevo) {
+/** Corto a propósito: lo urgente, cómo ha ido, el objetivo y lo que viene. El detalle está en la app.
+    avisos: los que tocaba mandar hoy, que van aquí en vez de en otro correo. */
+export function deResumen(C, S, token, nuevo, avisos = []) {
   const nom = linea(C.nombre), mes = S.q === "mes", baja = enlaceBaja(token), que = mes ? S.periodo : "vuestra semana", porque = `Te escribimos porque llevas EcoPunto en ${nom}.`, B = [], X = [], hola = nuevo && saluda(nom);
   const titulo = !S.n ? (mes ? `En ${S.periodo.split(" ")[0]} no se anotó nada` : "Una semana sin anotar nada") : `Habéis separado el ${S.sep} %`;
   B.push(p(`<strong>${esc(nom)}</strong>, ${esc(S.periodo)}.`)); X.push(`${nom}, ${S.periodo}.`);
-  const M = S.urgente.slice(0, 4), mas = S.urgente.length - M.length, y = mas > 0 ? `Y ${mas} más en la app.` : "";
+  const ids = avisos.map(x => x.id), U = [...avisos, ...S.urgente.filter(x => !ids.includes(x.id))], M = U.slice(0, Math.max(4, Math.min(12, ids.length))), mas = U.length - M.length, dichas = M.map(x => fechaDe(x.id)), Q = S.fechas.filter(x => !dichas.includes(x.id)).slice(0, 3), y = mas > 0 ? `Y ${mas} más en la app.` : "";
   if (M.length) { B.push(h2("Por atender") + lista(M.map(punto)) + (y ? p(y, "margin:10px 0 0") : "")); X.push("\nPor atender:\n" + M.map(x => `- ${x.t}: ${x.d}`).join("\n") + (y && "\n" + y) + "\n"); }
   if (S.n) {
     const u = S.antes, f = `${num(S.kg)} kg en ${num(S.n)} ${S.n === 1 ? "recogida" : "recogidas"}.${u ? ` Frente ${mes ? "al mes" : "a la semana"} anterior: ${signo(u.kg)} % de kilos y ${u.sep ? `${signo(u.sep)} ${Math.abs(u.sep) === 1 ? "punto" : "puntos"} en lo separado` : "lo separado, igual"}.` : ""}`;
@@ -72,8 +73,8 @@ export function deResumen(C, S, token, nuevo) {
     if (S.mes !== null) { const g = mes ? `El objetivo es el ${num(S.meta)} %.` : `En lo que va de mes, el ${S.mes} %. El objetivo es el ${num(S.meta)} %.`, ok = S.mes >= S.meta;
       B.push(h2(ok ? "Objetivo cumplido" : "Vuestro objetivo") + barra(S.mes, ok ? V : A) + p(esc(g), "margin:8px 0 0")); X.push(g); }
   } else { const f = "Si hubo recogidas, aún se pueden apuntar con su fecha."; B.push(p(f, "margin:14px 0 0")); X.push(f); }
-  if (S.fechas.length) { B.push(h2("Próximas fechas") + lista(S.fechas.map(x => ({ t: fecha(x.d), d: x.t, c: COLOR.carpeta })))); X.push("\nPróximas fechas:\n" + S.fechas.map(x => `- ${fecha(x.d)}: ${x.t}`).join("\n")); }
-  const url = WEB + (S.n ? "#resultados" : "#registrar"), previo = [S.urgente.length ? `${S.urgente.length} por atender: ${S.urgente[0].t}.` : "", S.n ? `${num(S.kg)} kg en ${num(S.n)} ${S.n === 1 ? "recogida" : "recogidas"}.` : ""].filter(Boolean).join(" ");
+  if (Q.length) { B.push(h2("Próximas fechas") + lista(Q.map(x => ({ t: fecha(x.d), d: x.t, c: COLOR.carpeta })))); X.push("\nPróximas fechas:\n" + Q.map(x => `- ${fecha(x.d)}: ${x.t}`).join("\n")); }
+  const url = WEB + (S.n ? "#resultados" : "#registrar"), previo = [U.length ? `${U.length} por atender: ${U[0].t}.` : "", S.n ? `${num(S.kg)} kg en ${num(S.n)} ${S.n === 1 ? "recogida" : "recogidas"}.` : ""].filter(Boolean).join(" ");
   return {
     asunto: corta(`${S.n ? `${may(que)}: ${S.sep} % separado` : titulo} · ${nom}`, 140),
     html: marco({ img: "resumen", alt: "Una hoja con gráficos y un calendario, entre contenedores de reciclaje", previo, titulo, cuerpo: B.join("\n"), boton: S.n ? "Ver el balance completo" : "Anotar una recogida", url, porque, baja, hola }),
