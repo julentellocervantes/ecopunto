@@ -6,7 +6,7 @@
    Solo al anotar con fecha «Hoy»: con fechas pasadas dos recogidas iguales el mismo día son normales.
    ===================================================================== */
 const DUP_MS=10*6e4;
-function dupBusca(){const raw=$("#rk").value.trim().replace(",","."),kg=parseFloat(raw);
+function dupBusca(){const raw=kgRaw($("#rk").value),kg=parseFloat(raw);
  if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>10000)return null;
  if(typeof RF!=="undefined"&&RF.v!=="hoy")return null;
  const now=Date.now();return recs.find(r=>r.tipo===R.t&&r.clase===R.c&&r.zona===R.z&&Math.abs(r.kg-kg)<.005&&now-r.ts>=0&&now-r.ts<DUP_MS)||null}

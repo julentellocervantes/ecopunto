@@ -99,13 +99,17 @@ function tbPager(d,g,M){let pg;
 const tbBk=d=>d.id+(d.view?"-"+d.view():"");
 function tbPage(d,i){const M=TBM[tbBk(d)];if(!M)return;i=Math.max(0,Math.min(M.n-1,i));if(i===M.p)return;const dir=i>M.p?1:-1;M.p=i;tbShow(M.bk,dir);vib(6)}
 /* Inicio: los botones y la rueda de antes siguen funcionando */
-wPack=function(){tbPrep();tbLayout("ini")};
+/* v60 · Mientras se cargan los demás archivos, cada uno que cambiaba algo volvía a medirlo y colocarlo todo: en un móvil normal era la
+   mitad de lo que tardaba en abrirse la app. Se coloca una vez, para que no se vea descolocado, y otra al terminar de cargar */
+let TBCAR=0;const tbEspera=()=>document.readyState==="loading"&&TBCAR++>0;
+document.addEventListener("DOMContentLoaded",()=>{clearTimeout(TBT);TBT=0;tbAll()},{once:true});
+wPack=function(){if(tbEspera())return;tbPrep();tbLayout("ini")};
 wShow=function(dir){const M=TBM.ini;if(!M)return;M.p=Math.max(0,Math.min(M.n-1,BP));tbShow("ini",dir)};
 wDragStart=function(){};/* ya no se arrastra manteniendo pulsado: se agarra por la luz */
 fitScale=function(card){[...card.children].forEach(c=>{if(c.style.zoom)c.style.zoom=""})};/* nunca se encoge el texto */
 /* ---------- Relayout cuando cambia algo ---------- */
 let TBN=[];
-function tbAll(){if(TBDRAG)return;const n=Date.now();TBN=TBN.filter(t=>n-t<1500);if(TBN.length>14){tbSoon(300);return}TBN.push(n);window.TBCOUNT=(window.TBCOUNT||0)+1;tbPrep();TBD.forEach(d=>{const g=d.el();if(g&&g.getClientRects().length)tbLayout(d.id);else if(g)g.classList.remove("tbscroll")});tbObs()}
+function tbAll(){if(TBDRAG||tbEspera())return;const n=Date.now();TBN=TBN.filter(t=>n-t<1500);if(TBN.length>14){tbSoon(300);return}TBN.push(n);window.TBCOUNT=(window.TBCOUNT||0)+1;tbPrep();TBD.forEach(d=>{const g=d.el();if(g&&g.getClientRects().length)tbLayout(d.id);else if(g)g.classList.remove("tbscroll")});tbObs()}
 /* si algo cambia de tamaño dentro de un widget (un mapa, una imagen...), se vuelve a medir */
 const tbRO=typeof ResizeObserver!=="undefined"?new ResizeObserver(()=>{if(!TBBUSY&&!TBDRAG)tbSoon(80)}):null;
 function tbObs(){if(!tbRO)return;$$(".tb>.tbw>*:not(.tbh),.tb>.tbw>*:not(.tbh)>*").forEach(c=>{if(!c._tbo){c._tbo=1;tbRO.observe(c)}})}

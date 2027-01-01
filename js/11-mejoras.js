@@ -39,7 +39,7 @@ let GES=S.get("ep_ges",[]);if(!Array.isArray(GES))GES=[];
 const BIZ0={pers:0,tasa:0.1,reu:60};let BIZ=Object.assign({},BIZ0,S.get("ep_biz",{}));
 function gesInit(){if(!$("#gform")||$("#gform").dataset.ok)return;$("#gform").dataset.ok=1;
  $("#gt").innerHTML=gtOpts($("#gt").value);$("#gf").value=isoD();
- $("#gadd").onclick=()=>{const kg=parseFloat($("#gk").value.replace(",",".")),g=$("#gg").value.trim(),f=$("#gf").value,e=$("#gerr");
+ $("#gadd").onclick=()=>{const kg=numES($("#gk").value)/* «1.200» son 1200, como al importar y en los albaranes */,g=$("#gg").value.trim(),f=$("#gf").value,e=$("#gerr");
   if(!f||!(kg>0)||!g){e.textContent="Pon la fecha, los kilos y el nombre del gestor.";return}e.textContent="";
   GES.unshift({id:"g"+Date.now(),f,t:$("#gt").value,kg,g:g.slice(0,80),n:$("#gn").value.trim().slice(0,40),o:$("#go").value.trim().slice(0,120)});S.set("ep_gg",g);S.set("ep_ges",GES);
   $("#gk").value="";$("#gn").value="";$("#go").value="";fx($("#gadd"));toast("✓ Entrega registrada");gesRender()};
@@ -141,8 +141,8 @@ function qSync(b){const bg=b.querySelector(".qbg");if(bg){const B=typeof r1==="f
  const re=b.querySelector(".qre");if(re){re.hidden=WQK.t!=="electronica";re.querySelectorAll("[data-re]").forEach(x=>{const on=(x.dataset.re==="1")===!!WQK.re;x.classList.toggle("on",on);x.setAttribute("aria-checked",String(on))})}
  const g=b.querySelector(".qg"),z=b.querySelector(".qz");if(g){g.innerHTML=CLASES.map(c=>`<option${c===R.c?" selected":""}>${esc(c)}</option>`).join("");b.querySelector(".qgl").textContent=GL}
  if(z)z.innerHTML=Z.map(c=>`<option value="${esc(c)}"${c===R.z?" selected":""}>${esc(zonaC(c))}</option>`).join("");}
-function qSave2(b){const i=b.querySelector(".qkg"),raw=i.value.trim().replace(",","."),kg=parseFloat(raw);
- if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>10000){i.classList.add("bad");i.closest(".qkr").animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:260,iterations:2});toast("Escribe los kilos, por ejemplo 2,5");i.focus();return}
+function qSave2(b){const i=b.querySelector(".qkg"),raw=kgRaw(i.value),kg=parseFloat(raw);
+ if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>10000){i.classList.add("bad");i.closest(".qkr").animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:260,iterations:2});toast(kgMal(i.value,"Escribe los kilos, por ejemplo 2,5"));i.focus();return}
  i.classList.remove("bad");i.value="";const t=WQK.t,it={id:rid(),ts:Date.now(),clase:R.c,zona:R.z,tipo:t,kg,reuse:t==="electronica"&&!!WQK.re,est:!!WQK.est},sv=b.querySelector(".qsv");fx(sv);
  sv.classList.add("ok");sv.querySelector("span").textContent="✓ Guardado";setTimeout(()=>{sv.classList.remove("ok");sv.querySelector("span").textContent="Guardar recogida"},1400);
  const tile=b.querySelector(`.qt [data-k="${t}"]`);if(tile&&!calm)tile.animate([{transform:"translateY(-3px) scale(1)"},{transform:"translateY(-18px) scale(1.18) rotate(-8deg)"},{transform:"translateY(-3px) scale(1)"}],{duration:520,easing:"cubic-bezier(.3,1.5,.5,1)"});

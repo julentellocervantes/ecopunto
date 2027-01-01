@@ -51,7 +51,7 @@ function openQL(b){if(!b||!T[b.t]){toast("Este QR no es de EcoPunto");return}
  g.innerHTML=(CLASES.includes(last)?"":`<option value="">Elige…</option>`)+CLASES.map(c=>`<option${c===last?" selected":""}>${esc(c)}</option>`).join("");
  $("#qre").hidden=b.t!=="electronica";if(b.t==="electronica")seg("#qres",[[false,"Reciclado"],[true,"Reutilizado o reparado"]],false,v=>qre=v);
  $("#qkw").hidden=true;$("#qk").value="";$("#qerr").textContent="";qcalc();qlSoloUI();$("#ql").hidden=false;$("#ql").scrollTop=0;setTimeout(()=>qf.firstChild.focus({preventScroll:true}),60)}
-function qkg(){if(QK){const raw=$("#qk").value.trim().replace(",",".");return /^\d+(\.\d+)?$/.test(raw)?parseFloat(raw):NaN}return QF?r1(binKg(QB)*QF*QN):NaN}
+function qkg(){if(QK){const raw=kgRaw($("#qk").value);return /^\d+(\.\d+)?$/.test(raw)?parseFloat(raw):NaN}return QF?r1(binKg(QB)*QF*QN):NaN}
 function qcalc(){const k=qkg();$("#qn").textContent=QN;
  if(QK){$("#qest").textContent=k>0?fmt(k)+" kg":"–";$("#qhow").textContent="Peso exacto de báscula"}
  else{$("#qest").textContent=k>0?"≈ "+fmt(k)+" kg":"–";$("#qhow").textContent=QF?`${QN} × ${frName(QF)} de ${QB.l} L · peso estimado`:"Toca cómo estaba de lleno"}}
@@ -61,7 +61,7 @@ $("#qk").addEventListener("input",qcalc);$("#qg").addEventListener("change",()=>
 function closeQL(){$("#ql").hidden=true;QB=null;try{(qlRet&&qlRet.isConnected?qlRet:$("#main")).focus({preventScroll:true})}catch(e){}}
 $("#qlx").onclick=closeQL;
 $("#qok").onclick=()=>{const solo=qlSolo(),k=qkg(),g=solo?"Sin "+GL.toLowerCase():$("#qg").value,er=$("#qerr");
- if(!(k>0)||k>10000){er.textContent=QK?"Escribe los kilos con un número mayor que 0, por ejemplo 2,5.":"Toca primero cómo estaba de lleno.";return}
+ if(!(k>0)||k>10000){er.textContent=QK?kgMal($("#qk").value,"Escribe los kilos con un número mayor que 0, por ejemplo 2,5."):"Toca primero cómo estaba de lleno.";return}
  if(!g){er.textContent="Elige "+GL.toLowerCase()+".";$("#qg").focus();return}
  /* El QR es de una organización, pero este móvil aún no ha conectado con ella: guardar aquí lo perdería */
  if(QB.o&&!cloud()){er.textContent="Aún no he conectado con tu organización. Espera un momento y pulsa otra vez; si no tienes internet, vuelve a escanear luego.";if(sb)connect(QB.o,true);return}
