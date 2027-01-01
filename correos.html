@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; connect-src 'self' https://dzznmsfskcuzsteofvnj.supabase.co; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Dejar de recibir los correos · EcoPunto</title>
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:"BS";src:url(fonts/bigshoulders-stencil.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"AT";src:url(fonts/atkinson-next.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:#EFE6D5;color:#1F1A14;font:1.05rem/1.55 "AT",system-ui,sans-serif}
+main{width:100%;max-width:520px;padding:28px;background:#FFFDF8;border:3px solid #1F1A14;border-radius:16px}
+.m{display:flex;align-items:center;gap:10px;margin:0 0 18px;font-weight:800}
+h1{margin:0 0 10px;font:900 2.3rem/1 "BS",Impact,sans-serif;outline:0}
+p{margin:0 0 20px}
+button{width:100%;min-height:52px;padding:12px 20px;border:3px solid #1F1A14;border-radius:10px;background:#2B8150;color:#fff;font:800 1.05rem "AT",system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.6}[hidden]{display:none}
+button:focus-visible,a:focus-visible{outline:3px solid #1F5FAF;outline-offset:3px}
+a{color:#1F5FAF;font-weight:700}.v{margin:18px 0 0}
+</style>
+</head>
+<body>
+<main>
+<p class="m"><img src="icons/icon-192.png" width="32" height="32" alt="">EcoPunto</p>
+<h1 id="tit" tabindex="-1">¿Dejar de recibir los correos?</h1>
+<p id="txt" role="status">No te llegarán más avisos ni resúmenes de esta organización. Los de tu cuenta, como el de cambiar la contraseña, sí.</p>
+<button type="button" id="baja" hidden>No recibir ninguno</button>
+<p class="v"><a href="index.html?correos=1">Elegir cuáles recibo</a></p>
+</main>
+<script src="js/baja-correos.js"></script>
+</body>
+</html>
