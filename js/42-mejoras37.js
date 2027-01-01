@@ -11,10 +11,12 @@
    «2,5», «2.5», «2,5 kg», «2 kilos» o «500 g» (gramos → 0,5 kg). Al salir del campo se deja como «2,5».
    Mientras se escribe, no entran letras que no tengan sentido (solo cifras, coma, punto, espacio, «kg», «g»). */
 const KGSEL="#rk,#qk,#qkg,.qkg,#gk,#ikg";
-function kgLee(v){const s=String(v==null?"":v).trim().toLowerCase().replace(/\s+/g," ");if(!s)return null;
+function kgLee(v){let s=String(v==null?"":v).trim().toLowerCase().replace(/\s+/g," ");if(!s)return null;
+ /* v60 · los miles con punto: «1.200,5» y «1.200 g» no tienen duda; «1.200» a secas sí, y no se toca (kgDuda, 01-base.js) */
+ s=s.replace(/^([1-9]\d{0,2})\.(\d{3})(?=,\d| ?g(r|rs|ramos?)?\.?$)/,"$1$2");if(kgDuda(s.replace(/[ a-z.]*$/,"")))return null;
  const m=s.match(/^(\d+(?:[.,]\d+)?)\s*(kg|kgs|kilo|kilos|k|g|gr|grs|gramo|gramos)?\.?$/);if(!m)return null;
  let n=parseFloat(m[1].replace(",","."));if(!(n>=0))return null;if(m[2]&&m[2][0]==="g")n=Math.round(n)/1000;return Math.round(n*1000)/1000}
-function kgTexto(v){const n=kgLee(v);return n===null?String(v):String(n).replace(".",",")}
+function kgTexto(v){const n=kgLee(v);return n===null?String(v).replace(/^(\s*[1-9]\d{0,2}[.,]\d{3}) *(kgs?|kilos?|k)\.?\s*$/i,"$1"):String(n).replace(".",",")}
 function kgNormaliza(el){if(!el||el.value==null)return;const t=el.value.trim();if(!t)return;const n=kgTexto(t);if(n!==t)el.value=n}
 document.addEventListener("input",e=>{const el=e.target;if(!el||!el.matches||!el.matches(KGSEL))return;
  const v=el.value,f=v.replace(/[^0-9.,\skKgGrRaAmMoOsSiIlL]/g,"");if(f!==v){const p=el.selectionStart;el.value=f;try{el.setSelectionRange(p-1,p-1)}catch(er){}}},true);

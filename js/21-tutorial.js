@@ -34,12 +34,12 @@ function tourGo(i,dir){if(!TOUR_EL||i<0||i>=TOUR_P.length)return;dir=dir||(i>=TO
  TOUR_EL.querySelectorAll(".tdots i").forEach((d,k)=>d.classList.toggle("on",k===i));c.querySelector(".tpv").hidden=i===0;c.querySelector(".tnx").textContent=i===TOUR_P.length-1?"Empezar":"Siguiente";c.querySelector(".tskip").hidden=i===TOUR_P.length-1;
  setTimeout(tourPlace,calm?0:260);c.querySelector("#tct").focus({preventScroll:true});
 }
-function tourPlace(){if(!TOUR_EL)return;const st=TOUR_P[TOUR_I],el=tourTarget(st),h=TOUR_EL.querySelector(".thole"),c=TOUR_EL.querySelector(".tcard"),vw=innerWidth,vh=innerHeight,cw=c.offsetWidth,ch=c.offsetHeight;
+function tourPlace(){if(!TOUR_EL)return;const st=TOUR_P[TOUR_I],el=tourTarget(st),h=TOUR_EL.querySelector(".thole"),c=TOUR_EL.querySelector(".tcard"),vw=innerWidth,vh=innerHeight,cw=c.offsetWidth,ch=c.offsetHeight,tb=$(".tabbar"),bt=tb&&tb.getBoundingClientRect(),vc=bt&&bt.height&&bt.top>ch+24?bt.top:vh/* la tarjeta no tapa el menú de abajo */;
  if(!el){Object.assign(h.style,{left:vw/2+"px",top:vh/2+"px",width:"0px",height:"0px",opacity:"1"});c.style.left=Math.max(12,(vw-cw)/2)+"px";c.style.top=Math.max(12,(vh-ch)/2)+"px";return}
  const r=el.getBoundingClientRect(),p=8,top=Math.max(4,r.top-p),left=Math.max(4,r.left-p),bot=Math.min(vh-4,r.bottom+p),right=Math.min(vw-4,r.right+p);
  Object.assign(h.style,{left:left+"px",top:top+"px",width:(right-left)+"px",height:(bot-top)+"px",opacity:"1"});
- let y=bot+14,x=Math.min(vw-cw-12,Math.max(12,left));if(y+ch>vh-12)y=top-ch-14;if(y<12){/* no cabe arriba ni abajo: al lado o centrada */if(right+14+cw<vw){x=right+14;y=Math.max(12,Math.min(vh-ch-12,top))}else if(left-14-cw>0){x=left-14-cw;y=Math.max(12,Math.min(vh-ch-12,top))}else{y=vh-ch-12;x=Math.max(12,(vw-cw)/2)}}
- c.style.left=x+"px";c.style.top=Math.max(12,Math.min(vh-ch-12,y))+"px"}
+ let y=bot+14,x=Math.min(vw-cw-12,Math.max(12,left));if(y+ch>vc-12)y=top-ch-14;if(y<12){/* no cabe arriba ni abajo: al lado o centrada */if(right+14+cw<vw){x=right+14;y=Math.max(12,Math.min(vh-ch-12,top))}else if(left-14-cw>0){x=left-14-cw;y=Math.max(12,Math.min(vh-ch-12,top))}else{y=vc-ch-12;x=Math.max(12,(vw-cw)/2)}}
+ c.style.left=x+"px";c.style.top=Math.max(12,Math.min(vc-ch-12,y))+"px"}
 function tourEnd(){if(!TOUR_EL)return;TOUR_EL.remove();TOUR_EL=null;TOUR_I=-1;document.removeEventListener("keydown",tourKey,true);document.removeEventListener("click",tourFuera,true);document.removeEventListener("scroll",tourPlace,true);window.removeEventListener("resize",tourPlace);try{localStorage.setItem("ep_tour","1")}catch(e){}
  const b=TOUR_BACK;TOUR_BACK=null;if(b&&b.isConnected)b.focus({preventScroll:true})}
 /* Primera vez: cuando la app está a la vista (sin bienvenida, asistente ni ventanas abiertas) */

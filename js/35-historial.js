@@ -71,8 +71,8 @@ function hisEdita(id){const r=recs.find(x=>String(x.id)===String(id));if(!r){toa
  const rw=()=>{d.querySelector("#herw").hidden=d.querySelector("#het").value!=="electronica"};rw();d.querySelector("#het").onchange=rw;
  d.querySelector("#hecan").onclick=()=>{xDlgClose(true);hisAbre(true)};
  d.querySelector("#hised").onsubmit=async e=>{e.preventDefault();const er=d.querySelector("#heerr"),k=d.querySelector("#hek");er.textContent="";k.removeAttribute("aria-invalid");
-  const kg=parseFloat(k.value.trim().replace(",","."));
-  if(!(kg>0&&kg<=10000)){er.textContent="Escribe los kilos: un número mayor que 0 y hasta 10 000.";k.setAttribute("aria-invalid","true");k.focus();return}
+  const kg=parseFloat(kgRaw(k.value));
+  if(!(kg>0&&kg<=10000)){er.textContent=kgMal(k.value,"Escribe los kilos: un número mayor que 0 y hasta 10 000.");k.setAttribute("aria-invalid","true");k.focus();return}
   const dv=d.querySelector("#hed").value;if(!dv||dv>isoD()){er.textContent="Elige una fecha que no sea futura.";d.querySelector("#hed").focus();return}
   const tipo=d.querySelector("#het").value;
   let ts=r.ts;if(dv!==isoD(r.ts)){const[y,m,dd]=dv.split("-").map(Number),o=new Date(r.ts);ts=new Date(y,m-1,dd,o.getHours(),o.getMinutes()).getTime();if(ts>Date.now())ts=Date.now()}

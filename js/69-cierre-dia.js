@@ -118,9 +118,9 @@ function cdClic(e){const b=e.target.closest("button");if(!b)return;const li=b.cl
  if(b.id==="tkok")cdCierra()}
 function cdCambia(e){const li=e.target.closest("li[data-k]");if(!li)return;const k=li.dataset.k;
  if(e.target.type==="checkbox"){if(e.type==="change"){CD.on[k]=e.target.checked;vib(6);cdPinta()}return}
- const x=e.target.value.trim().replace(",","."),v=/^\d*\.?\d+\.?$/.test(x)?parseFloat(x):0;
+ const x=kgRaw(e.target.value),v=/^\d*\.?\d+\.?$/.test(x)?parseFloat(x):0;
  if(v>0&&v<=1e4){CD.kg[k]=Math.round(v*100)/100;CD.on[k]=true;CD.w[k]=1/* escrito a mano */}else CD.on[k]=false;
- cdPinta();if(e.type==="change"){const a=cdAhora().find(y=>y.k===k);e.target.value=cdNum(a.kg)}}
+ cdPinta();if(e.type==="change"){const m=kgMal(e.target.value,"");if(m)toast(m);const a=cdAhora().find(y=>y.k===k);e.target.value=cdNum(a.kg)}}
 /* Otra recogida: el formulario de Inicio o, si es de otro día, el completo, con la fecha puesta */
 function cdAnade(d){if(d){tab(1);RF.v="otra";RF.d=isoD(d);RF.t=Date.now();rfPinta();return}
  const w=$('#wg>.w[data-w="quick"]');if(!w||!w.offsetParent){tab(1);return}w.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"});const i=w.querySelector(".qt button.on");if(i)i.focus({preventScroll:true})}

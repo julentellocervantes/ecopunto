@@ -479,6 +479,7 @@ window.I18N_TEXTOS=[
 ["Escribe el email y una contraseña de {0} caracteres o más", "Enter the email and a password of {0} characters or more", "Escriu el correu i una contrasenya de {0} caràcters o més", "Idatzi posta eta {0} karaktere edo gehiagoko pasahitza"],
 ["Escribe el nombre de tu organización", "Enter your organisation's name", "Escriu el nom de la teva organització", "Idatzi zure erakundearen izena"],
 ["Escribe el nombre del objeto en «Nueva palabra»", "Type the item's name in «New word»", "Escriu el nom de l'objecte a «Paraula nova»", "Idatzi objektuaren izena «Hitz berria» atalean"],
+["¿Son {0} o {1} kilos? Escríbelo sin separar los miles.", "Is that {0} or {1} kilos? Enter it without a thousands separator.", "Són {0} o {1} quilos? Escriu-ho sense separar els milers.", "{0} ala {1} kilo dira? Idatzi milakoak bereizi gabe."],
 ["Escribe los kilos, por ejemplo {0}", "Enter the kilos, for example {0}", "Escriu els quilos, per exemple {0}", "Idatzi kiloak, adibidez {0}"],
 ["Ese archivo no es un catálogo válido", "That file is not a valid catalogue", "Aquest fitxer no és un catàleg vàlid", "Fitxategi hori ez da baliozko katalogoa"],
 ["Ese número de código no es válido. Revísalo.", "That code number is not valid. Check it.", "Aquest número de codi no és vàlid. Revisa'l.", "Kode-zenbaki hori ez da baliozkoa. Berrikusi."],

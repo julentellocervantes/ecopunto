@@ -3,7 +3,7 @@
    Sin conexión, se usa la copia guardada. El código de css/ y js/ también se pide primero a la red.
    Cada versión se carga entera: la página nunca mezcla archivos de dos (index.html los pide con «?v=» y su versión).
    Para cambiar de versión: node scripts/version.js 52.0.0, que la escribe aquí y en todas las páginas. */
-const VERSION = "ecopunto-v59.0.0";
+const VERSION = "ecopunto-v60.0.0";
 const V = VERSION.slice("ecopunto-v".length);
 const CORE = [
   "./", "index.html", "admin.html", "manifest.webmanifest",
@@ -17,10 +17,18 @@ const CORE = [
 ];
 
 self.addEventListener("install", e => {
-  // cache:"reload" salta la caché HTTP para guardar siempre la última copia publicada
-  e.waitUntil(caches.open(VERSION)
-    .then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" }))))
-    .then(() => self.skipWaiting()));
+  // cache:"reload" salta la caché del navegador, y «?v=» la de GitHub Pages: así se guarda siempre lo de esta versión, entera.
+  // Si en mitad de la instalación se publica otra, la página ya es la nueva: esta copia se descarta y se instala la siguiente.
+  e.waitUntil((async () => {
+    const c = await caches.open(VERSION);
+    await Promise.all(CORE.map(async u => {
+      const r = await fetch(/^(css|js)\//.test(u) ? `${u}?v=${V}` : u, { cache: "reload" });
+      if (!r.ok) throw new Error(`${u}: ${r.status}`);
+      if (u === "index.html" && !(await r.clone().text()).includes(`js/00-errores.js?v=${V}"`)) throw new Error("hay otra versión publicada");
+      await c.put(u, r);
+    }));
+    await self.skipWaiting();
+  })().catch(async err => { await caches.delete(VERSION); throw err; }));
 });
 
 self.addEventListener("activate", e => {
@@ -95,15 +103,16 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // Código de la app (css/ y js/): también primero la red, para que cada cambio publicado se vea al momento.
+  // Código de la app (css/ y js/). Con la versión de esta copia en la dirección, de la copia guardada: es el mismo archivo, y preguntar
+  // a la red por los más de cien que tiene la app era lo que más tardaba en cada apertura con el móvil. Sin versión, primero la red.
   if (/\/(css|js|web)\/(i18n\/)?[^/]+\.(css|js)$/.test(url.pathname)) {
     // Una página más nueva que esta copia: sus archivos, solo de la red
     const v = url.searchParams.get("v");
     if (v && v !== V) return;
     e.respondWith((async () => {
       const c = await caches.open(VERSION), k = url.origin + url.pathname;
-      // La página ha salido de la copia guardada: sus archivos también, sin volver a esperar a la red
-      if (Date.now() - lenta < 20000) { const g = await c.match(k); if (g) return g; }
+      // También si la página ha salido de la copia guardada: sus archivos, sin volver a esperar a la red
+      if (v || Date.now() - lenta < 20000) { const g = await c.match(k); if (g) return g; }
       try {
         const r = await timeout(fetch(req, { cache: "no-cache" }), 4000);
         if (r.ok) { c.put(k, r.clone()); return r; }

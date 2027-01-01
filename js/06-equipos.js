@@ -21,8 +21,8 @@ $("#km").onclick=()=>kgStep(-.5);$("#kp").onclick=()=>kgStep(.5);
 /* v48 · Reciclado de entrada: contarlo como reutilizado multiplica el ahorro y el CO2 */
 let reuse=false;seg("#rseg",[[false,"Reciclado"],[true,"Reutilizado o reparado"]],false,v=>reuse=v);
 
-function add(){const raw=$("#rk").value.trim().replace(",","."),kg=parseFloat(raw),er=$("#rerr"),k=$("#rk");
- if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>10000){er.textContent="Escribe los kilos con un número mayor que 0, por ejemplo 2,5.";k.classList.add("bad");k.setAttribute("aria-invalid","true");k.focus();return}
+function add(){const raw=kgRaw($("#rk").value),kg=parseFloat(raw),er=$("#rerr"),k=$("#rk");
+ if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>10000){er.textContent=kgMal(k.value,"Escribe los kilos con un número mayor que 0, por ejemplo 2,5.");k.classList.add("bad");k.setAttribute("aria-invalid","true");k.focus();return}
  er.textContent="";k.classList.remove("bad");k.removeAttribute("aria-invalid");
  const t=R.t,it={id:rid(),ts:typeof anotarTs==="function"?anotarTs():Date.now(),clase:R.c,zona:R.z,tipo:t,kg,reuse:t==="electronica"&&reuse,est:estOn,...(estOn?{m:{f:E.f,n:E.n,l:E.l}}:{})};k.value="";estOn=false;fx($("#radd"));
  if(cloud()){cloudAdd(it);return}
@@ -68,8 +68,8 @@ function invRender(open){const op=new Set($$("#ilist details[open]").map(x=>x.da
  $("#ilist").innerHTML=INVNO?`<p class="empty">${esc(INVNO)}</p>${INVNO===INVCTA?`<p class="empty"><button type="button" class="btn" id="ivcta">Entrar con mi cuenta</button></p>`:""}`:INV.length?INV.map(itHTML).join(""):`<p class="ivq">Aún no hay ninguno. Con cada aparato que retiréis:</p><ol class="ivp"><li><b>Dadlo de alta</b><span>Portátil, móvil, impresora… Queda con su código y su ficha.</span></li><li><b>Registrad el borrado de sus datos</b><span>Sale un certificado en PDF con el método, el responsable y la fecha.</span></li><li><b>Registrad la salida</b><span>A quién se entrega. Sus kilos se suman a las recogidas.</span></li></ol>`;
  if($("#ivcta"))$("#ivcta").onclick=()=>cuEntrar({cta:true});
  $$("#ilist details").forEach(x=>{if(op.has(x.dataset.id))x.open=true});invSitio()}
-$("#iadd").onclick=()=>{const raw=$("#ikg").value.trim().replace(",","."),er=$("#ierr");let kg=0;
- if(raw){kg=parseFloat(raw);if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>2000){er.textContent="Escribe el peso con un número, por ejemplo 2,1, o déjalo vacío.";$("#ikg").focus();return}}er.textContent="";
+$("#iadd").onclick=()=>{const raw=kgRaw($("#ikg").value),er=$("#ierr");let kg=0;
+ if(raw){kg=parseFloat(raw);if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>2000){er.textContent=kgMal($("#ikg").value,"Escribe el peso con un número, por ejemplo 2,1, o déjalo vacío.");$("#ikg").focus();return}}er.textContent="";
  const y=new Date().getFullYear(),nx=INV.reduce((m,i)=>{const p=String(i.cod).split("-");return p[1]==y?Math.max(m,+p[2]||0):m},0)+1;
  const it={id:"i"+Date.now(),cod:"EQ-"+y+"-"+String(nx).padStart(3,"0"),ts:Date.now(),tipo:$("#itipo").value,mod:$("#imod").value.trim().slice(0,80),ser:$("#iser").value.trim().slice(0,60),grupo:$("#igr").value,zona:$("#izo").value,kg,dec:$("#idec").value,bor:null,sal:null};
  INV.unshift(it);invSave(it);["#imod","#iser","#ikg"].forEach(s=>$(s).value="");invRender(it.id);fx($("#iadd"));toast("✓ "+it.cod+" añadido"+(needW(it)?": pendiente de borrado":""));

@@ -31,6 +31,14 @@ Ajustes → **Organización, contenedores y QR**:
 5. Contenedores con QR: quedan creados al terminar el alta, uno por residuo. Las etiquetas (4 por A4) se imprimen o se guardan en PDF.
 6. Un QR o enlace copia la misma configuración en otros móviles.
 
+## v60 · Repaso general: errores y velocidad
+
+- **Kilos con punto**: «1.200» se guardaba como 1,2 kg. Ahora la app pregunta si son 1200 o 1,2 al anotar, al corregir, con el QR, en los equipos y al cerrar el día (`kgRaw` y `kgMal` en `js/01-base.js`). En las entregas al gestor son 1200, como al importar.
+- **La app se abre antes**: mientras cargan los archivos, Inicio se coloca una vez y no decenas (`tbEspera` en `js/24-tablero.js`), y desde la segunda apertura los archivos de la misma versión salen de la copia guardada, sin preguntar por ellos a la red (`sw.js`). Por eso **todo cambio publicado necesita versión nueva**: `node scripts/version.js`.
+- **Textos legales**: daban un error en cada movimiento del pie; les faltaba `js/vida3d.js`.
+- **CSV de datos**: un residuo con coma en el nombre descolocaba las columnas.
+- Las pruebas ya no llegan al Supabase de verdad. Pruebas en `tests/v60-repaso.spec.js`.
+
 ## v59 · Avisos y resúmenes por correo
 
 - **Los avisos llegan solos.** Un contenedor lleno se avisa en un cuarto de hora; los plazos de la carpeta y lo que toca vaciar, por la mañana. Cada cosa, una sola vez.

@@ -47,8 +47,8 @@ function wQuick(){const b=$("#w-quick");if(!b)return;if(!WQK||!TON.includes(WQK.
  $$("#w-quick .qt button").forEach(x=>{const on=x.dataset.k===WQK.t;x.classList.toggle("on",on);x.setAttribute("aria-checked",String(on))});
  $("#qtn").textContent=T[WQK.t].n;$("#qfor").innerHTML=(`Para <b>${esc(R.c)}</b> · ${esc(R.z)} <button type="button" class="lnk" data-g2="1">cambiar</button>`);
  const cg=$("#qfor [data-g2]");if(cg)cg.onclick=()=>tab(1)}
-function qSave(){const i=$("#qkg"),raw=i.value.trim().replace(",","."),kg=parseFloat(raw);
- if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>10000){i.classList.add("bad");toast("Escribe los kilos, por ejemplo 2,5");i.focus();return}
+function qSave(){const i=$("#qkg"),raw=kgRaw(i.value),kg=parseFloat(raw);
+ if(!/^\d+(\.\d+)?$/.test(raw)||!(kg>0)||kg>10000){i.classList.add("bad");toast(kgMal(i.value,"Escribe los kilos, por ejemplo 2,5"));i.focus();return}
  i.classList.remove("bad");i.value="";const t=WQK.t,it={id:rid(),ts:Date.now(),clase:R.c,zona:R.z,tipo:t,kg,reuse:false,est:false};fx($("#qsv"));
  if(cloud()){cloudAdd(it);return}recs.unshift(it);saveLocal();rsum();home();const c=co2(it);toast("✓ Guardado: "+fmt(kg)+" kg de "+T[t].n.toLowerCase()+(c>0?" · "+fmt(c)+" kg CO2 evitados":""))}
 /* v51 · La tarjeta del mes, las últimas recogidas y la carpeta las pinta js/68-inicio.js */

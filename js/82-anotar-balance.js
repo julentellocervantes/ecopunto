@@ -6,7 +6,7 @@
    Las escenas se montan al entrar en la pestaña y se sueltan al salir (js/acera3d.js). Sin tarjeta gráfica, todo sigue como antes.
    ===================================================================== */
 const BAS={a:null,h:null,n:0,k:"",t:0};
-const basKg=()=>{const v=parseFloat($("#rk").value.trim().replace(",","."));return v>0?Math.min(v,1e4):0};
+const basKg=()=>{const v=parseFloat(kgRaw($("#rk").value));return v>0?Math.min(v,1e4):0};
 const basCont=(v,ab)=>({k:R.t,c:T[R.t].c,p:!!(LERD[R.t]&&LERD[R.t].p),v,ab});
 /* Lleno del todo es lo que cabe en ese contenedor: el de vuestra lista, o el que se suele usar */
 const basNivel=kg=>kg?Math.min(1,Math.max(.14,kg/Math.max(1,binKg(aceBin(R.t))))):0;

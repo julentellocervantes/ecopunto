@@ -47,6 +47,12 @@ const fmt=n=>(Math.round(n*10)/10).toLocaleString("es-ES"),fq=n=>n>=10?Math.roun
 const csvQ=v=>{let s=String(v==null?"":v);if(/^[=+@\t\r]|^-[^\d.,]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
 /* v37 · Identificador de registro único aunque se guarden dos en el mismo milisegundo */
 const rid=(()=>{let n=0;return()=>"r"+Date.now()+(n=(n+1)%1296).toString(36).padStart(2,"0")+Math.random().toString(36).slice(2,4)})();
+/* v60 · Kilos escritos a mano. «1.200» se guardaba como 1,2: con un punto y tres cifras detrás no se sabe si son mil doscientos o lo que marca
+   una báscula de gramos, así que no se adivina, se pregunta. En inglés pasa lo mismo con la coma. kgRaw deja el número listo para leerlo
+   («?» si es dudoso) y kgMal da el aviso que toca */
+const kgDuda=v=>(document.documentElement.lang==="en"?/^[1-9]\d{0,2}[.,]\d{3}$/:/^[1-9]\d{0,2}\.\d{3}$/).test(String(v).trim());
+const kgRaw=v=>{const s=String(v).trim();return kgDuda(s)?"?":/^[1-9]\d{0,2}(\.\d{3})+,\d+$/.test(s)?s.replace(/\./g,"").replace(",","."):s.replace(",",".")};
+const kgMal=(v,m)=>{if(!kgDuda(v))return m;const s=String(v).trim();return`¿Son ${s.replace(/[.,]/,"")} o ${s.replace(/[.,]/,",").replace(/,?0+$/,"")} kilos? Escríbelo sin separar los miles.`};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* ---------- Datos ---------- */
 const T={
