@@ -49,6 +49,8 @@ test("informe PDF: ningún título queda al pie y el detalle va en un anexo tras
 test("informe anual: la fuente de cada factor sale entera", async ({ page }) => {
   const err = vigilar(page);
   await abrirEmpresa(page, { demo: true });
+  // el informe es del año en curso: a principios de enero los datos de ejemplo de este año aún no tienen todos los residuos
+  await page.evaluate(() => Object.keys(T).forEach((tipo, i) => recs.unshift({ id: "hoy" + i, ts: Date.now(), clase: CLASES[0], zona: ZONAS[0], tipo, kg: 2 })));
   const log = await titulosPDF(page, "anual");
   const txt = log.map(x => x.t).join(" ");
   expect(txt).toContain("latas de aluminio (10,1)");
